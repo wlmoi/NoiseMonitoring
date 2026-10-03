@@ -22,6 +22,7 @@ def run_publisher(
     topic,
     get_gps,
     plot_result,
+    record_result=None,
 ):
     """Keep QoS, initial-connect policy and plotting schedule; close resources on exit."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [Publisher] %(message)s")
@@ -67,6 +68,11 @@ def run_publisher(
                 continue
 
             unit = "minute" if mode == "minute" else "second"
+            if record_result is not None:
+                try:
+                    record_result(result, payload)
+                except Exception as error:
+                    logger.warning("Mapping record could not be saved (%s).", type(error).__name__)
             fix = "GPS fix available" if gps_valid else "no GPS fix"
             logger.info(
                 "[%s] %s: LZeq=%.1fdBZ  LAeq=%.1fdBA  LCeq=%.1fdBC  "

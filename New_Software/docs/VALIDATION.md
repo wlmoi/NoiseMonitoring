@@ -15,9 +15,10 @@ verification command was run from New_Software:
 
 | Check | Result |
 | --- | --- |
-| Ruff formatting | Applied, then check passed for 30 Python files |
+| Ruff formatting | Applied, then check passed for 39 Python files |
 | Ruff lint | Passed; no findings |
-| Regression tests | 52 passed; Python warnings treated as errors |
+| Regression tests | 75 passed; Python warnings treated as errors |
+| JavaScript | Node syntax check and viewer regression checks passed |
 | Python build equivalent | compileall passed for application, modules, tests and verification tool |
 | Static type checking | Not run: no existing checker, annotations policy or type configuration |
 | ESP32 firmware build | Not run: no Arduino CLI/PlatformIO toolchain, board configuration or bundled sos-iir-filter.h implementation |
@@ -66,8 +67,9 @@ the installed package used for validation is Paho 2.1.0.
 
 Browser geolocation permission granted/denied, browser timeout/unavailable,
 unsupported-browser handling and watchPosition cleanup are **not applicable to
-the source present here**. There is no navigator.geolocation, browser application,
-native geolocation package, permission callback or watcher to test. UART access
+the source present here**. Neither the original application nor the new offline
+viewer uses navigator.geolocation, a native geolocation package, a browser
+permission callback or a location watcher. UART access
 permission failure and serial cleanup are tested, but are not presented as
 browser permission/watcher tests. The separate website remains unverified.
 
@@ -123,3 +125,29 @@ Existing compatibility constraints deliberately preserve the MQTT location
 fields and original no-fix/unused firmware zeros. Removing those would change
 consumers or the wire format. Location is removed from improved diagnostics;
 the untouched original Software directory retains its previous logging behavior.
+
+## Calibration and offline-map validation
+
+The 23 added Python tests and JavaScript regression checks use test-only data.
+They verify measured fitting, separate A/Z errors, 31-band holdout failure,
+C-reference validation, malformed/failed profile rejection, gain/mode/range
+bypass, unchanged default analyzer output, clipping metadata, fresh GPS snapshots,
+privacy and duplicate handling, duration-weighted energy, sanitized portable
+HTML and MQTT continuity after mapping failure. Original 52 tests still pass.
+
+Browser checks used the Codex in-app Chromium browser with an isolated generated
+survey explicitly headed **TEST DATA**. Verified the empty production viewer,
+three accepted test intervals in two observed cells, 57.0 dBA energy averaging,
+profile-only and A/Z selectors, cell inspection and 31-band spectrum, zoom,
+device selection and return to an empty filtered state. The SVG hidden-state
+bug was caught and fixed during this check; a DOM regression test now covers it.
+No physical GPS coordinates or field measurements were used. The viewer fits
+the narrow browser panel with stacked controls; wide-screen and other-browser
+field checks are recommended. Actual file selection/export and sustained large
+survey performance should also be checked on the user's Windows browser.
+
+Calibration corrections have not been physically measured or enabled. Report
+means are diagnostic evidence, not deployed coefficients. Neither the tests nor
+a successful CSV validation prove acoustic certification or actual GPS accuracy.
+Use CALIBRATION_AND_SOUNDSCAPE.md for the reference-meter and stationary-survey
+procedure, limits, feature environment variables and offline commands.

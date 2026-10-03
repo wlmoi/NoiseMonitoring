@@ -67,3 +67,31 @@ between a new copy and its corresponding preserved `Software/` source.
 
 Ignored `.venv/` and `.cache/` directories contain only this machine's validation
 environment and generated verification artifacts; they are not deployment files.
+
+## B400/B500 calibration and mapping extension
+
+Created: `config/features.py`, `core/calibration.py`, `services/soundscape.py`,
+`tools/calibrate.py`, `tools/soundscape.py`, `ui/soundscape.html`,
+`ui/soundscape.css`, `ui/soundscape.js`, `tests/test_calibration.py`,
+`tests/test_soundscape.py`, `tests/test_soundscape.js`, header-only
+`examples/calibration_training.csv`, `examples/calibration_validation.csv`, and
+`docs/CALIBRATION_AND_SOUNDSCAPE.md`.
+
+Updated within New_Software: `main.py` (optional profile application and internal
+survey metadata), `services/publisher.py` (optional local recorder that cannot
+interrupt MQTT on failure), `tools/verify.py` (feature-isolated tests and optional
+Node checks), `.gitignore` (runtime profiles/surveys), README and compatibility,
+validation and change documentation. No existing files outside this directory were
+edited, moved or deleted. Dependencies and hardware remain unchanged.
+
+Profiles use median measured errors and independent reference validation. Band
+profiles must pass each of 31 bands as well as A/Z totals. The loader rejects
+failed, malformed or incompatible profiles. Runtime bypasses gain/mode changes
+and levels outside the validated range. The default calculation remains exact.
+
+The recorder excludes stale/future/invalid fixes, calibration-mode and potentially
+clipped intervals, coarsens location before disk writes, and records no audio.
+The viewer uses duration-weighted acoustic energy, real observed cells, bounded
+file/record/drawing limits, safe DOM text, local filters and portable HTML export.
+All sample measurements used for validation are test-only, under tests or ignored
+cache; no field measurements or actual calibration profile have been created.

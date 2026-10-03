@@ -51,6 +51,8 @@ battery capacity/integration, button edge behavior, and timing remain exact.
 - Real coordinates come only from the Pi's UART GPS. Shared state initially
   contains zero coordinates and invalid flag; a valid GGA fix updates it. Loss
   of fix retains the last known valid fix, as before. No expiry policy is added.
+  The opt-in mapping recorder separately excludes fixes older than 15 seconds;
+  this does not expire the shared state or change legacy MQTT coordinates.
 - MQTT: localhost:1883, topic `kebisingan/alat1`, QoS 1, existing JSON fields,
   numeric coordinate representation and device identifier remain unchanged.
 

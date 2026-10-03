@@ -32,9 +32,13 @@ UART GPS -> locked last-fix state ----------------> MQTT publisher -> local brok
 | `hardware/frames.py` | Existing USB frame decoding and corrupt-input checks |
 | `geolocation/gps.py` | Existing continuous pynmea2 GGA reader, shared fix state and serial cleanup |
 | `core/acoustics.py` | Original energy-domain averaging |
+| `core/calibration.py`, `tools/calibrate.py` | Fit, independently validate and load optional measured device corrections |
+| `config/features.py` | Opt-in calibration and survey recording paths; no existing keys changed |
+| `services/soundscape.py` | Fresh-fix, coarse-cell local recording and energy aggregation |
 | `services/telemetry.py` | Existing MQTT JSON schema and numeric validation |
 | `services/publisher.py` | MQTT and plot lifecycle, with location-free diagnostic messages |
 | `ui/plotting.py` | Headless PNG rendering and figure cleanup |
+| `ui/soundscape.html`, `.css`, `.js`, `tools/soundscape.py` | Offline acoustic map, filters, spectra and portable HTML export |
 | `utils/ring_buffer.py` | Bounded byte buffer with correct overflow handling |
 | `octave_filter.py`, `penjumlahan_log.py` | Existing frequency/decibel helpers; formatting only |
 | `tests/` | Hardware/configuration contracts and regression coverage |
@@ -94,6 +98,21 @@ behavior; use the new entry point to obtain these fixes.
 - [Pin comparison, initialization order and wire contract](docs/HARDWARE_COMPATIBILITY.md)
 - [Validation results, limitations and manual checks](docs/VALIDATION.md)
 - [File inventory and change explanations](docs/CHANGES.md)
+- [B400/B500 findings, calibration workflow and soundscape mapping](docs/CALIBRATION_AND_SOUNDSCAPE.md)
+
+## Calibration and mapping
+
+Both additions are disabled by default. There is no historical correction or
+sample location enabled in production. A measured, validated profile is required
+to apply new corrections; a recording path is required to save coarse survey data.
+The original GPS acquisition does not need modem internet access. The existing
+remote website may still require internet; its source is outside this repository.
+
+Open `ui/soundscape.html` in Edge or Chrome on Windows, then select a copied survey
+JSONL file. It works offline and does not ask for browser location permission.
+See the linked calibration/mapping guide for the reference-measurement procedure
+and commands. This is the acoustic layer of soundscape mapping; sound-source
+recognition and perceptual assessment require additional evidence and design.
 
 No dependencies were upgraded on the Pi. No browser provider, database schema,
 MQTT endpoint/topic/QoS, GPIO, filter coefficient, calibration constant or

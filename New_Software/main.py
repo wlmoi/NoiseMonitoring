@@ -12,11 +12,14 @@ import time
 import logging
 from queue import Empty, Full
 
+from config.features import calibration_path, soundscape_path
 from core.acoustics import _leq_average as _leq_average
+from core.calibration import acoustic_fingerprint, load_profile
 from geolocation.gps import gps_get as gps_get, gps_set as gps_set, make_gps_state as make_gps_state
 from geolocation.gps import run_gps_reader
 from hardware.frames import decode_audio_frame
 from services.publisher import run_publisher
+from services.soundscape import SoundscapeRecorder
 from ui.plotting import plot_result
 from utils.ring_buffer import RingBuffer as RingBuffer
 from scipy import signal
@@ -379,6 +382,25 @@ def octave_leq_analyzer_process(
     filter_bank = OctaveFilterBank(SAMPLE_RATE, OCTAVE_FRACTION, OCTAVE_ORDER, FREQ_LIMITS)
     weighting_corrections_a = WEIGHTING_DICT[weighting_a]
     weighting_corrections_c = WEIGHTING_DICT[weighting_c]
+    profile_path = calibration_path()
+    profile = None
+    if profile_path:
+        fingerprint = acoustic_fingerprint(
+            SAMPLE_RATE,
+            MIC_REF_AMPL,
+            MIC_OFFSET_DB,
+            weighting_corrections_a,
+            weighting_corrections_c,
+        )
+        profile = load_profile(profile_path, fingerprint)
+        logger.info("Measured calibration profile loaded; hardware gain remains unchanged.")
+    mapping_enabled = bool(soundscape_path())
+    extension_enabled = profile is not None or mapping_enabled
+    window_gains = []
+    window_modes = []
+    interval_statuses = set()
+    last_calibration_status = None
+    potentially_clipped = False
 
     packet_counter = 0
     all_samples = np.zeros(SAMPLES_SHORT * PACKETS_PER_SECOND, dtype=np.float32)
@@ -404,6 +426,11 @@ def octave_leq_analyzer_process(
         samples = raw_samples * calib
         current_batt = packet["batt"]
         current_mode = packet.get("calib_mode", 0)
+        if extension_enabled:
+            window_gains.append(calib)
+            window_modes.append(current_mode)
+        if mapping_enabled:
+            potentially_clipped |= bool(np.max(np.abs(raw_samples)) >= (1 << (MIC_BITS - 1)) - 1)
 
         active_display_mode = "second" if current_mode == 1 else "minute"
 
@@ -427,6 +454,37 @@ def octave_leq_analyzer_process(
 
         linear_sum_r = np.sum(10 ** (leq_bands_raw / 10))
         leq_total_raw = 10 * np.log10(linear_sum_r) if linear_sum_r > 1e-10 else 0.0
+
+        calibration_status = "legacy_unverified"
+        if extension_enabled and any(mode == 1 for mode in window_modes):
+            calibration_status = "calibration_mode"
+        if profile is not None:
+            if any(mode == 1 for mode in window_modes):
+                calibration_status = "calibration_mode"
+            elif not profile.matches_gain(window_gains):
+                calibration_status = "profile_bypassed_gain"
+            else:
+                candidate = profile.correct(
+                    leq_bands_raw, weighting_corrections_a, weighting_corrections_c
+                )
+                if profile.covers_levels(candidate[1], candidate[2]):
+                    leq_bands_raw, leq_total_raw, leq_total_weighted_a, leq_total_weighted_c = (
+                        candidate
+                    )
+                    calibration_status = "profile_applied"
+                else:
+                    calibration_status = "profile_bypassed_range"
+            if calibration_status != last_calibration_status:
+                if calibration_status == "profile_bypassed_gain":
+                    logger.warning(
+                        "Calibration profile bypassed: gain changed or mixed within a window."
+                    )
+                elif calibration_status == "profile_bypassed_range":
+                    logger.warning("Calibration profile bypassed: level outside validated range.")
+                else:
+                    logger.info("Calibration state: %s", calibration_status)
+                last_calibration_status = calibration_status
+        interval_statuses.add(calibration_status)
 
         # Diagnostic logging
         # Prints every LEQ_DIAGNOSTIC_INTERVAL seconds so can trace value
@@ -454,6 +512,7 @@ def octave_leq_analyzer_process(
 
         if active_display_mode == "second":
             minute_second_idx = 0
+            interval_statuses = {calibration_status}
             result = {
                 "leq_total_weighted_a": float(leq_total_weighted_a),
                 "leq_total_weighted_c": float(leq_total_weighted_c),
@@ -468,6 +527,16 @@ def octave_leq_analyzer_process(
                 "gain": calib,
                 "calib_mode": int(current_mode),
             }
+            if extension_enabled:
+                result["_calibration_status"] = calibration_status
+            if mapping_enabled:
+                result.update(
+                    _measurement_end_unix=time.time(),
+                    _measurement_duration_sec=1,
+                    _potentially_clipped=potentially_clipped,
+                )
+            interval_statuses.clear()
+            potentially_clipped = False
             try:
                 result_queue.put_nowait(result)
             except Full:
@@ -508,6 +577,20 @@ def octave_leq_analyzer_process(
                     "gain": calib,
                     "calib_mode": int(current_mode),
                 }
+                if extension_enabled:
+                    result["_calibration_status"] = (
+                        next(iter(interval_statuses))
+                        if len(interval_statuses) == 1
+                        else "mixed_unverified"
+                    )
+                if mapping_enabled:
+                    result.update(
+                        _measurement_end_unix=time.time(),
+                        _measurement_duration_sec=SECONDS_PER_MINUTE,
+                        _potentially_clipped=potentially_clipped,
+                    )
+                interval_statuses.clear()
+                potentially_clipped = False
                 try:
                     result_queue.put_nowait(result)
                 except Full:
@@ -520,6 +603,8 @@ def octave_leq_analyzer_process(
                 minute_buffer_total_weighted_c[:] = 0.0
 
         packet_counter = 0
+        window_gains.clear()
+        window_modes.clear()
         second_count += 1
         with stat_second.get_lock():
             stat_second.value = second_count
@@ -539,6 +624,17 @@ def publisher_process(
     stop_event,
 ):
     """Legacy worker signature; shared last-fix timestamp is retained for compatibility."""
+    record_result = None
+    record_path = soundscape_path()
+    if record_path:
+
+        def mapping_fix():
+            # Timestamp and coordinates must belong to the same fix; do not
+            # change the shared GPS state or the existing MQTT read path.
+            with gps_lock:
+                return gps_array[0], gps_array[1], bool(gps_array[2]), gps_last_fix_time.value
+
+        record_result = SoundscapeRecorder(record_path, mapping_fix)
     run_publisher(
         result_queue,
         gps_array,
@@ -551,6 +647,7 @@ def publisher_process(
         topic=MQTT_TOPIC,
         get_gps=gps_get,
         plot_result=_plot_result,
+        record_result=record_result,
     )
 
 
