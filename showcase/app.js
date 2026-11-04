@@ -12,6 +12,7 @@
     exploded: false,
     xray: false,
     signalFlow: true,
+    autoRotate: true,
     activeScenarioKey: 'traffic_arterial',
     stimulusGain: 1.0,
     activeWeighting: 'A', // 'A', 'Z', 'C'
@@ -149,15 +150,15 @@
         "Telemetry: Embedded in MQTT payload 'batt' field"
       ]
     },
-    enclosure_box: {
-      name: "Modular 3D Printed Chassis (Desain_02_Ver_06)",
-      layer: "Mechanical Enclosure",
+    battery_holder: {
+      name: "Battery Pack Assembly (148mm Holder)",
+      layer: "Power Subsystem",
       badge: "VERIFIED",
-      desc: "Weather-resistant custom modular enclosure containing battery holder (148mm), mic upper shield, cable hooks, and push-button brackets for calibration adjustment in the field.",
+      desc: "112 x 66 x 24 mm Li-ion battery pack seated in custom 148mm Battery_holder.stl clamp. Regulated through relay and PSD power distributions.",
       specs: [
-        "CAD Reference: Desain_02_Ver_06.zip (Inventor IPT / STL)",
-        "Components: Mic_atas, Battery_holder, Cable_hook, PushButton_holder",
-        "Assembly: Fastened with M3 brass standoffs & weather seals"
+        "Dimensions: 112.0 x 66.0 x 24.0 mm (Spreadsheet)",
+        "Mounting: 3D printed bracket Battery_holder.stl",
+        "Monitored by: Adafruit INA219 Coulomb counter"
       ]
     }
   };
@@ -187,28 +188,36 @@
   controls.minDistance = 30;
   controls.target.set(0, 30, 0);
 
+  // Allow intuitive 3D dragging
+  controls.addEventListener('start', () => {
+    // When user starts manual drag, gently pause auto-rotation
+    state.autoRotate = false;
+    const btn = document.getElementById('btn-autorotate');
+    if (btn) btn.classList.remove('active');
+  });
+
   // --- 3. LIGHTING & ENVIRONMENT ---
-  const ambientLight = new THREE.AmbientLight(0x1e293b, 1.2);
+  const ambientLight = new THREE.AmbientLight(0x1e293b, 1.3);
   scene.add(ambientLight);
 
-  const dirLight = new THREE.DirectionalLight(0xffffff, 2.0);
-  dirLight.position.set(150, 300, 200);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 2.2);
+  dirLight.position.set(160, 320, 200);
   dirLight.castShadow = true;
   dirLight.shadow.mapSize.width = 2048;
   dirLight.shadow.mapSize.height = 2048;
   dirLight.shadow.camera.near = 10;
   dirLight.shadow.camera.far = 800;
-  dirLight.shadow.camera.left = -200;
-  dirLight.shadow.camera.right = 200;
-  dirLight.shadow.camera.top = 200;
-  dirLight.shadow.camera.bottom = -200;
+  dirLight.shadow.camera.left = -220;
+  dirLight.shadow.camera.right = 220;
+  dirLight.shadow.camera.top = 220;
+  dirLight.shadow.camera.bottom = -220;
   scene.add(dirLight);
 
   const cyanRimLight = new THREE.DirectionalLight(0x38bdf8, 1.8);
   cyanRimLight.position.set(-200, 150, -150);
   scene.add(cyanRimLight);
 
-  const violetBackLight = new THREE.PointLight(0x8b5cf6, 2.5, 600);
+  const violetBackLight = new THREE.PointLight(0x8b5cf6, 2.8, 600);
   violetBackLight.position.set(0, 50, -220);
   scene.add(violetBackLight);
 
@@ -217,9 +226,9 @@
   gridHelper.position.y = -20;
   scene.add(gridHelper);
 
-  // Ground plane shadow receiver
+  // Shadow plane
   const shadowPlaneGeo = new THREE.PlaneGeometry(1600, 1600);
-  const shadowPlaneMat = new THREE.ShadowMaterial({ opacity: 0.4 });
+  const shadowPlaneMat = new THREE.ShadowMaterial({ opacity: 0.45 });
   const shadowPlane = new THREE.Mesh(shadowPlaneGeo, shadowPlaneMat);
   shadowPlane.rotation.x = -Math.PI / 2;
   shadowPlane.position.y = -20.1;
@@ -264,7 +273,7 @@
   const matMetal = new THREE.MeshStandardMaterial({
     color: 0x94a3b8,
     roughness: 0.2,
-    metalness: 0.8
+    metalness: 0.85
   });
 
   const matGold = new THREE.MeshStandardMaterial({
@@ -273,11 +282,7 @@
     metalness: 0.7
   });
 
-  const matGlowCyan = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8
-  });
-
-  // Helper: Build Three.js BufferGeometry from raw STL coordinates in assets_data.js
+  // Helper: Build Three.js BufferGeometry from raw STL coordinates
   function buildStlGeometry(stlKey) {
     if (!window.SHOWCASE_CAD || !window.SHOWCASE_CAD[stlKey]) return null;
     const item = window.SHOWCASE_CAD[stlKey];
@@ -289,17 +294,17 @@
   }
 
   // A. Base Enclosure Frame
-  const boxBottomGeo = new THREE.BoxGeometry(180, 24, 110);
+  const boxBottomGeo = new THREE.BoxGeometry(190, 24, 120);
   const boxBottomMesh = new THREE.Mesh(boxBottomGeo, matChassis);
   boxBottomMesh.position.set(0, 0, 0);
   boxBottomMesh.castShadow = true;
   boxBottomMesh.receiveShadow = true;
   hardwareGroup.add(boxBottomMesh);
   meshParts.boxBottom = boxBottomMesh;
-  explodedVectors.boxBottom = new THREE.Vector3(0, -35, 0);
+  explodedVectors.boxBottom = new THREE.Vector3(0, -40, 0);
 
   // B. Enclosure Transparent Top Cover
-  const boxTopGeo = new THREE.BoxGeometry(182, 35, 112);
+  const boxTopGeo = new THREE.BoxGeometry(192, 36, 122);
   const matAcrylic = new THREE.MeshPhysicalMaterial({
     color: 0x38bdf8,
     transparent: true,
@@ -314,7 +319,7 @@
   boxTopMesh.position.set(0, 30, 0);
   hardwareGroup.add(boxTopMesh);
   meshParts.boxTop = boxTopMesh;
-  explodedVectors.boxTop = new THREE.Vector3(0, 70, 0);
+  explodedVectors.boxTop = new THREE.Vector3(0, 80, 0);
 
   // C. Raspberry Pi 4 Model
   const piGroup = new THREE.Group();
@@ -326,7 +331,7 @@
   piGroup.add(piPcbMesh);
 
   // Pi CPU BCM2711 & Metal Heatsink
-  const cpuGeo = new THREE.BoxGeometry(16, 2, 16);
+  const cpuGeo = new THREE.BoxGeometry(16, 3, 16);
   const cpuMesh = new THREE.Mesh(cpuGeo, matMetal);
   cpuMesh.position.set(-8, 2, 4);
   piGroup.add(cpuMesh);
@@ -339,7 +344,7 @@
 
   hardwareGroup.add(piGroup);
   meshParts.raspberry_pi = piGroup;
-  explodedVectors.raspberry_pi = new THREE.Vector3(-45, 10, -20);
+  explodedVectors.raspberry_pi = new THREE.Vector3(-50, 10, -25);
 
   // D. ESP32-S3 Microcontroller Module
   const espGroup = new THREE.Group();
@@ -364,7 +369,7 @@
 
   hardwareGroup.add(espGroup);
   meshParts.esp32_s3 = espGroup;
-  explodedVectors.esp32_s3 = new THREE.Vector3(50, 15, -30);
+  explodedVectors.esp32_s3 = new THREE.Vector3(55, 15, -35);
 
   // E. GPS NEO-6M Module & Ceramic Patch Antenna
   const gpsGroup = new THREE.Group();
@@ -375,7 +380,6 @@
   gpsPcbMesh.castShadow = true;
   gpsGroup.add(gpsPcbMesh);
 
-  // Ceramic Patch Antenna (Square tan block with gold dot)
   const patchGeo = new THREE.BoxGeometry(22, 5, 22);
   const patchMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 });
   const patchMesh = new THREE.Mesh(patchGeo, patchMat);
@@ -389,7 +393,7 @@
 
   hardwareGroup.add(gpsGroup);
   meshParts.gps_module = gpsGroup;
-  explodedVectors.gps_module = new THREE.Vector3(50, 15, 35);
+  explodedVectors.gps_module = new THREE.Vector3(55, 15, 40);
 
   // F. INA219 Power Monitor Breakout
   const inaGroup = new THREE.Group();
@@ -399,9 +403,19 @@
   inaGroup.add(inaPcbMesh);
   hardwareGroup.add(inaGroup);
   meshParts.ina219_sensor = inaGroup;
-  explodedVectors.ina219_sensor = new THREE.Vector3(-60, 15, 40);
+  explodedVectors.ina219_sensor = new THREE.Vector3(-65, 15, 45);
 
   // G. STL CAD Components from Desain_02_Ver_06
+  const battHolderGeo = buildStlGeometry('Battery_holder.stl');
+  if (battHolderGeo) {
+    const battHolderMesh = new THREE.Mesh(battHolderGeo, matChassis);
+    battHolderMesh.scale.set(0.65, 0.65, 0.65);
+    battHolderMesh.position.set(-60, 4, -40);
+    hardwareGroup.add(battHolderMesh);
+    meshParts.battery_holder = battHolderMesh;
+    explodedVectors.battery_holder = new THREE.Vector3(-70, -20, -50);
+  }
+
   const micAtasGeo = buildStlGeometry('Mic_atas.stl');
   if (micAtasGeo) {
     const micAtasMesh = new THREE.Mesh(micAtasGeo, matChassis);
@@ -410,7 +424,7 @@
     micAtasMesh.rotation.x = Math.PI / 2;
     hardwareGroup.add(micAtasMesh);
     meshParts.micAtasCad = micAtasMesh;
-    explodedVectors.micAtasCad = new THREE.Vector3(0, 95, 0);
+    explodedVectors.micAtasCad = new THREE.Vector3(0, 105, 0);
   }
 
   const micCapGeo = buildStlGeometry('Mic_cap.stl');
@@ -420,14 +434,13 @@
     micCapMesh.position.set(0, 75, 0);
     hardwareGroup.add(micCapMesh);
     meshParts.micCapCad = micCapMesh;
-    explodedVectors.micCapCad = new THREE.Vector3(0, 130, 0);
+    explodedVectors.micCapCad = new THREE.Vector3(0, 140, 0);
   }
 
   // H. Detailed Sound Detector Microphone Element
   const micGroup = new THREE.Group();
   micGroup.position.set(0, 52, 0);
 
-  // Red PCB base matching user uploaded photo
   const micPcbGeo = new THREE.BoxGeometry(16, 2, 38);
   const micPcbMesh = new THREE.Mesh(micPcbGeo, matPcbRed);
   micPcbMesh.castShadow = true;
@@ -456,7 +469,7 @@
 
   hardwareGroup.add(micGroup);
   meshParts.mic_sensor = micGroup;
-  explodedVectors.mic_sensor = new THREE.Vector3(0, 110, 0);
+  explodedVectors.mic_sensor = new THREE.Vector3(0, 120, 0);
 
   // I. Left Side Display: Original Software Dashboard in 3D
   const origSwGroup = new THREE.Group();
@@ -517,28 +530,23 @@
   meshParts.new_software = newSwGroup;
 
   // --- 5. SIGNAL FLOW PARTICLE PIPELINE ---
-  // Connects: Sound Wave -> Microphone -> ESP32 -> USB Cable -> Raspberry Pi -> Software
   const signalCurves = [
-    // Sound wave in air to microphone
     new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 160, 60),
       new THREE.Vector3(0, 100, 20),
       new THREE.Vector3(0, 60, -10)
     ]),
-    // Microphone to ESP32
     new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 52, 0),
       new THREE.Vector3(25, 30, -10),
       new THREE.Vector3(45, 16, -20)
     ]),
-    // ESP32 to Raspberry Pi via USB line
     new THREE.CatmullRomCurve3([
       new THREE.Vector3(45, 16, -20),
       new THREE.Vector3(15, 20, -35),
       new THREE.Vector3(-15, 20, -30),
       new THREE.Vector3(-25, 16, 0)
     ]),
-    // Raspberry Pi to Software Displays
     new THREE.CatmullRomCurve3([
       new THREE.Vector3(-25, 20, 0),
       new THREE.Vector3(-100, 45, 10),
@@ -551,7 +559,6 @@
     ])
   ];
 
-  // Cable Meshes
   signalCurves.forEach(curve => {
     const tubeGeo = new THREE.TubeGeometry(curve, 32, 1.2, 8, false);
     const tubeMat = new THREE.MeshStandardMaterial({
@@ -564,7 +571,6 @@
     hardwareGroup.add(tubeMesh);
   });
 
-  // Animated Signal Pulse Particles
   const pulseParticles = [];
   const pulseGeo = new THREE.SphereGeometry(2.0, 12, 12);
   const pulseMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
@@ -608,7 +614,6 @@
       tempV.copy(h.pos);
       tempV.project(camera);
 
-      // Check if behind camera
       if (tempV.z > 1) {
         h.el.style.display = 'none';
         return;
@@ -628,21 +633,18 @@
     origCtx.fillStyle = "#0c1322";
     origCtx.fillRect(0, 0, 512, 340);
 
-    // Title Bar
     origCtx.fillStyle = "#1e293b";
     origCtx.fillRect(0, 0, 512, 32);
     origCtx.fillStyle = "#94a3b8";
     origCtx.font = "bold 12px monospace";
     origCtx.fillText("Software/main.py — Original Matplotlib & MQTT Superloop", 12, 20);
 
-    // Plot Frame
     origCtx.fillStyle = "#070b14";
     origCtx.fillRect(16, 46, 480, 160);
     origCtx.strokeStyle = "#334155";
     origCtx.lineWidth = 1;
     origCtx.strokeRect(16, 46, 480, 160);
 
-    // Grid lines
     origCtx.strokeStyle = "#1e293b";
     origCtx.beginPath();
     for (let y = 70; y < 200; y += 30) {
@@ -650,7 +652,6 @@
     }
     origCtx.stroke();
 
-    // Red Line: Unweighted Leq
     origCtx.strokeStyle = "#ef4444";
     origCtx.lineWidth = 2;
     origCtx.beginPath();
@@ -664,7 +665,6 @@
     }
     origCtx.stroke();
 
-    // Terminal Diagnostics Text
     origCtx.fillStyle = "#10b981";
     origCtx.font = "11px monospace";
     origCtx.fillText(`[LEQ DIAGNOSTIC] RMS: ${(baseLeq * 12.4).toFixed(1)} | Leq: ${baseLeq.toFixed(1)} dB`, 20, 230);
@@ -681,7 +681,6 @@
     newCtx.fillStyle = "#090d16";
     newCtx.fillRect(0, 0, 640, 420);
 
-    // Header Bar
     newCtx.fillStyle = "#0f172a";
     newCtx.fillRect(0, 0, 640, 40);
     newCtx.fillStyle = "#38bdf8";
@@ -691,7 +690,6 @@
     newCtx.font = "bold 11px monospace";
     newCtx.fillText("PASS: 75/75 TESTS", 500, 25);
 
-    // Metrics mini cards
     newCtx.fillStyle = "#162032";
     newCtx.fillRect(16, 52, 190, 65);
     newCtx.fillRect(222, 52, 190, 65);
@@ -714,7 +712,6 @@
     newCtx.fillStyle = "#10b981";
     newCtx.fillText("12 OBS CELLS", 438, 100);
 
-    // 31-Band Mini Spectrum on Screen
     newCtx.fillStyle = "#0d1527";
     newCtx.fillRect(16, 130, 608, 140);
     newCtx.strokeStyle = "rgba(56,189,248,0.2)";
@@ -736,7 +733,6 @@
     newCtx.font = "10px monospace";
     newCtx.fillText("20Hz                                    1kHz                                   20kHz", 22, 285);
 
-    // Coarse-Cell Soundscape Table Snippet
     newCtx.fillStyle = "#162032";
     newCtx.fillRect(16, 305, 608, 100);
     newCtx.fillStyle = "#38bdf8";
@@ -761,7 +757,6 @@
   const elMqttPreview = document.getElementById('mqtt-payload-preview');
   const elActiveScenarioBadge = document.getElementById('active-scenario-badge');
 
-  // Build 31 DOM bars for Right Sidebar
   elSpectrumBars.innerHTML = '';
   const domBars = [];
   for (let i = 0; i < 31; i++) {
@@ -787,7 +782,6 @@
     elMetricLzeq.textContent = lzeq;
     elMetricLceq.textContent = lceq;
 
-    // Update spectrum heights
     const activeBands = state.activeWeighting === 'A' ? scenario.bands_a : (state.activeWeighting === 'C' ? scenario.bands_c : scenario.bands_z);
     domBars.forEach((bar, idx) => {
       const val = (activeBands[idx] || 40) + gainDb + (Math.sin(state.time * 4 + idx) * 0.8);
@@ -795,7 +789,6 @@
       bar.style.height = `${heightPercent}%`;
     });
 
-    // Update live MQTT snapshot string
     const samplePayload = {
       no_dev: "dev_001",
       tanda: Math.floor(state.time),
@@ -832,6 +825,13 @@
     updateDomTelemetry();
   });
 
+  // Auto-rotate toggle
+  const btnAutoRotate = document.getElementById('btn-autorotate');
+  btnAutoRotate.addEventListener('click', () => {
+    state.autoRotate = !state.autoRotate;
+    btnAutoRotate.classList.toggle('active', state.autoRotate);
+  });
+
   // Exploded View Button
   const btnExplode = document.getElementById('btn-explode');
   btnExplode.addEventListener('click', () => {
@@ -859,7 +859,27 @@
   // Camera Reset Button
   const btnResetCam = document.getElementById('btn-reset-cam');
   btnResetCam.addEventListener('click', () => {
+    state.autoRotate = false;
+    btnAutoRotate.classList.remove('active');
     goToScene(state.currentScene);
+  });
+
+  // Comparison Overlay Toggle
+  const comparisonOverlay = document.getElementById('comparison-overlay');
+  const btnToggleComparison = document.getElementById('btn-toggle-comparison');
+  const closeComparisonBtn = document.getElementById('close-comparison-btn');
+
+  function toggleComparison(show) {
+    comparisonOverlay.style.display = show ? 'flex' : 'none';
+  }
+
+  btnToggleComparison.addEventListener('click', () => {
+    const isVisible = comparisonOverlay.style.display === 'flex';
+    toggleComparison(!isVisible);
+  });
+
+  closeComparisonBtn.addEventListener('click', () => {
+    toggleComparison(false);
   });
 
   // Navigation Scenes Buttons
@@ -881,7 +901,6 @@
     goToScene(next);
   });
 
-  // Smooth Camera Animation to Target Scene
   let targetCamPos = { ...SCENE_CONFIGS[0].camPos };
   let targetControlsTarget = { ...SCENE_CONFIGS[0].target };
 
@@ -898,18 +917,20 @@
     document.getElementById('scene-step-title').textContent = cfg.subtitle;
     document.getElementById('scene-step-desc').textContent = cfg.desc;
 
-    // Special scene-triggered modes
     if (index === 1) { // Hardware inspection
       state.exploded = true;
       btnExplode.classList.add('active');
+      toggleComparison(false);
     } else if (index === 5) { // Comparison mode
       state.exploded = false;
       btnExplode.classList.remove('active');
-      openComparisonModal();
+      toggleComparison(true);
+    } else {
+      toggleComparison(false);
     }
   }
 
-  // Modal Dialogs
+  // Hotspot Modal Dialog
   const modal = document.getElementById('component-modal');
   const modalTitle = document.getElementById('modal-title');
   const modalLayerTag = document.getElementById('modal-layer-tag');
@@ -946,40 +967,6 @@
     modal.style.display = 'block';
   }
 
-  function openComparisonModal() {
-    modalLayerTag.textContent = "SIDE-BY-SIDE ARCHITECTURAL AUDIT";
-    modalTitle.textContent = "Original vs. New Software Verification";
-
-    modalBody.innerHTML = `
-      <div class="comparison-container">
-        <div class="comp-col">
-          <span class="comp-tag tag-legacy">ORIGINAL IMPLEMENTATION (Software/)</span>
-          <ul style="font-size:11px; line-height:1.6; margin-left:14px; color:#cbd5e1;">
-            <li><strong>Monolithic Script:</strong> Single 780-line main.py handling audio, GPS, analysis, and plotting.</li>
-            <li><strong>Unbounded Queues:</strong> Raw multiprocessing queue (Queue()) causing memory bloat and silent packet loss.</li>
-            <li><strong>Matplotlib Blocking:</strong> Direct PNG rendering on analysis thread causing latency spikes.</li>
-            <li><strong>GPS Concurrency:</strong> Unsynchronized shared GPS state with potential race conditions.</li>
-            <li><strong>No Calibration Profile:</strong> Arithmetic averaging assumption; no independent band validation.</li>
-          </ul>
-        </div>
-        <div class="comp-col highlight">
-          <span class="comp-tag tag-modern">CURRENT IMPLEMENTATION (New_Software/)</span>
-          <ul style="font-size:11px; line-height:1.6; margin-left:14px; color:#cbd5e1;">
-            <li><strong>Modular Architecture:</strong> Separated into core/, hardware/, geolocation/, services/, and ui/.</li>
-            <li><strong>Bounded RingBuffer:</strong> Strictly bounded queue (50 raw / 20 results) with explicit drop telemetry.</li>
-            <li><strong>Headless UI Engine:</strong> Dedicated scheduled background renderer (ui/plotting.py) with figure cleanup.</li>
-            <li><strong>Locked GPS State:</strong> Thread-safe shared state; sensitive exact coordinates sanitized from logs.</li>
-            <li><strong>Soundscape & Calibration:</strong> IEC 61672 energy-domain averaging, 31-band profile checks, and coarse cell hash.</li>
-          </ul>
-        </div>
-      </div>
-      <div style="margin-top:10px; font-size:11px; color:#10b981; font-family:var(--font-mono);">
-        ✓ Verified by 75 regression tests in New_Software/tests/ (Pin mapping & token baseline preserved).
-      </div>
-    `;
-    modal.style.display = 'block';
-  }
-
   // --- 10. ANIMATION & RENDER LOOP ---
   const clock = new THREE.Clock();
 
@@ -989,7 +976,7 @@
     const delta = clock.getDelta();
     state.time += delta;
 
-    // Smooth Camera Transition
+    // Smooth Camera Transition to Target Scene
     camera.position.x += (targetCamPos.x - camera.position.x) * 0.05;
     camera.position.y += (targetCamPos.y - camera.position.y) * 0.05;
     camera.position.z += (targetCamPos.z - camera.position.z) * 0.05;
@@ -997,10 +984,16 @@
     controls.target.x += (targetControlsTarget.x - controls.target.x) * 0.05;
     controls.target.y += (targetControlsTarget.y - controls.target.y) * 0.05;
     controls.target.z += (targetControlsTarget.z - controls.target.z) * 0.05;
-    controls.update();
 
-    // Subtle gentle float animation for hardware unit
-    hardwareGroup.rotation.y = Math.sin(state.time * 0.3) * 0.05;
+    // Optional Auto 360° Rotation if enabled
+    if (state.autoRotate) {
+      hardwareGroup.rotation.y += delta * 0.25;
+    } else {
+      // Subtle hovering effect
+      hardwareGroup.rotation.y = Math.sin(state.time * 0.3) * 0.06;
+    }
+
+    controls.update();
 
     // Exploded View Assembly Interpolation
     for (const [key, mesh] of Object.entries(meshParts)) {
@@ -1048,4 +1041,3 @@
   goToScene(0);
 
 })();
-
