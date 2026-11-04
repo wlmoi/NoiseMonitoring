@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoiseMonitoring (SUARA) — 3D Interactive Product Showcase</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Vendor 3D Dependencies -->
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <!-- Generated Asset & Scenario Data -->
+  <script src="assets_data.js"></script>
+</head>
+<body>
+
+  <!-- WebGL 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Top Global Header -->
+  <header class="glass-panel">
+    <div class="brand-section">
+      <div class="brand-badge">SUARA</div>
+      <div>
+        <div class="product-title">NoiseMonitoring System</div>
+        <div class="product-sub">IEC 61260-1 / ANSI S1.11 Compliant Acoustic Sensor & Analytics</div>
+      </div>
+    </div>
+    <div class="header-status">
+      <div class="mode-badge mode-verified">
+        <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#10b981;"></span>
+        <span>75 REGRESSION TESTS PASS</span>
+      </div>
+      <div id="active-scenario-badge" class="mode-badge mode-demo">
+        <span>DEMO SIGNAL: ARTERIAL TRAFFIC</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3D Hardware View Controls (Floater) -->
+  <div class="tool-bar-floater glass-panel">
+    <button id="btn-explode" class="tool-chip" title="Toggle exploded view of physical assembly">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93"/></svg>
+      <span>Exploded Assembly</span>
+    </button>
+    <button id="btn-xray" class="tool-chip" title="Toggle transparent housing view">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+      <span>Transparent Shell</span>
+    </button>
+    <button id="btn-signal-flow" class="tool-chip active" title="Toggle real-time pulse of audio & data pipeline">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Signal Flow Animation</span>
+    </button>
+    <button id="btn-reset-cam" class="tool-chip" title="Reset camera view">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      <span>Reset View</span>
+    </button>
+  </div>
+
+  <!-- Left Context & Scenario Panel -->
+  <aside id="left-panel" class="left-panel glass-panel">
+    <div class="panel-title">
+      <span>Acoustic Stimulus</span>
+      <span style="font-size:10px; color:var(--text-muted);">SOURCE</span>
+    </div>
+
+    <div class="control-group">
+      <label class="control-label" for="scenario-select">Input Scenario</label>
+      <select id="scenario-select">
+        <option value="traffic_arterial">Urban Arterial Traffic (Vehicle Flow)</option>
+        <option value="quiet_office">Quiet Ambient Office (HVAC hum)</option>
+        <option value="construction_impact">Construction Site (Impact & Generator)</option>
+        <option value="calibration_white_noise">White Noise Reference (B500 Check)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>Stimulus Intensity Scale</span>
+        <span id="gain-val" style="color:var(--cyan-bright); font-family:var(--font-mono);">1.00x (+0.0 dB)</span>
+      </div>
+      <input id="gain-slider" type="range" min="0.25" max="4.0" step="0.05" value="1.0">
+      <div style="font-size:10px; color:var(--text-muted);">Simulates analog microphone pre-amp adjustment in edge.cpp</div>
+    </div>
+
+    <div style="border-top:1px solid rgba(255,255,255,0.08); padding-top:12px;">
+      <div class="panel-title" style="margin-bottom:8px;">
+        <span>Pipeline Status</span>
+        <span id="pipeline-status-tag" style="font-size:10px; color:#10b981;">STREAMING 48kHz</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px; font-size:11px;">
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--text-muted);">ESP32 I2S DMA Rate:</span>
+          <span style="font-family:var(--font-mono);">48,000 Hz (32b)</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--text-muted);">USB CDC Packet:</span>
+          <span style="font-family:var(--font-mono);">24,032 Bytes / 125ms</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--text-muted);">Pi RingBuffer Head:</span>
+          <span id="ringbuf-status" style="font-family:var(--font-mono); color:var(--cyan-bright);">Bounded (50 Frames)</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--text-muted);">GPS Fix Status:</span>
+          <span id="gps-status" style="font-family:var(--font-mono); color:#10b981;">GGA Fixed (12.345°, 45.679°)</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="scene-explanation-card" style="background:rgba(15,23,42,0.6); border-radius:8px; padding:12px; border:1px solid rgba(255,255,255,0.05);">
+      <div id="scene-step-tag" style="font-size:10px; font-weight:700; color:var(--cyan-bright); text-transform:uppercase;">Scene 01 / Overview</div>
+      <div id="scene-step-title" style="font-size:14px; font-weight:700; margin:4px 0 6px 0;">Integrated Noise Monitoring System</div>
+      <p id="scene-step-desc" style="font-size:11px; line-height:1.4; color:var(--text-muted);">
+        SUARA is an integrated hardware-software edge monitoring platform featuring ESP32-S3 high-rate acoustic acquisition and Raspberry Pi 4 multicore 1/3-octave energy calculation.
+      </p>
+    </div>
+  </aside>
+
+  <!-- Right Telemetry & Acoustic Metrics Panel -->
+  <aside id="right-panel" class="right-panel glass-panel">
+    <div class="panel-title">
+      <span>Acoustic Metrics (IEC 61672)</span>
+      <span class="mode-badge mode-demo" style="font-size:9px;">ENERGY CALC</span>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">LAeq,1s (A-WEIGHTED)</div>
+        <div class="metric-val" id="metric-laeq">67.4</div>
+        <div class="metric-unit">dBA SPL</div>
+        <div class="metric-desc">Human ear response curve over 1-second interval</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">LZeq,1s (Z-WEIGHTED)</div>
+        <div class="metric-val" id="metric-lzeq">78.2</div>
+        <div class="metric-unit">dBZ SPL</div>
+        <div class="metric-desc">Unweighted physical acoustic energy sum</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">LCeq,1s (C-WEIGHTED)</div>
+        <div class="metric-val" id="metric-lceq">74.8</div>
+        <div class="metric-unit">dBC SPL</div>
+        <div class="metric-desc">Low-frequency heavy industry / peak sound curve</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">BATTERY / STATUS</div>
+        <div class="metric-val" id="metric-batt" style="color:#10b981;">3.98</div>
+        <div class="metric-unit">Volts (INA219)</div>
+        <div class="metric-desc">Coulomb counted via I2C telemetry</div>
+      </div>
+    </div>
+
+    <!-- 31 Band 1/3-Octave Filter Bank Spectrum -->
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <div class="control-label">
+        <span>31-Band 1/3-Octave Spectrum (20 Hz - 20 kHz)</span>
+        <span id="spectrum-weighting-label" style="color:var(--cyan-bright);">A-WEIGHTED</span>
+      </div>
+      <div class="spectrum-container" id="spectrum-bars">
+        <!-- 31 bars injected by JS -->
+      </div>
+      <div class="spectrum-labels">
+        <span>20 Hz</span>
+        <span>1 kHz</span>
+        <span>20 kHz</span>
+      </div>
+    </div>
+
+    <!-- Telemetry JSON Snapshot -->
+    <div>
+      <div class="control-label" style="margin-bottom:4px;">
+        <span>MQTT Telemetry Payload (kebisingan/alat1)</span>
+        <span style="color:#10b981;">QoS 1</span>
+      </div>
+      <pre id="mqtt-payload-preview" style="background:rgba(7,11,20,0.8); border:1px solid rgba(255,255,255,0.05); border-radius:6px; padding:8px; font-family:var(--font-mono); font-size:10px; color:#38bdf8; max-height:110px; overflow-y:auto; line-height:1.3;"></pre>
+    </div>
+  </aside>
+
+  <!-- Interactive 3D Component Inspection Modal (Pop-up upon clicking 3D hotspots) -->
+  <div id="component-modal" class="component-modal glass-panel" style="display:none;">
+    <div class="modal-header">
+      <div>
+        <span id="modal-layer-tag" class="comp-tag tag-modern">HARDWARE LAYER</span>
+        <h3 id="modal-title" style="font-size:18px; margin-top:4px;">Microphone Sensor Module</h3>
+      </div>
+      <button id="modal-close-btn" class="modal-close">&times;</button>
+    </div>
+    <div id="modal-body" style="font-size:12px; line-height:1.6; color:#cbd5e1; display:flex; flex-direction:column; gap:12px;">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- Bottom Scene / Chapter Navigation Bar -->
+  <nav class="scene-bar glass-panel">
+    <button class="scene-btn active" data-scene="0">01 Overview</button>
+    <button class="scene-btn" data-scene="1">02 Hardware</button>
+    <button class="scene-btn" data-scene="2">03 Signal Flow</button>
+    <button class="scene-btn" data-scene="3">04 Original SW</button>
+    <button class="scene-btn" data-scene="4">05 New SW</button>
+    <button class="scene-btn" data-scene="5">06 Comparison</button>
+    <button class="scene-btn" data-scene="6">07 Soundscape</button>
+    <button class="scene-btn" data-scene="7">08 Evidence</button>
+
+    <div class="scene-nav-controls">
+      <button id="btn-prev-scene" class="icon-btn" title="Previous scene">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button id="btn-next-scene" class="icon-btn" title="Next scene">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Showcase Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
+
