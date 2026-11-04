@@ -26,21 +26,35 @@
       </div>
     </div>
     <div class="header-status">
+      <button id="btn-toggle-comparison" class="tool-chip" style="background:rgba(56,189,248,0.15); border-color:#38bdf8; color:#fff;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        <span>Compare Software vs New_Software</span>
+      </button>
       <div class="mode-badge mode-verified">
         <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#10b981;"></span>
-        <span>75 REGRESSION TESTS PASS</span>
+        <span>75/75 TESTS PASS</span>
       </div>
       <div id="active-scenario-badge" class="mode-badge mode-demo">
-        <span>DEMO SIGNAL: ARTERIAL TRAFFIC</span>
+        <span>SIGNAL: ARTERIAL TRAFFIC</span>
       </div>
     </div>
   </header>
 
+  <!-- Floating 3D Interaction Hint -->
+  <div class="camera-hint">
+    <svg class="cam-pill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
+    <span><strong>3D Interactive:</strong> Click & Drag mouse to rotate 360° • Scroll to zoom • Right-click to pan</span>
+  </div>
+
   <!-- 3D Hardware View Controls (Floater) -->
   <div class="tool-bar-floater glass-panel">
+    <button id="btn-autorotate" class="tool-chip active" title="Toggle continuous 360 auto-rotation">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+      <span>Auto Rotate 360°</span>
+    </button>
     <button id="btn-explode" class="tool-chip" title="Toggle exploded view of physical assembly">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93"/></svg>
-      <span>Exploded Assembly</span>
+      <span>Exploded View</span>
     </button>
     <button id="btn-xray" class="tool-chip" title="Toggle transparent housing view">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg>
@@ -48,11 +62,11 @@
     </button>
     <button id="btn-signal-flow" class="tool-chip active" title="Toggle real-time pulse of audio & data pipeline">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      <span>Signal Flow Animation</span>
+      <span>Signal Pulses</span>
     </button>
     <button id="btn-reset-cam" class="tool-chip" title="Reset camera view">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-      <span>Reset View</span>
+      <span>Reset Camera</span>
     </button>
   </div>
 
@@ -176,6 +190,85 @@
     </div>
   </aside>
 
+  <!-- Interactive Fullscreen Comparison Mode (Software vs New_Software) -->
+  <div id="comparison-overlay" class="comparison-overlay" style="display:none;">
+    <div class="comparison-header">
+      <div>
+        <span class="comp-card-badge badge-new">ARCHITECTURAL AUDIT & COMPARISON</span>
+        <h2 style="font-size:20px; font-weight:800; margin-top:4px;">Software/ (Original) vs. New_Software/ (Current)</h2>
+      </div>
+      <button id="close-comparison-btn" class="modal-close" style="font-size:26px;">&times;</button>
+    </div>
+    
+    <div class="comp-dual-grid">
+      <!-- Original Software Card -->
+      <div class="comp-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="comp-card-badge badge-old">ORIGINAL IMPLEMENTATION (Software/)</span>
+          <span style="font-size:11px; color:#94a3b8; font-family:var(--font-mono);">main.py (31,766 bytes)</span>
+        </div>
+        <p style="font-size:12px; color:#cbd5e1; line-height:1.5;">
+          Monolithic multi-threaded script with tightly-coupled serial I/O, synchronous plot generation, and unhandled memory growth.
+        </p>
+        
+        <table class="comp-table">
+          <thead>
+            <tr><th>Component</th><th>Original Behavior</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Audio Queue</strong></td><td>Unbounded <code>multiprocessing.Queue()</code> with risk of memory leaks and silent packet drop.</td></tr>
+            <tr><td><strong>Plotting</strong></td><td>Synchronous Matplotlib file saves blocking main audio execution thread.</td></tr>
+            <tr><td><strong>GPS Handling</strong></td><td>Shared array accessed without process lock; raw GPS coordinates emitted to standard log.</td></tr>
+            <tr><td><strong>Calibration</strong></td><td>Fixed arithmetic dB mean formula; no independent 31-band reference verification.</td></tr>
+            <tr><td><strong>Soundscape</strong></td><td>Not implemented. No coarse geographic hashing or spatial duration weighting.</td></tr>
+            <tr><td><strong>Test Coverage</strong></td><td>0 automated unit tests or regression benchmarks.</td></tr>
+          </tbody>
+        </table>
+
+        <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:4px;">LEGACY SERIAL & QUEUE LOOP:</div>
+        <pre class="comp-code-snippet"># Software/main.py (Legacy)
+while True:
+    data = ser.read(FRAME_SIZE)
+    raw_queue.put(data) # Unbounded Queue
+    # Synchronous save blocking audio pipeline
+    plt.savefig('plot_30s.png')</pre>
+      </div>
+
+      <!-- New Software Card -->
+      <div class="comp-card new-highlight">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="comp-card-badge badge-new">CURRENT ARCHITECTURE (New_Software/)</span>
+          <span style="font-size:11px; color:#38bdf8; font-family:var(--font-mono);">75/75 Tests Passed ✓</span>
+        </div>
+        <p style="font-size:12px; color:#cbd5e1; line-height:1.5;">
+          Clean modular decomposition into domain layers, audited RingBuffer bounds, thread-safe GPS state, and ISO/TS 12913 acoustic mapping.
+        </p>
+
+        <table class="comp-table">
+          <thead>
+            <tr><th>Component</th><th>Improved Architecture</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ring Buffer</strong></td><td>Strictly bounded byte buffer (<code>utils/ring_buffer.py</code>) with head advancement checks.</td></tr>
+            <tr><td><strong>Plot Engine</strong></td><td>Decoupled background renderer (<code>ui/plotting.py</code>) with explicit figure memory cleanup.</td></tr>
+            <tr><td><strong>GPS Security</strong></td><td>Process-safe mutex locks (<code>geolocation/gps.py</code>); precise coordinates sanitized from logs.</td></tr>
+            <tr><td><strong>Calibration</strong></td><td>Rigorous energy-domain summation (<code>core/calibration.py</code>) with 31-band validation.</td></tr>
+            <tr><td><strong>Soundscape</strong></td><td>Coarse ~222m hashed grid cells with energy averaging & offline HTML map export.</td></tr>
+            <tr><td><strong>Test Suite</strong></td><td><strong>75 regression tests</strong> covering firmware tokens, pins, MQTT schema & DSP.</td></tr>
+          </tbody>
+        </table>
+
+        <div style="font-size:11px; font-weight:700; color:var(--cyan-bright); margin-top:4px;">MODULAR BOUNDED PIPELINE:</div>
+        <pre class="comp-code-snippet"># New_Software/utils/ring_buffer.py & services/publisher.py
+ring_buf = RingBuffer(capacity=RAW_QUEUE_SIZE)
+# Head advancement and bounded overflow checks
+if not ring_buf.push(data):
+    telemetry.record_drop()
+# Pure headless scheduled figure worker</pre>
+      </div>
+    </div>
+  </div>
+
   <!-- Interactive 3D Component Inspection Modal (Pop-up upon clicking 3D hotspots) -->
   <div id="component-modal" class="component-modal glass-panel" style="display:none;">
     <div class="modal-header">
@@ -215,4 +308,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-

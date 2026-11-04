@@ -80,4 +80,3 @@ if os.path.exists(index_path):
     components.html(html_code, height=920, scrolling=False)
 else:
     st.error("Showcase build files not found.")
-
