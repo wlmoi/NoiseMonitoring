@@ -1,0 +1,14 @@
+counting:
+  lines:
+    - id: LINE_01
+      name: "Main Counting Line"
+      start: [0.0, 0.5]    # normalized image coords [x, y]
+      end: [1.0, 0.5]
+      direction: "top_to_bottom"  # or both
+      min_track_length: 5
+      cooldown_frames: 10
+
+  interval_seconds: 60
+  anchor: "bottom_center"   # ground contact point
+  min_confidence: 0.4
+  min_track_quality: 3

@@ -1,0 +1,52 @@
+calibration:
+  status: calibrated
+  resolution:
+  - 1280
+  - 720
+  homography_matrix:
+  - - -0.31500000000000494
+    - -0.2275000000000035
+    - 205.10000000000318
+  - - 0.0
+    - 1.100000000000017
+    - -748.0000000000118
+  - - 0.0
+    - -0.065000000000001
+    - 1.0
+  calibration_error_px: 1.974302993373864e-13
+  reference_points:
+  - image:
+    - 420.0
+    - 320.0
+    world:
+    - 0.0
+    - 20.0
+  - image:
+    - 860.0
+    - 320.0
+    world:
+    - 7.0
+    - 20.0
+  - image:
+    - 1120.0
+    - 680.0
+    world:
+    - 7.0
+    - 0.0
+  - image:
+    - 160.0
+    - 680.0
+    world:
+    - 0.0
+    - 0.0
+  valid_region:
+  - - 420
+    - 320
+  - - 860
+    - 320
+  - - 1120
+    - 680
+  - - 160
+    - 680
+  metadata:
+    computed_via: OpenCV findHomography (RANSAC)
