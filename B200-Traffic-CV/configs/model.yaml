@@ -1,0 +1,30 @@
+model:
+  name: yolo11s
+  weights: yolo11s.pt
+  input_size: [1280, 720]
+  confidence_threshold: 0.35
+  iou_threshold: 0.45
+  classes: [0, 1, 2, 3]  # motorcycle, car, van, heavy_vehicle
+  class_names:
+    0: motorcycle
+    1: car
+    2: van
+    3: heavy_vehicle
+  device: "cpu"  # Automatically fallback to CPU if CUDA is not available
+  half: true   # FP16
+  batch_size: 1
+
+training:
+  epochs: 100
+  patience: 20
+  batch: 16
+  imgsz: 640
+  optimizer: SGD
+  lr0: 0.01
+  lrf: 0.01
+  weight_decay: 0.0005
+  warmup_epochs: 3
+  seed: 42
+  workers: 4
+  project: artifacts/training
+  name: yolo11s_b200

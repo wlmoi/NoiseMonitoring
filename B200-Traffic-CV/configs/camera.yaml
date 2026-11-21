@@ -1,0 +1,13 @@
+camera:
+  source: 0           # 0=webcam, or path to video file
+  width: 1280
+  height: 720
+  fps: 30
+  buffer_size: 4
+  backend: CAP_ANY
+  queue_maxsize: 8
+  drop_policy: drop_oldest
+
+video_demo:
+  source: null        # Path to demo video file
+  loop: true

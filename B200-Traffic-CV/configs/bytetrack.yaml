@@ -1,0 +1,14 @@
+# Ultralytics ByteTrack Tracker Configuration for B200
+tracker_type: bytetrack
+track_high_thresh: 0.5
+track_low_thresh: 0.1
+new_track_thresh: 0.6
+track_buffer: 30
+match_thresh: 0.8
+fuse_score: True
+
+# Track-level class voting configuration
+class_voting:
+  method: confidence_weighted
+  min_observations: 3
+  history_length: 30
