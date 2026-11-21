@@ -65,6 +65,7 @@ class VehicleTracker:
         tracker_config_path: str = "configs/tracker.yaml",
         min_observations: int = 3,
         history_length: int = 30,
+        inference_size: int = 640,
     ) -> None:
         from pathlib import Path
         p = Path(tracker_config_path)
@@ -77,6 +78,7 @@ class VehicleTracker:
         self._tracker_config_path = str(p)
         self._min_observations = min_observations
         self._history_length = history_length
+        self._inference_size = inference_size
 
         # Persistent track state keyed by track_id
         self._trajectories: Dict[int, deque] = defaultdict(
@@ -118,6 +120,10 @@ class VehicleTracker:
         """
         self._model = model
         logger.info("Tracker model reference set")
+
+    def set_inference_size(self, inference_size: int) -> None:
+        """Set the Ultralytics tracking inference resolution."""
+        self._inference_size = max(320, int(inference_size))
 
     # ------------------------------------------------------------------
     # Class voting
@@ -194,25 +200,13 @@ class VehicleTracker:
             logger.error("Tracker model not set — call set_model() first")
             return []
 
-        if not detections:
-            # Still tick the tracker so lost tracks are managed
-            try:
-                self._model.track(
-                    frame,
-                    tracker=self._tracker_config_path,
-                    persist=True,
-                    verbose=False,
-                )
-            except Exception as exc:
-                logger.debug("Empty-frame tracker tick failed: %s", exc)
-            return []
-
         try:
             results = self._model.track(
                 frame,
                 tracker=self._tracker_config_path,
                 persist=True,
                 verbose=False,
+                imgsz=self._inference_size,
             )
         except Exception as exc:
             logger.error("Tracker update error (frame_id=%d): %s", frame_id, exc, exc_info=True)
