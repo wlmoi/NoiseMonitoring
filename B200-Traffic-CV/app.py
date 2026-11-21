@@ -263,6 +263,13 @@ with st.sidebar:
     st.markdown("#### 4. Parameter deteksi")
     conf_thresh = st.slider("Kepercayaan deteksi", 0.15, 0.85, 0.35, 0.05)
     iou_thresh = st.slider("Ambang tumpang tindih (IoU)", 0.20, 0.80, 0.45, 0.05)
+    with st.expander("Pengaturan performa", expanded=False):
+        inference_size = st.segmented_control(
+            "Resolusi inferensi",
+            options=["640", "960", "1280"],
+            default="640",
+            help="Resolusi lebih rendah mempercepat pemrosesan; gunakan 1280 hanya untuk akurasi lebih tinggi.",
+        )
 
     st.markdown("---")
     st.markdown("### Status sistem")
@@ -381,6 +388,7 @@ with tab_live:
             device="cpu",
             conf_threshold=conf_thresh,
             iou_threshold=iou_thresh,
+            input_size=(int(inference_size), int(inference_size)),
         )
         if not initialized:
             st.error(
@@ -450,6 +458,7 @@ with tab_live:
             iou_thresh,
             line_y_norm,
             direction_val,
+            int(inference_size),
         )
         st.session_state.active_signature = st.session_state.source_signature
         st.toast(f"Pipeline aktif: Menggunakan {Path(selected_weights).name} | Sumber: {source_choice}", icon="🚀")
@@ -478,7 +487,7 @@ with tab_live:
         st.session_state.reset_requested = False
         st.toast("Hitungan dan state pelacakan telah direset.", icon=":material/restart_alt:")
 
-    @st.fragment(run_every="0.5s")
+    @st.fragment(run_every="0.25s")
     def live_processing_fragment():
         if not st.session_state.processing_running:
             return
@@ -490,6 +499,7 @@ with tab_live:
             iou_thresh,
             line_y_norm,
             direction_val,
+            int(inference_size),
         )
         if st.session_state.active_signature != current_signature:
             cap = st.session_state.capture_session
@@ -599,8 +609,6 @@ with tab_live:
 
                 st.session_state.frame_idx_session = frame_idx + 1
                 st.session_state.processed_frame_count = summary.total_frames
-                if is_synthetic and frame_idx + 1 >= 300:
-                    keep_running = False
 
             if not keep_running:
                 if cap is not None:

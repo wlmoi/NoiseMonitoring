@@ -81,6 +81,7 @@ class TrafficPipeline:
         device: Optional[str] = None,
         conf_threshold: Optional[float] = None,
         iou_threshold: Optional[float] = None,
+        input_size: Optional[tuple[int, int]] = None,
     ) -> bool:
         """Load configuration files and initialize all pipeline components."""
         self.initialization_error = None
@@ -112,18 +113,24 @@ class TrafficPipeline:
                 conf_thresh = conf_threshold
             if iou_threshold is not None:
                 iou_thresh = iou_threshold
+            if input_size is not None:
+                input_size = input_size
+            else:
+                input_size = (1280, 720)
 
             self.detector = VehicleDetector(
                 weights_path=weights_name,
                 device=device,
                 conf_threshold=conf_thresh,
                 iou_threshold=iou_thresh,
+                input_size=input_size,
             )
             self.detector.load()
 
             # 2. Tracker configuration
             tracker_cfg_path = self.config_dir / "tracker.yaml"
             self.tracker = VehicleTracker(tracker_config_path=str(tracker_cfg_path))
+            self.tracker.set_inference_size(max(input_size))
             if self.detector.raw_model is not None:
                 self.tracker.set_model(self.detector.raw_model)
 
@@ -177,16 +184,23 @@ class TrafficPipeline:
         ts = frame_packet.capture_timestamp
         rgb_image = frame_packet.image
 
-        # 1. Detection
+        # 1. Tracking performs the only YOLO inference pass for this frame.
         t0 = time.perf_counter()
-        detections = self.detector.detect(rgb_image, frame_id=fid, timestamp=ts)
-        t_detect = (time.perf_counter() - t0) * 1000.0
-        self.benchmark.record_frame_time("inference", t_detect)
-
-        # 2. Tracking
-        t0 = time.perf_counter()
-        tracks = self.tracker.update(detections, rgb_image, frame_id=fid)
+        tracks = self.tracker.update([], rgb_image, frame_id=fid)
         t_track = (time.perf_counter() - t0) * 1000.0
+        detections = [
+            Detection(
+                bbox_xyxy=trk.bbox_xyxy,
+                class_id=trk.class_id,
+                class_name=trk.class_name,
+                confidence=1.0,
+                frame_id=fid,
+                timestamp=ts,
+            )
+            for trk in tracks
+        ]
+        self.detector.latest_inference_time_ms = t_track
+        self.benchmark.record_frame_time("inference", t_track)
         self.benchmark.record_frame_time("tracking", t_track)
 
         # 3. Counting
