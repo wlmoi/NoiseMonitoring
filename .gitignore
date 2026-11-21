@@ -4,6 +4,10 @@ Hardware/TelegrafConfig.txt
 /.claude
 
 # B200-Traffic-CV generated files
+.coverage
+/.matplotlib/
+/.ultralytics/
+/artifacts/
 B200-Traffic-CV/.coverage
 B200-Traffic-CV/.matplotlib/
 B200-Traffic-CV/.ultralytics/
