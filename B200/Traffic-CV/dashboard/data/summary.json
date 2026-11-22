@@ -1,0 +1,42 @@
+{
+  "source_reference": "https://www.youtube.com/watch?v=esF3NYmIg5g",
+  "file": "esF3NYmIg5g-0-180.mp4",
+  "file_sha256": "c4e46fec89389e46a02cee0b7c7cb356503dbed1560c4ee3ff507541cb329d1c",
+  "requested_start_s": 0,
+  "requested_duration_s": 180.0,
+  "first_analyzed_time_s": 0.0,
+  "last_analyzed_time_s": 179.9,
+  "source_nominal_fps": 30.0,
+  "sampling_target_fps": 8.0,
+  "timestamp_mode": "decoder_media_timestamp",
+  "analyzed_frames": 1440,
+  "almost_black_frames": 0,
+  "frames_with_any_vehicle_track": 1418,
+  "frames_by_track_class": {
+    "heavy_vehicle": 578,
+    "motorcycle": 1379,
+    "car": 487
+  },
+  "track_observations_by_class": {
+    "heavy_vehicle": 636,
+    "motorcycle": 2381,
+    "car": 718
+  },
+  "distinct_tracker_ids_by_last_voted_class": {
+    "heavy_vehicle": 39,
+    "motorcycle": 107,
+    "car": 26
+  },
+  "tracker_ids_seen_on_two_or_more_analyzed_frames": 155,
+  "checkpoint": "yolo11n.pt",
+  "checkpoint_schema": "coco",
+  "imgsz": 320,
+  "confidence_threshold": 0.35,
+  "device": "cpu",
+  "median_detection_tracking_ms": 68.45,
+  "p95_detection_tracking_ms": 89.42,
+  "wall_time_s_after_model_load": 272.38,
+  "offline_analysis_fps": 5.29,
+  "ground_truth": "none; tracker IDs and scores do not measure accuracy or traffic volume",
+  "stop_reason": "decoder_end_of_file"
+}
