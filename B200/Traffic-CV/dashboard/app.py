@@ -15,7 +15,7 @@ DATA = ROOT / 'data'
 
 st.set_page_config(page_title='B200 Traffic Monitoring', page_icon='🚦', layout='wide')
 st.title('B200 Traffic Monitoring', anchor=False)
-st.markdown('**Dikembangkan oleh [William Anthony](https://wlmoi.vercel.app/)**')
+st.markdown('**Dikembangkan oleh William Anthony**')
 st.caption('Verifikasi rekaman jalan, periksa hasil deteksi, dan uji gambar dari kamera sendiri.')
 section = st.radio('Halaman', ['Replay & verifikasi', 'Data deteksi', 'Uji foto', 'Kamera & arsitektur'],
                    horizontal=True, label_visibility='collapsed')
@@ -125,12 +125,6 @@ else:
     st.markdown('YOLO11n membaca piksel dan memprediksi kotak serta kelas. ByteTrack mencocokkan kotak antar-frame '
                 'untuk memberi ID. Dasbor live menerima frame terbaru sehingga antrean tidak terus bertambah saat model tertinggal.')
     st.subheader('Cara kerja CNN', anchor=False)
-    flow = DATA / 'cnn-data-flow.gif'
-    if flow.is_file():
-        st.image(str(flow), width='stretch', caption='Lima langkah dari frame jalan sampai kotak dan ID kendaraan.')
-        st.caption('Visual tepi adalah ilustrasi konsep filter CNN. Kotak dan ID terakhir berasal dari hasil uji asli pada 01:00.')
-        with st.expander('Lihat contoh frame beranotasi pada 01:00'):
-            st.image(str(DATA / 'cnn-example.jpg'), width='stretch')
     st.markdown('Convolutional neural network (CNN) menggeser filter yang dipelajari melintasi gambar. '
                 'Lapisan awal mengenali pola kecil seperti tepi dan tekstur. Lapisan berikutnya menggabungkan pola itu '
                 'menjadi ciri kendaraan. Pada YOLO11n, backbone mengambil ciri visual, neck menggabungkan peta ciri '
