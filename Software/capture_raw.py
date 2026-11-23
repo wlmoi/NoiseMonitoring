@@ -128,13 +128,34 @@ def analyze(frames, corrupt, out, tone):
              "(cek channel I2S L/R, kabel, format data)"))
     print("  (baca nilai ini dari rekaman speaker ON; saat OFF, noise mic sendiri bisa memberi r1 rendah)")
 
+    # Sampel persis 0: mic tidak mengirim data (noise mic sendiri tidak pernah tepat 0)
+    zero_frac = float(np.mean(x == 0))
+    print(f"Sampel bernilai 0 = {100*zero_frac:.1f}%  "
+          + ("(OK)" if zero_frac < 0.01 else
+             "<-- MIC TIDAK MENGIRIM DATA (cek VDD 3.3V, GND, SD, SCK, WS, L/R)"))
+
+    # Spike 1 sampel dengan besar 2^k = bit error di jalur data I2S
+    # (ESP32 mengalikan dengan gain filter INMP441 ~1.0023 sebelum dikirim)
+    e = x[1:-1] - 0.5 * (x[:-2] + x[2:])
+    mad = np.median(np.abs(e - np.median(e))) + 1e-9
+    spk = np.where(np.abs(e) > 20 * mad)[0]
+    spk = spk[np.abs(e[spk]) > 1000]
+    bitflips = 0
+    if len(spk):
+        lg = np.log2(np.abs(e[spk]) / 1.0023)
+        bitflips = int(np.sum(np.abs(lg - np.round(lg)) < 0.05))
+    print(f"Spike 1-sampel   = {len(spk)}  (dengan besar ~2^k: {bitflips})  -> "
+          + ("OK" if bitflips < 3 else
+             "<-- BIT ERROR di data I2S: cek kabel/sambungan SD-SCK-WS, panjang kabel, GND bersama"))
+
     # Lompatan di batas frame vs di dalam frame (hanya bermakna kalau corrupt = 0)
     d = np.abs(np.diff(x))
     b = np.arange(SAMPLES_SHORT - 1, len(x) - 1, SAMPLES_SHORT)
+    ratio = 0.0
     if len(b):
-        ratio = np.median(d[b]) / (np.median(d) + 1e-12)
-        print(f"Lompatan di batas frame / lompatan normal = {ratio:.1f}x  "
-              + ("(OK)" if ratio < 3 else
+        ratio = np.max(d[b]) / (np.percentile(d, 99.9) + 1e-12)
+        print(f"Lompatan terbesar di batas frame / lompatan normal (p99.9) = {ratio:.1f}x  "
+              + ("(OK)" if ratio < 2 else
                  "<-- ada patahan di batas frame"
                  + (" (mungkin akibat frame corrupt yang dibuang)" if corrupt else "")))
 
@@ -169,8 +190,10 @@ def analyze(frames, corrupt, out, tone):
         print(f"\nPita {freq[k]:.0f} Hz = {lev[k]:.1f} dB, tetangga = "
               + ", ".join(f"{v:.1f}" for v in neigh)
               + f"  -> selisih {margin:+.1f} dB")
-        if margin >= 20:
+        if margin >= 20 and late == 0 and ratio < 2 and bitflips < 3 and zero_frac < 0.01:
             print("  -> nada uji jelas di pita 1/3 oktaf: data ESP32 BENAR, lanjut cek InfluxDB/Grafana")
+        elif margin >= 20:
+            print("  -> nada uji terlihat, TAPI ada masalah data di atas (sampel hilang/bit error/nol)")
         else:
             print("  -> nada uji TIDAK menonjol di pita 1/3 oktaf (target: >= 20-30 dB di atas tetangga)")
 
