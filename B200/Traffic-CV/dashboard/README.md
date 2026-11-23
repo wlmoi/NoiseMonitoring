@@ -1,10 +1,12 @@
-# B200 Traffic Monitoring
+# Run B200 Traffic Monitoring
 
-Satu dashboard Streamlit untuk replay rekaman beranotasi, pemeriksaan data per frame, uji foto dengan YOLO11n, dan penjelasan kamera serta arsitektur. Hasil replay berasal dari pengujian nyata tiga menit. Feed perangkat hanya muncul bila operator mengonfigurasi URL feed sendiri.
+[B200 on Streamlit](https://b200-traffic-wlmoi.streamlit.app/) · [William Anthony’s portfolio](https://wlmoi.vercel.app/) · [Open the three-minute replay](https://wlmoi.vercel.app/projects/b200/replay.html)
 
-## Jalankan lokal
+![CNN walkthrough using an actual reviewed traffic frame.](data/cnn-data-flow.gif)
 
-Jalankan dari folder `B200/Traffic-CV/dashboard` dengan Python 3.11 dan lingkungan virtual terpisah:
+## Run locally
+
+Use Python 3.11. Run these commands from the dashboard directory in PowerShell.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -12,14 +14,23 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8513
 ```
 
-Simpan video beranotasi sebagai `data/annotated.mp4` atau set `B200_REPLAY_VIDEO` ke URL HTTPS langsung untuk MP4 yang sama. Repo menyimpan CSV/JSON hasil pengujian. File video lokal diabaikan oleh Git. Model foto menggunakan `../models/yolo11n.pt`.
+The annotated MP4, road audio, review records, and pretrained weights are bundled in `main` and `streamlit-b200`.
 
-## Akses online
+## Streamlit Community Cloud
 
-Untuk preview sementara dari komputer ini, jalankan `cloudflared tunnel --url http://127.0.0.1:8513 --protocol http2` dan buka alamat HTTPS yang dicetak. Tautan bergantung pada proses Streamlit, tunnel, dan komputer yang tetap aktif.
+| Setting | Value |
+| --- | --- |
+| Repository | `wlmoi/NoiseMonitoring` |
+| Branch | `streamlit-b200` |
+| Main file | `B200/Traffic-CV/dashboard/app.py` |
+| Python | `3.11` |
 
-Untuk hosting terkelola, siapkan VM/container Python atau gunakan Streamlit Community Cloud dengan repo/branch yang dapat diakses akun GitHub kamu. Entry point adalah `B200/Traffic-CV/dashboard/app.py`. Gunakan Python 3.11 serta `requirements.txt` dan `packages.txt` di direktori entry point. Sediakan MP4 beranotasi melalui URL HTTPS yang mendukung byte-range dan atur `B200_REPLAY_VIDEO` pada lingkungan server. Pada Community Cloud, nilai itu juga dapat ditetapkan sebagai secret tingkat atas sehingga tersedia sebagai variabel lingkungan. Situs Community Cloud memerlukan koneksi akun GitHub dan kode yang sudah dipush.
+The app reads its bundled replay by default. Set `B200_REPLAY_VIDEO` only to substitute a direct HTTPS video URL. Set `B200_LIVE_URL` only when there is an authorized HTTPS feed to display. It is not needed for replay, review data, or photo inference.
 
-Jika akan menampilkan feed yang memang diizinkan untuk pengunjung, atur `B200_LIVE_URL` ke URL HTTPS feed tersebut. Pengaturan ini opsional. Alur SSH perangkat lokal tetap dijelaskan di [Live Setup](../LIVE-SETUP.md). Lihat [README Traffic CV](../README.md) untuk detail data, model, pengukuran, dan validasi.
+## Sound sources
 
-Branch deploy: `streamlit-b200`. Entry point: `B200/Traffic-CV/dashboard/app.py`. Pilih Python 3.11 agar Streamlit Cloud memakai wheel PyTorch CPU. MP4, data, dan bobot model sudah termasuk dalam branch ini.
+Open **Sumber suara** and run **Analisis sumber suara** on the first three minutes of the same road recording, or upload a video that contains audio. FFmpeg extracts the first audio track as mono PCM at 16 kHz. [Google YAMNet](https://developers.google.com/edge/mediapipe/solutions/audio/audio_classifier) scores overlapping 0.975-second windows using weights trained on [AudioSet](https://research.google.com/audioset/). The chart shows the highest score for each displayed class. The timeline lists up to three candidates per window with scores of at least 0.15.
+
+The model classifies what is audible. This recording cannot establish which tracked vehicle made a sound or its direction. Model scores are not measured sound levels. The bundled [YAMNet model version 1](https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite) includes its class labels.
+
+[Traffic CV architecture and clip results](../README.md) · [Laptop and Raspberry Pi live setup](../LIVE-SETUP.md) · [Noise Monitoring repository](../../../README.md)

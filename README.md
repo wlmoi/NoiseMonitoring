@@ -46,6 +46,16 @@
 
 ---
 
+## B200 Traffic Monitoring
+
+[Open B200 on Streamlit](https://b200-traffic-wlmoi.streamlit.app/) · [Watch the annotated replay](https://wlmoi.vercel.app/projects/b200/replay.html) · [William Anthony’s portfolio](https://wlmoi.vercel.app/)
+
+B200 uses YOLO11n trained on COCO to detect vehicles, then ByteTrack assigns IDs across frames. The dashboard includes the first three minutes of the road recording, per-frame detection data, and a photo test. In **Sumber suara**, YAMNet classifies audio events such as vehicle sounds, horns, and speech. Its scores describe how closely the audio matches an AudioSet class.
+
+![CNN processing illustrated with an actual traffic frame](B200/Traffic-CV/dashboard/data/cnn-data-flow.gif)
+
+[Traffic CV architecture and evaluation](B200/Traffic-CV/README.md) · [Dashboard setup and model references](B200/Traffic-CV/dashboard/README.md)
+
 ## Environmental sound classification
 
 See [audio setup, training, evaluation and Pi deployment](B200/Traffic-CV/audio/README.md). Existing [Traffic CV](B200/Traffic-CV/README.md) remains a separate application.

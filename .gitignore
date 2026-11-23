@@ -1,5 +1,11 @@
 Hardware/Password.txt
 Hardware/TelegrafConfig.txt
+/.agents/
+/.claude
+/.matplotlib/
+/.ultralytics/
+/artifacts/
+/showcase_app/node_modules/
 /B200/Traffic-CV/.agents/
 /B200/Traffic-CV/.claude/
 
