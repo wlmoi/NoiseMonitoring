@@ -1,18 +1,22 @@
 Hardware/Password.txt
 Hardware/TelegrafConfig.txt
-/.agents/
-/.claude
+/B200/Traffic-CV/.agents/
+/B200/Traffic-CV/.claude/
 
 # B200-Traffic-CV generated files
 .coverage
-/.matplotlib/
-/.ultralytics/
-/artifacts/
-B200-Traffic-CV/.coverage
-B200-Traffic-CV/.matplotlib/
-B200-Traffic-CV/.ultralytics/
-B200-Traffic-CV/**/__pycache__/
-B200-Traffic-CV/**/*.py[cod]
-B200-Traffic-CV/artifacts/
-B200-Traffic-CV/yolo11n.pt
-B200-Traffic-CV/yolo11s.pt
+/B200/Traffic-CV/local-artifacts/.matplotlib/
+/B200/Traffic-CV/local-artifacts/.ultralytics/
+/B200/Traffic-CV/local-artifacts/artifacts/
+/B200/Traffic-CV/.coverage
+/B200/Traffic-CV/.matplotlib/
+/B200/Traffic-CV/.ultralytics/
+/B200/Traffic-CV/**/__pycache__/
+/B200/Traffic-CV/**/*.py[cod]
+/B200/Traffic-CV/artifacts/
+/B200/Traffic-CV/yolo11n.pt
+/B200/Traffic-CV/yolo11s.pt
+/B200/Traffic-CV/local-artifacts/
+/B200/Traffic-CV/**/.pytest_cache/
+/B200/Traffic-CV/showcase_app/node_modules/
+/B200/Traffic-CV/.venv-live/
