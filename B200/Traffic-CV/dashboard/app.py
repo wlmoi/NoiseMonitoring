@@ -4,6 +4,7 @@ from collections import Counter
 import csv
 from io import BytesIO
 import json
+import logging
 import os
 from pathlib import Path
 from threading import Lock
@@ -12,12 +13,18 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'data'
+logger = logging.getLogger(__name__)
+
+
+class PhotoInputError(ValueError):
+    """The supplied image cannot be opened or is too large."""
+
 
 st.set_page_config(page_title='B200 Traffic Monitoring', page_icon='🚦', layout='wide')
 st.title('B200 Traffic Monitoring', anchor=False)
 st.markdown('**Dikembangkan oleh [William Anthony](https://wlmoi.vercel.app/)**')
-st.caption('Verifikasi rekaman jalan, periksa hasil deteksi, dan uji gambar dari kamera sendiri.')
-section = st.radio('Halaman', ['Replay & verifikasi', 'Data deteksi', 'Uji foto', 'Kamera & arsitektur'],
+st.caption('Verifikasi rekaman jalan, deteksi kendaraan pada foto, dan analisis suara dari video.')
+section = st.radio('Halaman', ['Replay & verifikasi', 'Data deteksi', 'Uji foto', 'Sumber suara', 'Kamera & arsitektur'],
                    horizontal=True, label_visibility='collapsed')
 
 
@@ -43,12 +50,17 @@ def photo_model():
 
 
 def detect_photo(raw):
-    from PIL import Image, ImageOps
+    from PIL import Image, ImageOps, UnidentifiedImageError
 
-    with Image.open(BytesIO(raw)) as source:
-        if source.width * source.height > 16_000_000:
-            raise ValueError('Ukuran gambar melebihi 16 megapiksel.')
-        image = ImageOps.exif_transpose(source).convert('RGB')
+    try:
+        with Image.open(BytesIO(raw)) as source:
+            if source.width * source.height > 16_000_000:
+                raise PhotoInputError('Ukuran gambar melebihi 16 megapiksel.')
+            image = ImageOps.exif_transpose(source).convert('RGB')
+    except Image.DecompressionBombError as error:
+        raise PhotoInputError('Ukuran gambar melebihi 16 megapiksel.') from error
+    except (UnidentifiedImageError, OSError) as error:
+        raise PhotoInputError('Foto tidak dapat dibaca. Coba ekspor ulang sebagai JPG, PNG, atau WebP.') from error
     image.thumbnail((1600, 1600))
     model, lock = photo_model()
     with lock:
@@ -76,6 +88,7 @@ if section == 'Replay & verifikasi':
     else:
         st.info('Video beranotasi belum dipasang pada server ini. Data deteksi tetap tersedia.')
     st.link_button('Buka sumber YouTube', summary['source_reference'])
+    st.caption('Trek audio rekaman tersedia di halaman Sumber suara.')
     st.markdown('**Cek menit 01:00.** Dua motor yang sedang bergerak terlihat dengan kotak deteksi. '
                 'Skuter ungu yang parkir juga memiliki ID. Beberapa objek jauh atau tumpang tindih tidak mendapat kotak.')
     st.caption('ID model bukan hitungan kendaraan jalan yang telah diverifikasi dan bukan ukuran akurasi.')
@@ -98,19 +111,79 @@ elif section == 'Data deteksi':
 elif section == 'Uji foto':
     st.header('Deteksi foto baru', anchor=False)
     mode = st.radio('Sumber gambar', ['Unggah foto', 'Kamera browser'], horizontal=True)
-    photo = (st.file_uploader('JPG, PNG, atau WebP', type=['jpg', 'jpeg', 'png', 'webp'])
+    photo = (st.file_uploader('JPG, PNG, atau WebP', type=['jpg', 'jpeg', 'png', 'webp'], max_upload_size=8)
              if mode == 'Unggah foto' else st.camera_input('Ambil gambar kamera'))
     if photo and st.button('Jalankan YOLO11n', type='primary'):
         try:
             if photo.size > 8 * 1024 * 1024:
-                raise ValueError('Batas file adalah 8 MB.')
+                raise PhotoInputError('Batas file adalah 8 MB.')
             with st.spinner('Mendeteksi kendaraan…'):
                 annotated, counts = detect_photo(photo.getvalue())
             st.image(annotated, width='stretch')
             st.write(counts or 'Tidak ada kendaraan yang melewati ambang deteksi.')
-        except Exception as error:
-            st.error(f'Deteksi gagal ({type(error).__name__}). Periksa ukuran dan format foto.')
-    st.caption('Inferensi baru dijalankan pada satu gambar. Kelas model: motor, mobil, bus, dan truk.')
+        except PhotoInputError as error:
+            st.error(str(error))
+        except ImportError:
+            logger.exception('Photo detection dependency could not be loaded')
+            st.error('Dependensi deteksi tidak bisa dimuat di server. Detail tersedia di log aplikasi.')
+        except Exception:
+            logger.exception('Photo inference failed')
+            st.error('Model gagal memproses foto. Detail tersedia di log aplikasi.')
+    st.caption('Kelas YOLO11n untuk uji foto meliputi motor, mobil, bus, dan truk.')
+
+elif section == 'Sumber suara':
+    from sound_events import AudioInputError, classify, decode_audio, load_model, wave_bytes
+
+    st.header('Sumber suara dalam video', anchor=False)
+    st.write('Unggah video dengan audio untuk mencari kejadian seperti klakson, mesin, percakapan, atau musik.')
+    st.caption('YAMNet menganalisis audio asli dalam jendela sekitar satu detik. Skor menunjukkan kecocokan kelas. '
+               'Satu trek audio tidak dapat menentukan arah suara atau memastikan kendaraan mana yang menghasilkannya.')
+    mode = st.radio('Sumber rekaman', ['Rekaman jalan 00:00–03:00', 'Unggah video atau audio'], horizontal=True)
+    replay_audio = DATA / 'replay-audio.m4a'
+    media = None
+    if mode == 'Unggah video atau audio':
+        media = st.file_uploader('Video atau audio', type=['mp4', 'mov', 'webm', 'mkv', 'wav', 'm4a', 'mp3'],
+                                 max_upload_size=80, help='Maksimal 80 MB. Analisis dibatasi pada 3 menit pertama.')
+    elif replay_audio.is_file():
+        st.audio(str(replay_audio), format='audio/mp4', alt='Audio rekaman jalan')
+        st.caption('Tiga menit pertama dari sumber YouTube yang sama dengan replay kendaraan.')
+    else:
+        st.info('Audio replay belum tersedia di server. Pilih Unggah video atau audio untuk menguji model.')
+
+    audio_model = st.cache_resource(load_model)
+    if media or (mode == 'Rekaman jalan 00:00–03:00' and replay_audio.is_file()):
+        recording_id = media.file_id if media else 'replay'
+        if st.button('Analisis sumber suara', type='primary'):
+            st.session_state.pop('sound_report', None)
+            try:
+                with st.spinner('Membaca audio dan menjalankan YAMNet…'):
+                    samples = decode_audio(media.getvalue() if media else replay_audio.read_bytes())
+                    interpreter, labels, lock = audio_model(ROOT.parent / 'models' / 'yamnet.tflite')
+                    events, peaks = classify(samples, interpreter, labels, lock)
+                    audio = wave_bytes(samples) if media else None
+                    st.session_state['sound_report'] = (recording_id, audio, events, peaks)
+            except AudioInputError as error:
+                st.error(str(error))
+            except Exception:
+                logger.exception('Sound classification failed')
+                st.error('Model audio gagal dijalankan di server. Detail tersedia di log aplikasi.')
+
+        sound_report = st.session_state.get('sound_report')
+        if sound_report and sound_report[0] == recording_id:
+            _, audio, events, peaks = sound_report
+            if audio is not None:
+                st.audio(audio, format='audio/wav', alt='Audio dari file unggahan')
+            if events:
+                st.subheader('Kandidat sumber suara', anchor=False)
+                st.bar_chart(peaks, x='Kelas AudioSet', y='Skor tertinggi', alt='Skor tertinggi per kelas suara')
+                st.subheader('Linimasa suara', anchor=False)
+                st.dataframe(events, hide_index=True, alt='Waktu dan skor setiap kandidat sumber suara', column_config={
+                    'Mulai (s)': st.column_config.NumberColumn(format='%.2f'),
+                    'Akhir (s)': st.column_config.NumberColumn(format='%.2f'),
+                    'Skor model': st.column_config.ProgressColumn(min_value=0, max_value=1, format='%.2f'),
+                })
+            else:
+                st.info('Model tidak menemukan kelas suara yang melewati ambang pada bagian yang dianalisis.')
 
 else:
     st.header('Kamera langsung dan alur AI', anchor=False)
