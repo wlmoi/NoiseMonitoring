@@ -7,13 +7,13 @@
 [![ESP32-S3](https://img.shields.io/badge/Hardware-ESP32--S3-ef4444.svg?style=for-the-badge&logo=espressif&logoColor=white)](https://www.espressif.com/)
 [![Tests Passing](https://img.shields.io/badge/Tests-75%2F75%20PASS-10b981.svg?style=for-the-badge&logo=pytest&logoColor=white)](New_Software/tests/)
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff%20Clean-8b5cf6.svg?style=for-the-badge)](https://github.com/astral-sh/ruff)
-[![3D Interactive](https://img.shields.io/badge/Showcase-WebGL%20Three.js-f59e0b.svg?style=for-the-badge&logo=three.js&logoColor=white)](showcase/index.html)
+[![3D Interactive](https://img.shields.io/badge/Showcase-WebGL%20Three.js-f59e0b.svg?style=for-the-badge&logo=three.js&logoColor=white)](B200/Traffic-CV/showcase/index.html)
 
 <br/>
 
 > **"Experience acoustic engineering through tactile 3D exploration and real-time verifiable telemetry."**
 
-[🎮 Launch 3D Web Showcase](showcase/index.html) • [🚀 Run Streamlit App](#-quickstart--local-options) • [🌐 Deploy to Vercel](#-deploy-online-in-seconds) • [📊 Acoustic Verification](#-engineering-evidence--verification-audit)
+[🎮 Launch 3D Web Showcase](B200/Traffic-CV/showcase/index.html) • [🚀 Run Streamlit App](#-quickstart--local-options) • [🌐 Deploy to Vercel](#-deploy-online-in-seconds) • [📊 Acoustic Verification](#-engineering-evidence--verification-audit)
 
 <br/>
 
@@ -46,9 +46,13 @@
 
 ---
 
+## Environmental sound classification
+
+See [audio setup, training, evaluation and Pi deployment](B200/Traffic-CV/audio/README.md). Existing [Traffic CV](B200/Traffic-CV/README.md) remains a separate application.
+
 ## 🎮 Interactive 3D Product Showcase Features
 
-The project includes an **interactive 3D WebGL digital twin** (`showcase/index.html`) engineered using **Three.js** that demonstrates every hardware and software layer:
+The project includes an **interactive 3D WebGL digital twin** (`B200/Traffic-CV/showcase/index.html`) engineered using **Three.js** that demonstrates every hardware and software layer:
 
 ```
 🕹️ SHOWCASE CONTROLS & CAPABILITIES
@@ -70,10 +74,10 @@ The project includes an **interactive 3D WebGL digital twin** (`showcase/index.h
 Jalankan aplikasi showcase lengkap lewat Streamlit di browsermu:
 ```bash
 # Pastikan dependencies terpasang
-pip install -r requirements.txt streamlit
+python -m pip install streamlit
 
 # Jalankan Streamlit
-streamlit run streamlit_app.py
+streamlit run B200/Traffic-CV/streamlit_app.py
 ```
 *Browser akan otomatis membuka `http://localhost:8501`.*
 
@@ -83,7 +87,7 @@ streamlit run streamlit_app.py
 Tanpa dependencies tambahan:
 ```bash
 # Masuk ke direktori showcase
-cd showcase
+cd B200/Traffic-CV/showcase
 
 # Buka langsung file index.html di browser ATAU jalankan local server:
 python -m http.server 3000
@@ -94,7 +98,7 @@ python -m http.server 3000
 
 ## 🌐 Deploy Online in Seconds (Vercel / Cloud Ready)
 
-Folder `showcase/` sudah dilengkapi dengan `vercel.json` dan self-contained bundle, sehingga siap di-hosting gratis ke internet dalam hitungan detik:
+Folder `B200/Traffic-CV/showcase/` sudah dilengkapi dengan `vercel.json` dan self-contained bundle, sehingga siap di-hosting gratis ke internet dalam hitungan detik:
 
 ### Deploy ke Vercel via CLI:
 ```bash
@@ -102,7 +106,7 @@ Folder `showcase/` sudah dilengkapi dengan `vercel.json` dan self-contained bund
 npm install -g vercel
 
 # Deploy dari folder showcase
-cd showcase
+cd B200/Traffic-CV/showcase
 vercel --prod
 ```
 

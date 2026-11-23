@@ -51,13 +51,14 @@ class TrafficPipeline:
     Complete real-time traffic monitoring pipeline for B200 project.
     """
 
-    def __init__(self, config_dir: Union[str, Path] = "configs") -> None:
+    def __init__(self, config_dir: Union[str, Path] = "configs", *, record_intervals: bool = True) -> None:
         p = Path(config_dir)
         if not p.is_absolute():
             project_root = Path(__file__).resolve().parent.parent
             if (project_root / p).exists():
                 p = project_root / p
         self.config_dir = p
+        self._record_intervals = record_intervals
         self.detector: Optional[VehicleDetector] = None
         self.tracker: Optional[VehicleTracker] = None
         self.counter: Optional[VehicleCounter] = None
@@ -94,21 +95,19 @@ class TrafficPipeline:
             # 1. Model configuration
             model_cfg_path = self.config_dir / "model.yaml"
             weights_name = "models/yolo11s.pt"
-            device = "cpu"
+            configured_device = "cpu"
             conf_thresh = 0.35
             iou_thresh = 0.45
             if model_cfg_path.exists():
                 with open(model_cfg_path, "r", encoding="utf-8") as f:
                     m_cfg = yaml.safe_load(f).get("model", {})
                     weights_name = m_cfg.get("weights", weights_name)
-                    device = m_cfg.get("device", device)
+                    configured_device = m_cfg.get("device", configured_device)
                     conf_thresh = float(m_cfg.get("confidence_threshold", conf_thresh))
                     iou_thresh = float(m_cfg.get("iou_threshold", iou_thresh))
 
             if weights_path is not None:
                 weights_name = str(weights_path)
-            if device is not None:
-                device = device
             if conf_threshold is not None:
                 conf_thresh = conf_threshold
             if iou_threshold is not None:
@@ -120,7 +119,7 @@ class TrafficPipeline:
 
             self.detector = VehicleDetector(
                 weights_path=weights_name,
-                device=device,
+                device=device if device is not None else configured_device,
                 conf_threshold=conf_thresh,
                 iou_threshold=iou_thresh,
                 input_size=input_size,
@@ -144,7 +143,8 @@ class TrafficPipeline:
             self.speed_estimator = SpeedEstimator(calibrator=self.calibrator)
 
             # 5. Aggregator & MQTT
-            self.aggregator = TrafficAggregator(node_id="NODE_01")
+            if self._record_intervals:
+                self.aggregator = TrafficAggregator(node_id="NODE_01")
             self.mqtt_publisher = MQTTPublisher(enabled=False)
 
             # 6. Renderer
@@ -219,36 +219,37 @@ class TrafficPipeline:
         self.benchmark.record_frame_time("speed", t_speed)
 
         # 5. Interval aggregation
-        current_interval_id = int(ts // 60)
         new_record = None
+        if self.aggregator is not None:
+            current_interval_id = int(ts // 60)
 
-        if self._active_interval_id == -1:
-            self._active_interval_id = current_interval_id
+            if self._active_interval_id == -1:
+                self._active_interval_id = current_interval_id
 
-        # Accumulate crossing events and valid speed samples for current interval
-        if crossings:
-            self._interval_crossings.extend(crossings)
-        for sp in speeds.values():
-            if sp.valid:
-                self._interval_speeds.append(sp)
+            # Accumulate crossing events and valid speed samples for current interval
+            if crossings:
+                self._interval_crossings.extend(crossings)
+            for sp in speeds.values():
+                if sp.valid:
+                    self._interval_speeds.append(sp)
 
-        # Check for 60-second interval boundary transition
-        if current_interval_id > self._active_interval_id:
-            new_record = self.aggregator.aggregate(
-                interval_id=self._active_interval_id,
-                crossing_events=self._interval_crossings,
-                speed_estimates=self._interval_speeds,
-                laeq_60s_dba=laeq_60s_dba,
-                calibration_valid=self.calibrator.data.is_valid(),
-            )
-            self._latest_record = new_record
-            self.aggregator.save_record(new_record)
-            self.mqtt_publisher.publish(new_record)
+            # Check for 60-second interval boundary transition
+            if current_interval_id > self._active_interval_id:
+                new_record = self.aggregator.aggregate(
+                    interval_id=self._active_interval_id,
+                    crossing_events=self._interval_crossings,
+                    speed_estimates=self._interval_speeds,
+                    laeq_60s_dba=laeq_60s_dba,
+                    calibration_valid=self.calibrator.data.is_valid(),
+                )
+                self._latest_record = new_record
+                self.aggregator.save_record(new_record)
+                self.mqtt_publisher.publish(new_record)
 
-            # Reset interval accumulation for next interval
-            self._active_interval_id = current_interval_id
-            self._interval_crossings = []
-            self._interval_speeds = []
+                # Reset interval accumulation for next interval
+                self._active_interval_id = current_interval_id
+                self._interval_crossings = []
+                self._interval_speeds = []
 
         # 6. Visualization
         processed_frame = None

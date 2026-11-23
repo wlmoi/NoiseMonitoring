@@ -1,4 +1,4 @@
-﻿"""
+"""
 VehicleTracker: ByteTrack-based multi-object tracker.
 
 Wraps the ultralytics tracking API (bytetrack.yaml) and adds:
@@ -121,6 +121,8 @@ class VehicleTracker:
         self._model = model
         logger.info("Tracker model reference set")
 
+    live_options: Optional[dict] = None
+
     def set_inference_size(self, inference_size: int) -> None:
         """Set the Ultralytics tracking inference resolution."""
         self._inference_size = max(320, int(inference_size))
@@ -207,8 +209,11 @@ class VehicleTracker:
                 persist=True,
                 verbose=False,
                 imgsz=self._inference_size,
+                **(self.live_options or {}),
             )
         except Exception as exc:
+            if self.live_options is not None:
+                raise
             logger.error("Tracker update error (frame_id=%d): %s", frame_id, exc, exc_info=True)
             return []
 
@@ -255,6 +260,8 @@ class VehicleTracker:
                     )
                     tracks.append(track)
         except Exception as exc:
+            if self.live_options is not None:
+                raise
             logger.error("Track extraction error: %s", exc, exc_info=True)
 
         logger.debug("frame_id=%d active_tracks=%d", frame_id, len(tracks))
