@@ -1,0 +1,7 @@
+File,Target_Hz,ExpectedBand_Hz,ExpectedFlag,Purpose
+fixtures/clean_1k.wav,1000,1000,TONE_OK,SYNTHETIC regression fixture; not a microphone measurement
+fixtures/wrong_clock_1k_as_1600.wav,1000,1000,FREQUENCY_MISMATCH,SYNTHETIC regression fixture; not a microphone measurement
+fixtures/clipping_1k.wav,1000,1000,CLIPPING,SYNTHETIC regression fixture; not a microphone measurement
+fixtures/harmonic_1k.wav,1000,1000,DISTORTION_OR_INTERFERENCE,SYNTHETIC regression fixture; not a microphone measurement
+fixtures/hf_spur_19k.wav,1000,1000,DISTORTION_OR_INTERFERENCE,SYNTHETIC regression fixture; not a microphone measurement
+fixtures/no_signal.wav,1000,1000,NO_SIGNAL,SYNTHETIC regression fixture; not a microphone measurement
