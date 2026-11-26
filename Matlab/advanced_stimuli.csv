@@ -1,0 +1,7 @@
+File,Target_Hz,ExpectedBand_Hz,ExpectedFlag,Purpose
+wav/advanced/edge_1100Hz.wav,1100,1000.0,TONE_OK,Adjacent-band assignment test
+wav/advanced/edge_1140Hz.wav,1140,1250.0,TONE_OK,Adjacent-band assignment test
+wav/advanced/edge_1390Hz.wav,1390,1250.0,TONE_OK,Adjacent-band assignment test
+wav/advanced/edge_1440Hz.wav,1440,1600.0,TONE_OK,Adjacent-band assignment test
+wav/advanced/edge_17500Hz.wav,17500,16000.0,TONE_OK,Adjacent-band assignment test
+wav/advanced/edge_18100Hz.wav,18100,20000.0,TONE_OK,Adjacent-band assignment test

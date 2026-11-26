@@ -1,4 +1,4 @@
-param([switch]$StartMonitor)
+param([switch]$StartMonitor,[switch]$StartMeasurement)
 
 $ErrorActionPreference = 'Stop'
 $desktop = [Environment]::GetFolderPath('DesktopDirectory')
@@ -7,6 +7,7 @@ if (!(Test-Path -LiteralPath $desktop -PathType Container)) { throw 'Folder desk
 
 $shortcuts = @(
     @{ Name = 'SUARA Pantau Data'; Script = 'SUARA-Cek-Data.ps1'; Options = '-NoExit'; WindowStyle = 1 },
+    @{ Name = 'SUARA Ukur 1 Jam'; Script = 'SUARA-Cek-Data.ps1'; Options = '-NoExit'; ScriptArgs = '-MeasureHour'; WindowStyle = 1 },
     @{ Name = 'SUARA Noise Monitoring'; Script = 'Noise-Monitoring.ps1'; Options = '-STA -WindowStyle Hidden'; WindowStyle = 1 }
 )
 $shell = New-Object -ComObject WScript.Shell
@@ -17,6 +18,7 @@ foreach ($entry in $shortcuts) {
     $shortcut = $shell.CreateShortcut($shortcutPath)
     $shortcut.TargetPath = $powershell
     $shortcut.Arguments = '-NoProfile -ExecutionPolicy RemoteSigned {0} -File "{1}"' -f $entry.Options, $path
+    if ($entry.ScriptArgs) { $shortcut.Arguments += ' ' + $entry.ScriptArgs }
     $shortcut.WorkingDirectory = $PSScriptRoot
     $shortcut.WindowStyle = $entry.WindowStyle
     $shortcut.Description = $entry.Name
@@ -26,4 +28,7 @@ foreach ($entry in $shortcuts) {
 
 if ($StartMonitor) {
     Start-Process -FilePath (Join-Path $desktop 'SUARA Pantau Data.lnk')
+}
+if ($StartMeasurement) {
+    Start-Process -FilePath (Join-Path $desktop 'SUARA Ukur 1 Jam.lnk')
 }

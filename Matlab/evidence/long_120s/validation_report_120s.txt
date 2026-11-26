@@ -1,0 +1,10 @@
+120-second digital stimulus verification
+Files: 31
+FFT windows: 93/93 PASS
+Max FFT peak error: 0.0 Hz (bin spacing 0.25 Hz)
+Min target-band energy: 99.999999975%
+Clipped samples: 0
+Continuity: 31/31 PASS (1 s RMS checks)
+Duration: 120 s each; aggregate 62 min
+Generator for bundled long files: Python equivalent of MATLAB source. MATLAB execution not available.
+No acoustic hardware measurements.

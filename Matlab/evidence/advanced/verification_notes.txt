@@ -1,0 +1,6 @@
+Original 43 WAV SHA-256 hashes match all original validation rows.
+Advanced regression: 12/12 PASS (6 edge stimuli, 6 synthetic fixtures).
+Measured-Fs override regression: PASS (wrong-clock fixture with independently known synthetic Fs=30000 Hz returns 1000 Hz).
+Capture audit regression: PASS (temporary synthetic copy exercised input/FFT/report, then removed).
+Delivered capture report: 31 DUT and 31 REF NOT_TESTED entries; no actual recordings supplied.
+MATLAB execution not performed. No actual hardware or acoustic SPL verification performed.

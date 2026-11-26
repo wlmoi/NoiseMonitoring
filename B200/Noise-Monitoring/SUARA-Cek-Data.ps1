@@ -3,6 +3,7 @@ param(
     [ValidateRange(1,168)][int]$LookbackHours = 24,
     [ValidateRange(10,300)][int]$RefreshSeconds = 30,
     [switch]$Once,
+    [switch]$MeasureHour,
     [switch]$Silent,
     [switch]$TestSound
 )
@@ -47,14 +48,25 @@ function New-QueryBody {
     $source = $dashboard.dashboard.panels | Where-Object { $_.id -eq 1 } | Select-Object -First 1
     if (!$source.datasource.uid) { throw 'Sumber data panel Leq tidak ditemukan di dashboard Grafana.' }
 
-    $flux = @"
+    if ($MeasureHour) {
+        $range = 'now-2h'
+        $flux = @"
+from(bucket: "PengukuranKebisingan")
+  |> range(start: -2h)
+  |> filter(fn: (r) => r._measurement == "Leq" and r.no_dev == "$Device" and
+       (r._field == "leq_total" or r._field == "calib_mode"))
+"@
+    } else {
+        $range = "now-${LookbackHours}h"
+        $flux = @"
 from(bucket: "PengukuranKebisingan")
   |> range(start: -${LookbackHours}h)
   |> filter(fn: (r) => r._measurement == "Leq" and r.no_dev == "$Device")
   |> last()
 "@
+    }
     @{
-        from = "now-${LookbackHours}h"
+        from = $range
         to = 'now'
         queries = @(@{
             refId = 'A'
@@ -64,6 +76,96 @@ from(bucket: "PengukuranKebisingan")
             maxDataPoints = 100
         })
     } | ConvertTo-Json -Depth 6 -Compress
+}
+
+function Get-StreamingTimes($Frames, [DateTimeOffset]$Since) {
+    $floor = $Since.ToUnixTimeMilliseconds()
+    $levels = [System.Collections.Generic.HashSet[long]]::new()
+    $streaming = [System.Collections.Generic.HashSet[long]]::new()
+    foreach ($frame in $Frames) {
+        $fields = $frame.schema.fields
+        $columns = $frame.data.values
+        $timeIndex = -1
+        for ($i = 0; $i -lt $fields.Count; $i++) {
+            if ($fields[$i].type -eq 'time') { $timeIndex = $i; break }
+        }
+        if ($timeIndex -lt 0) { continue }
+        for ($i = 0; $i -lt $fields.Count; $i++) {
+            if ($i -eq $timeIndex) { continue }
+            $name = $fields[$i].labels._field
+            if (!$name) { $name = $fields[$i].name }
+            if ($name -notin 'leq_total', 'calib_mode') { continue }
+            for ($j = 0; $j -lt $columns[$timeIndex].Count; $j++) {
+                $time = [long]$columns[$timeIndex][$j]
+                $value = $columns[$i][$j]
+                if ($time -lt $floor -or $null -eq $value) { continue }
+                if ($name -eq 'leq_total') { [void]$levels.Add($time) }
+                elseif ($value -eq 0) { [void]$streaming.Add($time) }
+            }
+        }
+    }
+    $levels.IntersectWith($streaming)
+    $levels | Sort-Object | ForEach-Object { [DateTimeOffset]::FromUnixTimeMilliseconds($_) }
+}
+
+function Start-HourMeasurement {
+    $opened = [DateTimeOffset]::UtcNow
+    $sessionStart = $null
+    $sessionEnd = $null
+    $queryBody = $null
+    $previous = $null
+    try { $Host.UI.RawUI.WindowTitle = "SUARA Ukur 1 Jam - $Device" } catch {}
+    Write-Host "Menunggu kiriman baru $Device..." -ForegroundColor Cyan
+    while ($true) {
+        try {
+            if (!$queryBody) { $queryBody = New-QueryBody }
+            $reply = Invoke-RestMethod -Uri "$grafanaUrl/api/ds/query" -Method Post -Body $queryBody -ContentType 'application/json' -TimeoutSec 15
+            if ($reply.results.A.error) { throw $reply.results.A.error }
+            $now = [DateTimeOffset]::UtcNow
+            $samples = @(Get-StreamingTimes $reply.results.A.frames $opened | Where-Object { $_ -le $now })
+            $last = if ($samples.Count) { $samples[-1] } else { $null }
+            if (!$sessionStart -and $samples.Count -ge 2 -and ($now - $last).TotalSeconds -le 150) {
+                $gap = ($last - $samples[-2]).TotalSeconds
+                if ($gap -ge 40 -and $gap -le 90) {
+                    $sessionStart = $last
+                    $sessionEnd = $sessionStart.AddHours(1)
+                }
+            }
+
+            Clear-Host
+            Write-Host "SUARA | Ukur 1 jam | $Device" -ForegroundColor Cyan
+            if ($sessionStart) {
+                $minutesWithData = @($samples | Where-Object { $_ -ge $sessionStart -and $_ -lt $sessionEnd } |
+                    ForEach-Object { [Math]::Min(59, [Math]::Round(($_ - $sessionStart).TotalMinutes)) } | Sort-Object -Unique).Count
+                Write-Host ('Mulai {0:HH:mm:ss} | Selesai {1:HH:mm:ss} | Menit berisi data: {2}/60' -f $sessionStart.ToLocalTime(), $sessionEnd.ToLocalTime(), $minutesWithData)
+                if ($now -ge $sessionEnd) {
+                    $url = "$grafanaUrl/d/adt24kk/noise-monitoring?orgId=1&from=$($sessionStart.ToUnixTimeMilliseconds())&to=$($sessionEnd.ToUnixTimeMilliseconds())&timezone=browser&var-pilih_perangkat=$Device"
+                    Write-Host 'Sesi selesai. Buka rentang sesi di Grafana:' -ForegroundColor Cyan
+                    Write-Host $url
+                    return
+                }
+                Write-Host ('Sisa waktu: {0:hh\:mm\:ss}' -f ($sessionEnd - $now))
+            } else {
+                Write-Host 'Menunggu dua kiriman Streaming baru dengan jarak 40-90 detik.'
+            }
+            if ($last) { Write-Host ('Kiriman Streaming terakhir sejak dibuka: {0:HH:mm:ss}' -f $last.ToLocalTime()) }
+            $state = if ($last -and ($now - $last).TotalSeconds -le 150) { 'Aktif' } else { 'Data berhenti' }
+        } catch {
+            $queryBody = $null
+            $state = 'Server tidak dapat dicek'
+            Write-Host ('Pengecekan gagal. Akan dicoba lagi: ' + $_.Exception.Message) -ForegroundColor Red
+        }
+        if (!$Silent -and $previous -and $state -ne $previous) { Play-StatusSound $state }
+        $previous = $state
+        Write-Host "$state | Cek lagi dalam $RefreshSeconds detik | Ctrl+C untuk berhenti."
+        Start-Sleep -Seconds $RefreshSeconds
+    }
+}
+
+if ($MeasureHour) {
+    if ($Once) { throw 'Pilih -MeasureHour atau -Once.' }
+    Start-HourMeasurement
+    return
 }
 
 $body = $null

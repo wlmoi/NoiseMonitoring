@@ -7,7 +7,7 @@ $grafana = 'http://20.2.80.237:3000/d/adt24kk/noise-monitoring?orgId=1&from=now-
 $influx = 'http://20.2.80.237:8086/orgs/d1d1485824c15d83/data-explorer?fluxScriptEditor'
 $form = New-Object Windows.Forms.Form
 $form.Text = 'SUARA | Noise Monitoring'
-$form.ClientSize = [Drawing.Size]::new(640,567)
+$form.ClientSize = [Drawing.Size]::new(640,618)
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
 $form.MaximizeBox = $false
@@ -104,5 +104,11 @@ $timer.Add_Tick({
         '-NoProfile', '-NoExit', '-ExecutionPolicy', 'RemoteSigned', '-File', ('"' + $monitor + '"')
     )
 })
-if ($CheckLayout) { if ($form.Controls.Count -ne 13) { throw 'Panel controls missing' }; $form.Dispose(); return }
+[void](Add-Button 'Ukur 1 jam' 30 558 580 {
+    $monitor = Join-Path $PSScriptRoot 'SUARA-Cek-Data.ps1'
+    Start-Process -FilePath 'powershell.exe' -ArgumentList @(
+        '-NoProfile', '-NoExit', '-ExecutionPolicy', 'RemoteSigned', '-File', ('"' + $monitor + '"'), '-MeasureHour'
+    )
+})
+if ($CheckLayout) { if ($form.Controls.Count -ne 14) { throw 'Panel controls missing' }; $form.Dispose(); return }
 [void]$form.ShowDialog()
