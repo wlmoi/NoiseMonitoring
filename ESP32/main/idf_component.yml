@@ -1,0 +1,10 @@
+## SUARA ESP32-S3 WROOM N16R8 CAM Component Manifest (ESP-IDF v5.2 / v5.3)
+dependencies:
+  idf:
+    version: ">=5.2.0,<5.4.0"
+  espressif/esp-dsp:
+    version: "^1.5.0"
+  espressif/esp32-camera:
+    version: "^2.0.14"
+  espressif/mdns:
+    version: "^1.4.0"

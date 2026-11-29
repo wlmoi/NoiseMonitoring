@@ -1,0 +1,23 @@
+{
+  "blocks_benchmarked": 1000,
+  "block_samples": 512,
+  "realtime_deadline_us": 10666.67,
+  "host_mean_us": 303.53,
+  "host_p50_us": 175.00,
+  "host_p95_us": 768.40,
+  "host_max_us": 1871.60,
+  "sizeof_bytes": {
+    "AcousticEngine": 501424,
+    "MeasurementRecord": 4232,
+    "WeightingFilterBank": 3432,
+    "TimeWeightingProcessor": 160,
+    "OctaveAnalyzer": 108328,
+    "FftAnalyzer": 246232,
+    "WaveformCapture": 64328,
+    "StatisticalAcoustics": 5640,
+    "ExposureAnalyzer": 13456,
+    "CalibrationEngine": 41584,
+    "CalibrationProfile": 648,
+    "UncertaintyEngine": 1048
+  }
+}

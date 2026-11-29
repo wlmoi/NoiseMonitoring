@@ -1,0 +1,14 @@
+{
+  "fft_size": 4096,
+  "coherent_gain": 0.5000,
+  "enbw_bins": 1.5000,
+  "enbw_hz": 17.5781,
+  "offbin_target_hz": 1003.5,
+  "offbin_detected_hz": 1003.3341,
+  "offbin_error_hz": 0.1659,
+  "onbin_target_hz": 996.0938,
+  "onbin_spl_db": 94.0000,
+  "onbin_dbfs": -26.0000,
+  "onbin_psd_db_hz": 81.5503,
+  "expected_psd_db_hz": 81.5503
+}

@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.0.0",
+  "project": "SUARA",
+  "disclaimer": "Official copyrighted standard texts are not bundled in this repository. Where exact normative clause numbers or complete tolerance tables require the full licensed text, entries are explicitly marked STANDARD_TEXT_REQUIRED. SUARA targets IEC 61672 Class 1 architectural and DSP design goals ('IEC 61672 Class 1 Design Target') and is NOT a certified Class 1 instrument.",
+  "standards": [
+    {
+      "id": "IEC 61672-1",
+      "full_title": "Electroacoustics - Sound level meters - Part 1: Specifications",
+      "edition_note": "2013 (Ed. 2.0) — verify active edition against STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Frequency weightings (A, C, Z), exponential time weightings (Fast 125 ms, Slow 1 s), Leq energy integration, peak C sound level, overload/under-range indication, and Class 1 digital design target.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "DESIGN_TARGET_DIGITAL_ONLY",
+      "hardware_constraints": [
+        "INMP441 nominal 61 dBA SNR (~33 dBA EIN) limits low-level linear operating range.",
+        "INMP441 -3 dB acoustic bandwidth (60 Hz - 15 kHz) and breakout variance prevent unverified full-band Class 1 electroacoustic conformance.",
+        "No accredited directional/free-field, environmental, or RF susceptibility type approval has been executed."
+      ]
+    },
+    {
+      "id": "IEC 61672-2",
+      "full_title": "Electroacoustics - Sound level meters - Part 2: Pattern evaluation tests",
+      "edition_note": "2013 + AMD1:2017 — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Defines full type-approval / pattern evaluation procedures (anechoic directional response, acoustic tonebursts, environmental, EMC) required before any legal Class 1 claim.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "NOT_VERIFIED_REQUIRES_ACCREDITED_LAB",
+      "hardware_constraints": ["Requires accredited electroacoustic & EMC pattern-evaluation laboratory."]
+    },
+    {
+      "id": "IEC 61672-3",
+      "full_title": "Electroacoustics - Sound level meters - Part 3: Periodic tests",
+      "edition_note": "2013 — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Guides SUARA digital electrical-injection self-tests, 1 kHz acoustic calibrator check workflow, frequency weighting checks, level linearity checks, and periodic verification records.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "DIGITAL_SELF_TEST_IMPLEMENTED_PERIODIC_LAB_PENDING",
+      "hardware_constraints": ["Full periodic verification requires calibrated acoustic coupler and traceable electrical/acoustic test rig."]
+    },
+    {
+      "id": "IEC 61260-1",
+      "full_title": "Electroacoustics - Octave-band and fractional-octave-band filters - Part 1: Specifications",
+      "edition_note": "2014 — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Base-10 exact center frequencies (G = 10^(3/10), fr = 1000 Hz), 31 one-third-octave bands from 20 Hz to 20 kHz, continuous stateful multirate filter-bank design target.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "DESIGN_TARGET_DIGITAL_ONLY",
+      "hardware_constraints": ["Acoustic verification bounded by INMP441 usable bandwidth (63 Hz - 8 kHz validated target; 20-50 Hz & 10-20 kHz extended/unvalidated)."]
+    },
+    {
+      "id": "IEC 61260-2",
+      "full_title": "Electroacoustics - Octave-band and fractional-octave-band filters - Part 2: Pattern-evaluation tests",
+      "edition_note": "2016 + AMD1:2017 — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Pattern-evaluation methodology for fractional-octave filter banks.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "NOT_VERIFIED_REQUIRES_ACCREDITED_LAB",
+      "hardware_constraints": ["Requires full normative mask verification from licensed IEC 61260-1/-2 text."]
+    },
+    {
+      "id": "IEC 61260-3",
+      "full_title": "Electroacoustics - Octave-band and fractional-octave-band filters - Part 3: Periodic tests",
+      "edition_note": "2016 — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Guides SUARA digital sine-sweep and band-attenuation verification of all 31 bands.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "DIGITAL_VERIFICATION_IMPLEMENTED_FULL_TEXT_REQUIRED",
+      "hardware_constraints": ["Normative acceptance limits require licensed standard text."]
+    },
+    {
+      "id": "IEC 60942",
+      "full_title": "Electroacoustics - Sound calibrators",
+      "edition_note": "2017 — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Reference acoustic calibrator (Class 1, typically 94.0 dB SPL or 114.0 dB SPL at 1000 Hz) used for SUARA Mode B sensitivity calibration and pre/post-measurement field checks.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "EXTERNAL_REFERENCE_REQUIRED",
+      "hardware_constraints": ["INMP441 bottom/top port PCB requires a custom sealed acoustic adapter cavity whose coupling error must be characterized; standard 1/2-inch coupler does not directly mate without adapter uncertainty."]
+    },
+    {
+      "id": "IEC 61094",
+      "full_title": "Electroacoustics - Measurement microphones (Parts 1-8)",
+      "edition_note": "Series — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Defines laboratory standard (LS) and working standard (WS) measurement microphones used as traceable acoustic references during comparison calibration.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "NOT_APPLICABLE_TO_INMP441_APPLIES_TO_REFERENCE_MIC",
+      "hardware_constraints": ["INMP441 is a consumer digital MEMS microphone, NOT an IEC 61094 WS/LS measurement microphone."]
+    },
+    {
+      "id": "ISO/IEC 17025",
+      "full_title": "General requirements for the competence of testing and calibration laboratories",
+      "edition_note": "2017 — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Traceability chain documentation, calibration certificate metadata, drift tracking, uncertainty reporting, and audit trail in CalibrationProfile.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "WORKFLOW_ALIGNMENT_ONLY_LAB_ACCREDITATION_EXTERNAL",
+      "hardware_constraints": ["Applies to the calibrating laboratory; firmware preserves traceability metadata and prevents unvalidated profile activation."]
+    },
+    {
+      "id": "ISO 1996-1",
+      "full_title": "Acoustics - Description, measurement and assessment of environmental noise - Part 1: Basic quantities and assessment procedures",
+      "edition_note": "2016 — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Defines LAeq,T, LAE, Lden/Lday/Levening/Lnight, percentile levels (LAN,T), tonal and impulsive adjustment concepts.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "METRICS_IMPLEMENTED_ASSESSMENT_PROCEDURAL",
+      "hardware_constraints": ["Final rating-level adjustments require operator/consultant judgment and valid meteorological/site records."]
+    },
+    {
+      "id": "ISO 1996-2",
+      "full_title": "Acoustics - Description, measurement and assessment of environmental noise - Part 2: Determination of sound pressure levels",
+      "edition_note": "2017 — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Field microphone placement, windscreen use, meteorological limits, background-noise corrections, coverage, and field uncertainty.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "PROTOCOL_DOCUMENTED_FIELD_DEPENDENT",
+      "hardware_constraints": ["Requires external anemometer/weather logging and verified tripod/windscreen mounting."]
+    },
+    {
+      "id": "SNI 8427:2017",
+      "full_title": "Pengukuran tingkat kebisingan lingkungan (Environmental noise level measurement)",
+      "edition_note": "BSN 2017 — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Indonesian national standard for environmental noise sampling schedules (L1-L7 / Lsiang / Lmalam / LSM) and field protocol.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "PROTOCOL_ALIGNED_FULL_TEXT_VERIFICATION_REQUIRED",
+      "hardware_constraints": ["Verify exact sampling intervals, instrument class requirements, and reporting forms against official BSN SNI 8427:2017 text before regulatory use."]
+    },
+    {
+      "id": "KEP-48/MENLH/11/1996",
+      "full_title": "Keputusan Menteri Negara Lingkungan Hidup Nomor KEP-48/MENLH/11/1996 tentang Baku Tingkat Kebisingan",
+      "edition_note": "1996 — REGULATORY_VERIFICATION_REQUIRED (confirm whether superseded or amended by newer Indonesian environmental regulations)",
+      "scope_in_suara": "Historical Indonesian ambient noise quality standard reference (Lsiang, Lmalam, LSM thresholds by land-use zone).",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "REFERENCE_ONLY_REGULATORY_VERIFICATION_REQUIRED",
+      "hardware_constraints": ["Regulatory compliance reporting requires verifying current Indonesian KLHK/Ministry of Environment legal status and using legally accepted calibrated instrumentation."]
+    },
+    {
+      "id": "JCGM 100",
+      "full_title": "Evaluation of measurement data - Guide to the expression of uncertainty in measurement (GUM)",
+      "edition_note": "JCGM 100:2008 (GUM 1995 with minor corrections)",
+      "scope_in_suara": "Type A and Type B uncertainty evaluation, law of propagation of uncertainty, combined u_c and expanded uncertainty U = k * u_c (k = 2).",
+      "clause_table_status": "FRAMEWORK_IMPLEMENTED_VERIFY_SPECIFIC_BUDGETS",
+      "suara_compliance_status": "IMPLEMENTED_IN_UNCERTAINTY_ENGINE",
+      "hardware_constraints": ["Type B hardware contributors (coupler, drift, temp, linearity, frequency response) must be populated from real calibration certificates and bench tests — never zeroed."]
+    },
+    {
+      "id": "JCGM 106",
+      "full_title": "Evaluation of measurement data - The role of measurement uncertainty in conformity assessment",
+      "edition_note": "JCGM 106:2012",
+      "scope_in_suara": "Decision rules and guard-banding for conformity assessment (acceptance zone shrunk by expanded uncertainty U).",
+      "clause_table_status": "FRAMEWORK_IMPLEMENTED",
+      "suara_compliance_status": "IMPLEMENTED_FOR_CATEGORY_B_GUARD_BAND",
+      "hardware_constraints": ["Guard-band |error| + U <= 3 dB applies to Category B field comparison, NOT IEC Class 1 certification."]
+    },
+    {
+      "id": "ILAC G8",
+      "full_title": "Guidelines on Decision Rules and Statements of Conformity",
+      "edition_note": "ILAC-G8:09/2019",
+      "scope_in_suara": "Binary/non-binary decision rules with guard bands (PASS, CONDITIONAL_PASS/INDETERMINATE, FAIL) in calibration validation reports.",
+      "clause_table_status": "FRAMEWORK_IMPLEMENTED",
+      "suara_compliance_status": "IMPLEMENTED_IN_CALIBRATION_VALIDATION",
+      "hardware_constraints": ["Statement of conformity is scoped strictly to tested level, spectrum, and gain range."]
+    },
+    {
+      "id": "IEC 61010-1",
+      "full_title": "Safety requirements for electrical equipment for measurement, control, and laboratory use - Part 1: General requirements",
+      "edition_note": "STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Electrical safety for battery/USB-powered laboratory and field measurement hardware.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "NOT_VERIFIED",
+      "hardware_constraints": ["No safety certification or dielectric/fault testing performed on ESP-0100 + power supply assembly."]
+    },
+    {
+      "id": "IEC 60529",
+      "full_title": "Degrees of protection provided by enclosures (IP Code)",
+      "edition_note": "STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Dust and moisture ingress protection of outdoor acoustic monitoring enclosure and microphone membrane/windscreen.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "NOT_VERIFIED",
+      "hardware_constraints": ["3D-printed prototype enclosure and unsealed MEMS breakout board have no verified IP rating."]
+    },
+    {
+      "id": "IEC 61326-1",
+      "full_title": "Electrical equipment for measurement, control and laboratory use - EMC requirements - Part 1: General requirements",
+      "edition_note": "STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Electromagnetic emissions and immunity (especially critical with onboard Wi-Fi RF and OV5640 pixel clock adjacent to I2S audio).",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "NOT_VERIFIED",
+      "hardware_constraints": ["No EMC chamber emissions or immunity testing performed; mitigation practices documented in ELECTRICAL_NOISE_MITIGATION.md."]
+    },
+    {
+      "id": "IEC 60068",
+      "full_title": "Environmental testing (temperature, humidity, vibration, shock series)",
+      "edition_note": "Series — STANDARD_TEXT_REQUIRED",
+      "scope_in_suara": "Thermal, humidity, and mechanical endurance of outdoor deployment hardware.",
+      "clause_table_status": "STANDARD_TEXT_REQUIRED",
+      "suara_compliance_status": "NOT_VERIFIED",
+      "hardware_constraints": ["No environmental chamber qualification performed; INMP441 and ESP32-S3 thermal stability under tropical outdoor conditions remains unverified."]
+    }
+  ]
+}

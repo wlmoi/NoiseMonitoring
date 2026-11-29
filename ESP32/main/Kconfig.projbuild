@@ -1,0 +1,34 @@
+menu "SUARA Wi-Fi & Network Configuration"
+
+    config SUARA_WIFI_SSID
+        string "Default Wi-Fi STA SSID (optional; overridden by NVS)"
+        default ""
+        help
+            Optional default Wi-Fi Station SSID compiled into firmware via sdkconfig.local.
+            Leave empty to boot into SoftAP provisioning mode or use NVS-saved credentials.
+
+    config SUARA_WIFI_PASSWORD
+        string "Default Wi-Fi STA Password (optional; overridden by NVS)"
+        default ""
+        help
+            Optional default Wi-Fi Station password. Do NOT commit credentials; place them in sdkconfig.local.
+
+    config SUARA_AP_SSID
+        string "Fallback SoftAP SSID"
+        default "SUARA-ESP32S3-AP"
+        help
+            SSID of the standalone local access point when Wi-Fi STA is unavailable or unconfigured.
+
+    config SUARA_AP_PASSWORD
+        string "Fallback SoftAP Password"
+        default "suara-config"
+        help
+            WPA2 password for the fallback SoftAP (minimum 8 characters, or empty for open AP).
+
+    config SUARA_MDNS_HOSTNAME
+        string "mDNS Hostname"
+        default "suara"
+        help
+            Local mDNS hostname (reachable at http://<hostname>.local/).
+
+endmenu
