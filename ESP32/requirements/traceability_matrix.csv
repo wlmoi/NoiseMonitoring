@@ -1,0 +1,32 @@
+requirement_id,domain,standard_refs,firmware_component,test_artifact,verification_category,current_status,notes
+ACQ-001,ACQ,"IEC 61672-1",components/audio_driver,tests/native/test_audio_integrity,A,SOFTWARE_BUILT_HARDWARE_PENDING,I2S v5 std driver + 24-bit sign-extension; physical INMP441 capture pending hardware
+ACQ-002,ACQ,"IEC 61672-1",components/audio_integrity,tests/native/test_audio_integrity,A,SOFTWARE_BUILT_HARDWARE_PENDING,uint64_t sample counters and monotonic timestamp continuity tested on host
+ACQ-003,ACQ,"IEC 61672-1",components/acoustic_math,tests/native/test_acoustic_math,A,VERIFIED_DIGITAL,Zero 3.0103 dB sine RMS vs peak dBFS error verified against analytical 94.0 dB SPL
+ACQ-004,ACQ,"IEC 61672-1",components/acoustic_engine,tests/native/test_acoustic_engine,A,VERIFIED_DIGITAL,Single continuous DC blocker + single sensitivity gain; no duplicate gain or fixed EQ
+ACQ-005,ACQ,"IEC 61672-1",components/audio_integrity,tests/native/test_audio_integrity,A,VERIFIED_DIGITAL,Zero-stream / clip / floating-SD diagnostics set explicit QualityFlags
+MET-001,MET,"IEC 61672-1;IEC 61672-3",components/weighting_filters,tests/native/test_weighting_filters,A,VERIFIED_DIGITAL,Independent continuous A/C/Z SOS filters verified vs IEC 61672-1 pole-zero response
+MET-002,MET,"IEC 61672-1;ISO 1996-1",components/acoustic_engine,tests/native/test_acoustic_engine,A,VERIFIED_DIGITAL,Double-precision fixed & rolling Leq across 1s/10s/60s/15m/1h/session
+MET-003,MET,"IEC 61672-1",components/time_weighting,tests/native/test_time_weighting,A,VERIFIED_DIGITAL,Fast (125 ms) & Slow (1 s) exponential time weightings + tone-burst response
+MET-004,MET,"IEC 61672-1",components/time_weighting,tests/native/test_time_weighting,A,VERIFIED_DIGITAL,Time-domain LCpeak tracked independently with sample-domain peak note
+MET-005,MET,"IEC 61672-1;ISO 1996-2",components/acoustic_engine,tests/native/test_quality_flags,A,VERIFIED_DIGITAL,All 18 QualityFlags implemented; NaN/null emitted on invalid or zero energy
+MET-006,MET,"ISO 1996-1;ISO 1996-2;SNI 8427:2017","components/statistical_acoustics;components/exposure_analysis;components/event_detector;components/tonal_analysis;components/noise_floor",tests/native/test_stats_exposure,A,VERIFIED_DIGITAL,Bounded 0.1 dB histogram percentiles, LAE, Lden, LF, tonal, impulsive, noise floor
+OCT-001,OCT,"IEC 61260-1;IEC 61260-3",components/octave_analyzer,tests/native/test_octave_analyzer,A,VERIFIED_DIGITAL,31-band continuous multirate decimation + 3-SOS Butterworth verified vs golden reference
+OCT-002,OCT,"IEC 61260-1",components/octave_analyzer,tests/native/test_octave_analyzer,A,VERIFIED_DIGITAL,Validated 63 Hz-8 kHz mask separated from extended bands; band-sum diagnostic only
+FFT-001,FFT,"IEC 61672-1",components/fft_analyzer,tests/native/test_fft_analyzer,A,VERIFIED_DIGITAL,4096-pt Hann FFT with coherent gain/ENBW scaling, dBFS/dB SPL/PSD, parabolic peaks
+FFT-002,FFT,"",components/waveform,tests/native/test_waveform,A,VERIFIED_DIGITAL,Peak-preserving min/max envelope across 10ms-10s timebases with trigger & clip markers
+CAL-001,CAL,"IEC 60942;IEC 61672-3;ISO/IEC 17025",components/calibration,tests/native/test_calibration,B,SOFTWARE_VERIFIED_BENCH_PENDING,Modes A/B/C state machine & tone stability verified digitally; acoustic bench pending
+CAL-002,CAL,"IEC 61672-3;JCGM 106",components/filter_optimizer,tests/native/test_filter_optimizer,B,SOFTWARE_VERIFIED_BENCH_PENDING,Bounded 4-8 SOS EQ (+/-6 dB, r<0.995) + holdout gate verified digitally; bench pending
+CAL-003,CAL,"ISO/IEC 17025",components/calibration,tests/native/test_calibration,A,VERIFIED_DIGITAL,Versioned CalibrationProfile with CRC32, expiry, drift tracking, and rollback
+CAL-004,CAL,"JCGM 100;JCGM 106;ILAC G8",components/uncertainty,tests/native/test_uncertainty,B,SOFTWARE_VERIFIED_BENCH_PENDING,GUM Type A/B + k=2 + Category B guard-band logic verified; lab Type B inputs pending
+ENV-001,ENV,"ISO 1996-2;SNI 8427:2017","components/gps_driver;components/environmental_sensor;components/soundscape",tests/native/test_gps_soundscape,A,VERIFIED_DIGITAL,NMEA GGA/RMC parser, coarse 0.002-deg cell energy averaging, no raw coord storage
+DAT-001,DAT,"ISO 1996-2",components/recorder,tests/native/test_recorder,A,SOFTWARE_BUILT_HARDWARE_PENDING,PCM24 48 kHz RIFF WAV writer & sidecar verified natively; SD speed test pending HW
+DAT-002,DAT,"ISO/IEC 17025",components/data_logger,tests/native/test_data_logger,A,VERIFIED_DIGITAL,Append-only CRC32 measurement journal + CSV/JSON export verified natively
+TEL-001,TEL,"",components/telemetry,tests/native/test_telemetry,A,VERIFIED_DIGITAL,Exact 41-field kebisingan/alat1 payload verified against legacy config/telemetry.py
+TEL-002,TEL,"","components/telemetry;components/mqtt_service",tests/native/test_telemetry,A,SOFTWARE_BUILT_HARDWARE_PENDING,Schema v2 suara/{device_id}/* + JSON null + bounded offline queue verified natively
+AI-001,AI,"",components/audio_classifier,tests/native/test_ai_vision,A,SYNTHETIC_PROTOTYPE_VERIFIED,Compact native C++ classifier benchmarked on synthetic physics; field dataset pending
+VIS-001,VIS,"","components/vision_classifier;components/object_tracker;components/sensor_fusion;components/camera_driver",tests/native/test_ai_vision,A,SYNTHETIC_PROTOTYPE_HARDWARE_PENDING,Hybrid grayscale motion/edge detector + tracker + TEMPORAL_CORRELATION_ONLY fusion
+RT-001,RT,"IEC 61672-1","components/system_health;main",tests/native/test_system_health,A,SOFTWARE_BUILT_HARDWARE_PENDING,Core 1 DSP budget & 5-state Resource Governor verified natively; ESP32-S3 profiling pending
+UI-001,UI,"IEC 61672-1","web;components/web_server",tests/web/test_web_ui,A,VERIFIED_STATIC_AND_DOM,Zero-CDN gzipped UI, no JS acoustic math, 1366x768 layout, auth token guard
+SYS-001,SYS,"",components/board_config,tests/native/test_board_config,A,SOFTWARE_VERIFIED_HARDWARE_PENDING,ESP-0100 provisional pin map + static_assert checks; physical continuity check pending
+SYS-002,SYS,"IEC 61672-3","main;components/terminal;selftest",tests/native/test_terminal,A,SOFTWARE_BUILT_HARDWARE_PENDING,Unified mode switching, POST, DIGITAL_SELF_TEST, and full CLI command set
+SYS-003,SYS,"IEC 61010-1;IEC 60529;IEC 61326-1;IEC 60068",docs/ACOUSTIC_DESIGN_REVIEW.md,N/A,C,NOT_VERIFIED,Electrical safety, IP rating, EMC, and environmental chamber testing not executed

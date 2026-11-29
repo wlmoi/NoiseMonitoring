@@ -1,0 +1,8 @@
+# Existing runtime imports; deployed versions were not recorded by the previous team.
+# Capture the Pi's installed versions before changing its environment.
+numpy
+scipy
+matplotlib
+pyserial
+paho-mqtt
+pynmea2

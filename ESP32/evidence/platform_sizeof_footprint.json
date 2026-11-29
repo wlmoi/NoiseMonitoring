@@ -1,0 +1,22 @@
+{
+  "sizeof_SuaraApp_bytes": 20240,
+  "sizeof_AcousticEngine_bytes": 508096,
+  "sizeof_AudioDriver_bytes": 288,
+  "sizeof_WavRecorder_bytes": 352,
+  "sizeof_DataLogger_bytes": 136,
+  "sizeof_SoundscapeAnalyzer_bytes": 464,
+  "sizeof_AudioClassifier_bytes": 88,
+  "sizeof_VisionClassifier_bytes": 72,
+  "sizeof_VisionWorkingBuffers_bytes": 134400,
+  "sizeof_ObjectTracker_bytes": 2216,
+  "sizeof_SensorFusion_bytes": 6624,
+  "sizeof_MqttService_bytes": 344,
+  "sizeof_WebServer_bytes": 472,
+  "sizeof_Terminal_bytes": 512,
+  "sizeof_ResourceGovernor_bytes": 248,
+  "web_assets_count": 18,
+  "web_assets_gzip_bytes": 56934,
+  "web_assets_raw_bytes": 208983,
+  "terminal_commands_tested": 37,
+  "terminal_commands_passed": 37
+}

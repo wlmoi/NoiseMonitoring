@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "profile_id": 1,
+  "revision": 1,
+  "mode": "MODE_A_FACTORY_ESTIMATE",
+  "status": "UNCALIBRATED_FACTORY_ESTIMATE",
+  "disclaimer": "Nominal INMP441 datasheet estimate (-26 dBFS RMS at 94 dB SPL, 1 kHz). Individual microphone has NOT been acoustically calibrated. Carry QF_UNCALIBRATED and QF_FACTORY_ESTIMATE quality flags.",
+  "mic_id": "INMP441-NOMINAL",
+  "calibrator_model": "NONE (FACTORY ESTIMATE)",
+  "calibrator_serial": "N/A",
+  "sensitivity_dbfs_at_94db": -26.0,
+  "reference_spl_db": 94.0,
+  "pa_per_norm_unit": 28.284371467818683,
+  "level_offset_db": 0.0,
+  "comp_enabled": false,
+  "comp_sos_count": 0,
+  "comp_sos": [],
+  "validated_min_spl_db": 40.0,
+  "validated_max_spl_db": 115.0,
+  "validated_min_freq_hz": 63.0,
+  "validated_max_freq_hz": 8000.0,
+  "validation_passed": false
+}

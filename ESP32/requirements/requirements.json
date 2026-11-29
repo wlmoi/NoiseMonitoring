@@ -1,0 +1,353 @@
+{
+  "schema_version": "1.0.0",
+  "project": "SUARA Standalone ESP32-S3 Precision Acoustic Instrument",
+  "target_hardware": "ESP32-S3 WROOM N16R8 CAM (SKU ESP-0100) + INMP441 + OV5640",
+  "design_target_statement": "IEC 61672 Class 1 Design Target (NOT IEC Class 1 Certified; physical conformity assessment and microphone-level qualification remain required)",
+  "generated_date": "2026-11-29",
+  "requirement_domains": [
+    "ACQ", "MET", "OCT", "FFT", "CAL", "ENV", "DAT", "TEL", "AI", "VIS", "RT", "UI", "SYS"
+  ],
+  "requirements": [
+    {
+      "id": "ACQ-001",
+      "domain": "ACQ",
+      "title": "48 kHz 24-bit Signed PCM I2S Acquisition",
+      "description": "Acquire mono audio continuously from INMP441 via ESP-IDF v5 I2S standard driver at 48,000 Hz, 32-bit slot width, extracting sign-extended 24-bit signed PCM into int32_t.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1"],
+      "verification_category": "A",
+      "verification_method": ["unit_test", "hardware_bringup"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "ACQ-002",
+      "domain": "ACQ",
+      "title": "Internal DMA Ring Buffering & Zero-Drop Accounting",
+      "description": "Allocate I2S DMA buffers strictly in internal DMA-capable SRAM with >= 160 ms buffering margin; maintain uint64_t counters for expected, acquired, processed, lost, invalid, and clipped samples with monotonic microsecond timestamps.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1"],
+      "verification_category": "A",
+      "verification_method": ["unit_test", "stress_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "ACQ-003",
+      "domain": "ACQ",
+      "title": "Exact Peak-vs-RMS dBFS Scaling (Zero 3.0103 dB Bias)",
+      "description": "Normalize 24-bit signed PCM using FS_peak = 2^23 and FS_rms_sine = 2^23 / sqrt(2) so a -26 dBFS peak 1 kHz sine wave maps to 1.0 Pa RMS (94.0 dB SPL re 20 uPa) with < 0.001 dB mathematical error, eliminating the legacy 3.0103 dB offset bug.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1"],
+      "verification_category": "A",
+      "verification_method": ["numerical_test", "golden_reference"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "ACQ-004",
+      "domain": "ACQ",
+      "title": "Continuous Stateful DC Blocking & Single Gain Stage",
+      "description": "Apply a single continuous stateful DC-blocking high-pass filter and a single calibrated sensitivity scalar gain without duplicate gain multiplication or fixed unverified microphone EQ.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1"],
+      "verification_category": "A",
+      "verification_method": ["numerical_test", "code_audit"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "ACQ-005",
+      "domain": "ACQ",
+      "title": "Dead-Mic, Floating-SD, and Clipping Detection",
+      "description": "Detect exact-zero streams, floating-SD bit-flip patterns, digital full-scale clipping (>= 2^23 - 1), and acoustic overload risk (~120 dB SPL INMP441 AOP) and set explicit QualityFlags rather than publishing fake quiet-room readings.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1"],
+      "verification_category": "A",
+      "verification_method": ["unit_test", "hardware_bringup"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "MET-001",
+      "domain": "MET",
+      "title": "Independent Continuous Time-Domain A, C, and Z Weighting Filters",
+      "description": "Implement independent continuous stateful SOS IIR A-weighting and C-weighting filters (and Z-weighting reference path) at 48 kHz verified against IEC 61672-1 analytical pole-zero transfer functions. Primary LAeq/LCeq/LZeq must never be computed by summing 1/3-octave bands.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1", "IEC 61672-3"],
+      "verification_category": "A",
+      "verification_method": ["numerical_test", "golden_reference"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "MET-002",
+      "domain": "MET",
+      "title": "Double-Precision Energy Integration (Fixed & Rolling Leq)",
+      "description": "Accumulate squared acoustic pressure in IEEE-754 double precision to compute LAeq, LCeq, and LZeq across 1s, 10s, 60s, 15min, 1h, and session intervals in both non-overlapping fixed and rolling modes.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1", "ISO 1996-1"],
+      "verification_category": "A",
+      "verification_method": ["numerical_test", "golden_reference"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "MET-003",
+      "domain": "MET",
+      "title": "Fast (125 ms) and Slow (1 s) Exponential Time Weighting",
+      "description": "Implement continuous exponential time-weighted squared-pressure integrators with tau_F = 0.125 s and tau_S = 1.0 s tracking LAF, LAS, LCF, LCS, LZF, LZS, and interval max/min values.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1"],
+      "verification_category": "A",
+      "verification_method": ["numerical_test", "tone_burst_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "MET-004",
+      "domain": "MET",
+      "title": "Time-Domain C-Weighted Peak Sound Level (LCpeak)",
+      "description": "Compute LCpeak directly from the continuous time-domain C-weighted instantaneous pressure signal, explicitly documenting sample-domain vs intersample peak estimation.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1"],
+      "verification_category": "A",
+      "verification_method": ["numerical_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "MET-005",
+      "domain": "MET",
+      "title": "18-Flag Measurement Quality Bitmask & Honest Invalid Reporting",
+      "description": "Emit NaN/valid=false (serialized as JSON null in v2 telemetry) whenever acoustic energy is zero, settling, or invalid; never substitute 0.0 dB or 14.9 dBZ. Populate all 18 standardized QualityFlags.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1", "ISO 1996-2"],
+      "verification_category": "A",
+      "verification_method": ["unit_test", "schema_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "MET-006",
+      "domain": "MET",
+      "title": "Statistical Exceedance Percentiles, Exposure & Event Metrics",
+      "description": "Compute LA10, LA50, LA90, LA95, configurable percentiles, standard deviation (via bounded 0.1 dB histogram), Sound Exposure Level (LAE), Lday/Levening/Lnight/Lden with coverage qualification, LF indicator (LCeq - LAeq), tonal prominence, impulsive indicators, and noise floor tracking.",
+      "priority": "P1",
+      "standards": ["ISO 1996-1", "ISO 1996-2", "SNI 8427:2017"],
+      "verification_category": "A",
+      "verification_method": ["numerical_test", "unit_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "OCT-001",
+      "domain": "OCT",
+      "title": "31-Band Base-10 One-Third-Octave Analyzer (20 Hz - 20 kHz)",
+      "description": "Implement 31 base-10 fractional-octave bands (G = 10^(3/10), fc = 1000 * G^(k/3)) using continuous stateful multirate decimation stages (48k -> 24k -> 12k -> 6k -> 3k -> 1.5k -> 750 Hz) with verified anti-aliasing and continuous 6th-order (3-SOS) Butterworth bandpass states.",
+      "priority": "P0",
+      "standards": ["IEC 61260-1", "IEC 61260-3"],
+      "verification_category": "A",
+      "verification_method": ["numerical_test", "golden_reference"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "OCT-002",
+      "domain": "OCT",
+      "title": "Validated vs Extended Band Qualification & Diagnostic Cross-Check",
+      "description": "Distinguish hardware-validated bands (63 Hz - 8 kHz for INMP441 nominal flat region) from extended bands (20-50 Hz, 10-20 kHz) in telemetry and UI; provide band-summed total strictly as a separate diagnostic cross-check.",
+      "priority": "P0",
+      "standards": ["IEC 61260-1"],
+      "verification_category": "A",
+      "verification_method": ["unit_test", "ui_audit"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "FFT-001",
+      "domain": "FFT",
+      "title": "4096-Point Calibrated Hann-Windowed FFT & PSD Analyzer",
+      "description": "Provide configurable 1024/2048/4096/8192-pt FFT (default 4096 at 48 kHz, df = 11.71875 Hz) with exact Hann coherent-gain and ENBW scaling outputting dBFS, calibrated dB SPL, and PSD (dB re (20 uPa)^2/Hz) plus parabolic peak interpolation, harmonic detection, and spectral descriptors.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1"],
+      "verification_category": "A",
+      "verification_method": ["numerical_test", "golden_reference"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "FFT-002",
+      "domain": "FFT",
+      "title": "Peak-Preserving Time-Domain Waveform Envelope Stream",
+      "description": "Generate min/max decimated waveform envelopes across selectable 10 ms to 10 s timebases from raw, calibrated, A-weighted, or C-weighted taps with trigger, freeze, and RMS/peak/clip/gap annotations.",
+      "priority": "P1",
+      "standards": [],
+      "verification_category": "A",
+      "verification_method": ["unit_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "CAL-001",
+      "domain": "CAL",
+      "title": "Three-Tier On-Device Calibration Modes (A, B, C)",
+      "description": "Support Mode A (uncalibrated factory estimate explicitly flagged FACTORY_ESTIMATE), Mode B (automated 1 kHz 94 dB SPL calibrator tone detection with stability <= 0.2 dB, SNR >= 20 dB, harmonic/clip check, and independent validation window), and Mode C (frequency-response equalization from stepped-sine, reference noise, or paired CSV).",
+      "priority": "P0",
+      "standards": ["IEC 60942", "IEC 61672-3", "ISO/IEC 17025"],
+      "verification_category": "B",
+      "verification_method": ["unit_test", "bench_calibration"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "CAL-002",
+      "domain": "CAL",
+      "title": "Bounded Stable On-Device SOS Filter Optimizer & Independent Gate",
+      "description": "Fit bounded 4-to-8 SOS parametric EQ filters with +/- 6 dB conservative gain cap, bounded Q, and strict pole radius < 0.995 stability verification; require passing independent holdout validation before activating any profile.",
+      "priority": "P0",
+      "standards": ["IEC 61672-3", "JCGM 106"],
+      "verification_category": "B",
+      "verification_method": ["numerical_test", "bench_calibration"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "CAL-003",
+      "domain": "CAL",
+      "title": "Versioned CRC32 Calibration Profiles, Drift Tracking & Rollback",
+      "description": "Persist CalibrationProfile structs in dedicated NVS namespace with schema version, device binding, valid level/frequency range, timestamp, expiry policy, CRC32 integrity check, drift history, and atomic rollback.",
+      "priority": "P0",
+      "standards": ["ISO/IEC 17025"],
+      "verification_category": "A",
+      "verification_method": ["unit_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "CAL-004",
+      "domain": "CAL",
+      "title": "GUM-Structured Measurement Uncertainty & Guard-Band Evaluation",
+      "description": "Compute combined standard uncertainty u_c and expanded uncertainty U (k=2, ~95%) from Type A repeatability and Type B contributors without zeroing unknown terms; evaluate Category B guard-band |error| + U <= 3 dB separately from IEC Class 1 conformity.",
+      "priority": "P0",
+      "standards": ["JCGM 100", "JCGM 106", "ILAC G8"],
+      "verification_category": "B",
+      "verification_method": ["numerical_test", "audit"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "ENV-001",
+      "domain": "ENV",
+      "title": "Environmental Metadata, GPS Freshness & Privacy-Preserving Soundscape",
+      "description": "Ingest optional environmental sensor or manual temp/RH/pressure metadata (flagging ENVIRONMENT_UNVERIFIED when absent); parse NMEA GGA/RMC GPS with freshness gating; aggregate soundscape cells on a coarse ~222 m grid using duration-weighted acoustic energy without persisting exact coordinates.",
+      "priority": "P1",
+      "standards": ["ISO 1996-2", "SNI 8427:2017"],
+      "verification_category": "A",
+      "verification_method": ["unit_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "DAT-001",
+      "domain": "DAT",
+      "title": "Bounded PCM24 48 kHz WAV Recorder & Non-Blocking Storage",
+      "description": "Record lossless 24-bit 48 kHz mono WAV (144,000 B/s) to bounded PSRAM ring, MicroSD, or HTTP chunked download with accurate RIFF header finalization and JSON metadata sidecar without blocking Core 1 metrology.",
+      "priority": "P1",
+      "standards": ["ISO 1996-2"],
+      "verification_category": "A",
+      "verification_method": ["unit_test", "hardware_bringup"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "DAT-002",
+      "domain": "DAT",
+      "title": "Power-Loss-Resilient Measurement Journal with CRC32 & Export",
+      "description": "Store measurement records in an append-only journal (LittleFS/MicroSD, never high-rate NVS) with CRC32, monotonic sequence numbers, schema version, calibration profile ID, and QualityFlags; export CSV and JSON.",
+      "priority": "P1",
+      "standards": ["ISO/IEC 17025"],
+      "verification_category": "A",
+      "verification_method": ["unit_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "TEL-001",
+      "domain": "TEL",
+      "title": "Legacy MQTT Backward Compatibility (kebisingan/alat1)",
+      "description": "Publish exact 41-field JSON payload (10 scalar fields + 31 freq_* keys including freq_00031_5) on kebisingan/alat1 at QoS 1 directly from the unified MeasurementRecord when valid; gate invalid zero-energy intervals rather than emitting fake 14.9 dBZ.",
+      "priority": "P0",
+      "standards": [],
+      "verification_category": "A",
+      "verification_method": ["unit_test", "schema_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "TEL-002",
+      "domain": "TEL",
+      "title": "Versioned MQTT v2 Telemetry, Configurable Broker & Offline Queue",
+      "description": "Publish structured schema v2 topics under suara/{device_id}/{measurement,octave,event,health,calibration,standards} with JSON null for invalid metrics, configurable broker/port/auth/TLS (no hardcoded localhost), LWT, and bounded offline queue.",
+      "priority": "P0",
+      "standards": [],
+      "verification_category": "A",
+      "verification_method": ["unit_test", "schema_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "AI-001",
+      "domain": "AI",
+      "title": "Native On-Device Compact Acoustic Classifier with Honest Provenance",
+      "description": "Execute compact native C/C++ acoustic classification reusing existing 31-band SLM and FFT features (< 32 KiB Flash, < 4 KiB SRAM, < 1 ms inference) with explicit provenance tag, unknown/ambiguous rejection, temporal smoothing, and MODEL_NOT_INSTALLED fallback; never modify metrology samples or infer per-class SPL.",
+      "priority": "P1",
+      "standards": [],
+      "verification_category": "A",
+      "verification_method": ["benchmark_test", "unit_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "VIS-001",
+      "domain": "VIS",
+      "title": "Lightweight Native OV5640 Traffic Vision, Tracking & Multimodal Fusion",
+      "description": "Run native C/C++ grayscale motion/edge vehicle detection (4 classes: motorcycle, car, van, heavy_vehicle) and centroid/IoU/Kalman-lite tracking with virtual counting line in single PSRAM framebuffer; support graceful CAMERA_UNAVAILABLE and PRESENCE_COUNT_ONLY fallback; label multimodal fusion strictly TEMPORAL_CORRELATION_ONLY and flag UNRESOLVED_OVERLAPPING_SOURCES.",
+      "priority": "P1",
+      "standards": [],
+      "verification_category": "A",
+      "verification_method": ["benchmark_test", "unit_test", "hardware_bringup"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "RT-001",
+      "domain": "RT",
+      "title": "Real-Time Core Pinning, Zero-Heap DSP Hot Path & Resource Governor",
+      "description": "Pin I2S DMA and acoustic DSP strictly to Core 1 above network/camera/AI priorities with zero dynamic heap allocation in the 512-sample (10.667 ms) DSP hot path; run a Resource Governor with hysteresis states (NORMAL, RESOURCE_WARNING, RESOURCE_CONSTRAINED, PRECISION_PROTECTION, RECOVERY) that sheds optional camera/AI/UI load before acoustic metrology degrades.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1"],
+      "verification_category": "A",
+      "verification_method": ["benchmark_test", "unit_test", "stress_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "UI-001",
+      "domain": "UI",
+      "title": "Standalone Zero-CDN Embedded Web Instrument & Live Terminal",
+      "description": "Serve gzip-compressed pure HTML5/CSS3/Vanilla JS instrumentation UI directly from ESP32-S3 HTTP/WebSocket server with zero CDN or external runtime; perform zero acoustic SPL/FFT calculations in JS; prioritize LAeq/LZeq/LCeq strip and 31-band/FFT/Waveform charts above the fold on 1366x768; protect mutating endpoints with token auth.",
+      "priority": "P0",
+      "standards": ["IEC 61672-1"],
+      "verification_category": "A",
+      "verification_method": ["ui_test", "static_audit"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "SYS-001",
+      "domain": "SYS",
+      "title": "ESP-0100 GPIO Conflict-Free Hardware Profile & Compile-Time Checks",
+      "description": "Centralize provisional ESP32-S3 WROOM N16R8 CAM (SKU ESP-0100) pin assignments with compile-time static_assert conflict checks protecting Flash (GPIO26-32), Octal PSRAM (GPIO33-37), USB (GPIO19-20), strapping pins (GPIO0/3/45/46), OV5640, MicroSD, and INMP441 (SCK=41, WS=1, SD=42).",
+      "priority": "P0",
+      "standards": [],
+      "verification_category": "A",
+      "verification_method": ["compile_check", "hardware_bringup"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "SYS-002",
+      "domain": "SYS",
+      "title": "Unified Single-Firmware Mode Switching, POST & Digital Self-Test",
+      "description": "Provide unified single-firmware dynamic operating mode switching without reflashing, Power-On Self-Test (POST), isolated DIGITAL_SELF_TEST signal injection (never leaking into live MQTT/logs), and shared WebSocket/USB Serial engineering terminal CLI.",
+      "priority": "P0",
+      "standards": ["IEC 61672-3"],
+      "verification_category": "A",
+      "verification_method": ["unit_test", "integration_test"],
+      "status": "SPECIFIED"
+    },
+    {
+      "id": "SYS-003",
+      "domain": "SYS",
+      "title": "Safety, Ingress, EMC & Environmental Standards Status Transparency",
+      "description": "Explicitly mark IEC 61010-1 (electrical safety), IEC 60529 (IP ingress protection), IEC 61326-1 (EMC), and IEC 60068 (environmental testing) as NOT_VERIFIED until accredited laboratory hardware testing is executed.",
+      "priority": "P0",
+      "standards": ["IEC 61010-1", "IEC 60529", "IEC 61326-1", "IEC 60068"],
+      "verification_category": "C",
+      "verification_method": ["accredited_lab_test"],
+      "status": "NOT_VERIFIED"
+    }
+  ]
+}

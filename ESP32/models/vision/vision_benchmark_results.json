@@ -1,0 +1,734 @@
+{
+  "provenance": "SYNTHETIC_PROTOTYPE_UNTIL_FIELD_TRAINED",
+  "dataset": "Controlled synthetic 160x120 grayscale roadside vehicle benchmark (240/class x 4 classes, 12 disjoint camera-lighting sessions)",
+  "split_policy": "Zero-leakage disjoint camera-lighting session split (sessions 0-7 train, 8-9 val, 10-11 test)",
+  "num_total": 960,
+  "num_train": 640,
+  "num_val": 160,
+  "num_test": 160,
+  "classes": [
+    "motorcycle",
+    "car",
+    "van",
+    "heavy_vehicle"
+  ],
+  "feature_names": [
+    "norm_width",
+    "norm_height",
+    "norm_area",
+    "aspect_ratio",
+    "fill_ratio",
+    "upper_half_fill",
+    "lower_half_fill",
+    "upper_to_lower_width_ratio",
+    "cy_norm",
+    "mean_intensity_norm",
+    "std_intensity_norm",
+    "mean_sobel_mag_norm",
+    "edge_density",
+    "horiz_edge_fraction",
+    "hog_bin0_0_30",
+    "hog_bin1_30_60",
+    "hog_bin2_60_90",
+    "hog_bin3_90_120",
+    "hog_bin4_120_150",
+    "hog_bin5_150_180"
+  ],
+  "winner": {
+    "method": "Hybrid_BgSub_Edge_HOGLite_RF_12t_d7",
+    "exported_header": "D:\\NoiseMonitoring\\NoiseMonitoring\\ESP32\\models\\vision\\suara_vision_rf_model.h",
+    "exported_flash_bytes": 13904,
+    "val_metrics": {
+      "accuracy": 0.8812,
+      "macro_f1": 0.8817,
+      "per_class": {
+        "motorcycle": {
+          "precision": 0.9286,
+          "recall": 0.975,
+          "f1": 0.9512,
+          "support": 40
+        },
+        "car": {
+          "precision": 0.7826,
+          "recall": 0.9,
+          "f1": 0.8372,
+          "support": 40
+        },
+        "van": {
+          "precision": 0.8378,
+          "recall": 0.775,
+          "f1": 0.8052,
+          "support": 40
+        },
+        "heavy_vehicle": {
+          "precision": 1.0,
+          "recall": 0.875,
+          "f1": 0.9333,
+          "support": 40
+        }
+      },
+      "confusion_matrix": [
+        [
+          39,
+          1,
+          0,
+          0
+        ],
+        [
+          3,
+          36,
+          1,
+          0
+        ],
+        [
+          0,
+          9,
+          31,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          35
+        ]
+      ]
+    },
+    "test_metrics": {
+      "accuracy": 0.8438,
+      "macro_f1": 0.8437,
+      "per_class": {
+        "motorcycle": {
+          "precision": 0.9302,
+          "recall": 1.0,
+          "f1": 0.9639,
+          "support": 40
+        },
+        "car": {
+          "precision": 0.85,
+          "recall": 0.85,
+          "f1": 0.85,
+          "support": 40
+        },
+        "van": {
+          "precision": 0.6957,
+          "recall": 0.8,
+          "f1": 0.7442,
+          "support": 40
+        },
+        "heavy_vehicle": {
+          "precision": 0.9355,
+          "recall": 0.725,
+          "f1": 0.8169,
+          "support": 40
+        }
+      },
+      "confusion_matrix": [
+        [
+          40,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          34,
+          4,
+          0
+        ],
+        [
+          1,
+          5,
+          32,
+          2
+        ],
+        [
+          0,
+          1,
+          10,
+          29
+        ]
+      ]
+    }
+  },
+  "baselines": {
+    "geometry_rules_test": {
+      "accuracy": 0.7,
+      "macro_f1": 0.6912,
+      "per_class": {
+        "motorcycle": {
+          "precision": 0.678,
+          "recall": 1.0,
+          "f1": 0.8081,
+          "support": 40
+        },
+        "car": {
+          "precision": 0.6286,
+          "recall": 0.55,
+          "f1": 0.5867,
+          "support": 40
+        },
+        "van": {
+          "precision": 0.6667,
+          "recall": 0.55,
+          "f1": 0.6027,
+          "support": 40
+        },
+        "heavy_vehicle": {
+          "precision": 0.8485,
+          "recall": 0.7,
+          "f1": 0.7671,
+          "support": 40
+        }
+      },
+      "confusion_matrix": [
+        [
+          40,
+          0,
+          0,
+          0
+        ],
+        [
+          17,
+          22,
+          1,
+          0
+        ],
+        [
+          2,
+          11,
+          22,
+          5
+        ],
+        [
+          0,
+          2,
+          10,
+          28
+        ]
+      ]
+    },
+    "decision_tree_test": {
+      "accuracy": 0.8438,
+      "macro_f1": 0.8429,
+      "per_class": {
+        "motorcycle": {
+          "precision": 0.9524,
+          "recall": 1.0,
+          "f1": 0.9756,
+          "support": 40
+        },
+        "car": {
+          "precision": 0.825,
+          "recall": 0.825,
+          "f1": 0.825,
+          "support": 40
+        },
+        "van": {
+          "precision": 0.725,
+          "recall": 0.725,
+          "f1": 0.725,
+          "support": 40
+        },
+        "heavy_vehicle": {
+          "precision": 0.8684,
+          "recall": 0.825,
+          "f1": 0.8462,
+          "support": 40
+        }
+      },
+      "confusion_matrix": [
+        [
+          40,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          33,
+          5,
+          0
+        ],
+        [
+          0,
+          6,
+          29,
+          5
+        ],
+        [
+          0,
+          1,
+          6,
+          33
+        ]
+      ]
+    },
+    "linear_softmax_test": {
+      "accuracy": 0.8938,
+      "macro_f1": 0.8941,
+      "per_class": {
+        "motorcycle": {
+          "precision": 0.9302,
+          "recall": 1.0,
+          "f1": 0.9639,
+          "support": 40
+        },
+        "car": {
+          "precision": 0.8537,
+          "recall": 0.875,
+          "f1": 0.8642,
+          "support": 40
+        },
+        "van": {
+          "precision": 0.8095,
+          "recall": 0.85,
+          "f1": 0.8293,
+          "support": 40
+        },
+        "heavy_vehicle": {
+          "precision": 1.0,
+          "recall": 0.85,
+          "f1": 0.9189,
+          "support": 40
+        }
+      },
+      "confusion_matrix": [
+        [
+          40,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          35,
+          3,
+          0
+        ],
+        [
+          1,
+          5,
+          34,
+          0
+        ],
+        [
+          0,
+          1,
+          5,
+          34
+        ]
+      ]
+    }
+  },
+  "golden_test_vectors": [
+    {
+      "true_class": "motorcycle",
+      "true_idx": 0,
+      "features": [
+        0.125,
+        0.2,
+        0.025,
+        0.9,
+        0.675,
+        0.461111,
+        0.888889,
+        0.37069,
+        0.5,
+        0.400577,
+        0.128947,
+        0.106843,
+        0.344444,
+        0.472189,
+        0.491797,
+        0.367939,
+        0.350778,
+        0.384899,
+        0.390399,
+        0.446266
+      ],
+      "py_pred_idx": 0,
+      "py_confidence": 1.0,
+      "py_probs": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "true_class": "motorcycle",
+      "true_idx": 0,
+      "features": [
+        0.152778,
+        0.19,
+        0.029028,
+        1.157895,
+        0.574163,
+        0.40404,
+        0.727273,
+        0.462046,
+        0.555,
+        0.599362,
+        0.185854,
+        0.134791,
+        0.373206,
+        0.537024,
+        0.378065,
+        0.328111,
+        0.459922,
+        0.554355,
+        0.368656,
+        0.307677
+      ],
+      "py_pred_idx": 0,
+      "py_confidence": 0.79551,
+      "py_probs": [
+        0.79551,
+        0.12329,
+        0.0812,
+        0.0
+      ]
+    },
+    {
+      "true_class": "motorcycle",
+      "true_idx": 0,
+      "features": [
+        0.090278,
+        0.17,
+        0.015347,
+        0.764706,
+        0.642534,
+        0.442308,
+        0.820513,
+        0.394521,
+        0.385,
+        0.390631,
+        0.127694,
+        0.127197,
+        0.434389,
+        0.427175,
+        0.559366,
+        0.416792,
+        0.1837,
+        0.337442,
+        0.404661,
+        0.449478
+      ],
+      "py_pred_idx": 0,
+      "py_confidence": 1.0,
+      "py_probs": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "true_class": "car",
+      "true_idx": 1,
+      "features": [
+        0.1875,
+        0.2,
+        0.0375,
+        1.35,
+        0.774074,
+        0.677778,
+        0.87037,
+        0.658385,
+        0.32,
+        0.366768,
+        0.119882,
+        0.103301,
+        0.288889,
+        0.558541,
+        0.291187,
+        0.386454,
+        0.553036,
+        0.490519,
+        0.359847,
+        0.299858
+      ],
+      "py_pred_idx": 1,
+      "py_confidence": 0.99019,
+      "py_probs": [
+        0.00153,
+        0.99019,
+        0.00674,
+        0.00154
+      ]
+    },
+    {
+      "true_class": "car",
+      "true_idx": 1,
+      "features": [
+        0.298611,
+        0.2,
+        0.059722,
+        2.15,
+        0.67093,
+        0.686047,
+        0.655814,
+        1.0375,
+        0.49,
+        0.621974,
+        0.177083,
+        0.115656,
+        0.273256,
+        0.602549,
+        0.258231,
+        0.254087,
+        0.635477,
+        0.584964,
+        0.232362,
+        0.262204
+      ],
+      "py_pred_idx": 1,
+      "py_confidence": 0.77541,
+      "py_probs": [
+        0.0055,
+        0.77541,
+        0.11076,
+        0.10833
+      ]
+    },
+    {
+      "true_class": "car",
+      "true_idx": 1,
+      "features": [
+        0.180556,
+        0.3,
+        0.054167,
+        0.866667,
+        0.80641,
+        0.676923,
+        0.935897,
+        0.602574,
+        0.77,
+        0.276275,
+        0.163588,
+        0.108571,
+        0.273077,
+        0.506589,
+        0.505928,
+        0.143758,
+        0.506644,
+        0.492995,
+        0.161021,
+        0.444647
+      ],
+      "py_pred_idx": 1,
+      "py_confidence": 0.76053,
+      "py_probs": [
+        0.05278,
+        0.76053,
+        0.18515,
+        0.00154
+      ]
+    },
+    {
+      "true_class": "van",
+      "true_idx": 2,
+      "features": [
+        0.277778,
+        0.22,
+        0.061111,
+        1.818182,
+        0.686364,
+        0.513636,
+        0.859091,
+        0.648765,
+        0.28,
+        0.662246,
+        0.138067,
+        0.110905,
+        0.284091,
+        0.574027,
+        0.362537,
+        0.247727,
+        0.570602,
+        0.585066,
+        0.22006,
+        0.301468
+      ],
+      "py_pred_idx": 1,
+      "py_confidence": 0.58365,
+      "py_probs": [
+        0.09792,
+        0.58365,
+        0.30628,
+        0.01215
+      ]
+    },
+    {
+      "true_class": "van",
+      "true_idx": 2,
+      "features": [
+        0.236111,
+        0.28,
+        0.066111,
+        1.214286,
+        0.908613,
+        0.920168,
+        0.897059,
+        0.988056,
+        0.5,
+        0.253188,
+        0.133198,
+        0.106518,
+        0.296218,
+        0.540168,
+        0.424022,
+        0.190956,
+        0.582312,
+        0.519794,
+        0.213569,
+        0.358965
+      ],
+      "py_pred_idx": 2,
+      "py_confidence": 0.87889,
+      "py_probs": [
+        0.0,
+        0.05324,
+        0.87889,
+        0.06787
+      ]
+    },
+    {
+      "true_class": "van",
+      "true_idx": 2,
+      "features": [
+        0.208333,
+        0.25,
+        0.052083,
+        1.2,
+        0.822667,
+        0.813889,
+        0.830769,
+        1.024648,
+        0.225,
+        0.618546,
+        0.178852,
+        0.117477,
+        0.268,
+        0.507031,
+        0.407527,
+        0.329403,
+        0.449417,
+        0.485476,
+        0.265282,
+        0.466238
+      ],
+      "py_pred_idx": 1,
+      "py_confidence": 0.47525,
+      "py_probs": [
+        0.025,
+        0.47525,
+        0.44558,
+        0.05417
+      ]
+    },
+    {
+      "true_class": "heavy_vehicle",
+      "true_idx": 3,
+      "features": [
+        0.430556,
+        0.49,
+        0.210972,
+        1.265306,
+        0.943384,
+        0.94086,
+        0.945806,
+        0.977831,
+        0.755,
+        0.214546,
+        0.130904,
+        0.084083,
+        0.163924,
+        0.525136,
+        0.445938,
+        0.137794,
+        0.514369,
+        0.556372,
+        0.122202,
+        0.439423
+      ],
+      "py_pred_idx": 3,
+      "py_confidence": 0.79775,
+      "py_probs": [
+        0.0,
+        0.0,
+        0.20225,
+        0.79775
+      ]
+    },
+    {
+      "true_class": "heavy_vehicle",
+      "true_idx": 3,
+      "features": [
+        0.340278,
+        0.25,
+        0.085069,
+        1.96,
+        0.789388,
+        0.77381,
+        0.803768,
+        0.972692,
+        0.245,
+        0.66004,
+        0.193906,
+        0.10786,
+        0.262041,
+        0.581197,
+        0.316537,
+        0.288636,
+        0.609588,
+        0.541752,
+        0.259009,
+        0.290372
+      ],
+      "py_pred_idx": 1,
+      "py_confidence": 0.59045,
+      "py_probs": [
+        0.00153,
+        0.59045,
+        0.17648,
+        0.23155
+      ]
+    },
+    {
+      "true_class": "heavy_vehicle",
+      "true_idx": 3,
+      "features": [
+        0.569444,
+        0.41,
+        0.233472,
+        2.0,
+        0.958953,
+        0.984756,
+        0.934379,
+        1.062005,
+        0.685,
+        0.233211,
+        0.116229,
+        0.080601,
+        0.158834,
+        0.616626,
+        0.278205,
+        0.14609,
+        0.633565,
+        0.623547,
+        0.15467,
+        0.295164
+      ],
+      "py_pred_idx": 3,
+      "py_confidence": 0.99775,
+      "py_probs": [
+        0.0,
+        0.0,
+        0.00225,
+        0.99775
+      ]
+    }
+  ]
+}

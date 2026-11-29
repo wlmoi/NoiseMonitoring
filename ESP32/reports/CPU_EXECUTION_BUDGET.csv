@@ -1,0 +1,8 @@
+subsystem,core_affinity,cadence,host_measured_us,esp32s3_projected_us,deadline_us,basis
+AcousticEngine (512-sample full DSP block),Core 1,93.75 Hz (10.667 ms),207.0 mean / 570.5 p95 / 969.3 max,2200 - 4200 (with ESP-DSP FFT),10666.7,Host measured; ESP32-S3 timing pending hardware boot
+"AudioClassifier (RF-16, 24 shared features)",Core 0,1 Hz,1.19,18 - 45,1000000.0,Host measured (edge-ai); zero extra STFT
+VisionClassifier (160x120 hybrid + RF-12),Core 0,3 - 5 Hz,366.0,25000 - 55000,200000.0,Host measured (edge-ai); sheddable by Governor
+"ObjectTracker (24 tracks, IoU+Kalman)",Core 0,3 - 5 Hz,0.71,15 - 40,200000.0,Host measured (edge-ai)
+SensorFusion (temporal sync + ring),Core 0,1 - 5 Hz,< 2.0,< 30,200000.0,Host measured
+Telemetry JSON + WS Binary Encode,Core 0,1 - 10 Hz,< 50.0,400 - 1200,100000.0,Non-blocking Core 0
+DataLogger Append + CRC32,Core 0,1 Hz,< 100.0,1500 - 8000 (SPIFFS),1000000.0,Isolated from Core 1

@@ -1,0 +1,6 @@
+resource,hardware_capacity,measured_static_or_bin,projected_runtime_total,headroom,utilization_pct,verification_basis
+Flash App Slot (ota_0),"4,194,304 B (4.00 MiB)","1,592,144 B (1.52 MiB)","1,592,144 B","2,602,160 B (62.0% free)",38.0%,MEASURED_ESP_IDF_BIN
+Static Internal DIRAM,"341,760 B (333.8 KiB)","143,391 B (data=31,380 bss=29,360 text=82,651)",~235 KiB w/ stacks+DMA+WiFi,"198,369 B static / ~98 KiB runtime",42.0% static,MEASURED_ESP_IDF_SIZE
+Internal DMA-Capable SRAM,~180 KiB DMA pool,18 KiB I2S audio DMA,~42 KiB total DMA,~138 KiB free,23.3%,I2S DMA spec; on-target heap_caps pending
+Octal PSRAM (OPI 80 MHz),"8,388,608 B (8.00 MiB)","147,352 B (.ext_ram.bss)",~2.78 MiB (DSP+Vision+Cam+WAV+ext_bss),~5.22 MiB free,34.8%,MEASURED_MAP + MEASURED_SIZEOF
+Core 1 Real-Time DSP Deadline,10.667 ms / 512-sample block,0.21 ms host mean / 0.97 ms host max,proj ~2.2-4.2 ms on ESP32-S3 240 MHz,>= 6.4 ms margin,~21%-39% Core 1,Host measured; on-target timing pending
