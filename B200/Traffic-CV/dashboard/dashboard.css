@@ -1,0 +1,14 @@
+[data-testid="stMainBlockContainer"] { max-width: 82rem; padding-top: 3.8rem; }
+[data-testid="stAppViewContainer"] h1 { letter-spacing: -.045em; line-height: 1.05; }
+[data-testid="stAppViewContainer"] h2 { letter-spacing: -.035em; }
+[data-testid="stMetricValue"] { font-variant-numeric: tabular-nums; }
+[data-testid="stMetric"] { border-top: 3px solid #259884; }
+video { border-radius: .65rem; background-color: #12212a; }
+[data-testid="stMainBlockContainer"] h1 { border-left: .36rem solid #168673; padding-left: .8rem; }
+.st-key-section { padding-bottom: .7rem; border-bottom: 1px solid #78988f55; }
+.st-key-section [aria-checked="true"], .st-key-section [aria-pressed="true"] {
+    color: #fff; background: #176b5d; border-color: #176b5d;
+}
+@media (max-width: 700px) {
+    [data-testid="stMainBlockContainer"] { padding: 3rem 1rem 2rem; }
+}
