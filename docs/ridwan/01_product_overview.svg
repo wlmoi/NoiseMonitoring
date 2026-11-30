@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1132" viewBox="0 0 1600 1132" role="img" aria-labelledby="title desc">
+<title id="title">The complete product</title>
+<desc id="desc">Annotated system diagram of the previous group noise monitoring product. Dashed connections identify unverified physical relationships.</desc>
+<rect x="0" y="0" width="1600" height="1132" rx="8" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="60" y="47" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#526572">NOISE MONITORING PRODUCT  /  PREVIOUS GROUP</text>
+<text x="60" y="90" font-family="Arial, sans-serif" font-size="35" font-weight="700" text-anchor="start" fill="#172D3B">The complete product</text>
+<text x="60" y="121" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526572">Sound is captured in the field unit, converted into measurements, stored remotely and viewed in Grafana.</text>
+<polyline points="60,1044 1540,1044" fill="none" stroke="#A8B5BD" stroke-width="1" stroke-linejoin="round"/>
+<text x="60" y="1096" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#526572">28 November 2026  |  Source-based functional drawings  |  Physical placement is illustrative</text>
+<text x="1540" y="1096" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="end" fill="#172D3B">1 / 4</text>
+<rect x="45" y="151" width="1125" height="704" rx="14" fill="#F4F6F7" stroke="none" stroke-width="1.5"/>
+<text x="65" y="181" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#172D3B">FIELD UNIT  /  Components grouped by function, not physical position</text>
+<rect x="65" y="203" width="295" height="420" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="85" y="234" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#2C7158">A  Sensing and location</text>
+<rect x="405" y="203" width="350" height="420" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="425" y="234" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#245D8C">B  Acquisition and control</text>
+<rect x="800" y="203" width="350" height="420" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="820" y="234" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#245D8C">C  Processing and uplink</text>
+<rect x="1195" y="203" width="345" height="420" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="1215" y="234" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#66518C">D  Storage and display</text>
+<rect x="85" y="257" width="255" height="142" rx="7" fill="#EDF6F1" stroke="#2C7158" stroke-width="1.5"/>
+<text x="102" y="286" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#2C7158">INMP441 microphone</text>
+<text x="102" y="319" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Converts sound pressure into</text>
+<text x="102" y="339.8" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">digital audio. Mic pod supports</text>
+<text x="102" y="360.6" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">and protects the microphone.</text>
+<rect x="85" y="465" width="255" height="136" rx="7" fill="#EDF6F1" stroke="#2C7158" stroke-width="1.5"/>
+<text x="102" y="494" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#2C7158">NEO-6M + antenna</text>
+<text x="102" y="527" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Receives satellite signals and</text>
+<text x="102" y="547.8" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">supplies position to the Pi GPS</text>
+<text x="102" y="568.5999999999999" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">reader.</text>
+<rect x="425" y="257" width="310" height="142" rx="7" fill="#EDF4FA" stroke="#245D8C" stroke-width="1.5"/>
+<text x="442" y="286" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#245D8C">U1 ESP32-S3</text>
+<text x="442" y="319" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Samples audio at 48 kHz; applies mic</text>
+<text x="442" y="339.8" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">equalization and DC blocking; streams</text>
+<text x="442" y="360.6" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">audio and status over USB.</text>
+<rect x="425" y="472" width="145" height="129" rx="7" fill="#EDF4FA" stroke="#245D8C" stroke-width="1.5"/>
+<text x="442" y="501" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#245D8C">SW2 / SW1</text>
+<text x="442" y="534" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#172D3B">UP / DOWN</text>
+<text x="442" y="552.2" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#172D3B">Set mode and</text>
+<text x="442" y="570.4000000000001" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#172D3B">gain.</text>
+<rect x="590" y="472" width="145" height="129" rx="7" fill="#FFF5E6" stroke="#9B6018" stroke-width="1.5"/>
+<text x="607" y="501" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#9B6018">U3 INA219</text>
+<text x="607" y="534" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#172D3B">Voltage / current</text>
+<text x="607" y="552.2" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#172D3B">Battery estimate.</text>
+<rect x="820" y="257" width="310" height="142" rx="7" fill="#EDF4FA" stroke="#245D8C" stroke-width="1.5"/>
+<text x="837" y="286" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#245D8C">Raspberry Pi</text>
+<text x="837" y="319" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">main.py + octave_filter.py compute 31</text>
+<text x="837" y="339.8" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">bands, Leq and A/C-corrected totals.</text>
+<rect x="820" y="446" width="310" height="85" rx="7" fill="#EDF4FA" stroke="#245D8C" stroke-width="1.5"/>
+<text x="837" y="475" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#245D8C">MQTT broker + Telegraf</text>
+<text x="837" y="508" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#172D3B">Forward processed JSON.</text>
+<rect x="820" y="551" width="310" height="58" rx="7" fill="#FFF5E6" stroke="#9B6018" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="837" y="575" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#9B6018">Modem / network</text>
+<text x="837" y="596" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#172D3B">Uplink; exact route needs checking.</text>
+<rect x="1215" y="257" width="305" height="142" rx="7" fill="#F3EFF8" stroke="#66518C" stroke-width="1.5"/>
+<text x="1232" y="286" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#66518C">InfluxDB</text>
+<text x="1232" y="319" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Time-series database reached by the</text>
+<text x="1232" y="339.8" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">configured Telegraf output. Holds the</text>
+<text x="1232" y="360.6" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">measurement history.</text>
+<rect x="1215" y="448" width="305" height="142" rx="7" fill="#F3EFF8" stroke="#66518C" stroke-width="1.5"/>
+<text x="1232" y="477" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#66518C">Grafana</text>
+<text x="1232" y="510" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Queries stored values and displays</text>
+<text x="1232" y="530.8" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">sound levels and band spectra. It</text>
+<text x="1232" y="551.5999999999999" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">does not capture microphone audio.</text>
+<polyline points="340,321 425,321" fill="none" stroke="#2C7158" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="425,321 416.13005077220714,325.6177917554148 416.13005077220714,316.3822082445852" fill="#2C7158"/>
+<text x="380" y="307" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#2C7158">I2S</text>
+<polyline points="735,321 820,321" fill="none" stroke="#245D8C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="820,321 811.1300507722071,325.6177917554148 811.1300507722071,316.3822082445852" fill="#245D8C"/>
+<text x="777" y="307" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#245D8C">USB</text>
+<polyline points="498,472 498,399" fill="none" stroke="#245D8C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="498,399 502.6177917554148,407.86994922779286 493.3822082445852,407.86994922779286" fill="#245D8C"/>
+<text x="435" y="438" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#245D8C">Buttons</text>
+<polyline points="663,472 663,399" fill="none" stroke="#9B6018" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="663,399 667.6177917554148,407.86994922779286 658.3822082445852,407.86994922779286" fill="#9B6018"/>
+<text x="681" y="438" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#9B6018">I2C</text>
+<polyline points="975,399 975,446" fill="none" stroke="#245D8C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="975,446 970.3822082445852,437.13005077220714 979.6177917554148,437.13005077220714" fill="#245D8C"/>
+<polyline points="975,531 975,551" fill="none" stroke="#9B6018" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polygon points="975,551 970.3822082445852,542.1300507722071 979.6177917554148,542.1300507722071" fill="#9B6018"/>
+<polyline points="1130,580 1179,580 1179,321 1215,321" fill="none" stroke="#66518C" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<polygon points="1215,321 1206.1300507722071,325.6177917554148 1206.1300507722071,316.3822082445852" fill="#66518C"/>
+<text x="1182" y="245" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#66518C">IP uplink</text>
+<polyline points="1368,399 1368,448" fill="none" stroke="#66518C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1368,448 1363.3822082445852,439.13005077220714 1372.6177917554148,439.13005077220714" fill="#66518C"/>
+<polyline points="210,601 210,655 780,655 780,366 820,366" fill="none" stroke="#2C7158" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="820,366 811.1300507722071,370.6177917554148 811.1300507722071,361.3822082445852" fill="#2C7158"/>
+<text x="460" y="646" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#2C7158">GPS UART  /  9600 baud</text>
+<rect x="65" y="696" width="1085" height="139" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="85" y="727" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#9B6018">E  Power and mechanical support</text>
+<text x="85" y="754" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">Battery  |  PSD 1 and PSD 2  |  relay  |  power switch  |  mains plug and cable</text>
+<text x="85" y="785" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">Diodes and INA219 form the documented PCB power path. External power-module wiring needs verification.</text>
+<text x="85" y="811" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">Component box, microphone housing, holders and cable supports retain and protect the assembly.</text>
+<text x="65" y="904" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#245D8C">Calibration</text>
+<text x="65" y="931" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">Both buttons held for 2 seconds toggle mode. Gain changes are</text>
+<text x="65" y="952.6" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">saved in ESP32 nonvolatile memory.</text>
+<text x="575" y="904" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#245D8C">Reporting</text>
+<text x="575" y="931" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">Normal mode: one result per 60 analysis seconds. Calibration</text>
+<text x="575" y="952.6" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">mode: one result per analysis second.</text>
+<text x="1085" y="904" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#9B6018">How to read the lines</text>
+<text x="1085" y="931" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">Solid: explicit code or PCB route. Dashed: functional</text>
+<text x="1085" y="952.6" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">relationship with an unverified physical route.</text>
+<text x="60" y="1065" font-family="Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#526572">Evidence: S1-S4 firmware and Python; H1-H3 PCB, schematic and component dimensions; H4 Telegraf. Grafana is confirmed by the supplied screenshot.</text>
+</svg>
