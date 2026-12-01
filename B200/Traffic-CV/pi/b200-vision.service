@@ -1,0 +1,16 @@
+[Unit]
+Description=B200 automatic vehicle camera
+After=local-fs.target
+
+[Service]
+DynamicUser=yes
+SupplementaryGroups=video render
+ExecStart=/opt/b200-vision/venv/bin/python -u /opt/b200-vision/pi/camera.py
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateDevices=no
+Environment=OPENBLAS_NUM_THREADS=1
+
+[Install]
+WantedBy=multi-user.target

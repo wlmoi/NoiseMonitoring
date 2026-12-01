@@ -7,7 +7,6 @@ import json
 import logging
 import os
 from pathlib import Path
-from threading import Lock
 
 import streamlit as st
 
@@ -20,12 +19,25 @@ class PhotoInputError(ValueError):
     """The supplied image cannot be opened or is too large."""
 
 
-st.set_page_config(page_title='B200 Traffic Monitoring', page_icon='🚦', layout='wide')
-st.title('B200 Traffic Monitoring', anchor=False)
-st.markdown('**Dikembangkan oleh [William Anthony](https://wlmoi.vercel.app/)**')
-st.caption('Verifikasi rekaman jalan, deteksi kendaraan pada foto, dan analisis suara dari video.')
-section = st.radio('Halaman', ['Replay & verifikasi', 'Data deteksi', 'Uji foto', 'Sumber suara', 'Kamera & arsitektur'],
-                   horizontal=True, label_visibility='collapsed')
+st.set_page_config(page_title='B200 · Pemantauan lalu lintas', page_icon='🚦', layout='wide')
+st.html(ROOT / 'dashboard.css')
+st.title('Pemantauan lalu lintas', anchor=False)
+st.caption('Proyek kebisingan B200 · Analisis kendaraan dan suara jalan')
+pages = ['Uji 30 detik', 'Uji foto', 'Replay & verifikasi', 'Data deteksi', 'Sumber suara', 'Kamera & arsitektur']
+st.session_state.setdefault('section', pages[0])
+section = st.segmented_control('Halaman', pages, required=True, wrap=True,
+                               key='section', label_visibility='collapsed')
+
+CLASS_NAMES = {'motorcycle': 'Sepeda motor', 'car': 'Mobil', 'heavy_vehicle': 'Kendaraan berat'}
+
+
+def clock_label(seconds):
+    whole = int(seconds)
+    return f'{whole // 60:02d}:{whole % 60:02d}'
+
+
+def open_section(name):
+    st.session_state.section = name
 
 
 @st.cache_data
@@ -40,16 +52,11 @@ def report():
 
 @st.cache_resource
 def photo_model():
-    os.environ.setdefault('YOLO_AUTOINSTALL', 'false')
-    os.environ.setdefault('YOLO_CONFIG_DIR', str(ROOT.parent / '.ultralytics'))
-    import torch
-    from ultralytics import YOLO
-
-    torch.set_num_threads(2)
-    return YOLO(str(ROOT.parent / 'models' / 'yolo11n.pt')), Lock()
+    from vision import Detector
+    return Detector()
 
 
-def detect_photo(raw):
+def read_photo(raw):
     from PIL import Image, ImageOps, UnidentifiedImageError
 
     try:
@@ -62,65 +69,146 @@ def detect_photo(raw):
     except (UnidentifiedImageError, OSError) as error:
         raise PhotoInputError('Foto tidak dapat dibaca. Coba ekspor ulang sebagai JPG, PNG, atau WebP.') from error
     image.thumbnail((1600, 1600))
-    model, lock = photo_model()
-    with lock:
-        result = model.predict(image, imgsz=416, conf=0.35, classes=[2, 3, 5, 7],
-                               device='cpu', verbose=False)[0]
-    counts = Counter(result.names[int(cls)] for cls in result.boxes.cls)
-    return result.plot()[:, :, ::-1].copy(), dict(counts)
+    return image
 
 
-summary, frames, tracks = report()
+if section in ('Replay & verifikasi', 'Data deteksi'):
+    summary, frames, tracks = report()
+    times = [float(frame['time_s']) for frame in frames]
+    if 'review_index' not in st.session_state:
+        st.session_state.review_index = 0
 
-if section == 'Replay & verifikasi':
-    st.header('Rekaman jalan 00:00–03:00', anchor=False)
+
+def select_frame():
+    def remember_frame():
+        st.session_state.review_index = st.session_state.frame_picker
+
+    if 'frame_picker' not in st.session_state:
+        st.session_state.frame_picker = st.session_state.review_index
+    return st.select_slider(
+        'Pilih waktu rekaman', options=range(len(times)), key='frame_picker',
+        format_func=lambda i: f'{clock_label(times[i])}.{frames[i]["time_s"].split(".")[-1]}',
+        on_change=remember_frame,
+    )
+
+if section == 'Uji 30 detik':
+    from clip_review import show_validation
+    show_validation(ROOT / 'validation')
+
+elif section == 'Replay & verifikasi':
+    st.header('Rekaman jalan', anchor=False)
+    video, inspector = st.columns([1.9, 1], gap='large')
+    with inspector.container(border=True):
+        st.subheader('Periksa satu frame', anchor=False)
+        index = select_frame()
+        frame = frames[index]
+        rows = [row for row in tracks if row['source_frame'] == frame['source_frame']]
+        st.metric('Objek terlacak pada frame pilihan', len(rows))
+        counts = Counter(row['voted_class'] for row in rows)
+        if counts:
+            st.write(' · '.join(f'{CLASS_NAMES.get(k, k)} **{v}**' for k, v in counts.most_common()))
+        st.caption(f'Frame sumber {frame["source_frame"]} · {frame["detect_track_ms"]} ms pemrosesan')
+        st.button('Lihat ID dan skor', on_click=open_section, args=('Data deteksi',), width='stretch')
+    with video:
+        media = os.getenv('B200_REPLAY_VIDEO', str(DATA / 'annotated.mp4'))
+        if media.startswith('https://') or Path(media).is_file():
+            st.video(media, start_time=int(times[index]))
+            st.caption(f'Putar dari {clock_label(times[index])} · Kotak menunjukkan objek dan ID pelacakan.')
+        else:
+            st.info('Video beranotasi belum tersedia. Data setiap frame dapat diperiksa di panel waktu.')
+        if (DATA / 'replay-audio.m4a').is_file():
+            with st.expander('Dengarkan audio rekaman pada detik pilihan'):
+                st.audio(str(DATA / 'replay-audio.m4a'), format='audio/mp4',
+                         start_time=int(times[index]), alt='Audio jalan pada detik pilihan')
+                st.caption('Pemutar audio dan video memiliki kontrol terpisah.')
+    st.subheader('Ringkasan rekaman', anchor=False)
     cards = st.columns(4)
-    cards[0].metric('Frame dianalisis', f'{summary["analyzed_frames"]:,}')
-    cards[1].metric('Frame dengan kendaraan terlacak', f'{summary["frames_with_any_vehicle_track"]:,}')
-    cards[2].metric('ID pelacakan berbeda', sum(summary['distinct_tracker_ids_by_last_voted_class'].values()))
-    cards[3].metric('Median deteksi + pelacakan', f'{summary["median_detection_tracking_ms"]:.1f} ms')
-    point = st.selectbox('Mulai tayangan dari', [0, 20, 40, 60, 120],
-                         format_func=lambda t: f'{t // 60:02d}:{t % 60:02d}')
-    media = os.getenv('B200_REPLAY_VIDEO', str(DATA / 'annotated.mp4'))
-    if media.startswith('https://') or Path(media).is_file():
-        st.video(media, start_time=point)
-        st.caption('Kotak dan ID berasal dari hasil pengujian asli pada 8 fps. Putar atau geser video untuk mengecek objek.')
-    else:
-        st.info('Video beranotasi belum dipasang pada server ini. Data deteksi tetap tersedia.')
-    st.link_button('Buka sumber YouTube', summary['source_reference'])
-    st.caption('Trek audio rekaman tersedia di halaman Sumber suara.')
-    st.markdown('**Cek menit 01:00.** Dua motor yang sedang bergerak terlihat dengan kotak deteksi. '
-                'Skuter ungu yang parkir juga memiliki ID. Beberapa objek jauh atau tumpang tindih tidak mendapat kotak.')
-    st.caption('ID model bukan hitungan kendaraan jalan yang telah diverifikasi dan bukan ukuran akurasi.')
+    cards[0].metric('Frame dianalisis', f'{len(frames):,}'.replace(',', '.'), border=True)
+    cards[1].metric('Frame dengan objek', summary['frames_with_any_vehicle_track'], border=True)
+    cards[2].metric('ID berbeda', sum(summary['distinct_tracker_ids_by_last_voted_class'].values()), border=True)
+    cards[3].metric('Median proses', f'{summary["median_detection_tracking_ms"]:.1f} ms', border=True)
+    st.caption('Satu kendaraan dapat memperoleh beberapa ID ketika pelacakan terputus. '
+               'Verifikasi manual diperlukan untuk menghitung volume lalu lintas.')
+    st.link_button('Rekaman sumber · ZESN4 Ambience', summary['source_reference'])
 
 elif section == 'Data deteksi':
-    st.header('Periksa keluaran per frame', anchor=False)
-    second = st.slider('Detik video', 0, 179, 60)
-    frame = min(frames, key=lambda row: abs(float(row['time_s']) - second))
+    st.header('Data deteksi', anchor=False)
+    index = select_frame()
+    frame = frames[index]
     rows = [row for row in tracks if row['source_frame'] == frame['source_frame']]
-    st.write(f'Frame {frame["source_frame"]} pada {float(frame["time_s"]):.3f} detik ({len(rows)} track)')
-    st.dataframe(rows, hide_index=True)
+    st.subheader(f'Frame {frame["source_frame"]}', anchor=False)
+    st.caption(f'{frame["time_s"]} detik · {len(rows)} objek terlacak')
+    if rows:
+        st.dataframe([{'ID': int(r['track_id']), 'Kelas pelacakan': CLASS_NAMES.get(r['voted_class'], r['voted_class']),
+                       'Skor observasi': float(r['latest_observation_score']),
+                       'ID kelas observasi': int(r['latest_observation_class_id']),
+                       **{k: float(r[k]) for k in ('x1', 'y1', 'x2', 'y2')}} for r in rows],
+                     hide_index=True, column_config={
+                         'Skor observasi': st.column_config.ProgressColumn(min_value=0, max_value=1, format='%.3f')})
+    else:
+        st.info('Tidak ada objek terlacak pada frame ini.')
+    st.button('Putar dari detik ini', on_click=open_section, args=('Replay & verifikasi',))
     st.subheader('ID berdasarkan kelas terakhir', anchor=False)
-    st.bar_chart([{'kelas': label, 'jumlah': count}
+    st.bar_chart([{'kelas': CLASS_NAMES.get(label, label), 'jumlah': count}
                   for label, count in summary['distinct_tracker_ids_by_last_voted_class'].items()],
                  x='kelas', y='jumlah')
-    for filename, label in [('summary.json', 'Unduh ringkasan JSON'), ('tracks.csv', 'Unduh seluruh track CSV'),
-                            ('frames.csv', 'Unduh daftar frame CSV')]:
-        st.download_button(label, (DATA / filename).read_bytes(), filename)
+    with st.expander('Unduh data seluruh rekaman'):
+        for filename, label in [('summary.json', 'Ringkasan · JSON'), ('tracks.csv', 'Seluruh track · CSV'),
+                                ('frames.csv', 'Daftar frame · CSV')]:
+            st.download_button(label, (DATA / filename).read_bytes(), filename,
+                               mime='application/json' if filename.endswith('.json') else 'text/csv')
 
 elif section == 'Uji foto':
-    st.header('Deteksi foto baru', anchor=False)
-    mode = st.radio('Sumber gambar', ['Unggah foto', 'Kamera browser'], horizontal=True)
-    photo = (st.file_uploader('JPG, PNG, atau WebP', type=['jpg', 'jpeg', 'png', 'webp'], max_upload_size=8)
-             if mode == 'Unggah foto' else st.camera_input('Ambil gambar kamera'))
-    if photo and st.button('Jalankan YOLO11n', type='primary'):
+    import hashlib
+    import numpy as np
+    from PIL import Image
+    from vision import NAMES, annotate
+
+    st.header('Deteksi kendaraan pada foto', anchor=False)
+    source, settings = st.columns([1.6, 1], gap='large')
+    with source:
+        mode = st.radio('Sumber gambar', ['Contoh jalan', 'Unggah foto', 'Kamera browser'], horizontal=True)
+        if mode == 'Contoh jalan':
+            raw = (ROOT / 'validation' / 'contoh.jpg').read_bytes()
+        else:
+            photo = (st.file_uploader('Pilih JPG, PNG, atau WebP (maks. 8 MB)', type=['jpg','jpeg','png','webp'],
+                                      max_upload_size=8) if mode == 'Unggah foto' else st.camera_input('Ambil foto'))
+            raw = photo.getvalue() if photo else None
+    with settings:
+        confidence = st.slider('Ambang skor deteksi', 0.10, 0.90, 0.35, step=0.05,
+                               help='Ambang lebih rendah menampilkan lebih banyak kandidat kendaraan.')
+        st.caption('Model YOLO11n · Mobil, sepeda motor, bus, dan truk')
+    if raw:
         try:
-            if photo.size > 8 * 1024 * 1024:
+            if len(raw) > 8 * 1024 * 1024:
                 raise PhotoInputError('Batas file adalah 8 MB.')
-            with st.spinner('Mendeteksi kendaraan…'):
-                annotated, counts = detect_photo(photo.getvalue())
-            st.image(annotated, width='stretch')
-            st.write(counts or 'Tidak ada kendaraan yang melewati ambang deteksi.')
+            image = read_photo(raw)
+            identity = (hashlib.sha256(raw).hexdigest(), confidence)
+            if st.button('Deteksi kendaraan', type='primary'):
+                with st.spinner('Mendeteksi kendaraan…'):
+                    frame = np.asarray(image)[:, :, ::-1].copy()
+                    objects = photo_model().predict(frame, confidence)
+                    annotated = Image.fromarray(annotate(frame, objects)[:, :, ::-1])
+                    output = BytesIO()
+                    annotated.save(output, format='JPEG', quality=92)
+                    st.session_state.photo_result = identity, output.getvalue(), objects
+            result = st.session_state.get('photo_result')
+            if result and result[0] == identity:
+                _, jpeg, objects = result
+                visual, details = st.columns([1.6, 1], gap='large')
+                visual.image(jpeg, caption='Hasil deteksi pada foto pilihan')
+                with details:
+                    st.subheader(f'{len(objects)} objek terdeteksi', anchor=False)
+                    if objects:
+                        st.dataframe([{'Kelas':NAMES[o['class']], 'Skor':round(o['score'],3)} for o in objects],
+                                     hide_index=True)
+                    else:
+                        st.info('Coba turunkan ambang atau pilih foto dengan kendaraan lebih dekat.')
+                    st.download_button('Unduh foto beranotasi', jpeg, 'deteksi.jpg', 'image/jpeg')
+                    st.download_button('Unduh kotak dan skor', json.dumps({'width':image.width,'height':image.height,
+                                       'confidence':confidence,'detections':objects}), 'deteksi.json','application/json')
+            else:
+                source.image(image, caption='Foto yang akan dianalisis')
         except PhotoInputError as error:
             st.error(str(error))
         except ImportError:
@@ -129,7 +217,6 @@ elif section == 'Uji foto':
         except Exception:
             logger.exception('Photo inference failed')
             st.error('Model gagal memproses foto. Detail tersedia di log aplikasi.')
-    st.caption('Kelas YOLO11n untuk uji foto meliputi motor, mobil, bus, dan truk.')
 
 elif section == 'Sumber suara':
     from sound_events import AudioInputError, classify, decode_audio, load_model, wave_bytes
@@ -187,6 +274,14 @@ elif section == 'Sumber suara':
 
 else:
     st.header('Kamera langsung dan alur AI', anchor=False)
+    with st.expander('Siapkan kamera otomatis pada Raspberry Pi 3 B'):
+        st.write('Pada Raspberry Pi OS Lite 64-bit Bookworm, buka folder B200/Traffic-CV di terminal Pi. '
+                 'Pasang kamera USB UVC atau kamera CSI, lalu jalankan perintah berikut.')
+        st.code('bash pi/install.sh', language='bash')
+        st.write('Layanan mencari kamera saat boot dan menjalankan YOLO11n pada Pi. '
+                 'Untuk melihat hasil, jalankan terowongan ini dari laptop dengan akun dan alamat Pi milikmu.')
+        st.code('ssh -L 8766:127.0.0.1:8766 akun@raspberrypi.local', language='bash')
+        st.caption('Buka http://127.0.0.1:8766 pada laptop selama koneksi SSH aktif.')
     live_url = os.getenv('B200_LIVE_URL', '')
     if live_url.startswith('https://'):
         from streamlit.components.v1 import iframe
@@ -227,3 +322,6 @@ else:
     with st.expander('Batas pengukuran'):
         st.markdown('Jumlah ID bukan volume lalu lintas. Hitungan garis membutuhkan konfigurasi lokasi. '
                     'Kecepatan membutuhkan homografi yang dikalibrasi. LAeq berasal dari sistem pengukuran suara terpisah.')
+
+st.divider()
+st.caption('B200 Traffic Monitoring · Dikembangkan oleh [William Anthony](https://wlmoi.vercel.app/)')

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1132" viewBox="0 0 1600 1132" role="img" aria-labelledby="title desc">
+<title id="title">Every component and why it is used</title>
+<desc id="desc">Annotated system diagram of the previous group noise monitoring product. Dashed connections identify unverified physical relationships.</desc>
+<rect x="0" y="0" width="1600" height="1132" rx="8" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="60" y="47" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#526572">NOISE MONITORING PRODUCT  /  PREVIOUS GROUP</text>
+<text x="60" y="90" font-family="Arial, sans-serif" font-size="35" font-weight="700" text-anchor="start" fill="#172D3B">Every component and why it is used</text>
+<text x="60" y="121" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526572">A component-purpose reference for the supplied design, including mechanical parts and the software behind the measurements.</text>
+<polyline points="60,1044 1540,1044" fill="none" stroke="#A8B5BD" stroke-width="1" stroke-linejoin="round"/>
+<text x="60" y="1096" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#526572">28 November 2026  |  Source-based functional drawings  |  Physical placement is illustrative</text>
+<text x="1540" y="1096" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="end" fill="#172D3B">4 / 4</text>
+<text x="60" y="195" font-family="Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#245D8C">Electronics and interfaces</text>
+<polyline points="60,223 525,223" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="60" y="244" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">INMP441 microphone</text>
+<text x="60" y="268" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Converts acoustic pressure into digital audio; identified by the</text>
+<text x="60" y="287" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">firmware filter name.</text>
+<polyline points="60,307 525,307" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="60" y="328" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">U1 ESP32-S3 DevKitC-1 N8R2</text>
+<text x="60" y="352" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Acquires audio, filters it, reads controls and sends USB frames.</text>
+<polyline points="60,372 525,372" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="60" y="393" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Raspberry Pi</text>
+<text x="60" y="417" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Runs the analysis and forwards results; exact Pi model is not</text>
+<text x="60" y="436" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">specified.</text>
+<polyline points="60,456 525,456" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="60" y="477" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">NEO-6M and GPS antenna</text>
+<text x="60" y="501" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Provide position. GPS module U2 and header J7 appear only in the</text>
+<text x="60" y="520" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">schematic, not the saved PCB.</text>
+<polyline points="60,540 525,540" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="60" y="561" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">U3 INA219</text>
+<text x="60" y="585" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Measures branch voltage/current to estimate consumed energy.</text>
+<polyline points="60,605 525,605" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="60" y="626" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">D1 and D2 1N5822</text>
+<text x="60" y="650" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Feed two source branches into INPUT_PSD while opposing reverse</text>
+<text x="60" y="669" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">current through each branch.</text>
+<polyline points="60,689 525,689" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="60" y="710" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">SW2 UP and SW1 DOWN</text>
+<text x="60" y="734" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Select calibration mode and adjust the stored amplitude gain.</text>
+<polyline points="60,754 525,754" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="60" y="775" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">J1 to J6 and PCB</text>
+<text x="60" y="799" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Connect external wiring and retain module interconnections. Exact</text>
+<text x="60" y="818" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">pad map: sheet 3.</text>
+<polyline points="60,838 525,838" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="60" y="859" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Battery, PSD 1, PSD 2, relay</text>
+<text x="60" y="883" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Recorded power components. Storage, conversion and switching</text>
+<text x="60" y="902" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">roles are inferred; verify ratings and harness.</text>
+<polyline points="60,922 525,922" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="60" y="943" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Power switch, plug and modem</text>
+<text x="60" y="967" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Manual power control, mains connection and network uplink are</text>
+<text x="60" y="986" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">intended roles; exact models and wiring need checking.</text>
+<text x="565" y="195" font-family="Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#2C7158">Mechanical parts and cables</text>
+<polyline points="565,223 1030,223" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="565" y="244" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Component_box_atas / _bawah</text>
+<text x="565" y="268" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Upper and lower electronics enclosure parts. Retain and cover the</text>
+<text x="565" y="287" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">internal assembly.</text>
+<polyline points="565,307 1030,307" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="565" y="328" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Mic_atas / Mic_bawah</text>
+<text x="565" y="352" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Microphone housing parts. Form the external microphone pod.</text>
+<polyline points="565,372 1030,372" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="565" y="393" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Mic_holder / Mic_cap</text>
+<text x="565" y="417" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Support and retain the microphone and its cap. Port clearance must</text>
+<text x="565" y="436" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">be checked.</text>
+<polyline points="565,456 1030,456" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="565" y="477" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Battery_holder / Adapter_shield</text>
+<text x="565" y="501" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Retain the battery and shield the adapter area; inspect fit and</text>
+<text x="565" y="520" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">fastening.</text>
+<polyline points="565,540 1030,540" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="565" y="561" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">PushButton_holder_1 / _2</text>
+<text x="565" y="585" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Locate and support the two user-control buttons.</text>
+<polyline points="565,605 1030,605" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="565" y="626" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Cable_hook / Cable_hook_large</text>
+<text x="565" y="650" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Manage and retain cable routing.</text>
+<polyline points="565,670 1030,670" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="565" y="691" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Electricity_cable_holder</text>
+<text x="565" y="715" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Supports routing of the power cable.</text>
+<polyline points="565,735 1030,735" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="565" y="756" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Antenna, USB and microphone cables</text>
+<text x="565" y="780" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Carry satellite RF, audio/telemetry and digital microphone signals</text>
+<text x="565" y="799" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">between modules.</text>
+<polyline points="565,819 1030,819" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="565" y="840" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Mains cable and stranded wire</text>
+<text x="565" y="864" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Connect external power and the internal harness; ratings and</text>
+<text x="565" y="883" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">terminations need checking.</text>
+<text x="1070" y="195" font-family="Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#66518C">Software and data services</text>
+<polyline points="1070,223 1540,223" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="1070" y="244" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">edge.cpp + sos-iir-filter.h</text>
+<text x="1070" y="268" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">ESP32 firmware and its embedded filter implementation; the header is</text>
+<text x="1070" y="287" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">now present.</text>
+<polyline points="1070,307 1540,307" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="1070" y="328" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">main.py</text>
+<text x="1070" y="352" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Pi serial reader, GPS reader, filter bank, time averaging and MQTT</text>
+<text x="1070" y="371" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">publisher.</text>
+<polyline points="1070,391 1540,391" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="1070" y="412" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">octave_filter.py</text>
+<text x="1070" y="436" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Calculates one-third-octave band centers, edges and downsampling</text>
+<text x="1070" y="455" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">factors.</text>
+<polyline points="1070,475 1540,475" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="1070" y="496" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">penjumlahan_log.py</text>
+<text x="1070" y="520" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Standalone decibel-sum demonstration; not imported by the main</text>
+<text x="1070" y="539" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">program.</text>
+<polyline points="1070,559 1540,559" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="1070" y="580" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Local MQTT broker</text>
+<text x="1070" y="604" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Distributes processed messages on kebisingan/alat1 at</text>
+<text x="1070" y="623" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">localhost:1883.</text>
+<polyline points="1070,643 1540,643" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="1070" y="664" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Telegraf</text>
+<text x="1070" y="688" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Subscribes to MQTT, parses fields and writes to the configured</text>
+<text x="1070" y="707" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">InfluxDB service.</text>
+<polyline points="1070,727 1540,727" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="1070" y="748" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">InfluxDB / Grafana</text>
+<text x="1070" y="772" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Store measurement history / visualize the stored measurements.</text>
+<polyline points="1070,792 1540,792" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="1070" y="813" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">Calibration memory</text>
+<text x="1070" y="837" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">ESP32 Preferences stores gain across restarts. It does not persist</text>
+<text x="1070" y="856" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">battery energy use.</text>
+<text x="60" y="1065" font-family="Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#526572">Source key: S1 edge.cpp; S2 main.py; S3 octave_filter.py; S4 sos-iir-filter.h. H1 PCB; H2 schematic; H3 Dimensi Komponen.xlsx; H4 TelegrafConfig.txt; H5 CAD parts.</text>
+</svg>

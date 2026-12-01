@@ -21,7 +21,7 @@ class AudioInputError(ValueError):
     """The supplied recording cannot be analyzed."""
 
 
-def decode_audio(data: bytes) -> np.ndarray:
+def decode_audio(data: bytes, limit_seconds: int = LIMIT_SECONDS) -> np.ndarray:
     from imageio_ffmpeg import get_ffmpeg_exe
 
     with TemporaryDirectory(prefix='b200-audio-') as directory:
@@ -34,7 +34,7 @@ def decode_audio(data: bytes) -> np.ndarray:
                  '-format_whitelist', 'mov,matroska,wav,mp3',
                  '-i', str(source), '-map', '0:a:0',
                  '-af', 'aresample=async=1:first_pts=0',
-                 '-t', str(LIMIT_SECONDS), '-ac', '1', '-ar', str(SAMPLE_RATE),
+                 '-t', str(limit_seconds), '-ac', '1', '-ar', str(SAMPLE_RATE),
                  '-f', 'f32le', 'pipe:1'],
                 capture_output=True, timeout=45, check=False,
             )
