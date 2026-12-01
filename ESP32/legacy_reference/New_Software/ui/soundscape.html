@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoiseMonitoring · Soundscape survey</title>
+<link rel="stylesheet" href="soundscape.css">
+</head>
+<body>
+<header>
+<div>
+<div class="eyebrow">NoiseMonitoring / field measurements</div>
+<h1>Soundscape survey</h1>
+<p>Explore measured sound levels and frequency spectra by coarse location cell. All processing stays on this device.</p>
+</div>
+<div class="eyebrow">Offline · no account required</div>
+</header>
+<main>
+<div class="notice">Acoustic survey layer, with approximate cell locations. A selected calibration profile applies only to its tested conditions. GPS error, low-frequency noise floor and frequencies above 10 kHz need field validation. This map does not infer sound sources, perceived pleasantness or levels at unmeasured locations.</div>
+<div class="grid">
+<aside class="card controls">
+<h2>Survey controls</h2>
+<label for="file">Load coarse survey records (.jsonl)</label>
+<input id="file" type="file" accept=".jsonl,.ndjson">
+<p class="small">Enable recording on the Pi, then copy the survey file here. Precise coordinates and raw audio are not recorded.</p>
+<label for="metric">Sound level</label>
+<select id="metric"><option value="A">LAeq · A-weighted</option><option value="Z">LZeq · Z-weighted</option><option value="C">LCeq · C-weighted</option>
+</select>
+<label for="device">Device</label>
+<select id="device"><option value="">All devices</option>
+</select>
+<label for="from">Start (your local time)</label>
+<input id="from" type="datetime-local">
+<label for="to">End (your local time)</label>
+<input id="to" type="datetime-local">
+<label>
+<input id="calibrated" type="checkbox">Selected profile applied only</label>
+<p class="small">This filter indicates profile use, not certification. C-weighting may lack an independent reference check.</p>
+<button id="export" disabled>Export coarse cell summary</button>
+<p id="status" class="small" role="status" aria-live="polite">No measurements loaded.</p>
+</aside>
+<section class="card">
+<div class="stats">
+<div class="stat"><span>OBSERVED CELLS</span><strong id="cells">0</strong>
+</div>
+<div class="stat"><span>MEASUREMENT INTERVALS</span><strong id="intervals">0</strong>
+</div>
+<div class="stat"><span>OBSERVED DURATION</span><strong id="duration">0 min</strong>
+</div>
+</div>
+<div class="toolbar">
+<h2 style="margin:0">Measured cell map</h2>
+<div>
+<button id="out" aria-label="Zoom out">−</button> <button id="in" aria-label="Zoom in">+</button> <button id="reset">Reset</button>
+</div>
+</div>
+<div class="mapwrap"><svg id="map" viewBox="0 0 840 440" aria-label="Geographic grid of measured sound levels" role="group" hidden>
+</svg>
+<div id="empty" class="empty">
+<h3>Your survey will appear here</h3>
+<p class="small">Load recorded measurements to display observed cells.<br>Cells are approximately 222 m north/south; east/west distance varies with latitude.</p>
+</div>
+</div>
+<div class="legend"><span id="scaleLow">40 dB</span>
+<div class="gradient">
+</div><span id="scaleHigh">100 dB</span>
+</div>
+<p class="small">Geographic grid with north upward. Colour shows duration-weighted energy average. Cell centres are approximate; no street tiles, interpolation or online requests are used.</p>
+<div id="detail" class="details">
+<h3>Inspect a measured cell</h3>
+<p class="small">Click or focus a cell to see its coverage and third-octave spectrum. Minute intervals should be measured while stationary.</p>
+</div>
+<div style="overflow:auto">
+<table>
+<thead>
+<tr><th>Approximate cell centre</th><th>Selected level</th><th>Intervals</th><th>Duration</th>
+</tr>
+</thead>
+<tbody id="rows">
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<footer>Based on real device measurements. Unobserved areas remain empty. Spectrum reliability and subjective soundscape interpretation require additional field work.</footer>
+</main>
+<script type="application/json" id="initial-records">[]</script>
+<script src="soundscape.js">
+</script>
+</body>
+</html>

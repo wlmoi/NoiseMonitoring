@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .bg { fill: #0B111A; }
+      .panel { fill: #111A26; stroke: #263548; stroke-width: 2; rx: 10; }
+      .panel-accent { fill: #151E2B; stroke: #38BDF8; stroke-width: 2; rx: 10; }
+      .panel-warn { fill: #151E2B; stroke: #F59E0B; stroke-width: 2; rx: 10; }
+      .panel-green { fill: #151E2B; stroke: #4ADE80; stroke-width: 2; rx: 10; }
+      .panel-purple { fill: #151E2B; stroke: #C4B5FD; stroke-width: 2; rx: 10; }
+      .title { fill: #E2E8F0; font-size: 22px; font-weight: 700; }
+      .subtitle { fill: #94A3B8; font-size: 13px; }
+      .box-title { fill: #E2E8F0; font-size: 15px; font-weight: 700; }
+      .pin-lbl { fill: #E2E8F0; font-size: 12px; font-family: Consolas, monospace; }
+      .pin-dim { fill: #94A3B8; font-size: 11px; font-family: Consolas, monospace; }
+      .warn-txt { fill: #F59E0B; font-size: 12px; font-weight: 600; }
+      .err-txt { fill: #F87171; font-size: 12px; font-weight: 600; }
+      .wire-vdd { stroke: #F87171; stroke-width: 2.5; fill: none; }
+      .wire-gnd { stroke: #94A3B8; stroke-width: 2.5; fill: none; }
+      .wire-i2s { stroke: #38BDF8; stroke-width: 2.5; fill: none; }
+      .wire-cam { stroke: #C4B5FD; stroke-width: 2; fill: none; }
+      .wire-sd { stroke: #4ADE80; stroke-width: 2; fill: none; }
+      .wire-opt { stroke: #F59E0B; stroke-width: 2; stroke-dasharray: 6,4; fill: none; }
+      .pin-dot { fill: #E2E8F0; stroke: #0B111A; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect class="bg" x="0" y="0" width="1280" height="860"/>
+
+  <!-- Header -->
+  <text class="title" x="30" y="40">SUARA Hardware Wiring Diagram — ESP32-S3 WROOM N16R8 CAM (SKU ESP-0100)</text>
+  <text class="subtitle" x="30" y="62">IEC 61672 Class 1 Digital Design Target (NOT Certified) | PROVISIONAL ESP-0100 Pinout — Verify Onboard OV5640 &amp; MicroSD Continuity Before Final Build</text>
+
+  <!-- Central MCU Block -->
+  <rect class="panel-accent" x="430" y="95" width="420" height="585"/>
+  <text class="box-title" x="640" y="122" text-anchor="middle">ESP32-S3 WROOM-1 N16R8 CAM (SKU ESP-0100)</text>
+  <text class="subtitle" x="640" y="142" text-anchor="middle">Dual-Core 240 MHz | 512 KiB SRAM | 8 MiB Octal PSRAM | 16 MiB Flash</text>
+
+  <!-- MCU Left Pin Column (Audio + Power + Optional) -->
+  <text class="pin-dim" x="448" y="172">AUDIO I2S0 (CONFLICT-FREE)</text>
+  <circle class="pin-dot" cx="430" cy="195" r="5"/>
+  <text class="pin-lbl" x="444" y="199">3V3 (Filtered Rail)</text>
+  <circle class="pin-dot" cx="430" cy="225" r="5"/>
+  <text class="pin-lbl" x="444" y="229">GND (Star Ground)</text>
+  <circle class="pin-dot" cx="430" cy="255" r="5"/>
+  <text class="pin-lbl" x="444" y="259">GPIO41 — I2S0_SCK (3.072 MHz)</text>
+  <circle class="pin-dot" cx="430" cy="285" r="5"/>
+  <text class="pin-lbl" x="444" y="289">GPIO1  — I2S0_WS  (48.0 kHz)</text>
+  <circle class="pin-dot" cx="430" cy="315" r="5"/>
+  <text class="pin-lbl" x="444" y="319">GPIO42 — I2S0_SD  (Data In)</text>
+
+  <text class="pin-dim" x="448" y="362">OPTIONAL AUX I2C (DISABLED BY DEFAULT)</text>
+  <circle class="pin-dot" cx="430" cy="385" r="5"/>
+  <text class="pin-lbl" x="444" y="389">GPIO2  — AUX_I2C_SDA (INA219/Env)</text>
+  <circle class="pin-dot" cx="430" cy="415" r="5"/>
+  <text class="pin-lbl" x="444" y="419">GPIO47 — AUX_I2C_SCL (INA219/Env)</text>
+
+  <text class="pin-dim" x="448" y="462">OPTIONAL GPS UART1 (DISABLED BY DEFAULT)</text>
+  <circle class="pin-dot" cx="430" cy="485" r="5"/>
+  <text class="pin-lbl" x="444" y="489">GPIO14 — UART1_RX (GPS TX)</text>
+  <circle class="pin-dot" cx="430" cy="515" r="5"/>
+  <text class="pin-lbl" x="444" y="519">GPIO21 — UART1_TX (GPS RX)</text>
+
+  <text class="pin-dim" x="448" y="562">SYSTEM / USB / CONSOLE</text>
+  <text class="pin-lbl" x="444" y="585">GPIO19/20 — USB D-/D+ (Serial/JTAG)</text>
+  <text class="pin-lbl" x="444" y="607">GPIO43/44 — UART0 TX/RX (Debug)</text>
+  <text class="pin-lbl" x="444" y="629">GPIO0     — Boot/User Btn (Opt)</text>
+  <text class="pin-lbl" x="444" y="651">GPIO48    — Onboard RGB LED (Prov)</text>
+
+  <!-- MCU Right Pin Column (OV5640 + MicroSD + Reserved) -->
+  <text class="pin-dim" x="832" y="172" text-anchor="end">ONBOARD OV5640 CAMERA (PROVISIONAL)</text>
+  <circle class="pin-dot" cx="850" cy="195" r="5"/>
+  <text class="pin-lbl" x="836" y="199" text-anchor="end">GPIO15 — XCLK | GPIO13 — PCLK</text>
+  <circle class="pin-dot" cx="850" cy="225" r="5"/>
+  <text class="pin-lbl" x="836" y="229" text-anchor="end">GPIO6 — VSYNC | GPIO7 — HREF</text>
+  <circle class="pin-dot" cx="850" cy="255" r="5"/>
+  <text class="pin-lbl" x="836" y="259" text-anchor="end">GPIO4 — SIOD  | GPIO5 — SIOC</text>
+  <circle class="pin-dot" cx="850" cy="285" r="5"/>
+  <text class="pin-lbl" x="836" y="289" text-anchor="end">GPIO11,9,8,10 — D0..D3 (Y2..Y5)</text>
+  <circle class="pin-dot" cx="850" cy="315" r="5"/>
+  <text class="pin-lbl" x="836" y="319" text-anchor="end">GPIO12,18,17,16 — D4..D7 (Y6..Y9)</text>
+
+  <text class="pin-dim" x="832" y="372" text-anchor="end">ONBOARD MICROSD 1-BIT SDMMC (PROV)</text>
+  <circle class="pin-dot" cx="850" cy="395" r="5"/>
+  <text class="pin-lbl" x="836" y="399" text-anchor="end">GPIO38 — SD_CMD</text>
+  <circle class="pin-dot" cx="850" cy="425" r="5"/>
+  <text class="pin-lbl" x="836" y="429" text-anchor="end">GPIO39 — SD_CLK</text>
+  <circle class="pin-dot" cx="850" cy="455" r="5"/>
+  <text class="pin-lbl" x="836" y="459" text-anchor="end">GPIO40 — SD_DATA0</text>
+
+  <!-- Hard Reserved Box Inside MCU -->
+  <rect x="650" y="510" width="188" height="154" fill="#1F1218" stroke="#F87171" stroke-width="1.5" rx="6"/>
+  <text class="err-txt" x="744" y="532" text-anchor="middle">DO NOT CONNECT</text>
+  <text class="pin-dim" x="660" y="554">GPIO26-32: SPI Flash</text>
+  <text class="pin-dim" x="660" y="574">GPIO33-37: Octal PSRAM</text>
+  <text class="pin-dim" x="660" y="594">GPIO3: JTAG Strap</text>
+  <text class="pin-dim" x="660" y="614">GPIO45: VDD_SPI (3.3V!)</text>
+  <text class="pin-dim" x="660" y="634">GPIO46: Boot/Log Strap</text>
+  <text class="pin-dim" x="660" y="654">GPIO22-25: Not Exposed</text>
+
+  <!-- LEFT TOP: INMP441 Microphone Block -->
+  <rect class="panel-accent" x="30" y="135" width="310" height="230"/>
+  <text class="box-title" x="185" y="162" text-anchor="middle">INMP441 Digital I2S MEMS Mic</text>
+  <text class="subtitle" x="185" y="180" text-anchor="middle">48 kHz | 24-bit Signed | Left Slot | Leads &lt;= 15 cm</text>
+
+  <circle class="pin-dot" cx="340" cy="195" r="5"/>
+  <text class="pin-lbl" x="326" y="199" text-anchor="end">VDD (3.3V ONLY!)</text>
+  <circle class="pin-dot" cx="340" cy="225" r="5"/>
+  <text class="pin-lbl" x="326" y="229" text-anchor="end">GND + L/R (Tied to GND)</text>
+  <circle class="pin-dot" cx="340" cy="255" r="5"/>
+  <text class="pin-lbl" x="326" y="259" text-anchor="end">SCK (BCLK)</text>
+  <circle class="pin-dot" cx="340" cy="285" r="5"/>
+  <text class="pin-lbl" x="326" y="289" text-anchor="end">WS (LRCLK)</text>
+  <circle class="pin-dot" cx="340" cy="315" r="5"/>
+  <text class="pin-lbl" x="326" y="319" text-anchor="end">SD (DOUT)</text>
+
+  <text class="warn-txt" x="45" y="340">Decoupling: 100nF + 10uF at VDD-GND</text>
+  <text class="warn-txt" x="45" y="356">MANDATORY: 100 kOhm SD -&gt; GND pull-down</text>
+
+  <!-- Wires: INMP441 <-> MCU -->
+  <line class="wire-vdd" x1="345" y1="195" x2="425" y2="195"/>
+  <line class="wire-gnd" x1="345" y1="225" x2="425" y2="225"/>
+  <line class="wire-i2s" x1="345" y1="255" x2="425" y2="255"/>
+  <line class="wire-i2s" x1="345" y1="285" x2="425" y2="285"/>
+  <line class="wire-i2s" x1="345" y1="315" x2="425" y2="315"/>
+  <!-- 100k resistor symbol hint on SD to GND -->
+  <line class="wire-gnd" x1="385" y1="315" x2="385" y2="225" stroke-dasharray="3,3"/>
+  <rect x="373" y="260" width="24" height="36" fill="#0B111A" stroke="#F59E0B" stroke-width="1.5"/>
+  <text class="warn-txt" x="385" y="282" text-anchor="middle" font-size="9">100k</text>
+
+  <!-- LEFT MIDDLE: Optional Aux I2C Sensors -->
+  <rect class="panel-warn" x="30" y="380" width="310" height="100"/>
+  <text class="box-title" x="185" y="404" text-anchor="middle">Optional Aux I2C (INA219 / BME280)</text>
+  <text class="subtitle" x="185" y="422" text-anchor="middle">Disabled by Default | Isolated from Camera SCCB</text>
+  <circle class="pin-dot" cx="340" cy="400" r="4"/>
+  <circle class="pin-dot" cx="340" cy="430" r="4"/>
+  <text class="pin-dim" x="45" y="448">3.3V + GND + 4.7k pull-ups on SDA/SCL</text>
+  <text class="pin-dim" x="45" y="466">INA219 addr 0x40 | BME280 addr 0x76/0x77</text>
+
+  <polyline class="wire-opt" points="344,400 375,400 375,385 425,385"/>
+  <polyline class="wire-opt" points="344,430 390,430 390,415 425,415"/>
+
+  <!-- LEFT BOTTOM: Optional GPS Module -->
+  <rect class="panel-warn" x="30" y="495" width="310" height="100"/>
+  <text class="box-title" x="185" y="519" text-anchor="middle">Optional GPS (u-blox NEO-6M / 7M)</text>
+  <text class="subtitle" x="185" y="537" text-anchor="middle">Disabled by Default | UART1 9600 Baud NMEA</text>
+  <circle class="pin-dot" cx="340" cy="515" r="4"/>
+  <circle class="pin-dot" cx="340" cy="545" r="4"/>
+  <text class="pin-dim" x="45" y="562">GPS TX -&gt; GPIO14 | GPS RX &lt;- GPIO21</text>
+  <text class="pin-dim" x="45" y="580">Clear sky antenna view; fresh fix &lt;= 15 s</text>
+
+  <polyline class="wire-opt" points="344,515 375,515 375,485 425,485"/>
+  <polyline class="wire-opt" points="344,545 390,545 390,515 425,515"/>
+
+  <!-- RIGHT TOP: OV5640 Camera Module -->
+  <rect class="panel-purple" x="940" y="135" width="310" height="215"/>
+  <text class="box-title" x="1095" y="162" text-anchor="middle">OV5640 Camera (Onboard FPC)</text>
+  <text class="subtitle" x="1095" y="180" text-anchor="middle">QVGA 320x240 | Single PSRAM Framebuffer</text>
+  <text class="pin-lbl" x="955" y="205">XCLK=15  PCLK=13</text>
+  <text class="pin-lbl" x="955" y="228">VSYNC=6  HREF=7</text>
+  <text class="pin-lbl" x="955" y="251">SIOD=4   SIOC=5 (SCCB)</text>
+  <text class="pin-lbl" x="955" y="274">D0..D3 = GPIO 11, 9, 8, 10</text>
+  <text class="pin-lbl" x="955" y="297">D4..D7 = GPIO 12, 18, 17, 16</text>
+  <text class="pin-dim" x="955" y="328">Graceful CAMERA_UNAVAILABLE if absent</text>
+
+  <line class="wire-cam" x1="855" y1="195" x2="940" y2="195"/>
+  <line class="wire-cam" x1="855" y1="225" x2="940" y2="225"/>
+  <line class="wire-cam" x1="855" y1="255" x2="940" y2="255"/>
+  <line class="wire-cam" x1="855" y1="285" x2="940" y2="285"/>
+  <line class="wire-cam" x1="855" y1="315" x2="940" y2="315"/>
+
+  <!-- RIGHT MIDDLE: Onboard MicroSD -->
+  <rect class="panel-green" x="940" y="370" width="310" height="125"/>
+  <text class="box-title" x="1095" y="396" text-anchor="middle">Onboard MicroSD (1-Bit SDMMC)</text>
+  <text class="subtitle" x="1095" y="414" text-anchor="middle">PCM24 48 kHz WAV (144 kB/s) &amp; Journal</text>
+  <text class="pin-lbl" x="955" y="440">CMD = GPIO38 | CLK = GPIO39</text>
+  <text class="pin-lbl" x="955" y="462">DATA0 = GPIO40 (FAT32 / Class 10+)</text>
+  <text class="pin-dim" x="955" y="482">Verify continuity on physical ESP-0100</text>
+
+  <line class="wire-sd" x1="855" y1="395" x2="940" y2="395"/>
+  <line class="wire-sd" x1="855" y1="425" x2="940" y2="425"/>
+  <line class="wire-sd" x1="855" y1="455" x2="940" y2="455"/>
+
+  <!-- RIGHT BOTTOM: Power Supply Architecture -->
+  <rect class="panel" x="940" y="515" width="310" height="165"/>
+  <text class="box-title" x="1095" y="541" text-anchor="middle">Power Supply (5V USB-C / Li-Ion)</text>
+  <text class="pin-lbl" x="955" y="566">Input: Clean 5.0V &gt;= 2.0A (Low Ripple)</text>
+  <text class="pin-lbl" x="955" y="588">Peak Draw: ~650-850 mA (Wi-Fi+OV5640)</text>
+  <text class="pin-lbl" x="955" y="610">Avg Draw: ~260-420 mA (Multimodal)</text>
+  <text class="warn-txt" x="955" y="636">Add 470uF bulk cap on 5V rail near USB</text>
+  <text class="pin-dim" x="955" y="658">Optional dedicated LDO for INMP441 3.3V</text>
+
+  <!-- Legend Footer -->
+  <rect class="panel" x="30" y="705" width="1220" height="125"/>
+  <text class="box-title" x="50" y="732">Wiring Legend &amp; Critical Hardware Safety Checklist</text>
+
+  <line class="wire-vdd" x1="50" y1="756" x2="95" y2="756"/>
+  <text class="pin-lbl" x="105" y="760">3.3V Power (NEVER 5V to INMP441)</text>
+  <line class="wire-gnd" x1="360" y1="756" x2="405" y2="756"/>
+  <text class="pin-lbl" x="415" y="760">Star Ground Return</text>
+  <line class="wire-i2s" x1="585" y1="756" x2="630" y2="756"/>
+  <text class="pin-lbl" x="640" y="760">I2S0 Audio (41/1/42)</text>
+  <line class="wire-cam" x1="825" y1="756" x2="870" y2="756"/>
+  <text class="pin-lbl" x="880" y="760">OV5640 Onboard</text>
+  <line class="wire-sd" x1="1030" y1="756" x2="1075" y2="756"/>
+  <text class="pin-lbl" x="1085" y="760">SDMMC 1-bit</text>
+
+  <line class="wire-opt" x1="50" y1="786" x2="95" y2="786"/>
+  <text class="pin-lbl" x="105" y="790">Optional Peripheral (Disabled by default until verified)</text>
+
+  <text class="err-txt" x="50" y="814">MIGRATION WARNING: Legacy edge.cpp pins (I2S 9/15/39, I2C 4/5, GPS 17/18, BTN 3/10) ALL conflict on ESP-0100 — follow this ESP-0100 map exclusively!</text>
+</svg>

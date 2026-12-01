@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "sample_rate_hz": 48000,
+  "nominal_sensitivity_dbfs_at_94db": -26.0,
+  "pa_per_norm_unit": 28.284271247461923,
+  "warning": "Digital playback amplitude does not establish a known physical SPL.",
+  "signals": [
+    {
+      "filename": "sine_1khz_94db.wav",
+      "description": "1 kHz reference tone at 94.0 dB SPL (-26.0 dBFS AES17)",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_s": 3.0,
+      "dbfs_aes17_rms": -26.0,
+      "type": "sine",
+      "freq_hz": 1000.0,
+      "expected_lzeq_db": 94.0
+    },
+    {
+      "filename": "sine_1khz_100db.wav",
+      "description": "1 kHz reference tone at 100.0 dB SPL (+6.0206 dB pressure doubling check)",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_s": 2.0,
+      "dbfs_aes17_rms": -19.9794,
+      "type": "sine",
+      "freq_hz": 1000.0,
+      "expected_lzeq_db": 100.0206
+    },
+    {
+      "filename": "sine_100hz_94db.wav",
+      "description": "100 Hz tone at 94.0 dB SPL (A-weighting = -19.14 dB, C-weighting = -0.30 dB)",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_s": 3.0,
+      "dbfs_aes17_rms": -26.0,
+      "type": "sine",
+      "freq_hz": 100.0,
+      "expected_lzeq_db": 94.0
+    },
+    {
+      "filename": "sine_4khz_94db.wav",
+      "description": "4 kHz tone at 94.0 dB SPL (A-weighting = +0.96 dB, C-weighting = -0.85 dB)",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_s": 2.0,
+      "dbfs_aes17_rms": -26.0,
+      "type": "sine",
+      "freq_hz": 4000.0,
+      "expected_lzeq_db": 94.0
+    },
+    {
+      "filename": "white_noise_80db.wav",
+      "description": "Bandlimited white noise at 80.0 dB SPL Z-weighted",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_s": 3.0,
+      "dbfs_aes17_rms": -40.0,
+      "type": "white_noise",
+      "expected_lzeq_db": 80.0
+    },
+    {
+      "filename": "pink_noise_80db.wav",
+      "description": "Pink noise (20 Hz - 24 kHz) at 80.0 dB SPL Z-weighted (flat 1/3-oct energy)",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_s": 3.0,
+      "dbfs_aes17_rms": -40.0,
+      "type": "pink_noise",
+      "expected_lzeq_db": 80.0
+    },
+    {
+      "filename": "multitone_5freq_85db.wav",
+      "description": "5-frequency multitone (125, 500, 1000, 4000, 8000 Hz) at 85.0 dB SPL",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_s": 3.0,
+      "dbfs_aes17_rms": -35.0,
+      "type": "multitone",
+      "freqs_hz": [
+        125.0,
+        500.0,
+        1000.0,
+        4000.0,
+        8000.0
+      ],
+      "expected_lzeq_db": 85.0
+    },
+    {
+      "filename": "impulse_burst_1khz_100db.wav",
+      "description": "100 ms 1 kHz burst per second at 100 dB SPL (Leq = 90.0 dB SPL, high crest)",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_s": 3.0,
+      "dbfs_aes17_rms": -30.0,
+      "type": "impulse_burst",
+      "freq_hz": 1000.0,
+      "duty": 0.1,
+      "expected_lzeq_db": 90.0
+    },
+    {
+      "filename": "log_sweep_20_20k_80db.wav",
+      "description": "Logarithmic sine sweep 20 Hz -> 20 kHz at 80.0 dB SPL",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_s": 3.0,
+      "dbfs_aes17_rms": -40.0001,
+      "type": "log_sweep",
+      "f_start_hz": 20.0,
+      "f_end_hz": 20000.0,
+      "expected_lzeq_db": 80.0
+    },
+    {
+      "filename": "silence_digital_zero.wav",
+      "description": "Exact digital zero silence (must output NAN/invalid, never fake 0.0 or 14.9 dB)",
+      "sample_rate_hz": 48000,
+      "bit_depth": 24,
+      "channels": 1,
+      "duration_s": 2.0,
+      "dbfs_aes17_rms": null,
+      "type": "silence",
+      "expected_lzeq_db": null
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1132" viewBox="0 0 1600 1132" role="img" aria-labelledby="title desc">
+<title id="title">Power paths and connector map</title>
+<desc id="desc">Annotated system diagram of the previous group noise monitoring product. Dashed connections identify unverified physical relationships.</desc>
+<rect x="0" y="0" width="1600" height="1132" rx="8" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="60" y="47" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#526572">NOISE MONITORING PRODUCT  /  PREVIOUS GROUP</text>
+<text x="60" y="90" font-family="Arial, sans-serif" font-size="35" font-weight="700" text-anchor="start" fill="#172D3B">Power paths and connector map</text>
+<text x="60" y="121" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526572">Electrical net relationships from the saved PCB. External module assignments and supply ratings must be checked on the unit.</text>
+<polyline points="60,1044 1540,1044" fill="none" stroke="#A8B5BD" stroke-width="1" stroke-linejoin="round"/>
+<text x="60" y="1096" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#526572">28 November 2026  |  Source-based functional drawings  |  Physical placement is illustrative</text>
+<text x="1540" y="1096" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="end" fill="#172D3B">3 / 4</text>
+<rect x="60" y="168" width="1000" height="400" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="80" y="199" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#9B6018">Verified PCB positive-supply path</text>
+<rect x="85" y="234" width="180" height="90" rx="7" fill="#FFF5E6" stroke="#9B6018" stroke-width="1.5"/>
+<text x="102" y="263" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#9B6018">J6 pins 1 + 2</text>
+<text x="102" y="296" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Both are VCC_PB.</text>
+<rect x="335" y="234" width="255" height="90" rx="7" fill="#FFF5E6" stroke="#9B6018" stroke-width="1.5"/>
+<text x="352" y="263" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#9B6018">U3 INA219 shunt</text>
+<text x="352" y="296" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">VIN+ input -&gt; VIN- output</text>
+<rect x="660" y="234" width="150" height="90" rx="7" fill="#FFF5E6" stroke="#9B6018" stroke-width="1.5"/>
+<text x="677" y="263" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#9B6018">D1 1N5822</text>
+<text x="677" y="296" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">A -&gt; K</text>
+<polyline points="265,279 335,279" fill="none" stroke="#9B6018" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="335,279 326.13005077220714,283.6177917554148 326.13005077220714,274.3822082445852" fill="#9B6018"/>
+<polyline points="590,279 660,279" fill="none" stroke="#9B6018" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="660,279 651.1300507722071,283.6177917554148 651.1300507722071,274.3822082445852" fill="#9B6018"/>
+<rect x="335" y="411" width="255" height="90" rx="7" fill="#FFF5E6" stroke="#9B6018" stroke-width="1.5"/>
+<text x="352" y="440" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#9B6018">J4 pin 1</text>
+<text x="352" y="473" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Second source branch.</text>
+<rect x="660" y="411" width="150" height="90" rx="7" fill="#FFF5E6" stroke="#9B6018" stroke-width="1.5"/>
+<text x="677" y="440" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#9B6018">D2 1N5822</text>
+<text x="677" y="473" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">A -&gt; K</text>
+<polyline points="590,456 660,456" fill="none" stroke="#9B6018" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="660,456 651.1300507722071,460.6177917554148 651.1300507722071,451.3822082445852" fill="#9B6018"/>
+<polyline points="810,279 875,279 875,456 810,456" fill="none" stroke="#9B6018" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="875" cy="365" r="5" fill="#9B6018"/>
+<polyline points="875,365 1015,365" fill="none" stroke="#9B6018" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1015,365 1006.1300507722071,369.6177917554148 1006.1300507722071,360.3822082445852" fill="#9B6018"/>
+<text x="891" y="340" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#9B6018">INPUT_PSD</text>
+<text x="891" y="396" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">J5 pin 1</text>
+<text x="85" y="530" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">J4 pin 2 and J5 pin 2 are GND. The positive paths above are separate from the 3.3 V logic rail.</text>
+<rect x="1100" y="168" width="440" height="400" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="1120" y="199" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#245D8C">3.3 V logic rail</text>
+<text x="1125" y="234" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#245D8C">PCB net name: VIN</text>
+<text x="1125" y="278" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#172D3B">U1 3V3 pins</text>
+<polyline points="1260,298 1260,335" fill="none" stroke="#245D8C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1260,335 1255.3822082445852,326.13005077220714 1264.6177917554148,326.13005077220714" fill="#245D8C"/>
+<text x="1125" y="369" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#172D3B">J2 pin 2 -&gt; microphone VDD</text>
+<text x="1125" y="409" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#172D3B">U3 VCC -&gt; INA219 logic supply</text>
+<text x="1125" y="466" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526572">The name VIN does not make this a battery input.</text>
+<text x="1125" y="488.95" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526572">In this PCB, VIN is tied to U1 3V3. U1 5V0 is</text>
+<text x="1125" y="511.9" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526572">unconnected.</text>
+<rect x="60" y="609" width="740" height="369" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="80" y="640" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#9B6018">External power assembly to verify</text>
+<text x="85" y="672" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#172D3B">Recorded components: battery, PSD 1, PSD 2, relay, power switch, plug</text>
+<text x="85" y="699.0" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#172D3B">and mains cable.</text>
+<text x="85" y="748" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#172D3B">Likely purposes are energy storage, power conversion and power switching. Exact</text>
+<text x="85" y="772.3" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#172D3B">models, input/output ratings, relay control and wiring to J4/J5/J6 are not established by</text>
+<text x="85" y="796.5999999999999" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#172D3B">the supplied files.</text>
+<text x="85" y="856" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526572">A functional supply relationship is shown on sheet 1. No mains, charging or</text>
+<text x="85" y="878.95" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526572">battery-changeover circuit is asserted here. Confirm the external harness before</text>
+<text x="85" y="901.9000000000001" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526572">reconnecting power.</text>
+<rect x="840" y="609" width="700" height="369" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="860" y="640" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#245D8C">Connector pad assignments</text>
+<text x="865" y="675" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">J1</text>
+<text x="930" y="675" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">1 GND  |  2 WS_MIC  |  3 SCK_MIC</text>
+<polyline points="865,688 1515,688" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="865" y="716" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">J2</text>
+<text x="930" y="716" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">1 GND  |  2 VIN (3.3 V)  |  3 SD_MIC</text>
+<polyline points="865,729 1515,729" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="865" y="757" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">J3</text>
+<text x="930" y="757" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">1 GND  |  2 GND</text>
+<polyline points="865,770 1515,770" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="865" y="798" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">J4</text>
+<text x="930" y="798" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">1 D2 anode branch  |  2 GND</text>
+<polyline points="865,811 1515,811" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="865" y="839" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">J5</text>
+<text x="930" y="839" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">1 INPUT_PSD  |  2 GND</text>
+<polyline points="865,852 1515,852" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="865" y="880" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">J6</text>
+<text x="930" y="880" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">1 VCC_PB  |  2 VCC_PB</text>
+<polyline points="865,893 1515,893" fill="none" stroke="#A8B5BD" stroke-width="0.7" stroke-linejoin="round"/>
+<text x="865" y="945" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">Use pad numbers and board orientation, not assumed left-to-right wire order. J3 and J6 are</text>
+<text x="865" y="966.6" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">not positive/negative pairs.</text>
+<text x="60" y="1065" font-family="Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#526572">Evidence: H1 box_components.kicad_pcb. External component names: H3 Dimensi Komponen.xlsx. U3 shunt terminals VIN+/VIN- differ from its logic VCC pin.</text>
+</svg>

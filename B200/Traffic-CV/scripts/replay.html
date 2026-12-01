@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B200 Traffic Replay</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;color:#eff6ff;background:#0c1119}*{box-sizing:border-box}
+main{max-width:1160px;margin:auto;padding:clamp(16px,4vw,42px)}h1{margin:0;font-size:clamp(26px,5vw,46px);letter-spacing:-.045em}p{color:#b2c0d0;line-height:1.55;margin:.55rem 0 1rem}
+.panel{background:#141d29;border:1px solid #2a384a;border-radius:14px;padding:14px;margin-top:14px}.stage{position:relative;background:#070b11;overflow:hidden;border-radius:9px}video{width:100%;height:auto;display:block}canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.bar{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:12px 0 0}button{color:#eff6ff;background:#263648;border:1px solid #41566d;border-radius:8px;padding:.5rem .8rem;font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #74e6ca}label{display:flex;align-items:center;gap:5px}a{color:#88e8d4}small{color:#b2c0d0}#state{margin:.65rem 0 0}#state.error{color:#ffb399}
+</style></head><body><main>
+<h1>B200 Traffic Replay</h1>
+<p>Review the saved detections on the original footage. Pause, seek, or turn the boxes off to check what the model saw and what it missed.</p>
+<div class="panel">
+<div class="stage"><video id="video" src="/clip.mp4" controls playsinline preload="metadata"></video><canvas id="overlay" aria-hidden="true"></canvas></div>
+<div class="bar" aria-label="Replay controls"><label><input id="boxes" type="checkbox" checked> Show detection boxes</label><button id="previous" type="button">Previous analyzed frame</button><button id="next" type="button">Next analyzed frame</button><button id="spot" type="button">Jump to 01:00</button></div>
+<p id="state" role="status">Loading saved detections…</p>
+</div>
+<p><small id="summary"></small> <a id="source" hidden target="_blank" rel="noopener">Original clip</a></p>
+</main><script>
+const video = document.querySelector('#video'), canvas = document.querySelector('#overlay');
+const context = canvas.getContext('2d'), checkbox = document.querySelector('#boxes'), state = document.querySelector('#state');
+let frames = [], sampling = 0;
+const colors = { motorcycle:'#74e6ca', car:'#90b5ff', heavy_vehicle:'#ffcb78', van:'#ecaaff' };
+function floorIndex(t) {
+  let lo=0, hi=frames.length;
+  while(lo<hi){const mid=(lo+hi)>>1;if(frames[mid][0]<=t+.001)lo=mid+1;else hi=mid;}
+  return lo-1;
+}
+function draw(t) {
+  if(!video.videoWidth || state.className==='error') return;
+  if(canvas.width!==video.videoWidth || canvas.height!==video.videoHeight){canvas.width=video.videoWidth;canvas.height=video.videoHeight;}
+  context.clearRect(0,0,canvas.width,canvas.height);
+  const i=floorIndex(t), sample=frames[i];
+  const usable=sample && t-sample[0] <= Math.max(.2,1.5/sampling);
+  if(!usable){if(frames.length)state.textContent='This point is outside the analyzed interval.';return;}
+  state.textContent=`Analyzed at ${sample[0].toFixed(3)} s · ${sample[1].length} visible tracks`;
+  if(!checkbox.checked) return;
+  for(const [id,name,[x1,y1,x2,y2]] of sample[1]){
+    const color=colors[name]||'#74e6ca', label=`${name.replaceAll('_',' ')} #${id}`;
+    context.strokeStyle=color;context.lineWidth=2.5;context.strokeRect(x1,y1,x2-x1,y2-y1);
+    context.font='bold 16px system-ui';const w=context.measureText(label).width+12;
+    const left=Math.max(0,Math.min(x1,canvas.width-w)), top=Math.max(0,y1-23);
+    context.fillStyle='#13191f';context.fillRect(left,top,w,23);
+    context.fillStyle=color;context.fillText(label,left+6,top+16);
+  }
+}
+function seek(t){video.pause();video.currentTime=t;draw(t);}
+document.querySelector('#spot').onclick=()=>seek(60);
+for(const [id, step] of [['previous',-1],['next',1]])document.querySelector(`#${id}`).onclick=()=>{
+  if(!frames.length)return;
+  const i=Math.max(0,Math.min(frames.length-1,floorIndex(video.currentTime)+step));seek(frames[i][0]);
+};
+function error(message){state.className='error';state.textContent=message;}
+video.addEventListener('error',()=>error('The browser could not decode this clip. Try Microsoft Edge or Chrome.'));
+for(const event of ['seeked','loadedmetadata','timeupdate'])video.addEventListener(event,()=>draw(video.currentTime));
+checkbox.addEventListener('change',()=>draw(video.currentTime));
+if(video.requestVideoFrameCallback){const tick=(_,meta)=>{draw(meta.mediaTime);video.requestVideoFrameCallback(tick);};video.requestVideoFrameCallback(tick);}
+fetch('/review.json').then(response=>{if(!response.ok)throw Error();return response.json();}).then(data=>{
+  frames=data.frames;const s=data.summary;sampling=s.sampling_target_fps||s.source_nominal_fps;
+  document.querySelector('#summary').textContent=`${s.checkpoint} · ${sampling} analyzed FPS · ${s.analyzed_frames.toLocaleString()} analyzed frames.`;
+  if(s.source_reference && /^https:\/\//.test(s.source_reference)){const link=document.querySelector('#source');link.href=s.source_reference;link.hidden=false;}
+  draw(video.currentTime);
+}).catch(()=>error('Could not load the saved detections.'));
+</script></body></html>

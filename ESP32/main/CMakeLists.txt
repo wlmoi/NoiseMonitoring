@@ -1,0 +1,31 @@
+idf_component_register(
+    SRCS "main.cpp" "suara_app.cpp"
+    INCLUDE_DIRS "."
+    REQUIRES
+        board_config
+        audio_integrity
+        audio_driver
+        acoustic_engine
+        recorder
+        data_logger
+        camera_driver
+        gps_driver
+        power_monitor
+        environmental_sensor
+        soundscape
+        audio_classifier
+        vision_classifier
+        object_tracker
+        sensor_fusion
+        telemetry
+        mqtt_service
+        network_manager
+        web_server
+        terminal
+        system_health
+        selftest
+        nvs_flash
+        spiffs
+        esp_timer
+        driver
+)

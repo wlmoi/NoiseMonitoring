@@ -1,0 +1,36 @@
+{
+  "configurations": [
+    {
+      "name": "ESP-IDF ESP32-S3",
+      "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+      "includePath": [
+        "${workspaceFolder}/main",
+        "${workspaceFolder}/components/**/include",
+        "${workspaceFolder}/selftest/include",
+        "${workspaceFolder}/web/generated"
+      ],
+      "defines": [
+        "ESP_PLATFORM=1",
+        "CONFIG_IDF_TARGET_ESP32S3=1"
+      ],
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "gcc-x64"
+    },
+    {
+      "name": "Host Unit Tests (MinGW g++)",
+      "includePath": [
+        "${workspaceFolder}/components/**/include",
+        "${workspaceFolder}/selftest/include",
+        "${workspaceFolder}/tests/host"
+      ],
+      "defines": [
+        "SUARA_HOST_TEST=1"
+      ],
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "windows-gcc-x64"
+    }
+  ],
+  "version": 4
+}

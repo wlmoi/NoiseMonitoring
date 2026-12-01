@@ -1,0 +1,14 @@
+# ESP-IDF build outputs and local secret configs (never commit credentials)
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+sdkconfig.local
+sdkconfig.ci*
+.last_esp32_ip.txt
+artifacts/*.elf
+artifacts/*.map
+*.exe
+*.pyc
+__pycache__/
+.pytest_cache/

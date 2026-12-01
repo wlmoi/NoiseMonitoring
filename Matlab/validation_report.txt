@@ -1,0 +1,13 @@
+DIGITAL WAV VALIDATION: PASS
+WAV files: 43
+Individual nominal tones: 31
+Sequence segments: 31
+Validation rows: 73
+Sample rate: 48000 Hz, mono signed PCM16
+Nominal amplitude coefficient: 0.944060876 (-0.5 dBFS peak)
+Minimum target-band energy (31 nominal tones): 99.999999975%
+Maximum absolute FFT peak error: 0.000000 Hz
+Steady RMS range: -3.510457 to -3.510289 dBFS
+No full-scale clipped samples in any WAV.
+FFT: actual serialized WAV samples, 4 s coherent window, 0.25 Hz spacing.
+MATLAB code not executed here. Acoustic output and microphone not tested.

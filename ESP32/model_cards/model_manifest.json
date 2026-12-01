@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0.0",
+  "project": "SUARA ESP32-S3 Standalone Precision Acoustic & Traffic Monitoring Instrument",
+  "generated_by": "ESP32/tools/training/",
+  "runtime_engine": "Native C++17 (Zero external ML runtime; zero TFLite Micro)",
+  "models": [
+    {
+      "model_id": "suara_audio_rf_v1_proto",
+      "domain": "environmental_acoustic_classification",
+      "version": "1.0.0-synth-proto",
+      "provenance": "SYNTHETIC_PROTOTYPE_UNTIL_FIELD_TRAINED",
+      "architecture": "RandomForest_16t_d8_Q8Leaf",
+      "feature_set": "Set_AB_Shared_SLM_FFT_24",
+      "num_features": 24,
+      "num_classes": 12,
+      "classes": [
+        "motorcycle",
+        "car",
+        "heavy_vehicle",
+        "vehicle_horn",
+        "siren",
+        "human_speech",
+        "construction",
+        "machinery",
+        "rain",
+        "wind",
+        "background_noise",
+        "unknown"
+      ],
+      "header_path": "ESP32/models/audio/suara_audio_rf_model.h",
+      "benchmark_json": "ESP32/models/audio/audio_benchmark_results.json",
+      "model_card": "ESP32/model_cards/audio_classifier_card.md",
+      "training_script": "ESP32/tools/training/train_audio_classifiers.py",
+      "flash_bytes": 23268,
+      "runtime_sram_bytes": 88,
+      "psram_bytes": 0,
+      "host_cpp_latency_us": 1.19,
+      "est_esp32s3_latency_ms": 0.08,
+      "synthetic_test_accuracy_raw": 0.9635,
+      "synthetic_test_accuracy_rej": 0.9375,
+      "synthetic_test_macro_f1": 0.9404,
+      "synthetic_unknown_rejection_rate": 1.0,
+      "python_cpp_parity_match": "24/24",
+      "python_cpp_max_prob_delta": 0.000545,
+      "field_validated": false,
+      "guardrails": {
+        "modifies_metrology_samples": false,
+        "estimates_per_class_spl": false,
+        "supports_model_not_installed_state": true
+      }
+    },
+    {
+      "model_id": "suara_vision_rf_v1_proto",
+      "domain": "roadside_traffic_vehicle_classification",
+      "version": "1.0.0-synth-proto",
+      "provenance": "SYNTHETIC_PROTOTYPE_UNTIL_FIELD_TRAINED",
+      "architecture": "Hybrid_BgSub_EdgeScan_HOGLite_RF_12t_d7_Q8Leaf",
+      "input_resolution": "160x120_grayscale_downsampled_from_QVGA_320x240",
+      "num_features": 20,
+      "num_classes": 4,
+      "classes": [
+        "motorcycle",
+        "car",
+        "van",
+        "heavy_vehicle"
+      ],
+      "fallback_mode": "PRESENCE_COUNT_ONLY",
+      "header_path": "ESP32/models/vision/suara_vision_rf_model.h",
+      "benchmark_json": "ESP32/models/vision/vision_benchmark_results.json",
+      "model_card": "ESP32/model_cards/vision_classifier_card.md",
+      "training_script": "ESP32/tools/training/train_vision_classifier.py",
+      "flash_bytes": 13904,
+      "runtime_sram_bytes": 72,
+      "psram_working_buffer_bytes": 134400,
+      "tracker_sram_bytes": 2216,
+      "host_cpp_pipeline_latency_ms": 0.366,
+      "est_esp32s3_pipeline_latency_ms": 13.4,
+      "target_fps_esp32s3": 5.0,
+      "synthetic_test_accuracy": 0.8438,
+      "synthetic_test_macro_f1": 0.8437,
+      "python_cpp_parity_match": "12/12",
+      "python_cpp_max_prob_delta": 0.0005,
+      "field_validated": false,
+      "guardrails": {
+        "reports_calibrated_vehicle_speed": false,
+        "supports_stationary_vehicles": true,
+        "supports_presence_count_only_fallback": true,
+        "supports_model_not_installed_state": true
+      }
+    }
+  ],
+  "multimodal_fusion": {
+    "component": "ESP32/components/sensor_fusion/",
+    "runtime_sram_bytes": 6624,
+    "default_sync_window_ms": 1500,
+    "association_types": [
+      "TEMPORAL_CORRELATION_ONLY",
+      "UNRESOLVED_OVERLAPPING_SOURCES",
+      "ACOUSTIC_ONLY",
+      "VISUAL_ONLY"
+    ],
+    "spatial_localization_supported": false,
+    "per_source_spl_estimated": false
+  }
+}

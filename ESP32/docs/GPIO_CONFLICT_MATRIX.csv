@@ -1,0 +1,50 @@
+gpio,suara_esp0100_assignment,subsystem,status,strapping_or_reserved,legacy_edge_cpp_use,conflict_notes
+0,BOOT_USER_BTN_OPT,System/UI,PROVISIONAL_OPTIONAL,STRAPPING_BOOT_LOW,Unused,Internal pull-up; do not hold LOW at power-on; safe for post-boot button
+1,I2S0_WS,INMP441_Audio,ASSIGNED_CLEAN,None,Unused,INMP441 Word Select (48 kHz LRCLK) - clean conflict-free GPIO
+2,AUX_I2C_SDA_OPT,Power_Env_I2C,OPTIONAL_DISABLED,None,Unused,Optional secondary I2C SDA (INA219/BME280) isolated from camera SCCB
+3,RESERVED_STRAPPING,Reserved,DO_NOT_USE,STRAPPING_JTAG,BTN_UP,JTAG strapping pin; legacy BTN_UP removed to prevent boot/JTAG issues
+4,CAM_SIOD_SDA,OV5640_Camera,ONBOARD_PROVISIONAL,None,I2C_SDA,Onboard OV5640 SCCB data; conflicts with legacy INA219 I2C_SDA
+5,CAM_SIOC_SCL,OV5640_Camera,ONBOARD_PROVISIONAL,None,I2C_SCL,Onboard OV5640 SCCB clock; conflicts with legacy INA219 I2C_SCL
+6,CAM_VSYNC,OV5640_Camera,ONBOARD_PROVISIONAL,None,Unused,Onboard OV5640 vertical sync
+7,CAM_HREF,OV5640_Camera,ONBOARD_PROVISIONAL,None,Unused,Onboard OV5640 horizontal reference
+8,CAM_D2_Y4,OV5640_Camera,ONBOARD_PROVISIONAL,None,Unused,Onboard OV5640 DVP data bit 2
+9,CAM_D1_Y3,OV5640_Camera,ONBOARD_PROVISIONAL,None,I2S_WS,Onboard OV5640 DVP data bit 1; CONFLICTS with legacy I2S_WS
+10,CAM_D3_Y5,OV5640_Camera,ONBOARD_PROVISIONAL,None,BTN_DOWN,Onboard OV5640 DVP data bit 3; CONFLICTS with legacy BTN_DOWN
+11,CAM_D0_Y2,OV5640_Camera,ONBOARD_PROVISIONAL,None,Unused,Onboard OV5640 DVP data bit 0
+12,CAM_D4_Y6,OV5640_Camera,ONBOARD_PROVISIONAL,None,Unused,Onboard OV5640 DVP data bit 4
+13,CAM_PCLK,OV5640_Camera,ONBOARD_PROVISIONAL,None,Unused,Onboard OV5640 pixel clock
+14,GPS_UART1_RX_OPT,GPS_UART,OPTIONAL_DISABLED,None,Unused,Optional NEO-6M/7M GPS TX -> ESP32 RX (9600 baud)
+15,CAM_XCLK,OV5640_Camera,ONBOARD_PROVISIONAL,None,I2S_SD,Onboard OV5640 20 MHz clock; CONFLICTS with legacy I2S_SD
+16,CAM_D7_Y9,OV5640_Camera,ONBOARD_PROVISIONAL,None,Unused,Onboard OV5640 DVP data bit 7
+17,CAM_D6_Y8,OV5640_Camera,ONBOARD_PROVISIONAL,None,TXD2,Onboard OV5640 DVP data bit 6; CONFLICTS with legacy GPS TXD2
+18,CAM_D5_Y7,OV5640_Camera,ONBOARD_PROVISIONAL,None,RXD2,Onboard OV5640 DVP data bit 5; CONFLICTS with legacy GPS RXD2
+19,USB_D_MINUS,USB_Serial_JTAG,RESERVED_SYSTEM,USB_OTG_JTAG,Unused,Native USB D- for terminal console and flashing
+20,USB_D_PLUS,USB_Serial_JTAG,RESERVED_SYSTEM,USB_OTG_JTAG,Unused,Native USB D+ for terminal console and flashing
+21,GPS_UART1_TX_OPT,GPS_UART,OPTIONAL_DISABLED,None,Unused,Optional ESP32 TX -> NEO-6M/7M GPS RX (9600 baud)
+22,NOT_EXPOSED,Internal,UNAVAILABLE,ESP32S3_NO_PAD,Unused,Not broken out on ESP32-S3-WROOM-1 module
+23,NOT_EXPOSED,Internal,UNAVAILABLE,ESP32S3_NO_PAD,Unused,Not broken out on ESP32-S3-WROOM-1 module
+24,NOT_EXPOSED,Internal,UNAVAILABLE,ESP32S3_NO_PAD,Unused,Not broken out on ESP32-S3-WROOM-1 module
+25,NOT_EXPOSED,Internal,UNAVAILABLE,ESP32S3_NO_PAD,Unused,Not broken out on ESP32-S3-WROOM-1 module
+26,SPI_FLASH_CS,Internal_Flash,HARD_RESERVED,FLASH_16MB,Unused,Internal 16 MiB SPI Flash - NEVER USE
+27,SPI_FLASH_D1,Internal_Flash,HARD_RESERVED,FLASH_16MB,Unused,Internal 16 MiB SPI Flash - NEVER USE
+28,SPI_FLASH_D0,Internal_Flash,HARD_RESERVED,FLASH_16MB,Unused,Internal 16 MiB SPI Flash - NEVER USE
+29,SPI_FLASH_CLK,Internal_Flash,HARD_RESERVED,FLASH_16MB,Unused,Internal 16 MiB SPI Flash - NEVER USE
+30,SPI_FLASH_D2,Internal_Flash,HARD_RESERVED,FLASH_16MB,Unused,Internal 16 MiB SPI Flash - NEVER USE
+31,SPI_FLASH_D3,Internal_Flash,HARD_RESERVED,FLASH_16MB,Unused,Internal 16 MiB SPI Flash - NEVER USE
+32,SPI_FLASH_RSVD,Internal_Flash,HARD_RESERVED,FLASH_16MB,Unused,Internal SPI Flash bus - NEVER USE
+33,OPI_PSRAM_D4,Internal_PSRAM,HARD_RESERVED,OCTAL_PSRAM_8MB,Unused,Internal 8 MiB Octal PSRAM (N16R8) - NEVER USE
+34,OPI_PSRAM_D5,Internal_PSRAM,HARD_RESERVED,OCTAL_PSRAM_8MB,Unused,Internal 8 MiB Octal PSRAM (N16R8) - NEVER USE
+35,OPI_PSRAM_D6,Internal_PSRAM,HARD_RESERVED,OCTAL_PSRAM_8MB,Unused,Internal 8 MiB Octal PSRAM (N16R8) - NEVER USE
+36,OPI_PSRAM_D7,Internal_PSRAM,HARD_RESERVED,OCTAL_PSRAM_8MB,Unused,Internal 8 MiB Octal PSRAM (N16R8) - NEVER USE
+37,OPI_PSRAM_DQS,Internal_PSRAM,HARD_RESERVED,OCTAL_PSRAM_8MB,Unused,Internal 8 MiB Octal PSRAM (N16R8) - NEVER USE
+38,SDMMC_CMD,MicroSD_Slot,ONBOARD_PROVISIONAL,None,Unused,Onboard 1-bit SDMMC CMD (verify physical ESP-0100 continuity)
+39,SDMMC_CLK,MicroSD_Slot,ONBOARD_PROVISIONAL,None,I2S_SCK,Onboard 1-bit SDMMC CLK; CONFLICTS with legacy I2S_SCK
+40,SDMMC_DATA0,MicroSD_Slot,ONBOARD_PROVISIONAL,None,Unused,Onboard 1-bit SDMMC DATA0 (verify physical ESP-0100 continuity)
+41,I2S0_SCK,INMP441_Audio,ASSIGNED_CLEAN,None,Unused,INMP441 Bit Clock (3.072 MHz) - clean conflict-free GPIO
+42,I2S0_SD,INMP441_Audio,ASSIGNED_CLEAN,None,Unused,INMP441 Serial Data In + mandatory 100k pull-down to GND
+43,UART0_TXD,Debug_Console,RESERVED_SYSTEM,UART0_ROM_LOG,Unused,UART0 TX debug console
+44,UART0_RXD,Debug_Console,RESERVED_SYSTEM,UART0_ROM_LOG,Unused,UART0 RX debug console
+45,RESERVED_STRAPPING,Reserved,DO_NOT_USE,STRAPPING_VDD_SPI,Unused,CRITICAL: VDD_SPI voltage strap (LOW=3.3V) - NEVER pull HIGH at boot
+46,RESERVED_STRAPPING,Reserved,DO_NOT_USE,STRAPPING_LOG,Unused,Boot/ROM log strapping pin - leave unconnected
+47,AUX_I2C_SCL_OPT,Power_Env_I2C,OPTIONAL_DISABLED,None,Unused,Optional secondary I2C SCL (INA219/BME280) isolated from camera SCCB
+48,RGB_LED_OPT,Status_LED,PROVISIONAL_OPTIONAL,None,Unused,Often wired to onboard WS2812 RGB LED on ESP32-S3-CAM; verify silkscreen

@@ -6,7 +6,15 @@
 
 ## Run locally
 
-Use Python 3.11. From this directory, run `python -m pip install -r requirements.txt` in a virtual environment, followed by `python -m streamlit run app.py`. The annotated MP4, review records, and pretrained weights are bundled in the `streamlit-b200` branch.
+Use Python 3.11. Run these commands from the dashboard directory in PowerShell.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --server.port 8513
+```
+
+The annotated MP4, road audio, review records, and pretrained weights are bundled in `main` and `streamlit-b200`.
 
 ## Streamlit Community Cloud
 
@@ -55,4 +63,4 @@ Open **Sumber suara** and run **Analisis sumber suara** on the first three minut
 
 The model classifies what is audible. This recording cannot establish which tracked vehicle made a sound or its direction. Model scores are not measured sound levels. The bundled [YAMNet model version 1](https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite) includes its class labels.
 
-See the [repository README](../../../README.md) for the architecture, dataset, and clip evidence.
+[Traffic CV architecture and clip results](../README.md) · [Laptop and Raspberry Pi live setup](../LIVE-SETUP.md) · [Noise Monitoring repository](../../../README.md)
