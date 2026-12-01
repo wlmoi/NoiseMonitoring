@@ -1,0 +1,16 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.3.3, pluggy-1.7.0 -- C:\Users\William Anthony\AppData\Local\Programs\Python\Python311\python.exe
+cachedir: .pytest_cache
+rootdir: D:\NoiseMonitoring\NoiseMonitoring
+plugins: anyio-4.16.0, cov-5.0.0
+collecting ... collected 6 items
+
+ESP32/tests/web/test_web_assets.py::test_required_files_exist PASSED     [ 16%]
+ESP32/tests/web/test_web_assets.py::test_zero_external_cdn_or_frameworks PASSED [ 33%]
+ESP32/tests/web/test_web_assets.py::test_html_structure_and_mandatory_landing_order PASSED [ 50%]
+ESP32/tests/web/test_web_assets.py::test_metrology_guardrails_and_honesty PASSED [ 66%]
+ESP32/tests/web/test_web_assets.py::test_js_syntax_raw_and_gzipped PASSED [ 83%]
+ESP32/tests/web/test_web_assets.py::test_generated_header_compiles_cpp PASSED [100%]
+
+============================== 6 passed in 3.52s ==============================
+[PASS] Node frontend logic & binary WebSocket decoder tests passed.

@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SUARA: Build ESP32-S3 Firmware",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/build.ps1"],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "SUARA: Flash & Monitor ESP32-S3",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/flash.ps1", "-Monitor"],
+      "group": "none"
+    },
+    {
+      "label": "SUARA: Run Host & Verification Tests",
+      "type": "shell",
+      "command": "powershell",
+      "args": ["-ExecutionPolicy", "Bypass", "-File", "${workspaceFolder}/test.ps1"],
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "SUARA: Pack Embedded Web Assets",
+      "type": "shell",
+      "command": "python",
+      "args": ["${workspaceFolder}/web/pack_assets.py"],
+      "group": "none"
+    }
+  ]
+}

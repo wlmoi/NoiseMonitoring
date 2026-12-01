@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1132" viewBox="0 0 1600 1132" role="img" aria-labelledby="title desc">
+<title id="title">Sensing, processing and control</title>
+<desc id="desc">Annotated system diagram of the previous group noise monitoring product. Dashed connections identify unverified physical relationships.</desc>
+<rect x="0" y="0" width="1600" height="1132" rx="8" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="60" y="47" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#526572">NOISE MONITORING PRODUCT  /  PREVIOUS GROUP</text>
+<text x="60" y="90" font-family="Arial, sans-serif" font-size="35" font-weight="700" text-anchor="start" fill="#172D3B">Sensing, processing and control</text>
+<text x="60" y="121" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#526572">Expanded signal schematic: clock directions, GPIO assignments and the division of work between ESP32 and Pi.</text>
+<polyline points="60,1044 1540,1044" fill="none" stroke="#A8B5BD" stroke-width="1" stroke-linejoin="round"/>
+<text x="60" y="1096" font-family="Arial, sans-serif" font-size="13" font-weight="400" text-anchor="start" fill="#526572">28 November 2026  |  Source-based functional drawings  |  Physical placement is illustrative</text>
+<text x="1540" y="1096" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="end" fill="#172D3B">2 / 4</text>
+<rect x="60" y="165" width="420" height="460" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="80" y="196" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#2C7158">A  External microphone pod</text>
+<rect x="85" y="224" width="370" height="102" rx="7" fill="#EDF6F1" stroke="#2C7158" stroke-width="1.5"/>
+<text x="102" y="253" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#2C7158">INMP441 digital microphone</text>
+<text x="102" y="286" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Receives sound through the microphone port;</text>
+<text x="102" y="306.8" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">sends signed 24-bit audio in 32-bit I2S slots.</text>
+<text x="105" y="374" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">SCK  bit clock</text>
+<text x="105" y="429" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">WS  left/right word clock</text>
+<text x="105" y="484" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">SD  audio data</text>
+<text x="105" y="549" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">VDD -&gt; 3.3 V logic rail; GND -&gt; GND</text>
+<text x="105" y="579" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">L/R low is required for left-channel output.</text>
+<text x="105" y="602" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">Verify the installed microphone and strap.</text>
+<rect x="650" y="165" width="440" height="460" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="670" y="196" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#245D8C">B  U1 ESP32-S3</text>
+<text x="676" y="229" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#245D8C">Firmware: edge.cpp + sos-iir-filter.h</text>
+<text x="676" y="263" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">Acquire -&gt; equalize -&gt; remove DC -&gt; USB</text>
+<text x="676" y="374" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#172D3B">GPIO39  I2S_SCK</text>
+<text x="1065" y="374" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="end" fill="#526572">Clock output</text>
+<text x="676" y="429" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#172D3B">GPIO9  I2S_WS</text>
+<text x="1065" y="429" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="end" fill="#526572">Clock output</text>
+<text x="676" y="484" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#172D3B">GPIO15  I2S_SD</text>
+<text x="1065" y="484" font-family="Arial, sans-serif" font-size="14" font-weight="400" text-anchor="end" fill="#526572">Audio input</text>
+<polyline points="650,368 480,368" fill="none" stroke="#2C7158" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="480,368 488.86994922779286,363.3822082445852 488.86994922779286,372.6177917554148" fill="#2C7158"/>
+<text x="561" y="355" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#2C7158">SCK_MIC</text>
+<polyline points="650,423 480,423" fill="none" stroke="#2C7158" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="480,423 488.86994922779286,418.3822082445852 488.86994922779286,427.6177917554148" fill="#2C7158"/>
+<text x="561" y="410" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#2C7158">WS_MIC</text>
+<polyline points="480,478 650,478" fill="none" stroke="#2C7158" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="650,478 641.1300507722071,482.6177917554148 641.1300507722071,473.3822082445852" fill="#2C7158"/>
+<text x="561" y="465" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#2C7158">SD_MIC</text>
+<text x="676" y="550" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">6,000 samples per frame; 8 frames per second</text>
+<text x="676" y="578" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Gain, battery estimate and mode travel with audio.</text>
+<text x="676" y="604" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">No remote calibration command is implemented.</text>
+<rect x="1220" y="165" width="320" height="460" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="1240" y="196" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#245D8C">C  Raspberry Pi</text>
+<rect x="1240" y="225" width="280" height="201" rx="7" fill="#EDF4FA" stroke="#245D8C" stroke-width="1.5"/>
+<text x="1257" y="254" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#245D8C">main.py</text>
+<text x="1257" y="287" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Receive USB frames</text>
+<text x="1257" y="307.8" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Apply calibration gain</text>
+<text x="1257" y="328.6" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Compute band RMS / Leq</text>
+<text x="1257" y="349.40000000000003" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Apply A and C corrections</text>
+<text x="1257" y="370.20000000000005" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">Publish processed JSON</text>
+<polyline points="1090,294 1220,294" fill="none" stroke="#245D8C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1220,294 1211.1300507722071,298.6177917554148 1211.1300507722071,289.3822082445852" fill="#245D8C"/>
+<text x="1155" y="280" font-family="Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#245D8C">USB CDC</text>
+<text x="1240" y="469" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#245D8C">USB: /dev/ttyACM0</text>
+<text x="1240" y="503" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#172D3B">31 nominal band centers:</text>
+<text x="1240" y="530" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#172D3B">20 Hz through 20 kHz</text>
+<text x="1240" y="568" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">Frequency coverage in code is not a</text>
+<text x="1240" y="588.25" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">verified microphone accuracy</text>
+<text x="1240" y="608.5" font-family="Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#526572">specification.</text>
+<rect x="60" y="670" width="445" height="283" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="80" y="701" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#245D8C">Local calibration buttons</text>
+<text x="85" y="728" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">SW2 UP -&gt; GPIO3 -&gt; internal pull-up</text>
+<text x="85" y="769" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#172D3B">SW1 DOWN -&gt; GPIO10 -&gt; internal pull-up</text>
+<text x="85" y="808" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">Each switch closes its signal to ground.</text>
+<text x="85" y="846" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">Hold both 2 s: enter / exit calibration.</text>
+<text x="85" y="880" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">Release one: gain changes by 0.0625.</text>
+<text x="85" y="918" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">Gain is applied by the Pi, not the audio filter.</text>
+<rect x="535" y="670" width="455" height="283" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="555" y="701" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#9B6018">Current and voltage telemetry</text>
+<text x="560" y="728" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#172D3B">U3 INA219 SDA &lt;-&gt; GPIO4</text>
+<text x="560" y="769" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#172D3B">U3 INA219 SCL &lt;- GPIO5</text>
+<text x="560" y="814" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">I2C transfers voltage and current readings.</text>
+<text x="560" y="851" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">ESP32 integrates energy use and sends battery</text>
+<text x="560" y="873.95" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">percentage in the USB frame. Logic VCC is the 3.3 V</text>
+<text x="560" y="896.9000000000001" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">rail.</text>
+<text x="560" y="929" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#9B6018">Shunt and external power branches: sheet 3.</text>
+<rect x="1020" y="670" width="520" height="283" rx="10" fill="#FFFFFF" stroke="#A8B5BD" stroke-width="1.5"/>
+<text x="1040" y="701" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#2C7158">GPS location is read by the Pi</text>
+<text x="1045" y="728" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#2C7158">Antenna -&gt; NEO-6M -&gt; Pi UART RX</text>
+<text x="1045" y="768" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">GPS_PORT = /dev/ttyAMA0; 9600 baud</text>
+<text x="1045" y="809" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">Python parses valid NMEA GGA messages. Check the Pi</text>
+<text x="1045" y="831.95" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">model, actual UART mapping and harness before assigning</text>
+<text x="1045" y="854.9000000000001" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#172D3B">physical header pins.</text>
+<text x="1045" y="889" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">ESP32 GPIO17/18 are only defined in code; GPS acquisition is</text>
+<text x="1045" y="910.6" font-family="Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#526572">not initialized there. U2/J7 are absent from the saved PCB.</text>
+<text x="60" y="1065" font-family="Arial, sans-serif" font-size="12" font-weight="400" text-anchor="start" fill="#526572">Evidence: H1 PCB nets; H2 schematic; S1 edge.cpp; S2 main.py; S3 octave_filter.py; S4 sos-iir-filter.h. Left-channel requirement: TDK INMP441 datasheet.</text>
+</svg>

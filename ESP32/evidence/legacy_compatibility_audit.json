@@ -1,0 +1,56 @@
+{
+  "legacy_baseline_commit": "fe54b7f3ee8627b77874a162027933040d3878c8",
+  "legacy_firmware_token_sha256": "0362302fbd1cfd93803037d07cec3b7b896ae7593fb9b5f3cdbcfdae89897f74",
+  "legacy_topic_preserved": true,
+  "legacy_31_keys_missing": [],
+  "quantified_legacy_defects_corrected": {
+    "peak_vs_rms_sensitivity_error_db": -3.0103,
+    "legacy_c_weighting_max_error_db": 8.2486,
+    "legacy_c_weighting_20khz_error_db": 8.2486,
+    "legacy_fake_silence_band_sum_dbz": 14.9136
+  },
+  "c_weighting_comparison_tail": [
+    {
+      "nominal": "6.3k",
+      "exact_fc_hz": 6309.573,
+      "legacy_c_db": -0.3,
+      "iec_c_db": -1.9987,
+      "legacy_err_db": 1.6987
+    },
+    {
+      "nominal": "8k",
+      "exact_fc_hz": 7943.282,
+      "legacy_c_db": -0.5,
+      "iec_c_db": -3.0103,
+      "legacy_err_db": 2.5103
+    },
+    {
+      "nominal": "10k",
+      "exact_fc_hz": 10000.0,
+      "legacy_c_db": -0.8,
+      "iec_c_db": -4.4055,
+      "legacy_err_db": 3.6055
+    },
+    {
+      "nominal": "12.5k",
+      "exact_fc_hz": 12589.254,
+      "legacy_c_db": -1.3,
+      "iec_c_db": -6.2401,
+      "legacy_err_db": 4.9401
+    },
+    {
+      "nominal": "16k",
+      "exact_fc_hz": 15848.932,
+      "legacy_c_db": -2.0,
+      "iec_c_db": -8.5307,
+      "legacy_err_db": 6.5307
+    },
+    {
+      "nominal": "20k",
+      "exact_fc_hz": 19952.623,
+      "legacy_c_db": -3.0,
+      "iec_c_db": -11.2486,
+      "legacy_err_db": 8.2486
+    }
+  ]
+}

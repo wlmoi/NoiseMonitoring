@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.0.0",
+  "project": "SUARA",
+  "categories": {
+    "Category_A_Digital_Verification": {
+      "description": "Deterministic numerical, DSP, protocol, memory, and real-time software verification executed on synthetic reference signals and host/on-device digital self-tests. Proves mathematical correctness of firmware algorithms only — does NOT prove electroacoustic or environmental conformance.",
+      "criteria": [
+        {
+          "id": "ACC-A-01",
+          "metric": "Sine RMS vs Peak dBFS Calibration Math",
+          "target": "|measured_spl - 94.000| <= 0.01 dB for -26.0 dBFS peak 1 kHz sine",
+          "rationale": "Eliminates legacy 3.0103 dB error from New_Software/main.py"
+        },
+        {
+          "id": "ACC-A-02",
+          "metric": "Broadband A-Weighting Digital Filter Response (20 Hz - 16 kHz at 48 kHz)",
+          "target": "|H_A_digital(f) - H_A_IEC_analytical(f)| <= 0.15 dB across 20 Hz - 12.5 kHz, <= 0.5 dB at 16 kHz",
+          "rationale": "Well within IEC 61672-1 Class 1 digital design target envelope (STANDARD_TEXT_REQUIRED for exact legal table)"
+        },
+        {
+          "id": "ACC-A-03",
+          "metric": "Broadband C-Weighting Digital Filter Response (20 Hz - 16 kHz at 48 kHz)",
+          "target": "|H_C_digital(f) - H_C_IEC_analytical(f)| <= 0.15 dB across 20 Hz - 12.5 kHz, <= 0.5 dB at 16 kHz",
+          "rationale": "Eliminates legacy +8.2 dB C-weighting high-frequency table error"
+        },
+        {
+          "id": "ACC-A-04",
+          "metric": "31-Band One-Third-Octave Center Gain & Bandpass Continuity",
+          "target": "|band_level(fc) - input_level| <= 0.20 dB across all 31 bands (20 Hz - 20 kHz) in steady state, zero 1-second reset dip",
+          "rationale": "Eliminates legacy -1.5 dB at 20 Hz filter-state reset defect"
+        },
+        {
+          "id": "ACC-A-05",
+          "metric": "Fast (125 ms) & Slow (1 s) Exponential Time Weighting",
+          "target": "Tone-burst and step-decay responses within <= 0.10 dB of analytical exponential solution",
+          "rationale": "Verifies exact time-domain exponential detector dynamics"
+        },
+        {
+          "id": "ACC-A-06",
+          "metric": "4096-pt Hann FFT Amplitude & PSD Normalization",
+          "target": "Coherent sine amplitude within <= 0.05 dB; white-noise Parseval / PSD energy conservation within <= 0.25 dB",
+          "rationale": "Ensures calibrated dBFS, dB SPL, and PSD consistency"
+        },
+        {
+          "id": "ACC-A-07",
+          "metric": "Invalid / Zero-Input Honesty",
+          "target": "All-zero input produces valid=false / NaN (JSON null in v2) and QualityFlags; never 0.0 dB or 14.91 dBZ",
+          "rationale": "Eliminates legacy fake 14.9 dBZ dead-mic output"
+        },
+        {
+          "id": "ACC-A-08",
+          "metric": "Legacy MQTT & Schema v2 Contract",
+          "target": "Exact 41 keys on kebisingan/alat1 matching New_Software/config/telemetry.py; valid JSON without NaN/Inf",
+          "rationale": "Preserves backward compatibility with Telegraf/InfluxDB/Grafana while enabling v2 telemetry"
+        },
+        {
+          "id": "ACC-A-09",
+          "metric": "Real-Time DSP Block Budget",
+          "target": "512-sample block execution well below 10.667 ms deadline with zero heap allocations in DSP hot path",
+          "rationale": "Protects zero-drop Core 1 acoustic metrology"
+        }
+      ]
+    },
+    "Category_B_Field_Comparison_Calibration": {
+      "description": "Comparison calibration and independent holdout validation against a traceable Class 1 reference sound level meter and IEC 60942 calibrator over a defined level, spectrum, and gain range. Uses JCGM 106 / ILAC G8 guard-banding. Passing Category B establishes documented field measurement fitness within the tested operating envelope ONLY — NOT IEC Class 1 certification.",
+      "criteria": [
+        {
+          "id": "ACC-B-01",
+          "metric": "Mode B 1 kHz Acoustic Calibrator Stability & Repeatability",
+          "target": "Tone frequency within 1000 Hz +/- 15 Hz, level stability <= 0.2 dB over window, SNR >= 20 dB, 0 clipped/dropped samples, post-cal independent validation error <= 0.3 dB at 1 kHz",
+          "rationale": "Ensures trustworthy single-point sensitivity calibration"
+        },
+        {
+          "id": "ACC-B-02",
+          "metric": "Independent Holdout Broadband Guard-Band Conformity (A, C, Z)",
+          "target": "|error_dB| + U_expanded(k=2) <= 3.0 dB across >= 3 independent validation intervals (recommended >= 10 across target spectra/levels)",
+          "rationale": "JCGM 106 / ILAC G8 guarded acceptance rule; explicitly separated from IEC Class 1 limits"
+        },
+        {
+          "id": "ACC-B-03",
+          "metric": "On-Device SOS EQ Filter Safety & Generalization",
+          "target": "All SOS poles radius < 0.995, per-band gain within +/- 6.0 dB, independent holdout error improved or maintained within guard band across validated 63 Hz - 8 kHz range",
+          "rationale": "Prevents overfitting or unstable digital equalization on MEMS variance"
+        },
+        {
+          "id": "ACC-B-04",
+          "metric": "Calibration Drift Check",
+          "target": "Pre/post-survey 1 kHz calibrator drift <= 0.5 dB (flag warning > 0.5 dB, invalidate > 1.0 dB)",
+          "rationale": "Aligned with ISO 1996-2 field quality control practices"
+        }
+      ]
+    },
+    "Category_C_Physical_Conformity_Assessment": {
+      "description": "Full accredited laboratory pattern evaluation and regulatory certification. CANNOT be satisfied by software verification or bench comparison alone.",
+      "current_status": "NOT_ACHIEVED_AND_NOT_CLAIMED",
+      "criteria": [
+        {
+          "id": "ACC-C-01",
+          "metric": "IEC 61672-1 / 61672-2 Class 1 Pattern Evaluation",
+          "target": "Full anechoic free-field directional response, tonebursts, level linearity across full dynamic range, self-noise, environmental stability, and RF immunity per licensed standard text (STANDARD_TEXT_REQUIRED)",
+          "blocking_hardware_factors": [
+            "INMP441 consumer MEMS capsule (~33 dBA EIN, 60 Hz - 15 kHz -3 dB, uncharacterized breakout diffraction)",
+            "Requires accredited electroacoustic laboratory evaluation and measurement-grade transducer (IEC 61094 WS2/WS3 class) for true Class 1 certification"
+          ]
+        },
+        {
+          "id": "ACC-C-02",
+          "metric": "IEC 61260-1 / 61260-2 Fractional-Octave Pattern Evaluation",
+          "target": "Full electroacoustic and electrical attenuation mask testing per licensed standard text (STANDARD_TEXT_REQUIRED)",
+          "blocking_hardware_factors": ["Licensed standard tolerance verification and physical electroacoustic bench test"]
+        },
+        {
+          "id": "ACC-C-03",
+          "metric": "IEC 61010-1, IEC 60529, IEC 61326-1, IEC 60068 Hardware Qualification",
+          "target": "Accredited electrical safety, IP ingress protection, EMC emissions/immunity, and climatic/vibration testing",
+          "blocking_hardware_factors": ["Not yet tested; prototype hardware and 3D-printed enclosure"]
+        }
+      ]
+    }
+  }
+}

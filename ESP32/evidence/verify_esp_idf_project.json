@@ -1,0 +1,76 @@
+﻿{
+  "partitions": [
+    {
+      "name": "nvs",
+      "type": "data",
+      "subtype": "nvs",
+      "offset_bytes": "36864",
+      "size_bytes": "24576"
+    },
+    {
+      "name": "otadata",
+      "type": "data",
+      "subtype": "ota",
+      "offset_bytes": "61440",
+      "size_bytes": "8192"
+    },
+    {
+      "name": "phy_init",
+      "type": "data",
+      "subtype": "phy",
+      "offset_bytes": "69632",
+      "size_bytes": "4096"
+    },
+    {
+      "name": "cal_nvs",
+      "type": "data",
+      "subtype": "nvs",
+      "offset_bytes": "73728",
+      "size_bytes": "57344"
+    },
+    {
+      "name": "ota_0",
+      "type": "app",
+      "subtype": "ota_0",
+      "offset_bytes": "131072",
+      "size_bytes": "4194304"
+    },
+    {
+      "name": "ota_1",
+      "type": "app",
+      "subtype": "ota_1",
+      "offset_bytes": "4325376",
+      "size_bytes": "4194304"
+    },
+    {
+      "name": "storage",
+      "type": "data",
+      "subtype": "spiffs",
+      "offset_bytes": "8519680",
+      "size_bytes": "7340032"
+    },
+    {
+      "name": "models",
+      "type": "data",
+      "subtype": "spiffs",
+      "offset_bytes": "15859712",
+      "size_bytes": "917504"
+    }
+  ],
+  "partition_issues": [],
+  "components_missing": [],
+  "components_present_count": 35,
+  "cmakelists_issues": [],
+  "api_warnings": [],
+  "web": {
+    "present": true,
+    "embed_exists": true,
+    "embed_header_bytes": 356762,
+    "cdn_hits": [],
+    "issues": []
+  },
+  "docs": {
+    "missing_docs": [],
+    "missing_reqs": []
+  }
+}
