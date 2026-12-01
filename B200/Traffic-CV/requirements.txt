@@ -16,3 +16,5 @@ supervision==0.24.0
 lap==0.4.0
 paho-mqtt==2.1.0
 Pillow==10.4.0
+streamlit>=1.55,<2
+psutil>=5.9,<8
