@@ -1,9 +1,9 @@
 {
-  "name": "noise-monitoring",
+  "name": "sonometri",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "SUARA V7 Noise-Monitoring 7-Day Cloud Web Dashboard (Vercel + Postgres/SQLite + Grafana)",
+  "description": "SONOMETRI SUARA V7 7-Day Cloud Noise Monitoring Dashboard (Vercel + Postgres/SQLite + Grafana)",
   "scripts": {
     "dev": "node local-server.mjs",
     "start": "node local-server.mjs"
