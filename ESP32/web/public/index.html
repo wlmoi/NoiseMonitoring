@@ -96,6 +96,13 @@ button{font-family:inherit}
 }
 .dd-item:hover{background:var(--surf2);border-color:var(--bdr)}
 .dd-item.active{background:var(--teal-bg);border-color:#b2dfdb}
+.dd-item.disabled,.dd-item:disabled{opacity:.52;cursor:not-allowed;background:var(--surf2)}
+.dd-item.disabled:hover,.dd-item:disabled:hover{border-color:transparent;background:var(--surf2)}
+.dd-tag-off{
+  display:inline-block;margin-left:6px;padding:2px 6px;border-radius:6px;
+  font-size:.62rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  background:var(--surf3);color:var(--ink3);vertical-align:middle;
+}
 .dd-i-ic{
   width:34px;height:34px;border-radius:9px;flex-shrink:0;
   display:grid;place-items:center;background:var(--surf3);color:var(--ink2);
@@ -342,6 +349,7 @@ tbody tr:hover td{background:var(--surf2)}
 }
 .mbtn svg{width:20px;height:20px}
 .mbtn.active{color:var(--teal);background:var(--teal-bg)}
+.mbtn.disabled,.mbtn:disabled{opacity:.42;cursor:not-allowed}
 
 /* TOAST */
 .toast{
@@ -406,13 +414,13 @@ tbody tr:hover td{background:var(--surf2)}
             </span>
           </button>
 
-          <button class="dd-item" data-sec="compvis" role="menuitem" type="button">
+          <button class="dd-item disabled" data-sec="compvis" role="menuitem" type="button" disabled aria-disabled="true">
             <span class="dd-i-ic">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             </span>
             <span>
-              <span class="dd-i-t">COMPVIS</span>
-              <span class="dd-i-s" data-i18n="nav_cv_sub">Kamera OV5640 dan Klasifikasi Sumber</span>
+              <span class="dd-i-t">COMPVIS <span class="dd-tag-off" data-i18n="tag_disabled">Nonaktif</span></span>
+              <span class="dd-i-s" data-i18n="nav_cv_off">Dinonaktifkan sementara</span>
             </span>
           </button>
 
@@ -581,12 +589,14 @@ tbody tr:hover td{background:var(--surf2)}
         </span>
         <span class="lbl" id="fftMetaTxt">4096 Titik Core 1</span>
       </div>
-      <div class="chart-box sm">
+      <div class="chart-box sm" id="fftWrap">
         <canvas id="fftCanvas"></canvas>
+        <div class="chart-tip" id="fftTip"></div>
       </div>
       <div class="legend-row">
         <span class="leg-item"><span class="leg-dot" style="background:#0d7377"></span><span data-i18n="fft_leg_mag">Magnitudo Spektrum FFT (dB)</span></span>
         <span class="leg-item"><span class="leg-dot" style="background:#b45309"></span><span data-i18n="fft_leg_pk">Penanda Puncak Frekuensi Dominan</span></span>
+        <span class="leg-item" style="margin-left:auto;color:var(--ink3)" data-i18n="hover_hint">Arahkan kursor ke grafik untuk membaca nilai eksak</span>
       </div>
     </div>
 
@@ -598,9 +608,17 @@ tbody tr:hover td{background:var(--surf2)}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="17" y="9" width="4" height="11" rx="1"/></svg>
             <span data-i18n="oct_title">Spektrum Sepertiga Oktaf 31 Pita</span>
           </span>
-          <span class="lbl">IEC 61260</span>
+          <span class="lbl" id="octHoverReadout">IEC 61260</span>
         </div>
-        <div class="chart-box sm"><canvas id="octCanvas"></canvas></div>
+        <div class="chart-box sm" id="octWrap">
+          <canvas id="octCanvas"></canvas>
+          <div class="chart-tip" id="octTip"></div>
+        </div>
+        <div class="legend-row">
+          <span class="leg-item"><span class="leg-dot" style="background:#0d7377"></span><span data-i18n="oct_leg_norm">Di bawah 55 dB</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="oct_leg_mod">55 hingga 70 dB</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:#b91c1c"></span><span data-i18n="oct_leg_high">Di atas 70 dB</span></span>
+        </div>
       </div>
 
       <div class="card">
@@ -609,9 +627,15 @@ tbody tr:hover td{background:var(--surf2)}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/></svg>
             <span data-i18n="wave_title">Gelombang Audio Waktu Nyata 64 Titik</span>
           </span>
-          <span class="lbl">INMP441 I2S</span>
+          <span class="lbl" id="waveHoverReadout">INMP441 I2S</span>
         </div>
-        <div class="chart-box sm"><canvas id="waveCanvas"></canvas></div>
+        <div class="chart-box sm" id="waveWrap">
+          <canvas id="waveCanvas"></canvas>
+          <div class="chart-tip" id="waveTip"></div>
+        </div>
+        <div class="legend-row">
+          <span class="leg-item"><span class="leg-dot" style="background:#0d7377"></span><span data-i18n="wave_leg_amp">Amplitudo Ternormalisasi (skala minus 120 hingga 120)</span></span>
+        </div>
       </div>
     </div>
   </section>
@@ -869,7 +893,10 @@ tbody tr:hover td{background:var(--surf2)}
         </span>
         <span class="lbl">00:00 hingga 23:00</span>
       </div>
-      <div class="chart-box xs"><canvas id="diurnalCanvas"></canvas></div>
+      <div class="chart-box sm" id="diurnalWrap">
+        <canvas id="diurnalCanvas"></canvas>
+        <div class="chart-tip" id="diurnalTip"></div>
+      </div>
     </div>
 
     <!-- RECENT LOG TABLE -->
@@ -952,7 +979,7 @@ tbody tr:hover td{background:var(--surf2)}
       <div class="arch-wrap">
         <svg viewBox="0 0 860 150" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect x="10" y="25" width="165" height="100" rx="12" fill="#ffffff" stroke="#0d7377" stroke-width="2"/>
-          <text x="92" y="55" text-anchor="middle" font-size="12" font-weight="800" fill="#0d7377">INMP441 DAN OV5640</text>
+          <text x="92" y="55" text-anchor="middle" font-size="12" font-weight="800" fill="#0d7377">INMP441 DIGITAL</text>
           <text x="92" y="78" text-anchor="middle" font-size="11" fill="#1c1917">ESP32 S3 Dual Core</text>
           <text x="92" y="98" text-anchor="middle" font-size="10" fill="#57534e">I2S 48 kHz dan OLED</text>
           <text x="92" y="114" text-anchor="middle" font-size="10" fill="#b45309">Ring Lokal 31 Hari</text>
@@ -1134,7 +1161,7 @@ tbody tr:hover td{background:var(--surf2)}
           <div class="creator-num">01</div>
           <div>
             <div class="creator-name">William Anthony</div>
-            <div class="creator-role" data-i18n="cr_r1">Arsitektur Sistem, DSP ESP32 S3, dan Web Cloud</div>
+            <div class="creator-role" data-i18n="cr_r1">Arsitektur Sistem, Integrasi Perangkat Keras, dan Akuisisi DSP</div>
           </div>
         </div>
         <div class="btn-grp">
@@ -1170,7 +1197,7 @@ tbody tr:hover td{background:var(--surf2)}
           <div class="creator-num">03</div>
           <div>
             <div class="creator-name">Muhammad Ridwan Adrian</div>
-            <div class="creator-role" data-i18n="cr_r3">Integrasi Perangkat Keras dan Pengujian Lapangan</div>
+            <div class="creator-role" data-i18n="cr_r3">Web Maintenance</div>
           </div>
         </div>
         <div class="btn-grp">
@@ -1191,7 +1218,7 @@ tbody tr:hover td{background:var(--surf2)}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
     <span>SLM</span>
   </button>
-  <button class="mbtn" data-sec="compvis" type="button">
+  <button class="mbtn disabled" data-sec="compvis" type="button" disabled aria-disabled="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
     <span>COMPVIS</span>
   </button>
@@ -1213,6 +1240,26 @@ const I18N = {
     nav_heading: 'Menu Dashboard',
     nav_slm_sub: 'Sound Level Meter, FFT, Oktaf, Tren',
     nav_cv_sub: 'Kamera OV5640 dan Klasifikasi Sumber',
+    nav_cv_off: 'Dinonaktifkan sementara',
+    tag_disabled: 'Nonaktif',
+    hover_hint: 'Arahkan kursor ke grafik untuk membaca nilai eksak',
+    oct_leg_norm: 'Di bawah 55 dB',
+    oct_leg_mod: '55 hingga 70 dB',
+    oct_leg_high: 'Di atas 70 dB',
+    wave_leg_amp: 'Amplitudo Ternormalisasi (skala minus 120 hingga 120)',
+    ax_time: 'Waktu',
+    ax_freq: 'Frekuensi (Hz)',
+    ax_band: 'Pita Sepertiga Oktaf (Hz)',
+    ax_samp: 'Indeks Sampel (0 hingga 63)',
+    ax_hour: 'Jam Lokal (WIB)',
+    band_lbl: 'Pita',
+    of_lbl: 'dari',
+    freq_lbl: 'Frekuensi',
+    level_lbl: 'Tingkat',
+    sample_lbl: 'Sampel',
+    amp_lbl: 'Amplitudo',
+    hour_lbl: 'Jam',
+    no_hour_data: 'Belum ada data di jam ini',
     nav_data_sub: 'Tabel Persentil L10 L50 L90 dan CSV',
     nav_about_sub: 'Arsitektur, Memori, Standar, Tim',
     slm_kicker: '01 Pengukuran Akustik Waktu Nyata',
@@ -1355,9 +1402,9 @@ const I18N = {
     s4_d: 'Baku tingkat kebisingan lingkungan di Indonesia',
     cr_title: 'Tim Pengembang SONOMETRI',
     cr_intro: 'Instrumen pemantauan kebisingan mandiri berbasis ESP32 S3 dan platform cloud ini dirancang dan dikembangkan bersama oleh tim berikut.',
-    cr_r1: 'Arsitektur Sistem, DSP ESP32 S3, dan Web Cloud',
+    cr_r1: 'Arsitektur Sistem, Integrasi Perangkat Keras, dan Akuisisi DSP',
     cr_r2: 'Rekayasa Akustik dan Validasi Pengukuran',
-    cr_r3: 'Integrasi Perangkat Keras dan Pengujian Lapangan',
+    cr_r3: 'Web Maintenance',
     btn_portfolio: 'Web Portofolio',
     status_online: 'ONLINE',
     status_standby: 'STANDBY',
@@ -1373,6 +1420,26 @@ const I18N = {
     nav_heading: 'Dashboard Menu',
     nav_slm_sub: 'Sound Level Meter, FFT, Octave, Trend',
     nav_cv_sub: 'OV5640 Camera and Source Classification',
+    nav_cv_off: 'Temporarily disabled',
+    tag_disabled: 'Disabled',
+    hover_hint: 'Hover over any chart to inspect exact values',
+    oct_leg_norm: 'Below 55 dB',
+    oct_leg_mod: '55 to 70 dB',
+    oct_leg_high: 'Above 70 dB',
+    wave_leg_amp: 'Normalized Amplitude (minus 120 to 120 scale)',
+    ax_time: 'Time',
+    ax_freq: 'Frequency (Hz)',
+    ax_band: 'One Third Octave Band (Hz)',
+    ax_samp: 'Sample Index (0 to 63)',
+    ax_hour: 'Local Hour',
+    band_lbl: 'Band',
+    of_lbl: 'of',
+    freq_lbl: 'Frequency',
+    level_lbl: 'Level',
+    sample_lbl: 'Sample',
+    amp_lbl: 'Amplitude',
+    hour_lbl: 'Hour',
+    no_hour_data: 'No data recorded for this hour',
     nav_data_sub: 'L10 L50 L90 Percentile Table and CSV',
     nav_about_sub: 'Architecture, Memory, Standards, Team',
     slm_kicker: '01 Real Time Acoustic Measurement',
@@ -1515,9 +1582,9 @@ const I18N = {
     s4_d: 'Indonesian environmental noise quality standard',
     cr_title: 'SONOMETRI Development Team',
     cr_intro: 'This standalone ESP32 S3 noise monitoring instrument and cloud platform was designed and built by the following team.',
-    cr_r1: 'System Architecture, ESP32 S3 DSP, and Cloud Web',
+    cr_r1: 'System Architecture, Hardware Integration, and DSP Acquisition',
     cr_r2: 'Acoustic Engineering and Measurement Validation',
-    cr_r3: 'Hardware Integration and Field Testing',
+    cr_r3: 'Web Maintenance',
     btn_portfolio: 'Portfolio Website',
     status_online: 'ONLINE',
     status_standby: 'STANDBY',
@@ -1556,9 +1623,22 @@ let currentSec = 'slm';
 let currentRange = '24h';
 let lastData = null;
 let tsGeom = null;
+let fftGeom = null;
+let octGeom = null;
+let waveGeom = null;
+let diurnalGeom = null;
+let octHoverIdx = -1;
+let fftHoverIdx = -1;
+let waveHoverIdx = -1;
+let diurnalHoverIdx = -1;
 
 function tr(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.id[key] || key;
+}
+
+function fmtHz(hz) {
+  if (!Number.isFinite(hz)) return '0 Hz';
+  return hz >= 1000 ? (hz / 1000).toFixed(hz % 1000 === 0 ? 0 : 2).replace(/\.?0+$/, '') + ' kHz' : (Number.isInteger(hz) ? hz : hz.toFixed(1)) + ' Hz';
 }
 
 function applyLang(lang) {
@@ -1575,7 +1655,7 @@ function applyLang(lang) {
 }
 
 function setSection(sec) {
-  if (!NAV_META[sec]) sec = 'slm';
+  if (sec === 'compvis' || !NAV_META[sec]) sec = 'slm';
   currentSec = sec;
   document.querySelectorAll('.sec').forEach(s => s.classList.toggle('active', s.id === 'sec-' + sec));
   document.querySelectorAll('.dd-item').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
@@ -1606,7 +1686,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeDropdown();
 });
 document.querySelectorAll('.dd-item, .mbtn').forEach(btn => {
-  btn.addEventListener('click', () => setSection(btn.dataset.sec));
+  btn.addEventListener('click', () => {
+    if (btn.disabled || btn.dataset.sec === 'compvis') return;
+    setSection(btn.dataset.sec);
+  });
 });
 document.querySelectorAll('.lang-btn').forEach(btn => {
   btn.addEventListener('click', () => applyLang(btn.dataset.lang));
@@ -1651,18 +1734,43 @@ function prepCanvas(canvas) {
   return { ctx, w, h };
 }
 
+function drawAxisFrame(ctx, pad, w, h, yUnit, xTitle) {
+  ctx.strokeStyle = '#cfc8ba';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, h - pad.b);
+  ctx.lineTo(w - pad.r, h - pad.b);
+  ctx.stroke();
+
+  if (yUnit) {
+    ctx.fillStyle = '#57534e';
+    ctx.font = '700 9.5px ui-monospace,monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(yUnit, 6, 4);
+  }
+  if (xTitle) {
+    ctx.fillStyle = '#78716c';
+    ctx.font = '700 9.5px system-ui,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(xTitle, pad.l + (w - pad.l - pad.r) / 2, h - 2);
+  }
+}
+
 function drawTimeSeries(points) {
   const canvas = document.getElementById('tsCanvas');
   if (!canvas || !canvas.offsetParent) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { l: 42, r: 16, t: 16, b: 28 };
+  const pad = { l: 46, r: 24, t: 22, b: 40 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
 
   const minDb = 30, maxDb = 100;
   const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
 
-  // Grid lines
+  // Horizontal grid + Y ticks
   ctx.font = '600 10px ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
@@ -1671,12 +1779,12 @@ function drawTimeSeries(points) {
     ctx.strokeStyle = '#e7e2d8';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-    ctx.fillStyle = '#78716c';
-    ctx.fillText(String(db), pad.l - 6, y);
+    ctx.fillStyle = '#57534e';
+    ctx.fillText(String(db), pad.l - 7, y);
   }
 
-  // Reference lines 55 & 70 dBA
-  [[55, '#15803d'], [70, '#b91c1c']].forEach(([val, col]) => {
+  // Reference lines 55 & 70 dBA with labels
+  [[55, '#15803d', '55'], [70, '#b91c1c', '70']].forEach(([val, col, txt]) => {
     const y = yOf(val);
     ctx.save();
     ctx.setLineDash([5, 4]);
@@ -1684,7 +1792,14 @@ function drawTimeSeries(points) {
     ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
     ctx.restore();
+    ctx.fillStyle = col;
+    ctx.font = '700 9px ui-monospace,monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, w - pad.r + 3, y);
   });
+
+  drawAxisFrame(ctx, pad, w, h, 'dB', tr('ax_time'));
 
   if (!points || points.length === 0) {
     ctx.fillStyle = '#78716c';
@@ -1700,8 +1815,8 @@ function drawTimeSeries(points) {
   const tMax = Math.max(tMin + 1000, points[n - 1].ts_ms);
   const xOf = ts => n === 1 ? pad.l + pw / 2 : pad.l + pw * ((ts - tMin) / (tMax - tMin));
 
-  // X labels
-  ctx.fillStyle = '#78716c';
+  // X ticks + vertical faint grid
+  ctx.fillStyle = '#57534e';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.font = '600 10px ui-monospace,monospace';
@@ -1709,7 +1824,10 @@ function drawTimeSeries(points) {
   for (let i = 0; i <= ticks; i++) {
     const ts = tMin + (tMax - tMin) * (i / ticks);
     const x = pad.l + pw * (i / ticks);
-    ctx.fillText(fmtShortTs(ts), x, h - pad.b + 7);
+    ctx.strokeStyle = '#efeae0';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.fillText(fmtShortTs(ts), x, h - pad.b + 5);
   }
 
   // Draw series
@@ -1757,7 +1875,6 @@ function buildFftBins(latest) {
     const logMin = Math.log10(20), logMax = Math.log10(20000);
     for (let i = 0; i < N; i++) {
       const f = Math.pow(10, logMin + (logMax - logMin) * (i / (N - 1)));
-      // Interpolate from oct31 center frequencies
       let idx = 0;
       while (idx < OCT_FREQS.length - 2 && OCT_FREQS[idx + 1] < f) idx++;
       const f0 = OCT_FREQS[idx], f1 = OCT_FREQS[idx + 1];
@@ -1774,7 +1891,7 @@ function drawFft(latest) {
   const canvas = document.getElementById('fftCanvas');
   if (!canvas || !canvas.offsetParent) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { l: 42, r: 16, t: 18, b: 28 };
+  const pad = { l: 46, r: 18, t: 22, b: 40 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
 
@@ -1786,20 +1903,20 @@ function drawFft(latest) {
   const logMin = Math.log10(20), logMax = Math.log10(20000);
   const xOfHz = hz => pad.l + pw * Math.max(0, Math.min(1, (Math.log10(Math.max(20, hz)) - logMin) / (logMax - logMin)));
 
-  // Horizontal grid
+  // Horizontal grid + Y ticks
   ctx.font = '600 10px ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  for (let db = 20; db <= 90; db += 15) {
+  for (let db = 20; db <= 95; db += 15) {
     const y = yOf(db);
     ctx.strokeStyle = '#e7e2d8';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-    ctx.fillStyle = '#78716c';
-    ctx.fillText(String(db), pad.l - 6, y);
+    ctx.fillStyle = '#57534e';
+    ctx.fillText(String(db), pad.l - 7, y);
   }
 
-  // Vertical log frequency markers
+  // Vertical log frequency grid & labels
   const freqTicks = [20, 50, 100, 250, 500, 1000, 2000, 5000, 10000, 20000];
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
@@ -1807,14 +1924,17 @@ function drawFft(latest) {
     const x = xOfHz(hz);
     ctx.strokeStyle = '#ede8de';
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-    ctx.fillStyle = '#78716c';
-    ctx.fillText(hz >= 1000 ? (hz / 1000) + 'k' : String(hz), x, h - pad.b + 7);
+    ctx.fillStyle = '#57534e';
+    ctx.fillText(hz >= 1000 ? (hz / 1000) + 'k' : String(hz), x, h - pad.b + 5);
   });
+
+  drawAxisFrame(ctx, pad, w, h, 'dB', tr('ax_freq'));
 
   if (bins.length === 0) {
     ctx.fillStyle = '#78716c';
     ctx.font = '600 12px system-ui,sans-serif';
     ctx.fillText(tr('waiting_data'), pad.l + pw / 2, pad.t + ph / 2);
+    fftGeom = null;
     return;
   }
 
@@ -1861,111 +1981,259 @@ function drawFft(latest) {
     ctx.textBaseline = 'middle';
     ctx.fillText(lbl, bx + tw / 2, pad.t + 11);
   }
+
+  // Hover indicator on FFT
+  if (fftHoverIdx >= 0 && fftHoverIdx < bins.length) {
+    const hx = pad.l + pw * (fftHoverIdx / (bins.length - 1));
+    const hy = yOf(bins[fftHoverIdx]);
+    ctx.save();
+    ctx.strokeStyle = '#1c1917';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ph); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#1c1917';
+    ctx.beginPath(); ctx.arc(hx, hy, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  fftGeom = { pad, pw, ph, bins, logMin, logMax };
 }
 
 function drawOctave(latest) {
   const canvas = document.getElementById('octCanvas');
   if (!canvas || !canvas.offsetParent) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { l: 36, r: 12, t: 14, b: 28 };
+  const pad = { l: 44, r: 22, t: 22, b: 40 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
 
-  const oct = (latest && Array.isArray(latest.oct31)) ? latest.oct31 : [];
+  const minDb = 15, maxDb = 95;
+  const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
+
+  // Y-axis grid & numeric scale (20 to 95 dB)
+  ctx.font = '600 9.5px ui-monospace,monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  [20, 35, 50, 65, 80, 95].forEach(db => {
+    const y = yOf(db);
+    ctx.strokeStyle = '#e7e2d8';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#57534e';
+    ctx.fillText(String(db), pad.l - 6, y);
+  });
+
+  // Reference thresholds 55 & 70 dB
+  [[55, '#15803d', '55'], [70, '#b91c1c', '70']].forEach(([val, col, txt]) => {
+    const y = yOf(val);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = col;
+    ctx.font = '700 8.5px ui-monospace,monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, w - pad.r + 3, y);
+  });
+
+  drawAxisFrame(ctx, pad, w, h, 'dB', tr('ax_band'));
+
+  const oct = (latest && Array.isArray(latest.oct31)) ? latest.oct31.map(Number) : [];
   if (oct.length === 0) {
     ctx.fillStyle = '#78716c';
     ctx.textAlign = 'center';
     ctx.font = '600 12px system-ui,sans-serif';
-    ctx.fillText(tr('waiting_data'), w / 2, h / 2);
+    ctx.fillText(tr('waiting_data'), pad.l + pw / 2, pad.t + ph / 2);
+    octGeom = null;
     return;
   }
 
-  const minDb = 15, maxDb = 95;
   const bw = pw / oct.length;
   oct.forEach((v, i) => {
     const norm = Math.max(0.02, Math.min(1, (v - minDb) / (maxDb - minDb)));
     const bh = ph * norm;
-    const x = pad.l + i * bw + 1.5;
+    const x = pad.l + i * bw + 1.2;
     const y = pad.t + ph - bh;
-    ctx.fillStyle = v >= 70 ? '#b91c1c' : (v >= 55 ? '#d97706' : '#0d7377');
-    ctx.fillRect(x, y, Math.max(2, bw - 3), bh);
+    const barW = Math.max(2, bw - 2.4);
+    const isHov = (i === octHoverIdx);
+
+    if (isHov) {
+      ctx.fillStyle = 'rgba(28,25,23,0.08)';
+      ctx.fillRect(pad.l + i * bw, pad.t, bw, ph);
+    }
+
+    ctx.fillStyle = isHov ? '#1c1917' : (v >= 70 ? '#b91c1c' : (v >= 55 ? '#d97706' : '#0d7377'));
+    ctx.fillRect(x, y, barW, bh);
+
+    if (isHov) {
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(x, y, barW, bh);
+    }
   });
 
-  ctx.fillStyle = '#78716c';
+  // X-axis frequency scale ticks
+  ctx.fillStyle = '#57534e';
   ctx.font = '600 9px ui-monospace,monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  [0, 5, 11, 17, 23, 30].forEach(idx => {
+  [0, 5, 8, 11, 14, 17, 20, 23, 26, 30].forEach(idx => {
     if (idx < OCT_FREQS.length) {
       const f = OCT_FREQS[idx];
       const lbl = f >= 1000 ? (f / 1000) + 'k' : String(f);
-      ctx.fillText(lbl, pad.l + idx * bw + bw / 2, h - pad.b + 7);
+      ctx.fillText(lbl, pad.l + idx * bw + bw / 2, h - pad.b + 5);
     }
   });
+
+  octGeom = { pad, pw, ph, bw, oct };
 }
 
 function drawWaveform(latest) {
   const canvas = document.getElementById('waveCanvas');
   if (!canvas || !canvas.offsetParent) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { l: 16, r: 16, t: 16, b: 16 };
+  const pad = { l: 46, r: 14, t: 22, b: 40 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
-  const mid = pad.t + ph / 2;
+  const yOf = val => pad.t + ph * (0.5 - (Math.max(-120, Math.min(120, val)) / 240));
 
-  ctx.strokeStyle = '#e4ded2';
-  ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(pad.l, mid); ctx.lineTo(w - pad.r, mid); ctx.stroke();
+  // Y-axis grid & numeric amplitude scale (-120 to 120)
+  ctx.font = '600 9.5px ui-monospace,monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  [120, 60, 0, -60, -120].forEach(val => {
+    const y = yOf(val);
+    ctx.strokeStyle = val === 0 ? '#cfc8ba' : '#ece7dd';
+    ctx.lineWidth = val === 0 ? 1.3 : 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#57534e';
+    ctx.fillText(String(val), pad.l - 6, y);
+  });
 
-  const wv = (latest && Array.isArray(latest.wave64)) ? latest.wave64 : [];
+  // X-axis sample scale (0, 16, 32, 48, 63)
+  ctx.fillStyle = '#57534e';
+  ctx.font = '600 9.5px ui-monospace,monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  [0, 16, 32, 48, 63].forEach(sIdx => {
+    const x = pad.l + pw * (sIdx / 63);
+    ctx.strokeStyle = '#efeae0';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.fillText(String(sIdx), x, h - pad.b + 5);
+  });
+
+  drawAxisFrame(ctx, pad, w, h, 'Amp', tr('ax_samp'));
+
+  const wv = (latest && Array.isArray(latest.wave64)) ? latest.wave64.map(Number) : [];
   if (wv.length === 0) {
     ctx.fillStyle = '#78716c';
     ctx.textAlign = 'center';
     ctx.font = '600 12px system-ui,sans-serif';
-    ctx.fillText(tr('waiting_data'), w / 2, h / 2);
+    ctx.fillText(tr('waiting_data'), pad.l + pw / 2, pad.t + ph / 2);
+    waveGeom = null;
     return;
   }
 
   ctx.beginPath();
   wv.forEach((v, i) => {
     const x = pad.l + pw * (i / Math.max(1, wv.length - 1));
-    const y = mid - (Math.max(-127, Math.min(127, Number(v) || 0)) / 127) * (ph * 0.44);
+    const y = yOf(v);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
   ctx.strokeStyle = '#0d7377';
   ctx.lineWidth = 2.2;
   ctx.stroke();
+
+  if (waveHoverIdx >= 0 && waveHoverIdx < wv.length) {
+    const hx = pad.l + pw * (waveHoverIdx / Math.max(1, wv.length - 1));
+    const hy = yOf(wv[waveHoverIdx]);
+    ctx.save();
+    ctx.strokeStyle = '#1c1917';
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ph); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#b45309';
+    ctx.beginPath(); ctx.arc(hx, hy, 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  waveGeom = { pad, pw, ph, wv };
 }
 
 function drawDiurnal(hourly) {
   const canvas = document.getElementById('diurnalCanvas');
   if (!canvas || !canvas.offsetParent) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { l: 38, r: 12, t: 14, b: 26 };
+  const pad = { l: 46, r: 22, t: 22, b: 40 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
+
+  const minDb = 30, maxDb = 95;
+  const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
+
+  // Y-axis grid & dBA scale
+  ctx.font = '600 9.5px ui-monospace,monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  [30, 50, 70, 90].forEach(db => {
+    const y = yOf(db);
+    ctx.strokeStyle = '#e7e2d8';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#57534e';
+    ctx.fillText(String(db), pad.l - 6, y);
+  });
+
+  // 55 dBA reference line
+  const y55 = yOf(55);
+  ctx.save();
+  ctx.setLineDash([4, 3]);
+  ctx.strokeStyle = '#15803d';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.moveTo(pad.l, y55); ctx.lineTo(w - pad.r, y55); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = '#15803d';
+  ctx.font = '700 8.5px ui-monospace,monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('55', w - pad.r + 3, y55);
+
+  drawAxisFrame(ctx, pad, w, h, 'dBA', tr('ax_hour'));
 
   const arr = Array.isArray(hourly) ? hourly : Array(24).fill(null);
   const bw = pw / 24;
   arr.forEach((v, hr) => {
     const x = pad.l + hr * bw + 2;
+    const isHov = (hr === diurnalHoverIdx);
+    if (isHov) {
+      ctx.fillStyle = 'rgba(28,25,23,0.07)';
+      ctx.fillRect(pad.l + hr * bw, pad.t, bw, ph);
+    }
     if (v !== null && Number.isFinite(v)) {
-      const norm = Math.max(0.05, Math.min(1, (v - 30) / 65));
-      const bh = ph * norm;
-      ctx.fillStyle = v >= 70 ? '#b91c1c' : (v >= 55 ? '#d97706' : '#0d7377');
-      ctx.fillRect(x, pad.t + ph - bh, Math.max(3, bw - 4), bh);
+      const y = yOf(v);
+      const bh = Math.max(4, pad.t + ph - y);
+      ctx.fillStyle = isHov ? '#1c1917' : (v >= 70 ? '#b91c1c' : (v >= 55 ? '#d97706' : '#0d7377'));
+      ctx.fillRect(x, y, Math.max(3, bw - 4), bh);
     } else {
       ctx.fillStyle = '#e7e2d8';
       ctx.fillRect(x, pad.t + ph - 4, Math.max(3, bw - 4), 4);
     }
-    if (hr % 3 === 0) {
-      ctx.fillStyle = '#78716c';
+    if (hr % 3 === 0 || hr === 23) {
+      ctx.fillStyle = '#57534e';
       ctx.font = '600 9px ui-monospace,monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(String(hr).padStart(2, '0'), x + (bw - 4) / 2, h - pad.b + 6);
+      ctx.fillText(String(hr).padStart(2, '0') + ':00', x + (bw - 4) / 2, h - pad.b + 5);
     }
   });
+
+  diurnalGeom = { pad, pw, ph, bw, arr };
 }
 
 function drawVisibleCharts(data) {
@@ -2114,13 +2382,25 @@ function renderAll(data) {
   drawVisibleCharts(data);
 }
 
-// Interactive hover tooltip on time series chart
+function placeTip(tipEl, rectWidth, mx, tipWidth) {
+  const left = (mx + tipWidth + 18 > rectWidth) ? Math.max(8, mx - tipWidth - 12) : Math.max(8, mx + 12);
+  tipEl.style.left = left + 'px';
+  tipEl.style.top = '10px';
+  tipEl.style.display = 'block';
+}
+
+function pointerX(canvasEl, e) {
+  const rect = canvasEl.getBoundingClientRect();
+  const cx = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+  return { rect, mx: cx - rect.left };
+}
+
+// 1. Time Series hover
 const tsCanvasEl = document.getElementById('tsCanvas');
 const tsTipEl = document.getElementById('tsTip');
-tsCanvasEl.addEventListener('mousemove', (e) => {
+function onTsMove(e) {
   if (!tsGeom || !tsGeom.points || tsGeom.points.length === 0) return;
-  const rect = tsCanvasEl.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
+  const { rect, mx } = pointerX(tsCanvasEl, e);
   const { pad, pw, tMin, tMax, points } = tsGeom;
   if (mx < pad.l || mx > pad.l + pw) { tsTipEl.style.display = 'none'; return; }
   const targetTs = tMin + ((mx - pad.l) / pw) * (tMax - tMin);
@@ -2134,13 +2414,148 @@ tsCanvasEl.addEventListener('mousemove', (e) => {
     '<div>LAeq ' + fmtNum(best.laeq_db, 1) + ' dBA</div>' +
     '<div>LCeq ' + fmtNum(best.lceq_db, 1) + ' dBC</div>' +
     '<div>LZeq ' + fmtNum(best.lzeq_db, 1) + ' dBZ</div>' +
-    '<div>Dominan ' + Math.round(Number(best.dom_hz) || 0) + ' Hz</div>';
-  tsTipEl.style.display = 'block';
-  const left = Math.min(rect.width - 155, Math.max(10, mx + 12));
-  tsTipEl.style.left = left + 'px';
-  tsTipEl.style.top = '12px';
-});
+    '<div>' + tr('th_dom') + ' ' + Math.round(Number(best.dom_hz) || 0) + ' Hz</div>';
+  placeTip(tsTipEl, rect.width, mx, 155);
+}
+tsCanvasEl.addEventListener('mousemove', onTsMove);
+tsCanvasEl.addEventListener('touchstart', onTsMove, { passive: true });
+tsCanvasEl.addEventListener('touchmove', onTsMove, { passive: true });
 tsCanvasEl.addEventListener('mouseleave', () => { tsTipEl.style.display = 'none'; });
+
+// 2. FFT hover
+const fftCanvasEl = document.getElementById('fftCanvas');
+const fftTipEl = document.getElementById('fftTip');
+function onFftMove(e) {
+  if (!fftGeom || !fftGeom.bins || fftGeom.bins.length === 0) return;
+  const { rect, mx } = pointerX(fftCanvasEl, e);
+  const { pad, pw, bins, logMin, logMax } = fftGeom;
+  if (mx < pad.l || mx > pad.l + pw) {
+    fftTipEl.style.display = 'none';
+    if (fftHoverIdx !== -1) { fftHoverIdx = -1; if (lastData) drawFft(lastData.latest); }
+    return;
+  }
+  const u = Math.max(0, Math.min(1, (mx - pad.l) / pw));
+  const idx = Math.min(bins.length - 1, Math.max(0, Math.round(u * (bins.length - 1))));
+  const hz = Math.pow(10, logMin + (logMax - logMin) * (idx / (bins.length - 1)));
+  if (fftHoverIdx !== idx) {
+    fftHoverIdx = idx;
+    if (lastData) drawFft(lastData.latest);
+  }
+  fftTipEl.innerHTML =
+    '<div><b>' + tr('freq_lbl') + ' ' + fmtHz(hz) + '</b></div>' +
+    '<div>' + tr('level_lbl') + ' ' + fmtNum(bins[idx], 1) + ' dB</div>';
+  placeTip(fftTipEl, rect.width, mx, 145);
+}
+fftCanvasEl.addEventListener('mousemove', onFftMove);
+fftCanvasEl.addEventListener('touchstart', onFftMove, { passive: true });
+fftCanvasEl.addEventListener('touchmove', onFftMove, { passive: true });
+fftCanvasEl.addEventListener('mouseleave', () => {
+  fftTipEl.style.display = 'none';
+  if (fftHoverIdx !== -1) { fftHoverIdx = -1; if (lastData) drawFft(lastData.latest); }
+});
+
+// 3. 31-Band 1/3-Octave Spectrum hover (highlight active band + exact dB tooltip + header readout)
+const octCanvasEl = document.getElementById('octCanvas');
+const octTipEl = document.getElementById('octTip');
+const octReadoutEl = document.getElementById('octHoverReadout');
+function onOctMove(e) {
+  if (!octGeom || !octGeom.oct || octGeom.oct.length === 0) return;
+  const { rect, mx } = pointerX(octCanvasEl, e);
+  const { pad, pw, bw, oct } = octGeom;
+  if (mx < pad.l || mx > pad.l + pw) {
+    octTipEl.style.display = 'none';
+    octReadoutEl.textContent = 'IEC 61260';
+    if (octHoverIdx !== -1) { octHoverIdx = -1; if (lastData) drawOctave(lastData.latest); }
+    return;
+  }
+  const idx = Math.min(oct.length - 1, Math.max(0, Math.floor((mx - pad.l) / bw)));
+  const freq = OCT_FREQS[idx] || 0;
+  const val = oct[idx];
+  if (octHoverIdx !== idx) {
+    octHoverIdx = idx;
+    if (lastData) drawOctave(lastData.latest);
+  }
+  octReadoutEl.textContent = fmtHz(freq) + ' ' + fmtNum(val, 1) + ' dB';
+  octTipEl.innerHTML =
+    '<div><b>' + tr('band_lbl') + ' ' + (idx + 1) + ' ' + tr('of_lbl') + ' ' + oct.length + '</b></div>' +
+    '<div>' + tr('freq_lbl') + ' ' + fmtHz(freq) + '</div>' +
+    '<div>' + tr('level_lbl') + ' <b>' + fmtNum(val, 1) + ' dB</b></div>';
+  placeTip(octTipEl, rect.width, mx, 150);
+}
+octCanvasEl.addEventListener('mousemove', onOctMove);
+octCanvasEl.addEventListener('touchstart', onOctMove, { passive: true });
+octCanvasEl.addEventListener('touchmove', onOctMove, { passive: true });
+octCanvasEl.addEventListener('mouseleave', () => {
+  octTipEl.style.display = 'none';
+  octReadoutEl.textContent = 'IEC 61260';
+  if (octHoverIdx !== -1) { octHoverIdx = -1; if (lastData) drawOctave(lastData.latest); }
+});
+
+// 4. Waveform hover
+const waveCanvasEl = document.getElementById('waveCanvas');
+const waveTipEl = document.getElementById('waveTip');
+const waveReadoutEl = document.getElementById('waveHoverReadout');
+function onWaveMove(e) {
+  if (!waveGeom || !waveGeom.wv || waveGeom.wv.length === 0) return;
+  const { rect, mx } = pointerX(waveCanvasEl, e);
+  const { pad, pw, wv } = waveGeom;
+  if (mx < pad.l || mx > pad.l + pw) {
+    waveTipEl.style.display = 'none';
+    waveReadoutEl.textContent = 'INMP441 I2S';
+    if (waveHoverIdx !== -1) { waveHoverIdx = -1; if (lastData) drawWaveform(lastData.latest); }
+    return;
+  }
+  const u = Math.max(0, Math.min(1, (mx - pad.l) / pw));
+  const idx = Math.min(wv.length - 1, Math.max(0, Math.round(u * (wv.length - 1))));
+  if (waveHoverIdx !== idx) {
+    waveHoverIdx = idx;
+    if (lastData) drawWaveform(lastData.latest);
+  }
+  waveReadoutEl.textContent = tr('sample_lbl') + ' ' + idx + ' Amp ' + Math.round(wv[idx]);
+  waveTipEl.innerHTML =
+    '<div><b>' + tr('sample_lbl') + ' ' + idx + '</b></div>' +
+    '<div>' + tr('amp_lbl') + ' ' + Math.round(wv[idx]) + '</div>';
+  placeTip(waveTipEl, rect.width, mx, 130);
+}
+waveCanvasEl.addEventListener('mousemove', onWaveMove);
+waveCanvasEl.addEventListener('touchstart', onWaveMove, { passive: true });
+waveCanvasEl.addEventListener('touchmove', onWaveMove, { passive: true });
+waveCanvasEl.addEventListener('mouseleave', () => {
+  waveTipEl.style.display = 'none';
+  waveReadoutEl.textContent = 'INMP441 I2S';
+  if (waveHoverIdx !== -1) { waveHoverIdx = -1; if (lastData) drawWaveform(lastData.latest); }
+});
+
+// 5. Diurnal 24h hover
+const diurnalCanvasEl = document.getElementById('diurnalCanvas');
+const diurnalTipEl = document.getElementById('diurnalTip');
+function onDiurnalMove(e) {
+  if (!diurnalGeom || !diurnalGeom.arr) return;
+  const { rect, mx } = pointerX(diurnalCanvasEl, e);
+  const { pad, pw, bw, arr } = diurnalGeom;
+  if (mx < pad.l || mx > pad.l + pw) {
+    diurnalTipEl.style.display = 'none';
+    if (diurnalHoverIdx !== -1) { diurnalHoverIdx = -1; if (lastData) drawDiurnal(lastData.summary ? lastData.summary.hourly : []); }
+    return;
+  }
+  const hr = Math.min(23, Math.max(0, Math.floor((mx - pad.l) / bw)));
+  if (diurnalHoverIdx !== hr) {
+    diurnalHoverIdx = hr;
+    if (lastData) drawDiurnal(lastData.summary ? lastData.summary.hourly : []);
+  }
+  const val = arr[hr];
+  diurnalTipEl.innerHTML =
+    '<div><b>' + tr('hour_lbl') + ' ' + String(hr).padStart(2, '0') + ':00</b></div>' +
+    '<div>' + (val !== null && Number.isFinite(val) ? ('LAeq ' + fmtNum(val, 1) + ' dBA') : tr('no_hour_data')) + '</div>';
+  placeTip(diurnalTipEl, rect.width, mx, 155);
+}
+diurnalCanvasEl.addEventListener('mousemove', onDiurnalMove);
+diurnalCanvasEl.addEventListener('touchstart', onDiurnalMove, { passive: true });
+diurnalCanvasEl.addEventListener('touchmove', onDiurnalMove, { passive: true });
+diurnalCanvasEl.addEventListener('mouseleave', () => {
+  diurnalTipEl.style.display = 'none';
+  if (diurnalHoverIdx !== -1) { diurnalHoverIdx = -1; if (lastData) drawDiurnal(lastData.summary ? lastData.summary.hourly : []); }
+});
 
 async function fetchHistory() {
   try {
