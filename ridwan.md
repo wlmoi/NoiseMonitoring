@@ -144,3 +144,136 @@ Bang Ridwan, tolong rapikan tampilan dashboard SUARA supaya nyaman dipakai saat 
 ### Titik awal
 
 Gunakan `william.md` untuk membaca hasil uji perangkat dan status deployment. Per 30 November 2026, pembaruan Live Analyzer dan folder `suara-remote/` tersedia pada salinan kerja pengembangan. Minta versi kode tersebut dari William jika belum muncul pada branch yang dipakai untuk desain.
+
+## 8. Alur kode akuisisi dan pengukuran
+
+Bagian ini mengikuti sistem ESP32–Pi di `Software/`. Firmware menjalankan akuisisi dalam `loop()`. Pi membagi pembacaan USB, analisis, GPS, dan publikasi ke proses terpisah agar pembacaan audio dapat berjalan ketika analisis atau pengiriman sedang berlangsung.
+
+```mermaid
+flowchart TD
+    subgraph ESP["ESP32-S3 · edge.cpp"]
+        A["setup: mulai USB dan I2C, baca pengali dari NVS"] --> B["mic_i2s_init: atur pin, 48 kHz, slot 32 bit"]
+        B --> C["loop: baca tombol dan ambil 6000 sampel dengan i2s_read"]
+        C --> D["MIC_CONVERT: geser 8 bit, ubah ke float32, jalankan EQ dan DC blocker"]
+        D --> E["Serial.write: kirim frame audio dan status"]
+    end
+    subgraph PI["Raspberry Pi · main.py"]
+        F["serial_reader_process: cek penanda lalu dekode sampel dan status"] -->|raw_queue| G["octave_leq_analyzer_process: kalikan gain, gabungkan 8 frame"]
+        G --> H["OctaveFilterBank: resample, filter SOS, hitung RMS dan dB per pita"]
+        H --> I["Hitung total; mode 0 merata-ratakan energi 60 detik, mode 1 melaporkan 1 detik"]
+        I -->|result_queue| J["publisher_process: gabungkan hasil, lokasi, dan status"]
+        K["gps_reader_process: baca NMEA GGA lewat UART"] --> J
+    end
+    E -->|USB CDC| F
+    J --> L["MQTT: kebisingan/alat1"]
+```
+
+| Berkas | Bagian yang dipanggil | Peran dalam proyek |
+|---|---|---|
+| [Firmware `edge.cpp`](Software/edge.cpp) | `mic_i2s_init()`, `setup()`, `loop()`, `MIC_CONVERT` | Mengatur I2S, membaca tombol dan INA219, menjalankan filter melalui `sos-iir-filter.h`, dan mengirim audio bersama pengali, baterai, dan mode. |
+| [Program Pi `main.py`](Software/main.py) | `main()`, `serial_reader_process()`, `octave_leq_analyzer_process()`, `publisher_process()` | Membaca frame USB, menghitung level per pita dan Leq total, lalu menerbitkan JSON. `gps_reader_process()` memasok lokasi melalui UART Pi. |
+| [Helper `octave_filter.py`](Software/octave_filter.py) | `getansifrequencies()`, `_downsamplingfactor()` | Menyediakan frekuensi tengah, batas pita, dan faktor penurunan laju sampel untuk filter bank pada Pi. |
+| [Contoh `penjumlahan_log.py`](Software/penjumlahan_log.py) | `hitung_total_desibel()` | Contoh terpisah penjumlahan level dalam domain energi. Jalur pengukuran Pi melakukan perhitungan sendiri di `main.py`. |
+| [Audit frekuensi](Software/audit_frequency.py) dan [penampil terminal](docs/ridwan/view_octave_bands.py) | Uji digital dan langganan MQTT | Audit menguji filter serta pembobotan. Penampil membaca hasil publikasi untuk memeriksa 31 pita yang dikirim ke jalur penyimpanan. |
+
+Pada firmware **standalone**, perhitungan DSP dan penyajian data pindah ke ESP32. Direktori `ESP32/` berisi varian ESP-IDF, sedangkan sketch Arduino V7 memisahkan konfigurasi pin, DSP, dan tugas akuisisi. Alur web dan penyimpanan jarak jauh dirangkum pada bagian 7. [Varian ESP-IDF](ESP32/README.md) · [Sketch Arduino V7](ESP32/arduino/SUARA_ESP32S3_V7/SUARA_ESP32S3_V7.ino) · [DSP Arduino V7](ESP32/arduino/SUARA_ESP32S3_V7/acoustic_dsp.h)
+
+## 9. Sambungan INMP441 ke ESP32-S3
+
+ESP32 bertindak sebagai **master I2S** dengan mengirim dua clock. `SCK` menentukan saat tiap bit dibaca, sedangkan `WS` menandai slot kiri dan kanan. Mikrofon mengirim sampel bertanda 24 bit melalui `SD`. Pada 48 kHz, antarmuka INMP441 mengharapkan 64 siklus SCK per frame stereo, sehingga target pengukuran clock adalah **WS 48 kHz** dan **SCK 3,072 MHz**. Bit paling signifikan muncul satu siklus SCK setelah awal slot. [Datasheet INMP441, hlm. 8 dan 11–12](https://product.tdk.cn/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf)
+
+| Label INMP441 | Sambungan pada ESP32–Pi | Pad pada PCB box_components | Fungsi |
+|---|---|---|---|
+| `SCK` / `BCLK` | GPIO39 → mikrofon | J1 pin 3 (`SCK_MIC`) | Clock bit dari ESP32. |
+| `WS` / `LRCLK` | GPIO9 → mikrofon | J1 pin 2 (`WS_MIC`) | Menentukan slot kiri atau kanan. |
+| `SD` / `DOUT` | Mikrofon → GPIO15 | J2 pin 3 (`SD_MIC`) | Mengirim kata PCM dari mikrofon ke ESP32. |
+| `VDD` | `3V3` | J2 pin 2 (`VIN`) | Catu 3,3 V untuk breakout. |
+| `GND` | GND bersama | J1 pin 1 dan J2 pin 1 | Referensi tegangan dan clock. |
+| `L/R` | Hubungkan ke GND pada breakout | Strap lokal | Memilih slot kiri untuk konfigurasi `ONLY_LEFT`. |
+
+Pin PCB dan konstanta firmware di atas berlaku pada **sistem ESP32–Pi**. Arduino V7 untuk **ESP32-S3 N16R8 CAM** mendefinisikan `SCK=GPIO40`, `WS=GPIO41`, dan `SD=GPIO1`. Cocokkan firmware dan papan yang sedang dipakai sebelum merangkai. [Pin firmware awal](Software/edge.cpp#L20-L31) · [Layout PCB](Hardware/box_components/box_components.kicad_pcb) · [Pin Arduino V7](ESP32/arduino/SUARA_ESP32S3_V7/pin_config.h#L22-L29)
+
+Saat `SD` dilepas oleh mikrofon, jalur berada pada impedansi tinggi. Resistor **100 kΩ dari SD ke GND** memberi level yang terdefinisi pada saat itu. Periksa apakah breakout sudah memasangnya. Pada chip tanpa breakout, `CHIPEN` harus tinggi dan `VDD` perlu kapasitor bypass 100 nF ke GND di dekat chip. [Datasheet INMP441, hlm. 8 dan 11](https://product.tdk.cn/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf)
+
+## 10. Contoh uji breadboard dan data yang diterima ESP32
+
+Contoh ini menggunakan **ESP32-S3 DevKitC-1** dengan pin firmware awal, breakout INMP441, breadboard, jumper pendek, dan kabel USB data ke laptop. Siapkan resistor 100 kΩ bila breakout belum memiliki pull-down pada SD. Gunakan catu 3,3 V dari ESP32. Pasang rangkaian dengan USB terlepas dan cocokkan setiap label breakout dengan baris pada gambar.
+
+![Peta breadboard yang menunjukkan lima kabel dari ESP32, strap L/R ke GND, dan resistor pull-down SD](docs/ridwan/05_inmp441_breadboard.svg)
+
+Gambar menggunakan baris 1–6 sebagai contoh. Jumper dari ESP32 masuk ke sisi A dan pin mikrofon ke sisi E pada baris yang sama. Jika urutan pin breakout berbeda, gunakan jumper untuk memetakan labelnya. Papan pengembangan dapat berada di samping breadboard.
+
+### Menjalankan uji dan mengambil sampel
+
+1. Buka [sketch uji breadboard](docs/ridwan/inmp441_breadboard/inmp441_breadboard.ino) di Arduino IDE. Simpan dalam folder `inmp441_breadboard` dengan nama file yang sama. Pilih **ESP32S3 Dev Module** pada Arduino-ESP32 **2.0.17** dan aktifkan **USB CDC On Boot** jika memakai port USB native. Gunakan papan uji karena upload akan mengganti firmware di papan yang dipilih.
+2. Buka Serial Monitor pada **115200**, putar sinus **1 kHz** dengan volume sedang, lalu kirim huruf `c` saat nada stabil. ESP32 mencetak **96 frame I2S**, setara dengan **2 ms** pada 48 kHz. Ulangi dengan nada mati untuk membandingkan bentuk sinyal. Bunyi tepuk tangan juga dapat digunakan untuk melihat perubahan amplitudo.
+3. Bandingkan `pcm24_0` dan `pcm24_1`. Keduanya adalah posisi dalam buffer stereo, sehingga identifikasi slot aktif dari respons terhadap nada. Dengan strap `L/R` rendah, slot kiri membawa sinyal. Slot lain seharusnya rendah atau mendekati nol bila pull-down berfungsi.
+
+```mermaid
+flowchart LR
+    A["Nada 1 kHz ke port akustik"] --> B["INMP441: tekanan suara menjadi kata PCM24"]
+    B -->|SD, GPIO15| C["ESP32: dua kata 32 bit per frame I2S"]
+    C --> D["Geser kanan 8 bit untuk memperoleh sampel bertanda"]
+    D --> E["Serial Monitor: waktu relatif, kata hex, dan nilai desimal"]
+    D --> F["Firmware proyek: EQ, DC blocker, lalu frame USB ke Pi"]
+```
+
+### Membaca hasil
+
+Contoh CSV di bawah dibuat dari **sinus sintetis** 1 kHz dengan amplitudo 12.000 hitungan. Kolom `t_us` dihitung dari indeks frame dan laju 48 kHz. Untuk ilustrasi, posisi 0 memuat sinyal dan posisi 1 bernilai nol.
+
+```csv
+frame,t_us,word_0_hex,pcm24_0,word_1_hex,pcm24_1
+0,0.000,00000000,0,00000000,0
+1,20.833,00061E00,1566,00000000,0
+2,41.667,000C2200,3106,00000000,0
+12,250.000,002EE000,12000,00000000,0
+24,500.000,00000000,0,00000000,0
+36,750.000,FFD12000,-12000,00000000,0
+```
+
+![Contoh sintetis sampel PCM pada 48 kHz, dengan dua siklus sinus 1 kHz pada slot aktif](docs/ridwan/06_inmp441_sample_example.svg)
+
+Satu periode 1 kHz mencakup sekitar **48 sampel**. Misalnya, `0x002EE000 >> 8` menghasilkan `12000`, sedangkan `0xFFD12000` sebagai kata bertanda menghasilkan `-12000` setelah digeser. Nilai tersebut adalah hitungan PCM. Pada perangkat proyek, nilai dB baru dihitung di Pi setelah audio melewati filter ESP32 dan pengali kalibrasi.
+
+Jika dua posisi tetap nol saat nada diputar, periksa VDD–GND pada breakout, kontinuitas `SD`, dan clock `SCK`/`WS` bila tersedia logic analyzer. Jika muncul lonjakan acak tanpa respons yang mengikuti nada, periksa ground bersama, pull-down SD, dan panjang jumper. [Catatan diagnostik mikrofon](Software/sekar.md)
+
+**Verifikasi contoh:** sketch berhasil dikompilasi dengan Arduino-ESP32 2.0.17 untuk ESP32-S3. Rangkaian dan pembacaan mikrofon fisik belum diuji untuk contoh ini.
+
+## 11. Usulan peningkatan dari sistem kelompok sebelumnya
+
+**Prioritas pengembangan adalah menambahkan kamera untuk mengenali jenis kendaraan yang melintas.** Sistem awal sudah dapat mengukur bising dan menyajikan spektrum. Kamera menambah informasi jenis kendaraan, arah lintasan, dan jumlah kendaraan per interval pengukuran. Pengujian deteksi pada video lapangan dan validasi data audio dapat berjalan paralel sebelum kedua hasil digabungkan.
+
+### Deteksi jenis kendaraan dan pencatatan lintasan
+
+1. Tempatkan kamera dengan pandangan tetap ke lajur yang dipantau. Tentukan area analisis dan garis hitung dari rekaman lokasi pemasangan. Sesuaikan sudut dan jarak agar kendaraan jauh masih cukup besar pada gambar.
+2. Deteksi kendaraan pada setiap frame, lalu lacak objek antar-frame. Catat satu peristiwa ketika lintasan melintasi garis hitung dalam arah yang ditetapkan. Langkah ini mengurangi penghitungan ganda ketika kendaraan yang sama muncul pada banyak frame.
+3. Gunakan empat kelas proyek, yaitu **sepeda motor, mobil, van, dan kendaraan berat**. Tetapkan definisi van untuk kendaraan seperti angkot, minibus, dan MPV sebelum anotasi. Simpan hasil meragukan sebagai `unknown` agar dapat diperiksa. Model COCO bawaan pada B200 mengelompokkan kendaraan tanpa kelas van tersendiri. [Alur deteksi dan penghitungan B200](B200/Traffic-CV/README.md#32-detect-vehicles-with-yolo11n)
+4. Gunakan pipeline **YOLO dan ByteTrack** di B200 sebagai pembanding pada rekaman yang sama, kemudian ukur versi **OV5640 dan ESP32-S3** bila perangkat harus bekerja mandiri. Uji prototipe klasifikasi pada kotak beranotasi sudah tersedia. Deteksi dan hitungan lintasan pada perangkat tetap perlu dibandingkan dengan anotasi video lapangan. [Benchmark empat kelas](ComputerVision.md) · [Implementasi kamera dan tracker ESP32](Cv_esp32.md)
+
+```mermaid
+flowchart LR
+    A["Kamera: frame dengan waktu tangkap"] --> B["Deteksi kelas dan pelacakan"]
+    B --> C["Peristiwa lintasan: waktu, kelas, arah, skor"]
+    D["Mikrofon: sampel dan status kualitas"] --> E["LAeq 1 detik dengan awal dan akhir interval"]
+    C --> F["Cocokkan waktu dan lokasi pengukuran"]
+    E --> F
+    F --> G["Grafik LAeq dan jumlah kendaraan per kelas"]
+```
+
+### Menggabungkan data kamera dan bising
+
+Catat waktu tangkap frame dan waktu mulai/akhir jendela akustik dengan acuan jam yang sama. Jika keduanya dicatat pada perangkat berbeda, sinkronkan waktu dan ukur selisihnya sebelum uji. Simpan ID sesi, status sinkronisasi, dan kualitas data agar rekaman dari beberapa pengujian dapat dibandingkan. Pertahankan LAeq 60 detik untuk tren dan gunakan **LAeq 1 detik di luar mode kalibrasi** untuk meninjau lintasan kendaraan dengan lebih rinci.
+
+Untuk tiap lintasan, simpan waktu, kelas, skor, arah, dan ID lintasan dalam sesi. Di dashboard, tampilkan penanda lintasan di atas grafik LAeq dan hitungan per kelas pada interval yang dipilih. Contohnya, ketika satu motor melintasi garis saat LAeq naik, tampilkan kedua kejadian pada waktu yang sama. Jika beberapa kendaraan melintas bersamaan, hasil menunjukkan hubungan waktu dengan tingkat kebisingan gabungan. Penetapan kontribusi dB tiap kendaraan memerlukan metode pengukuran tambahan. [Arsitektur dashboard dan telemetri](#arsitektur-web)
+
+### Perbaikan pendukung dan cara membuktikannya
+
+| Prioritas | Perbaikan | Cara memeriksa |
+|---|---|---|
+| Utama | **Deteksi dan hitung kendaraan di lapangan.** Pakai kamera tetap, area analisis, pelacakan, dan garis hitung. | Pisahkan sesi latih, validasi, dan uji. Bandingkan kelas serta lintasan dengan anotasi manual pada kondisi terang, redup, padat, dan saat kendaraan saling menutupi. Laporkan precision, recall, F1 per kelas, dan selisih hitungan tiap kelas. Target Macro F1 ≥ 90% pada dokumen ESP32 berlaku untuk deteksi empat kelas di rekaman nyata. [Protokol uji kamera](ComputerVision.md#target-dan-metode-evaluasi) |
+| Prasyarat penggabungan | **Pulihkan dan validasi audio.** Periksa catu, konektor, jalur I2S, dan tangkapan sampel. Terapkan koreksi DSP berdasarkan audit untuk versi yang diuji. | Periksa respons pada nada uji, hitung frame yang hilang, dan bandingkan dengan kalibrator akustik atau sound level meter referensi. Tampilkan sampel nol, korup, atau hilang sebagai data tidak valid. [Audit jalur audio awal](Software/sekar.md) |
+| Integrasi | **Sinkronkan waktu dan uji beban gabungan.** Jalankan kamera, akuisisi audio, dan pengiriman data dalam satu sesi. | Ukur FPS, latensi inferensi, selisih waktu kamera–audio, serta frame dan sampel audio yang hilang. Bandingkan sesi audio saja dengan sesi saat kamera dan Wi-Fi aktif. [Rencana verifikasi ESP32](Cv_esp32.md) |
+| Operasional | **Perjelas status data dan simpan hasil lokal.** Catat waktu ukur, status kalibrasi, kualitas, dan waktu pembaruan terakhir. Simpan metrik dan kejadian kendaraan untuk ekspor CSV. | Uji koneksi terputus, pemulihan koneksi, dan restart. Periksa apakah rekaman lokal tetap dapat diambil, dan apakah dashboard menandai data lama serta celah saat perangkat offline. [Sistem tampilan saat ini](#5-melihat-31-pita-langsung-di-pi) |
+
+**Demo pertama dapat memakai satu lokasi dan satu kamera tetap.** Tampilkan deteksi dan hitungan berdasarkan kelas, grafik LAeq, serta contoh ekspor berisi waktu dan kelas kendaraan. Sertakan hitungan manual dan catat lintasan yang terlewat atau salah kelas agar hasil demo dapat diperiksa.
