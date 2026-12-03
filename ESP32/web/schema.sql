@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS suara_readings (
   l90_db       REAL,
   dom_hz       REAL,
   oct31        JSONB,
+  fft96        JSONB,
   wave64       JSONB,
   sram_free    INTEGER,
   psram_free   INTEGER,

@@ -57,6 +57,7 @@ export function normalizeReading(body) {
     l90_db: numOrNull(body.l90_db ?? body.l90),
     dom_hz: numOrNull(body.dom_hz),
     oct31: Array.isArray(body.oct31 || body.oct) ? (body.oct31 || body.oct).slice(0, 31).map(v => numOrNull(v) ?? 0) : null,
+    fft96: Array.isArray(body.fft96 || body.fft) ? (body.fft96 || body.fft).slice(0, 96).map(v => numOrNull(v) ?? 0) : null,
     wave64: Array.isArray(body.wave64 || body.wave) ? (body.wave64 || body.wave).slice(0, 64).map(v => Math.round(Number(v) || 0)) : null,
     sram_free: Number.isFinite(Number(body.sram_free)) ? Math.floor(Number(body.sram_free)) : null,
     psram_free: Number.isFinite(Number(body.psram_free)) ? Math.floor(Number(body.psram_free)) : null,
@@ -88,10 +89,11 @@ async function getPg() {
         laeq_db REAL NOT NULL,
         lceq_db REAL, lzeq_db REAL, laf_max_db REAL, lc_peak_db REAL,
         l10_db REAL, l50_db REAL, l90_db REAL, dom_hz REAL,
-        oct31 JSONB, wave64 JSONB,
+        oct31 JSONB, fft96 JSONB, wave64 JSONB,
         sram_free INTEGER, psram_free INTEGER, rssi INTEGER,
         oled_ok BOOLEAN DEFAULT FALSE, source_mode TEXT DEFAULT 'cloud_push'
       );
+      ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS fft96 JSONB;
       CREATE INDEX IF NOT EXISTS idx_suara_device_time ON suara_readings (device_id, recorded_at DESC);
     `);
     pgReady = true;
@@ -113,20 +115,21 @@ export async function initLocalSqlite(dbPath) {
       laeq_db REAL NOT NULL,
       lceq_db REAL, lzeq_db REAL, laf_max_db REAL, lc_peak_db REAL,
       l10_db REAL, l50_db REAL, l90_db REAL, dom_hz REAL,
-      oct31 TEXT, wave64 TEXT,
+      oct31 TEXT, fft96 TEXT, wave64 TEXT,
       sram_free INTEGER, psram_free INTEGER, rssi INTEGER,
       oled_ok INTEGER DEFAULT 0, source_mode TEXT DEFAULT 'lan_poll'
     );
     CREATE INDEX IF NOT EXISTS idx_local_ts ON suara_readings (device_id, ts_ms DESC);
   `);
+  try { sqliteDb.exec('ALTER TABLE suara_readings ADD COLUMN fft96 TEXT;'); } catch {}
   // Backend retention is PERMANENT (local ESP32 discards >31d, backend keeps forever)
   return sqliteDb;
 }
 
 export function getStorageBackendName() {
-  if (getDbUrl()) return 'Vercel Serverless + PostgreSQL Permanen';
-  if (sqliteDb) return 'Node.js + SQLite Permanen (Lokal)';
-  return 'Vercel Serverless (Belum Ada DB - Pasang Neon Postgres)';
+  if (getDbUrl()) return 'Vercel Serverless PostgreSQL Permanen';
+  if (sqliteDb) return 'Node.js SQLite Permanen Lokal';
+  return 'Vercel Serverless Memori Sementara';
 }
 
 export async function insertReadings(items) {
@@ -139,12 +142,13 @@ export async function insertReadings(items) {
       await pg.query(
         `INSERT INTO suara_readings
           (device_id, seq, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
-           l10_db, l50_db, l90_db, dom_hz, oct31, wave64, sram_free, psram_free, rssi, oled_ok, source_mode)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
+           l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
         [
           r.device_id, r.seq, r.recorded_at, r.laeq_db, r.lceq_db, r.lzeq_db, r.laf_max_db, r.lc_peak_db,
           r.l10_db, r.l50_db, r.l90_db, r.dom_hz,
           r.oct31 ? JSON.stringify(r.oct31) : null,
+          r.fft96 ? JSON.stringify(r.fft96) : null,
           r.wave64 ? JSON.stringify(r.wave64) : null,
           r.sram_free, r.psram_free, r.rssi, r.oled_ok, r.source_mode
         ]
@@ -158,14 +162,15 @@ export async function insertReadings(items) {
     const stmt = sqliteDb.prepare(
       `INSERT INTO suara_readings
         (device_id, seq, ts_ms, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
-         l10_db, l50_db, l90_db, dom_hz, oct31, wave64, sram_free, psram_free, rssi, oled_ok, source_mode)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+         l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
     );
     for (const r of list) {
       stmt.run(
         r.device_id, r.seq, r.ts_ms, r.recorded_at, r.laeq_db, r.lceq_db, r.lzeq_db, r.laf_max_db, r.lc_peak_db,
         r.l10_db, r.l50_db, r.l90_db, r.dom_hz,
         r.oct31 ? JSON.stringify(r.oct31) : null,
+        r.fft96 ? JSON.stringify(r.fft96) : null,
         r.wave64 ? JSON.stringify(r.wave64) : null,
         r.sram_free, r.psram_free, r.rssi, r.oled_ok ? 1 : 0, r.source_mode
       );
@@ -200,20 +205,24 @@ export async function queryReadings(rangeKey = '24h', limit = 5000) {
     const res = await pg.query(
       `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
               laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
-              oct31, wave64, sram_free, psram_free, rssi, oled_ok, source_mode
+              oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode
          FROM suara_readings
         WHERE recorded_at >= TO_TIMESTAMP($1 / 1000.0)
         ORDER BY recorded_at DESC
         LIMIT $2`,
       [sinceMs, maxRows]
     );
-    return res.rows.reverse().map(r => ({ ...r, ts_ms: Math.round(Number(r.ts_ms)) }));
+    return res.rows.reverse().map(r => ({
+      ...r,
+      recorded_at: r.recorded_at instanceof Date ? r.recorded_at.toISOString() : r.recorded_at,
+      ts_ms: Math.round(Number(r.ts_ms))
+    }));
   }
 
   if (sqliteDb) {
     const rows = sqliteDb.prepare(
       `SELECT device_id, seq, ts_ms, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
-              l10_db, l50_db, l90_db, dom_hz, oct31, wave64, sram_free, psram_free, rssi, oled_ok, source_mode
+              l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode
          FROM suara_readings
         WHERE ts_ms >= ?
         ORDER BY ts_ms DESC
@@ -222,6 +231,7 @@ export async function queryReadings(rangeKey = '24h', limit = 5000) {
     return rows.reverse().map(r => ({
       ...r,
       oct31: r.oct31 ? JSON.parse(r.oct31) : null,
+      fft96: r.fft96 ? JSON.parse(r.fft96) : null,
       wave64: r.wave64 ? JSON.parse(r.wave64) : null,
       oled_ok: Boolean(r.oled_ok)
     }));
@@ -276,7 +286,8 @@ export function computeSummary(rows) {
 export function toCsv(rows) {
   const header = 'recorded_at,device_id,seq,laeq_db,lceq_db,lzeq_db,laf_max_db,lc_peak_db,l10_db,l50_db,l90_db,dom_hz,sram_free,psram_free,rssi,source_mode\n';
   const body = rows.map(r => [
-    r.recorded_at, r.device_id, r.seq,
+    r.recorded_at instanceof Date ? r.recorded_at.toISOString() : (r.recorded_at ?? ''),
+    r.device_id, r.seq,
     r.laeq_db ?? '', r.lceq_db ?? '', r.lzeq_db ?? '',
     r.laf_max_db ?? '', r.lc_peak_db ?? '',
     r.l10_db ?? '', r.l50_db ?? '', r.l90_db ?? '',

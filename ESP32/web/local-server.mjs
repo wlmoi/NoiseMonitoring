@@ -44,6 +44,7 @@ async function pollEsp32Once() {
         l90_db: live.l90,
         dom_hz: live.dom_hz,
         oct31: live.oct,
+        fft96: live.fft,
         wave64: live.wave,
         sram_free: st?.memory?.sram_free ?? null,
         psram_free: st?.memory?.psram_free ?? null,
