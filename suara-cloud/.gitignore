@@ -1,0 +1,7 @@
+node_modules/
+.vercel/
+suara_7d.sqlite
+suara_7d.sqlite-shm
+suara_7d.sqlite-wal
+.env
+.env.local

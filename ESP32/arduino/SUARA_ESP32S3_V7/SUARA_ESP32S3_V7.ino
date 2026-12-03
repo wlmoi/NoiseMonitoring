@@ -24,6 +24,8 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
 #include <esp_eap_client.h>
 #include <WebServer.h>
 #include <Wire.h>
@@ -937,6 +939,86 @@ static void printPinTable() {
 }
 
 static String g_wifi_last_err = "";
+static String g_cloud_url     = "";
+static String g_cloud_key     = "";
+static uint32_t g_cloud_tx_ok  = 0;
+static uint32_t g_cloud_tx_err = 0;
+
+static void pushRecordToCloud(const suara_store::MeasurementRecord96& rec) {
+    if (g_cloud_url.length() < 10 || WiFi.status() != WL_CONNECTED) return;
+
+    float dom_hz = 0.0f;
+    float oct31[suara_dsp::kNumOctave31]{};
+    int8_t wave64[suara_dsp::kWavePoints]{};
+    float l10 = 0.0f, l50 = 0.0f, l90 = 0.0f;
+    if (xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(15)) == pdTRUE) {
+        dom_hz = g_live_dom_hz;
+        memcpy(oct31, g_live_oct31, sizeof(oct31));
+        memcpy(wave64, g_live_wave64, sizeof(wave64));
+        l10 = g_latest_ac.l10_db;
+        l50 = g_latest_ac.l50_db;
+        l90 = g_latest_ac.l90_db;
+        xSemaphoreGive(g_state_mtx);
+    }
+
+    String body;
+    body.reserve(1024);
+    char hdr[320];
+    snprintf(hdr, sizeof(hdr),
+             "{\"device_id\":\"suara-esp32s3-01\",\"seq\":%llu,"
+             "\"laeq_db\":%.2f,\"lceq_db\":%.2f,\"lzeq_db\":%.2f,"
+             "\"laf_max_db\":%.2f,\"lc_peak_db\":%.2f,"
+             "\"l10_db\":%.1f,\"l50_db\":%.1f,\"l90_db\":%.1f,"
+             "\"dom_hz\":%.1f,\"sram_free\":%u,\"psram_free\":%u,"
+             "\"rssi\":%d,\"oled_ok\":%s,\"source_mode\":\"esp32_cloud\",\"oct31\":[",
+             static_cast<unsigned long long>(g_storage.lastSeq()),
+             rec.laeq_db, rec.lceq_db, rec.lzeq_db,
+             rec.laf_max_db, rec.lc_peak_db,
+             l10, l50, l90, dom_hz,
+             static_cast<unsigned>(ESP.getFreeHeap()),
+             static_cast<unsigned>(ESP.getFreePsram()),
+             WiFi.RSSI(), g_oled_ready ? "true" : "false");
+    body += hdr;
+    for (size_t i = 0; i < suara_dsp::kNumOctave31; ++i) {
+        if (i > 0) body += ',';
+        char nb[12];
+        snprintf(nb, sizeof(nb), "%.1f", oct31[i]);
+        body += nb;
+    }
+    body += "],\"wave64\":[";
+    for (size_t i = 0; i < suara_dsp::kWavePoints; ++i) {
+        if (i > 0) body += ',';
+        body += String(static_cast<int>(wave64[i]));
+    }
+    body += "]}";
+
+    HTTPClient http;
+    http.setTimeout(4000);
+    bool began = false;
+    WiFiClientSecure tls;
+    if (g_cloud_url.startsWith("https://")) {
+        tls.setInsecure(); // Works across Vercel / Cloudflare / Supabase edge cert rotations
+        began = http.begin(tls, g_cloud_url);
+    } else {
+        began = http.begin(g_cloud_url);
+    }
+    if (!began) {
+        ++g_cloud_tx_err;
+        return;
+    }
+    http.addHeader("Content-Type", "application/json");
+    if (g_cloud_key.length() > 0) {
+        http.addHeader("Authorization", "Bearer " + g_cloud_key);
+    }
+    const int code = http.POST(body);
+    http.end();
+    if (code >= 200 && code < 300) {
+        ++g_cloud_tx_ok;
+        g_storage.acknowledgeSync(g_storage.lastSeq());
+    } else {
+        ++g_cloud_tx_err;
+    }
+}
 
 static String findExactSsidCaseInsensitive(const String& target) {
     int n = WiFi.scanNetworks(false, false, false, 200);
@@ -983,6 +1065,35 @@ static void handleSerialCli() {
     String raw = Serial.readStringUntil('\n');
     raw.trim();
     if (raw.length() == 0) return;
+
+    // Handle Cloud Push provisioning: cloud <URL>|<API_KEY>  or  cloud off
+    if (raw.startsWith("cloud ") || raw.startsWith("CLOUD ")) {
+        String args = raw.substring(6);
+        args.trim();
+        Preferences prefs;
+        if (args.equalsIgnoreCase("off")) {
+            g_cloud_url = "";
+            g_cloud_key = "";
+            if (prefs.begin("suara_net", false)) {
+                prefs.putString("cloud_url", "");
+                prefs.putString("cloud_key", "");
+                prefs.end();
+            }
+            Serial.println("[CLOUD] Push DISABLED");
+        } else {
+            int sep = args.indexOf('|');
+            g_cloud_url = (sep > 0) ? args.substring(0, sep) : args;
+            g_cloud_key = (sep > 0) ? args.substring(sep + 1) : "";
+            if (prefs.begin("suara_net", false)) {
+                prefs.putString("cloud_url", g_cloud_url);
+                prefs.putString("cloud_key", g_cloud_key);
+                prefs.end();
+            }
+            Serial.printf("[CLOUD] Saved push endpoint '%s' (auth=%s)\n",
+                          g_cloud_url.c_str(), g_cloud_key.length() ? "BEARER" : "NONE");
+        }
+        return;
+    }
 
     // Handle WPA2-Enterprise Wi-Fi provisioning: wifi_eap <SSID>|<USERNAME>|<PASSWORD>[|peap|ttls_pap|ttls_mschapv2]
     if (raw.startsWith("wifi_eap ") || raw.startsWith("WIFI_EAP ")) {
@@ -1409,6 +1520,8 @@ void setup() {
             eap_user   = prefs.getString("eap_user", "");
             eap_pass   = prefs.getString("eap_pass", "");
             eap_method = prefs.getUChar("eap_method", 0);
+            g_cloud_url = prefs.getString("cloud_url", "");
+            g_cloud_key = prefs.getString("cloud_key", "");
             if (sta_ssid.length() == 0) {
                 sta_ssid = prefs.getString("ssid", "");
                 sta_pass = prefs.getString("pass", "");
@@ -1518,6 +1631,7 @@ void loop() {
 
         if (do_flush) {
             g_storage.append(rec);
+            pushRecordToCloud(rec);
         }
     }
     delay(5);

@@ -1,0 +1,17 @@
+{
+  "name": "noise-monitoring",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SUARA V7 Noise-Monitoring 7-Day Cloud Web Dashboard (Vercel + Postgres/SQLite + Grafana)",
+  "scripts": {
+    "dev": "node local-server.mjs",
+    "start": "node local-server.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

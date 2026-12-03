@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Noise Monitoring SUARA V7</title>
+<style>
+:root{
+  --paper:#f4f2ed;--card:#ffffff;--ink:#101113;--muted:#5c616a;--line:#dcd8cf;
+  --accent:#dd5a1e;--teal:#0e7a6b;--warn:#c27803;--danger:#c81e1e;
+  --dark:#14161a;--dark2:#1c2026;--darkline:#2a303a;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.45;padding-bottom:80px}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(244,242,237,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:11px 18px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-dot{width:11px;height:11px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(14,122,107,.16);flex-shrink:0}
+.brand-dot.off{background:var(--accent);box-shadow:0 0 0 4px rgba(221,90,30,.16)}
+.brand h1{font-size:15px;font-weight:800;letter-spacing:.07em}
+.brand small{display:block;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.nav-desktop{display:flex;gap:6px}
+.nav-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 13px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s}
+.nav-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.nav-btn:hover:not(.active){border-color:var(--ink)}
+.hamb{display:none;border:1px solid var(--line);background:var(--card);width:38px;height:38px;border-radius:8px;cursor:pointer;align-items:center;justify-content:center}
+.pill-status{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.tab{display:none}.tab.active{display:block}
+.hero-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card-dark{background:var(--dark);color:#f3f4f6;border:1px solid var(--darkline);border-radius:14px;padding:16px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card-dark .eyebrow{color:#9ca3af}
+.big-spl{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px}
+.big-val{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.big-unit{font-family:var(--mono);font-size:15px;color:var(--accent);font-weight:700}
+.meter-bar{height:10px;border-radius:999px;background:#ece9e1;overflow:hidden;margin-bottom:12px}
+.meter-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--teal),#e5a00d 65%,var(--accent));transition:width .25s}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi .k{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase}
+.kpi .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.range-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rbtn{border:1px solid var(--darkline);background:var(--dark2);color:#d1d5db;padding:5px 11px;border-radius:7px;font-family:var(--mono);font-size:11px;font-weight:700;cursor:pointer}
+.rbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.action-btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:8px 13px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.action-btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}
+.action-btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+canvas{width:100%;display:block;border-radius:10px;background:#0d1015}
+.viz-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.cv-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;margin-bottom:14px}
+.prob-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.prob-lbl{width:110px;font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase}
+.prob-track{flex:1;height:10px;border-radius:999px;background:#ece9e1;overflow:hidden}
+.prob-fill{height:100%;background:var(--teal);transition:width .25s}
+.prob-fill.acc{background:var(--accent)}
+.prob-pct{width:46px;text-align:right;font-family:var(--mono);font-size:12px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--muted);background:var(--paper)}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.arch-svg{width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px}
+.code-box{background:var(--dark);color:#e5e7eb;font-family:var(--mono);font-size:12px;padding:12px 14px;border-radius:10px;overflow-x:auto;line-height:1.55;margin:8px 0}
+.note-box{background:#fff8ed;border:1px solid #f0cfa0;border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:13px;margin:12px 0}
+.creators{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.creator{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px}
+.creator .idx{font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:700}
+.creator .nm{font-size:14px;font-weight:800;margin-top:2px}
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--card);border-top:1px solid var(--line);grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;border-radius:8px}
+.bnav button.active{color:var(--accent);background:rgba(221,90,30,.09)}
+.drawer-bg{display:none;position:fixed;inset:0;background:rgba(16,17,19,.45);z-index:60}
+.drawer-bg.open{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:270px;background:var(--card);padding:18px;z-index:61;display:flex;flex-direction:column;gap:10px;box-shadow:-12px 0 32px rgba(0,0,0,.18)}
+@media(max-width:860px){
+  .hero-grid,.viz-grid,.cv-grid,.creators{grid-template-columns:1fr}
+  .kpi-row,.stat-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-desktop{display:none}
+  .hamb{display:flex}
+  .bnav{display:grid}
+  .big-val{font-size:44px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span id="dot" class="brand-dot off"></span>
+    <div>
+      <h1>NOISE MONITORING</h1>
+      <small id="sub-backend">SUARA V7 Cloud 7 Hari</small>
+    </div>
+  </div>
+  <nav class="nav-desktop">
+    <button class="nav-btn" data-tab="data">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>
+      DATA
+    </button>
+    <button class="nav-btn" data-tab="compvis">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      COMPVIS
+    </button>
+    <button class="nav-btn active" data-tab="slm">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      SLM
+    </button>
+    <button class="nav-btn" data-tab="about">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      ABOUT
+    </button>
+  </nav>
+  <div style="display:flex;align-items:center;gap:8px">
+    <span id="status-pill" class="pill-status">MENUNGGU</span>
+    <button class="hamb" id="btn-hamb" aria-label="Menu">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-bg" id="drawer-bg">
+  <div class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <strong>NOISE MONITORING</strong>
+      <button class="action-btn sec" id="btn-close-drawer" style="padding:4px 9px">Tutup</button>
+    </div>
+    <button class="nav-btn" data-tab="data">DATA 7 Hari dan CSV</button>
+    <button class="nav-btn" data-tab="compvis">COMPVIS Edge AI</button>
+    <button class="nav-btn active" data-tab="slm">SLM Live dan Spektrum</button>
+    <button class="nav-btn" data-tab="about">ABOUT Arsitektur dan Tim</button>
+    <a class="action-btn teal" href="/api/export.csv?range=7d" style="margin-top:8px;justify-content:center">Unduh CSV 7 Hari</a>
+    <a class="action-btn sec" href="/api/metrics" target="_blank" style="justify-content:center">Buka Grafana Metrics</a>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- TAB: DATA -->
+  <section class="tab" id="tab-data">
+    <div class="stat-grid">
+      <div class="card"><div class="eyebrow">LAeq ENERGI RATA</div><div class="big-val" style="font-size:32px" id="st-avg">--</div><small style="color:var(--muted)">Rata logaritmik periode terpilih</small></div>
+      <div class="card"><div class="eyebrow">PERSENTIL L10 L50 L90</div><div class="big-val" style="font-size:22px;margin-top:8px" id="st-ln">--</div><small style="color:var(--muted)">Puncak 10% Median 50% Latar 90%</small></div>
+      <div class="card"><div class="eyebrow">LEWAT AMBANG 55 dBA</div><div class="big-val" style="font-size:32px;color:var(--warn)" id="st-55">--%</div><small style="color:var(--muted)">Baku mutu permukiman KEPMENLH</small></div>
+      <div class="card"><div class="eyebrow">LEWAT AMBANG 70 dBA</div><div class="big-val" style="font-size:32px;color:var(--danger)" id="st-70">--%</div><small style="color:var(--muted)">Baku mutu jalan dan industri</small></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="eyebrow"><span>STATUS PENYIMPANAN CLOUD DAN MEMORI ESP32 S3</span><span id="data-backend-lbl">SQLite 7 Hari</span></div>
+      <div class="kpi-row" style="margin-bottom:12px">
+        <div class="kpi"><div class="k">Total Record</div><div class="v" id="data-recs">0</div></div>
+        <div class="kpi"><div class="k">SRAM Bebas</div><div class="v" id="data-sram">--</div></div>
+        <div class="kpi"><div class="k">PSRAM Bebas</div><div class="v" id="data-psram">--</div></div>
+        <div class="kpi"><div class="k">Retensi Cloud</div><div class="v">7 Hari</div></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="action-btn teal" href="/api/export.csv?range=7d">Unduh CSV 7 Hari</a>
+        <a class="action-btn sec" href="/api/export.csv?range=24h">Unduh CSV 24 Jam</a>
+        <a class="action-btn sec" href="/api/metrics" target="_blank">Grafana Prometheus Metrics</a>
+        <button class="action-btn" id="btn-test-ingest">Uji Kirim Data Ingest</button>
+      </div>
+    </div>
+
+    <div class="card-dark" style="margin-bottom:14px">
+      <div class="eyebrow"><span>PROFIL KEBISINGAN HARIAN PER JAM (00:00 SAMPAI 23:00 WIB)</span><span>RATA ENERGI LAeq</span></div>
+      <canvas id="cv-hourly" width="1100" height="220"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span>PRATINJAU LOG PENGUKURAN CLOUD TERBARU</span><span>AUTO REFRESH 3 DETIK</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Waktu (WIB)</th><th>Device</th><th>LAeq</th><th>LCeq</th><th>LZeq</th><th>Dom Hz</th><th>Mode</th></tr></thead>
+          <tbody id="tbl-body"><tr><td colspan="7" style="text-align:center;color:var(--muted)">Belum ada record masuk</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: COMPVIS -->
+  <section class="tab" id="tab-compvis">
+    <div class="cv-grid">
+      <div class="card">
+        <div class="eyebrow"><span>STATUS KAMERA OV5640 DAN SUARA AVNET TINY V7</span><span id="cv-cam-pill" class="pill-status">AUDIO ONLY</span></div>
+        <div class="kpi-row" style="grid-template-columns:repeat(2,1fr);margin-bottom:12px">
+          <div class="kpi"><div class="k">Model Edge AI</div><div class="v" style="font-size:15px" id="cv-model">AVNet Tiny V7</div></div>
+          <div class="kpi"><div class="k">Mode Kamera</div><div class="v" style="font-size:15px" id="cv-cam-state">Standby Dingin</div></div>
+          <div class="kpi"><div class="k">Inference FPS</div><div class="v" id="cv-fps">0.0</div></div>
+          <div class="kpi"><div class="k">Latensi Inferensi</div><div class="v" id="cv-infer">0 ms</div></div>
+        </div>
+        <div class="note-box" style="margin-top:0">
+          Kamera onboard <strong>OV5640</strong> saat ini disetel pada mode dingin (<code>SUARA_ENABLE_CAMERA_CV 0</code>) agar suhu ESP32 S3 tetap rendah saat logging akustik 7 hari penuh. Klasifikasi sumber suara tetap siap menerima telemetri dari node saat mode visi diaktifkan.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow"><span>PROBABILITAS KLASIFIKASI SUMBER AKUSTIK VISUAL</span><span>LIVE TELEMETRI</span></div>
+        <div class="prob-row"><span class="prob-lbl">Sepeda Motor</span><div class="prob-track"><div class="prob-fill acc" id="pb-moto" style="width:0%"></div></div><span class="prob-pct" id="pt-moto">0%</span></div>
+        <div class="prob-row"><span class="prob-lbl">Mobil</span><div class="prob-track"><div class="prob-fill" id="pb-car" style="width:0%"></div></div><span class="prob-pct" id="pt-car">0%</span></div>
+        <div class="prob-row"><span class="prob-lbl">Truk Sedang</span><div class="prob-track"><div class="prob-fill" id="pb-truck" style="width:0%"></div></div><span class="prob-pct" id="pt-truck">0%</span></div>
+        <div class="prob-row"><span class="prob-lbl">Kendaraan Berat</span><div class="prob-track"><div class="prob-fill acc" id="pb-heavy" style="width:0%"></div></div><span class="prob-pct" id="pt-heavy">0%</span></div>
+        <div class="prob-row"><span class="prob-lbl">Latar Ruangan</span><div class="prob-track"><div class="prob-fill" id="pb-bg" style="width:100%"></div></div><span class="prob-pct" id="pt-bg">100%</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span>JUMLAH DETEKSI KENDARAAN DAN REKONSTRUKSI KONTRAFAKTUAL LAeq</span><span>EDGE AI FUSION</span></div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k">Sepeda Motor</div><div class="v" id="cnt-moto">0</div></div>
+        <div class="kpi"><div class="k">Mobil</div><div class="v" id="cnt-car">0</div></div>
+        <div class="kpi"><div class="k">Truk</div><div class="v" id="cnt-truck">0</div></div>
+        <div class="kpi"><div class="k">Kendaraan Berat</div><div class="v" id="cnt-heavy">0</div></div>
+      </div>
+      <div class="kpi-row" style="margin-top:10px;grid-template-columns:repeat(2,1fr)">
+        <div class="kpi"><div class="k">Estimasi LAeq Tanpa Motor</div><div class="v" id="mute-moto">-- dBA</div></div>
+        <div class="kpi"><div class="k">Estimasi LAeq Tanpa Kendaraan Berat</div><div class="v" id="mute-heavy">-- dBA</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: SLM (DEFAULT ACTIVE) -->
+  <section class="tab active" id="tab-slm">
+    <div class="hero-grid">
+      <div class="card">
+        <div class="eyebrow">
+          <span>SOUND LEVEL METER IEC 61672 CLASS 1 DESIGN TARGET</span>
+          <span id="last-ts">Belum ada data</span>
+        </div>
+        <div class="big-spl">
+          <span class="big-val" id="val-laeq">--.-</span>
+          <span class="big-unit">dBA LAeq</span>
+        </div>
+        <div class="meter-bar"><div class="meter-fill" id="spl-fill"></div></div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="k">LCeq</div><div class="v" id="val-lceq">--</div></div>
+          <div class="kpi"><div class="k">LZeq</div><div class="v" id="val-lzeq">--</div></div>
+          <div class="kpi"><div class="k">Dominan</div><div class="v" id="val-dom">--</div></div>
+          <div class="kpi"><div class="k">LCpeak</div><div class="v" id="val-peak">--</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="eyebrow">
+          <span>STATUS HARDWARE ESP32 S3 DAN SINKRONISASI</span>
+          <span id="src-mode">OFFLINE</span>
+        </div>
+        <div class="kpi-row" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px">
+          <div class="kpi"><div class="k">Record Cloud</div><div class="v" id="val-recs">0</div></div>
+          <div class="kpi"><div class="k">OLED 1.3 Inci</div><div class="v" id="val-oled">--</div></div>
+          <div class="kpi"><div class="k">SRAM Bebas</div><div class="v" id="val-sram">--</div></div>
+          <div class="kpi"><div class="k">PSRAM Bebas</div><div class="v" id="val-psram">--</div></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="action-btn teal" href="/api/export.csv?range=7d">Unduh CSV 7 Hari</a>
+          <a class="action-btn sec" href="/api/metrics" target="_blank">Grafana Metrics</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-dark">
+      <div class="eyebrow">
+        <span>GRAFIK TREN TIME SERIES 7 HARI (LAeq LCeq LZeq)</span>
+        <div class="range-bar">
+          <button class="rbtn" data-range="1h">1H</button>
+          <button class="rbtn" data-range="6h">6H</button>
+          <button class="rbtn active" data-range="24h">24H</button>
+          <button class="rbtn" data-range="7d">7D</button>
+        </div>
+      </div>
+      <canvas id="cv-trend" width="1100" height="290"></canvas>
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;font-family:var(--mono);font-size:11px;color:#9ca3af">
+        <span id="hover-info">Arahkan kursor pada grafik untuk melihat nilai eksak per timestamp</span>
+        <span>Hijau LAeq, Kuning LCeq, Biru LZeq, Oranye 55 dBA, Merah 70 dBA</span>
+      </div>
+    </div>
+
+    <div class="viz-grid">
+      <div class="card-dark">
+        <div class="eyebrow"><span>SPEKTRUM 31 BAND SEPERTIGA OKTAV (20 Hz SAMPAI 20 kHz)</span><span>IEC 61260</span></div>
+        <canvas id="cv-oct" width="640" height="215"></canvas>
+      </div>
+      <div class="card-dark">
+        <div class="eyebrow"><span>BENTUK GELOMBANG SUARA LIVE (64 TITIK)</span><span>48 kHz I2S</span></div>
+        <canvas id="cv-wave" width="460" height="215"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: ABOUT -->
+  <section class="tab" id="tab-about">
+    <div class="card" style="margin-bottom:14px">
+      <div class="eyebrow"><span>ARSITEKTUR END TO END NOISE MONITORING SUARA V7</span><span>VERCEL DAN GRAFANA</span></div>
+      <svg class="arch-svg" viewBox="0 0 1060 265" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#dd5a1e"/>
+          </marker>
+        </defs>
+        <rect x="14" y="40" width="175" height="175" rx="12" fill="#14161a" stroke="#2a303a"/>
+        <text x="101" y="68" fill="#dd5a1e" font-size="11" font-family="monospace" text-anchor="middle" font-weight="bold">SENSOR AKUSTIK</text>
+        <text x="101" y="92" fill="#fff" font-size="14" font-family="sans-serif" text-anchor="middle" font-weight="bold">INMP441 dan OLED</text>
+        <text x="101" y="117" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">I2S0 48 kHz 24 bit</text>
+        <text x="101" y="136" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">SCK 40 WS 41 SD 1</text>
+        <text x="101" y="155" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">OLED 0x3C SDA 47</text>
+        <text x="101" y="174" fill="#4ade80" font-size="11" font-family="monospace" text-anchor="middle">VDD 3.29V Terukur</text>
+
+        <line x1="189" y1="128" x2="228" y2="128" stroke="#dd5a1e" stroke-width="2.5" marker-end="url(#arr)"/>
+
+        <rect x="232" y="26" width="215" height="205" rx="12" fill="#ffffff" stroke="#101113" stroke-width="1.5"/>
+        <text x="339" y="52" fill="#0e7a6b" font-size="11" font-family="monospace" text-anchor="middle" font-weight="bold">ESP32 S3 N16R8</text>
+        <text x="339" y="74" fill="#101113" font-size="14" font-family="sans-serif" text-anchor="middle" font-weight="bold">Dual Core Class 1 DSP</text>
+        <text x="339" y="98" fill="#5c616a" font-size="11" font-family="monospace" text-anchor="middle">Core 0: FP32 A C Z + 6kHz</text>
+        <text x="339" y="117" fill="#5c616a" font-size="11" font-family="monospace" text-anchor="middle">Core 1: FFT 4096pt 9.2 ms</text>
+        <text x="339" y="140" fill="#101113" font-size="11" font-family="monospace" text-anchor="middle" font-weight="bold">LittleFS Buffer 74.9 Hari</text>
+        <text x="339" y="159" fill="#5c616a" font-size="11" font-family="monospace" text-anchor="middle">96 B per menit offline aman</text>
+        <text x="339" y="183" fill="#dd5a1e" font-size="11" font-family="monospace" text-anchor="middle" font-weight="bold">Eduroam WPA2 Enterprise</text>
+        <text x="339" y="202" fill="#5c616a" font-size="11" font-family="monospace" text-anchor="middle">HTTPS POST tiap 60 detik</text>
+
+        <line x1="447" y1="128" x2="488" y2="128" stroke="#dd5a1e" stroke-width="2.5" marker-end="url(#arr)"/>
+
+        <rect x="492" y="40" width="195" height="175" rx="12" fill="#14161a" stroke="#2a303a"/>
+        <text x="589" y="68" fill="#38bdf8" font-size="11" font-family="monospace" text-anchor="middle" font-weight="bold">VERCEL NOISE MONITORING</text>
+        <text x="589" y="92" fill="#fff" font-size="14" font-family="sans-serif" text-anchor="middle" font-weight="bold">Serverless Cloud API</text>
+        <text x="589" y="117" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">POST api ingest Bearer</text>
+        <text x="589" y="136" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">GET api history 1h 7d</text>
+        <text x="589" y="155" fill="#cbd5e1" font-size="11" font-family="monospace" text-anchor="middle">GET api export.csv</text>
+        <text x="589" y="174" fill="#4ade80" font-size="11" font-family="monospace" text-anchor="middle">GET api metrics Prom</text>
+
+        <line x1="687" y1="90" x2="732" y2="73" stroke="#dd5a1e" stroke-width="2.5" marker-end="url(#arr)"/>
+        <line x1="687" y1="163" x2="732" y2="183" stroke="#dd5a1e" stroke-width="2.5" marker-end="url(#arr)"/>
+
+        <rect x="736" y="20" width="308" height="104" rx="12" fill="#ffffff" stroke="#0e7a6b" stroke-width="1.5"/>
+        <text x="890" y="44" fill="#0e7a6b" font-size="11" font-family="monospace" text-anchor="middle" font-weight="bold">DATABASE 7 HARI (FREE TIER)</text>
+        <text x="890" y="67" fill="#101113" font-size="14" font-family="sans-serif" text-anchor="middle" font-weight="bold">Supabase Neon Postgres atau SQLite</text>
+        <text x="890" y="89" fill="#5c616a" font-size="11" font-family="monospace" text-anchor="middle">10080 baris = 2.5 MB (0.5% kuota)</text>
+        <text x="890" y="107" fill="#5c616a" font-size="11" font-family="monospace" text-anchor="middle">Auto prune otomatis lebih 7 hari</text>
+
+        <rect x="736" y="140" width="308" height="104" rx="12" fill="#ffffff" stroke="#dd5a1e" stroke-width="1.5"/>
+        <text x="890" y="164" fill="#dd5a1e" font-size="11" font-family="monospace" text-anchor="middle" font-weight="bold">AKSES PUBLIK MULTI PERANGKAT</text>
+        <text x="890" y="187" fill="#101113" font-size="14" font-family="sans-serif" text-anchor="middle" font-weight="bold">Web Vercel dan Grafana Cloud</text>
+        <text x="890" y="209" fill="#5c616a" font-size="11" font-family="monospace" text-anchor="middle">Bisa dibuka dari HP atau laptop mana saja</text>
+        <text x="890" y="227" fill="#5c616a" font-size="11" font-family="monospace" text-anchor="middle">Bebas Client Isolation Wi-Fi Eduroam</text>
+      </svg>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="eyebrow"><span>ALOKASI TIPE DATA DAN MEMORI ESP32 S3 N16R8</span><span>AUDIT TERVERIFIKASI</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subsistem</th><th>Tipe Data</th><th>Lokasi Memori</th><th>Konsumsi</th><th>Fungsi Utama</th></tr></thead>
+          <tbody>
+            <tr><td><strong>I2S0 DMA Audio</strong></td><td><code>int32_t</code> (24-bit)</td><td>Internal SRAM GDMA</td><td>32 KiB (16x256)</td><td>Akuisisi 48 kHz zero drop Core 0</td></tr>
+            <tr><td><strong>Filter A C Z 48 kHz</strong></td><td><code>float</code> (FP32 FPU)</td><td>Internal SRAM</td><td>240 B</td><td>HPF 14 Hz dan bobot IEC 61672</td></tr>
+            <tr><td><strong>Filterbank 20 sampai 63 Hz</strong></td><td><code>double</code> (FP64)</td><td>Internal SRAM</td><td>768 B</td><td>6 bandpass orde 4 pada 6 kHz</td></tr>
+            <tr><td><strong>Radix-2 FFT Kerja</strong></td><td><code>float</code> (FP32)</td><td>Internal SRAM</td><td>48 KiB</td><td>FFT 4096 titik dalam 9.1 ms Core 1</td></tr>
+            <tr><td><strong>Hann, PSD EMA, Snapshot</strong></td><td><code>float</code> (FP32)</td><td>Octal PSRAM 8 MiB</td><td>64 KiB</td><td>Perataan Welch dan puncak A-weighted</td></tr>
+            <tr><td><strong>Jurnal Lokal 31+ Hari</strong></td><td><code>MeasurementRecord96</code></td><td>Flash LittleFS 10.3 MiB</td><td>96 B per menit</td><td>Retensi 74.9 hari offline anti hilang</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="eyebrow"><span>KALKULASI LOGGING 7 HARI (VERCEL DAN GRAFANA FREE TIER)</span><span>168 JAM</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Interval</th><th>Record 7 Hari</th><th>LittleFS ESP32</th><th>CSV UTF-8</th><th>Postgres DB</th><th>Kuota Gratis</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1 Menit (Standar SLM)</strong></td><td>10,080</td><td>967.7 KiB (9.3%)</td><td>1.26 MB</td><td>2.52 MB</td><td>1.0% Vercel, 0.5% DB</td></tr>
+            <tr><td><strong>10 Detik (Detail)</strong></td><td>60,480</td><td>5.81 MB (56.1%)</td><td>7.56 MB</td><td>15.1 MB</td><td>6.0% Vercel, 3.0% DB</td></tr>
+            <tr><td><strong>1 Detik (Penuh)</strong></td><td>604,800</td><td>58.1 MB (Cloud)</td><td>75.6 MB</td><td>151 MB</td><td>Batch 60 baris per menit</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow"><span>TIM PEMBUAT SUARA NOISE MONITORING</span><span>TEKNIK ELEKTRO ITB</span></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Target desain mengacu pada standar IEC 61672-1 Kelas 1 untuk pembobotan frekuensi digital dan IEC 61260-1 untuk filterbank sepertiga oktav (bukan sertifikasi kalibrasi laboratorium resmi).</p>
+      <div class="creators">
+        <div class="creator"><div class="idx">01</div><div class="nm">William Anthony</div></div>
+        <div class="creator"><div class="idx">02</div><div class="nm">Johanna Sekar Mumpuni</div></div>
+        <div class="creator"><div class="idx">03</div><div class="nm">Muhammad Ridwan Adrian</div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bnav">
+  <button data-tab="data">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>
+    DATA
+  </button>
+  <button data-tab="compvis">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    COMPVIS
+  </button>
+  <button class="active" data-tab="slm">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    SLM
+  </button>
+  <button data-tab="about">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    ABOUT
+  </button>
+</nav>
+
+<script>
+let curRange = '24h';
+let lastData = null;
+const bandLbl = ['20','25','31','40','50','63','80','100','125','160','200','250','315','400','500','630','800','1k','1.2k','1.6k','2k','2.5k','3.1k','4k','5k','6.3k','8k','10k','12k','16k','20k'];
+
+function switchTab(id){
+  document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.id === 'tab-' + id));
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.getElementById('drawer-bg').classList.remove('open');
+  if (lastData) renderAll(lastData);
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.getElementById('btn-hamb').onclick = () => document.getElementById('drawer-bg').classList.add('open');
+document.getElementById('btn-close-drawer').onclick = () => document.getElementById('drawer-bg').classList.remove('open');
+document.getElementById('drawer-bg').onclick = e => { if (e.target.id === 'drawer-bg') e.target.classList.remove('open'); };
+
+document.querySelectorAll('.rbtn').forEach(b => {
+  b.onclick = () => {
+    curRange = b.dataset.range;
+    document.querySelectorAll('.rbtn').forEach(x => x.classList.toggle('active', x.dataset.range === curRange));
+    fetchHistory();
+  };
+});
+
+document.getElementById('btn-test-ingest').onclick = async () => {
+  const btn = document.getElementById('btn-test-ingest');
+  btn.textContent = 'Mengirim...';
+  const base = 54 + Math.random() * 12;
+  const oct = bandLbl.map((_, i) => Number((38 + Math.sin(i * 0.35) * 9 + (i === 20 ? 14 : 0)).toFixed(1)));
+  const wave = Array.from({length: 64}, (_, i) => Math.round(Math.sin(i * 0.55) * 75));
+  try {
+    await fetch('/api/ingest', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        device_id: 'suara-esp32s3-01',
+        laeq_db: Number(base.toFixed(2)),
+        lceq_db: Number((base + 6.4).toFixed(2)),
+        lzeq_db: Number((base + 8.9).toFixed(2)),
+        lc_peak_db: Number((base + 19.5).toFixed(2)),
+        dom_hz: 2000.0,
+        oct31: oct,
+        wave64: wave,
+        sram_free: 113628,
+        psram_free: 8234100,
+        oled_ok: true,
+        source_mode: 'test_ingest'
+      })
+    });
+    await fetchHistory();
+  } finally {
+    btn.textContent = 'Uji Kirim Data Ingest';
+  }
+};
+
+function fmtTime(ms){ return new Date(ms).toLocaleTimeString('id-ID', {hour12:false}); }
+function fmtDateTime(ms){ return new Date(ms).toLocaleString('id-ID', {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); }
+
+function drawTrend(points){
+  const cv = document.getElementById('cv-trend');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, padL = 42, padR = 16, padT = 16, padB = 28;
+  const pW = W - padL - padR, pH = H - padT - padB;
+  ctx.fillStyle = '#0d1015'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#1f2530'; ctx.lineWidth = 1; ctx.font = '11px monospace'; ctx.fillStyle = '#8b95a5';
+  for (let db = 20; db <= 110; db += 15) {
+    const y = padT + pH - ((db - 20) / 90) * pH;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(db + '', 8, y + 4);
+  }
+  const drawThresh = (db, col) => {
+    const y = padT + pH - ((db - 20) / 90) * pH;
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.restore();
+  };
+  drawThresh(55, '#dd5a1e'); drawThresh(70, '#ef4444');
+  if (!points || points.length < 1) {
+    ctx.fillStyle = '#9ca3af'; ctx.font = '13px sans-serif';
+    ctx.fillText('Menunggu data dari ESP32 S3 atau uji kirim data pada tab DATA', padL + 20, H / 2);
+    return;
+  }
+  const minT = points[0].ts_ms;
+  const maxT = Math.max(points[points.length - 1].ts_ms, minT + 1000);
+  const xOf = t => padL + ((t - minT) / (maxT - minT)) * pW;
+  const yOf = db => padT + pH - (Math.max(0, Math.min(90, db - 20)) / 90) * pH;
+  const plotLine = (key, col, lw) => {
+    ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+    let started = false;
+    for (const p of points) {
+      if (p[key] == null) continue;
+      const x = xOf(p.ts_ms), y = yOf(p[key]);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  };
+  plotLine('lzeq_db', '#38bdf8', 1.4);
+  plotLine('lceq_db', '#facc15', 1.5);
+  plotLine('laeq_db', '#4ade80', 2.4);
+  ctx.fillStyle = '#9ca3af'; ctx.font = '10px monospace';
+  [0, Math.floor(points.length / 2), points.length - 1].forEach(idx => {
+    const p = points[idx]; if (!p) return;
+    ctx.fillText(fmtTime(p.ts_ms), Math.min(W - 95, Math.max(padL, xOf(p.ts_ms) - 32)), H - 8);
+  });
+}
+
+document.getElementById('cv-trend').addEventListener('mousemove', e => {
+  if (!lastData || !lastData.points || !lastData.points.length) return;
+  const rect = e.target.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const p = lastData.points[Math.min(lastData.points.length - 1, Math.floor(frac * lastData.points.length))];
+  if (!p) return;
+  document.getElementById('hover-info').textContent =
+    `${fmtDateTime(p.ts_ms)}   LAeq ${p.laeq_db} dBA   LCeq ${p.lceq_db ?? '-'} dBC   LZeq ${p.lzeq_db ?? '-'} dBZ   Dom ${p.dom_hz ?? '-'} Hz`;
+});
+
+function drawOctave(oct){
+  const cv = document.getElementById('cv-oct'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, padL = 32, padB = 24;
+  ctx.fillStyle = '#0d1015'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#1f2530'; ctx.font = '10px monospace'; ctx.fillStyle = '#8b95a5';
+  for (let db = 20; db <= 110; db += 30) {
+    const y = H - padB - ((db - 20) / 90) * (H - padB - 14);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - 8, y); ctx.stroke();
+    ctx.fillText(db + '', 4, y + 3);
+  }
+  const arr = (oct && oct.length === 31) ? oct : Array(31).fill(20);
+  const bw = (W - padL - 10) / 31;
+  arr.forEach((val, i) => {
+    const v = Math.max(20, Math.min(110, Number(val) || 20));
+    const bh = ((v - 20) / 90) * (H - padB - 14);
+    const x = padL + i * bw + 1.5;
+    ctx.fillStyle = v > 75 ? '#ef4444' : (v > 60 ? '#dd5a1e' : '#38bdf8');
+    ctx.fillRect(x, H - padB - bh, Math.max(3, bw - 3), Math.max(1, bh));
+    if (i % 4 === 0 || i === 30) { ctx.fillStyle = '#9ca3af'; ctx.fillText(bandLbl[i], x - 2, H - 7); }
+  });
+}
+
+function drawWave(wave){
+  const cv = document.getElementById('cv-wave'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.fillStyle = '#0d1015'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#1f2530'; ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+  const arr = (wave && wave.length) ? wave : Array(64).fill(0);
+  ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2; ctx.beginPath();
+  arr.forEach((v, i) => {
+    const x = (i / (arr.length - 1)) * W;
+    const y = (H / 2) - (v / 127) * (H * 0.42);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function drawHourly(hourly){
+  const cv = document.getElementById('cv-hourly'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, padL = 38, padB = 26;
+  ctx.fillStyle = '#0d1015'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#1f2530'; ctx.font = '10px monospace'; ctx.fillStyle = '#8b95a5';
+  for (let db = 20; db <= 100; db += 20) {
+    const y = H - padB - ((db - 20) / 80) * (H - padB - 14);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - 10, y); ctx.stroke();
+    ctx.fillText(db + '', 6, y + 3);
+  }
+  const bw = (W - padL - 16) / 24;
+  (hourly || Array(24).fill(null)).forEach((val, h) => {
+    const x = padL + h * bw + 4;
+    if (val != null) {
+      const v = Math.max(20, Math.min(100, val));
+      const bh = ((v - 20) / 80) * (H - padB - 14);
+      ctx.fillStyle = v >= 70 ? '#ef4444' : (v >= 55 ? '#dd5a1e' : '#0e7a6b');
+      ctx.fillRect(x, H - padB - bh, Math.max(8, bw - 8), bh);
+    }
+    ctx.fillStyle = '#9ca3af'; ctx.fillText(String(h).padStart(2, '0'), x + 2, H - 8);
+  });
+}
+
+function setProb(idBar, idTxt, p){
+  const pct = Math.max(0, Math.min(100, Math.round((Number(p) || 0) * 100)));
+  document.getElementById(idBar).style.width = pct + '%';
+  document.getElementById(idTxt).textContent = pct + '%';
+}
+
+function renderAll(data){
+  lastData = data;
+  const backendTxt = data.backend || 'Vercel Cloud 7 Hari';
+  document.getElementById('sub-backend').textContent = backendTxt;
+  document.getElementById('data-backend-lbl').textContent = backendTxt;
+  document.getElementById('dot').classList.toggle('off', !data.online);
+  document.getElementById('status-pill').textContent = data.online ? 'ONLINE LIVE' : 'STANDBY';
+
+  const recStr = (data.summary?.count ?? 0).toLocaleString('id-ID');
+  document.getElementById('val-recs').textContent = recStr;
+  document.getElementById('data-recs').textContent = recStr;
+
+  const r = data.latest;
+  if (r) {
+    document.getElementById('val-laeq').textContent = Number(r.laeq_db).toFixed(1);
+    document.getElementById('val-lceq').textContent = r.lceq_db != null ? r.lceq_db.toFixed(1) : '--';
+    document.getElementById('val-lzeq').textContent = r.lzeq_db != null ? r.lzeq_db.toFixed(1) : '--';
+    document.getElementById('val-dom').textContent = r.dom_hz != null ? (r.dom_hz >= 1000 ? (r.dom_hz/1000).toFixed(2) + ' kHz' : r.dom_hz.toFixed(0) + ' Hz') : '--';
+    document.getElementById('val-peak').textContent = r.lc_peak_db != null ? r.lc_peak_db.toFixed(1) : '--';
+    const sramTxt = r.sram_free != null ? Math.round(r.sram_free/1024) + ' KiB' : '--';
+    const psramTxt = r.psram_free != null ? (r.psram_free/1048576).toFixed(2) + ' MiB' : '--';
+    document.getElementById('val-sram').textContent = sramTxt;
+    document.getElementById('val-psram').textContent = psramTxt;
+    document.getElementById('data-sram').textContent = sramTxt;
+    document.getElementById('data-psram').textContent = psramTxt;
+    document.getElementById('val-oled').textContent = r.oled_ok ? 'AKTIF 0x3C' : 'STANDBY';
+    document.getElementById('last-ts').textContent = fmtDateTime(r.ts_ms);
+    document.getElementById('src-mode').textContent = String(r.source_mode || 'cloud').toUpperCase();
+    document.getElementById('spl-fill').style.width = Math.max(0, Math.min(100, ((r.laeq_db - 20) / 90) * 100)) + '%';
+    drawOctave(r.oct31);
+    drawWave(r.wave64);
+  } else {
+    drawOctave(null);
+    drawWave(null);
+  }
+
+  // COMPVIS telemetry from ESP32 /api/status if bridged
+  const esp = data.esp_status;
+  if (esp && esp.ai) {
+    const ai = esp.ai;
+    const camOk = Boolean(esp.hardware?.cam_ok);
+    document.getElementById('cv-cam-pill').textContent = camOk ? 'OV5640 AKTIF' : 'AUDIO ONLY';
+    document.getElementById('cv-cam-state').textContent = camOk ? 'Aktif 320x240' : 'Standby Dingin';
+    document.getElementById('cv-model').textContent = ai.model || 'AVNet Tiny V7';
+    document.getElementById('cv-fps').textContent = Number(ai.fps || 0).toFixed(1);
+    document.getElementById('cv-infer').textContent = Math.round((ai.infer_us || 0) / 1000) + ' ms';
+    setProb('pb-moto', 'pt-moto', ai.probs?.motorcycle);
+    setProb('pb-car', 'pt-car', ai.probs?.car);
+    setProb('pb-truck', 'pt-truck', ai.probs?.truck);
+    setProb('pb-heavy', 'pt-heavy', ai.probs?.heavy_vehicle);
+    setProb('pb-bg', 'pt-bg', ai.probs?.background ?? 1);
+    document.getElementById('cnt-moto').textContent = ai.counts?.motorcycle ?? 0;
+    document.getElementById('cnt-car').textContent = ai.counts?.car ?? 0;
+    document.getElementById('cnt-truck').textContent = ai.counts?.truck ?? 0;
+    document.getElementById('cnt-heavy').textContent = ai.counts?.heavy_vehicle ?? 0;
+    const mm = ai.reconstructed_laeq?.mute_motorcycle;
+    const mh = ai.reconstructed_laeq?.mute_heavy_vehicle;
+    document.getElementById('mute-moto').textContent = (mm && mm > 0) ? mm.toFixed(1) + ' dBA' : 'Standby';
+    document.getElementById('mute-heavy').textContent = (mh && mh > 0) ? mh.toFixed(1) + ' dBA' : 'Standby';
+  }
+
+  drawTrend(data.points || []);
+  const s = data.summary || {};
+  document.getElementById('st-avg').textContent = s.laeq_avg != null ? s.laeq_avg.toFixed(1) + ' dBA' : '--';
+  document.getElementById('st-ln').textContent = s.l10 != null ? `${s.l10}  ${s.l50}  ${s.l90}` : '--';
+  document.getElementById('st-55').textContent = (s.pct_over_55 ?? 0) + '%';
+  document.getElementById('st-70').textContent = (s.pct_over_70 ?? 0) + '%';
+  drawHourly(s.hourly);
+
+  const tb = document.getElementById('tbl-body');
+  const recent = (data.points || []).slice(-25).reverse();
+  if (recent.length) {
+    tb.innerHTML = recent.map(p =>
+      `<tr><td>${fmtDateTime(p.ts_ms)}</td><td>${p.device_id}</td><td><strong>${p.laeq_db}</strong></td><td>${p.lceq_db ?? '-'}</td><td>${p.lzeq_db ?? '-'}</td><td>${p.dom_hz ?? '-'}</td><td>${p.source_mode ?? '-'}</td></tr>`
+    ).join('');
+  }
+}
+
+async function fetchHistory(){
+  try {
+    const res = await fetch('/api/history?range=' + encodeURIComponent(curRange));
+    if (!res.ok) return;
+    renderAll(await res.json());
+  } catch {}
+}
+
+fetchHistory();
+setInterval(fetchHistory, 3000);
+</script>
+</body>
+</html>
