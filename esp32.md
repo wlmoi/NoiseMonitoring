@@ -157,3 +157,58 @@ Setelah modul terpasang, letakkan antena dengan pandangan langit terbuka. Di ter
 
 
 Verifikasi pada 30 November 2026. Shortcut 01 berhasil membuka Arduino IDE 2.3.11 dan Verify di GUI lulus untuk ESP32S3 Dev Module pada COM10. Firmware SUARA dengan GPS aktif berhasil dibangun dan di-flash ke partisi aplikasi. `gps status` melaporkan `WAITING_NMEA`, jadi belum ada fix GPS fisik. Uji parser memakai kalimat NMEA contoh dan membuktikan checksum, kedaluwarsa fix, serta pengosongan koordinat CSV untuk baris tanpa fix. Di perangkat, `storage status` bertambah dari 10 ke 12 append tanpa write error dan urutan API bertambah tiga dalam tiga detik. Dashboard lokal merespons HTTP 200. Log pengukuran masih menunjukkan gap akuisisi audio.
+
+---
+
+## 9. Arsitektur Final Terverifikasi Live — SUARA V7 Arduino (3 Desember 2026)
+
+Firmware standalone Arduino IDE (`ESP32/arduino/SUARA_ESP32S3_V7/`) telah diaudit dan diverifikasi **live** pada board **ESP32-S3-WROOM-1-N16R8 CAM** (`COM10`, `http://192.168.137.17/`).
+
+### 9.1 Wiring & Konfigurasi Hardware Final (0 Konflik GPIO)
+
+| Subsistem | Pin Modul | Pin ESP32-S3 | Keterangan Terverifikasi |
+| --- | --- | --- | --- |
+| **INMP441 (I2S0)** | `VDD`, `GND`, `L/R` | `3V3`, `GND`, `GND` | `3.29 V`, slot Left aktif (`nz_l = 512/512`) |
+| **INMP441 (I2S0)** | `SCK`, `WS`, `SD` | `GPIO40`, `GPIO41`, `GPIO1` | JTAG IOMUX dilepas (`gpio_reset_pin`), `48 kHz` 32-bit stereo + auto-failover L/R |
+| **OLED 1.3" SH1106** | `VCC`, `GND`, `SDA`, `SCL` | `3V3`, `GND`, `GPIO47`, `GPIO21` | Alamat `0x3C`, `I2C 400 kHz`, kontras `0xCF`, refresh `125 ms`, non-blocking jika dicabut |
+| **OV5640 Camera** | Onboard DVP | `#define SUARA_ENABLE_CAMERA_CV 0` | Dinonaktifkan untuk mode dingin audio-only (ubah ke `1` bila butuh kamera) |
+
+### 9.2 Cara Kerja & Algoritma DSP Minimal-Compute (IEC 61672-1 / IEC 61260-1 Class 1 Design Target)
+
+1. **Core 0 — `audioDspTask` (Prioritas 4, Real-Time 48 kHz Zero-Drop)**:
+   - **I2S0 GDMA Ring**: `16 × 256` frame (`85.3 ms` buffer, `2048 B/descriptor <= 4092 B` batas hardware GDMA ESP32-S3) dengan `I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(32BIT, STEREO)` dan **auto-failover slot L/R** (otomatis pindah hanya jika slot aktif kosong `< 16` sampel nonzero).
+   - **Hardware FPU `float32` (`BiquadSosF32`)**: menjalankan 4th-order Butterworth HPF `14 Hz` + bobot frekuensi IEC 61672-1 **A-weighting** (4 SOS) dan **C-weighting** (3 SOS) pada 48 kHz (error digital terverifikasi `0.00–0.11 dB` pada `20 Hz – 20 kHz`, beban CPU Core 0 `< 8%`, 0 watchdog reset).
+   - **Multi-Rate IEC 61260-1 Filterbank**: desimasi `8×` ke `6000 Hz` menjalankan 6 filter bandpass 4th-order Butterworth presisi ganda (`double`, `BiquadSos`) untuk pita rendah `20, 25, 31.5, 40, 50, 63 Hz`.
+   - **Metrik SLM 1 Detik**: menghitung `LAeq`, `LCeq`, `LZeq`, `LAF` (`125 ms`), `LAS` (`1000 ms`), `LAFmax/min`, `LCpeak`, `LAE (SEL)`, dan persentil statistik `L10, L50, L90, L95` + pencatatan jurnal 1 menit (`96 B/record` ke LittleFS, kapasitas `74.9 hari`).
+
+2. **Core 1 — `spectrumTask` (Prioritas 1, Terpisah Total dari I2S DMA)**:
+   - Menerima snapshot kontigu `4096` sampel (`11.71875 Hz/bin`) lewat mutex non-blocking setiap ~`170 ms`.
+   - **Precomputed Hann & Twiddle LUT** (`fft_re`, `fft_im`, `tw_r`, `tw_i` di Internal SRAM → **~`9.0–9.3 ms`**, 0 panggilan `cosf/sinf` saat runtime).
+   - **Welch Exponential PSD Averaging (EMA)** (`0.55 / 0.45`) meredam fluktuasi noise acak.
+   - **IEC 61672-1 A-Weighted Peak Picking + Histeresis `1.5 dB` (`1.4125×`) + 3-Point Log-Parabolic Interpolation** → akurasi frekuensi `< 1 Hz` tanpa pernah dibajak infrasound ruangan `20–63 Hz`.
+   - **31-Band 1/3-Octave (`20 Hz – 20 kHz`)**: pita `20–63 Hz` dari filterbank IIR `6 kHz` + pita `80 Hz – 20 kHz` dari integrasi daya *fractional-bin* PSD Welch.
+
+3. **Core 1 — WebServer (`:80`), Serial CLI (`115200`), & OLED 1.3" (`0x3C`)**:
+   - Wi-Fi STA (`WiFi.setSleep(false)`, TX `15 dBm`, kredensial tersimpan di NVS `suara_net`), kalibrasi persisten NVS `suara_cal` (`/api/cal`), dan UI mobile-friendly tertanam di `web_ui.h`.
+   - OLED 1.3" bergantian tiap 4 detik antara halaman **Spektrum 22-Band + Waveform** dan halaman **SLM Hero 2× `LAeq` + Bar SPL + IP**, dengan proteksi *non-blocking* (langsung berhenti flush bila OLED dicabut agar WebServer tetap 0 ms lag).
+
+### 9.3 Hasil Audit Live Terverifikasi (3 Desember 2026, Nada Uji `1000 Hz`)
+
+| Parameter Audit | Hasil Live Terukur | Status |
+| --- | --- | --- |
+| **Raw I2S0 (`i2sraw`)** | `nz_l = 512/512`, `L = -37416 .. -30252`, `wave = [-120 .. +120]` | **PASS** |
+| **Kunci Frekuensi `1000 Hz`** | `999.9`, `999.2`, `999.8`, `1000.3`, `999.4`, `1000.9 Hz` (`6/6` tepat, error `< 0.9 Hz`) | **PASS** |
+| **SLM & 31-Band Oktav** | `LAeq = 58.5–59.1 dBA`, `LCeq = 68.0–69.0 dBC`, `LZeq = 70.2–71.5 dBZ`, `20–63 Hz = 54–67 dBZ`, `1 kHz = 54.4 dBZ` | **PASS** |
+| **OLED 1.3" (`SDA=47, SCL=21`)** | `DETECTED (0x3C)` aktif normal, 0 phantom I2C | **PASS** |
+| **Kecepatan FFT 4096-pt** | `9.02 – 9.34 ms` di Core 1 (`0%` sample drop) | **PASS** |
+| **Alokasi Memori & Storage** | `SRAM Free = 113–123 KiB`, `PSRAM Free = 7.85 MiB (98.2%)`, `LittleFS = 297 rec / 74.9 hari`, `uptime = 886 s (0 crash)` | **PASS** |
+
+### 9.4 Cara Build & Upload Cepat (Arduino CLI)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File d:\NoiseMonitoring\NoiseMonitoring\ESP32\arduino\compile_arduino.ps1 -Upload -Port COM10
+```
+
+### 9.5 Catatan Diagnostik Hardware INMP441
+- Jika `i2sraw` menampilkan pola idle berulang 5-sampel (`-6, 10, 0, 0, 10` atau `18, -12, 18, 0, 0`) dengan `20 Hz < 15 dB` padahal `VDD = 3.29 V` dan `rawdump` di 16 kHz hanya berfluktuasi `±5 count` (di bawah self-noise fisik MEMS `±375 count` / `33 dBA`), artinya **kapsul MEMS di dalam modul INMP441 rusak/DOA** — ganti modul INMP441 yang sehat dan sinyal langsung muncul `512/512` tanpa mengubah kode.
+

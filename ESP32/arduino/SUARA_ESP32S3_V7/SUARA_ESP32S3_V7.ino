@@ -24,6 +24,7 @@
 
 #include <Arduino.h>
 #include <WiFi.h>
+#include <esp_eap_client.h>
 #include <WebServer.h>
 #include <Wire.h>
 #include <esp_camera.h>
@@ -49,6 +50,7 @@
 //                 Set 1 to re-enable OV5640 Camera & CV
 // ============================================================================
 #define SUARA_ENABLE_CAMERA_CV 0
+#define SUARA_ENABLE_OLED      1
 
 // Set true ONLY if you swap in a 0.96" SSD1306 OLED (default false = 1.3" SH1106)
 static constexpr bool kOledUseSsd1306 = false;
@@ -172,8 +174,6 @@ static bool initInmp441() {
     if (i2s_channel_init_std_mode(g_i2s_rx, &std_cfg) != ESP_OK) {
         return false;
     }
-    // Mandatory INMP441 SD pull-down (datasheet recommends 100k; internal ~45k stops tri-state floating spikes!)
-    gpio_set_pull_mode(static_cast<gpio_num_t>(suara_pins::kI2sSdPin), GPIO_PULLDOWN_ONLY);
     if (i2s_channel_enable(g_i2s_rx) != ESP_OK) {
         return false;
     }
@@ -304,48 +304,8 @@ static bool readIna219(float& out_v, float& out_ma, float& out_mw) {
     return true;
 }
 
-static bool i2cBusStuckLow() {
-    // Reserved I2C addresses 0x03 and 0x04 NEVER host real sensors; if both ACK, SDA is shorted/clamped LOW!
-    return i2cProbe(0x03) && i2cProbe(0x04);
-}
-
-static void recoverI2cBus() {
-    // Standard 9-clock I2C bus recovery: releases any slave holding SDA LOW after mid-transfer reset/replug
-    pinMode(kOledI2cSdaPin, INPUT_PULLUP);
-    pinMode(kOledI2cSclPin, INPUT_PULLUP);
-    delayMicroseconds(20);
-    if (digitalRead(kOledI2cSdaPin) == LOW) {
-        pinMode(kOledI2cSclPin, OUTPUT);
-        for (int i = 0; i < 9; ++i) {
-            digitalWrite(kOledI2cSclPin, LOW);
-            delayMicroseconds(10);
-            digitalWrite(kOledI2cSclPin, HIGH);
-            delayMicroseconds(10);
-        }
-        // Generate STOP condition (SDA LOW -> HIGH while SCL HIGH)
-        pinMode(kOledI2cSdaPin, OUTPUT);
-        digitalWrite(kOledI2cSdaPin, LOW);
-        delayMicroseconds(10);
-        digitalWrite(kOledI2cSclPin, HIGH);
-        delayMicroseconds(10);
-        digitalWrite(kOledI2cSdaPin, HIGH);
-        delayMicroseconds(10);
-        pinMode(kOledI2cSdaPin, INPUT_PULLUP);
-        pinMode(kOledI2cSclPin, INPUT_PULLUP);
-    }
-}
-
 static void initAuxI2c() {
-    recoverI2cBus();
-    Wire.begin(kOledI2cSdaPin, kOledI2cSclPin, 100000); // 100 kHz low-EMI I2C clock
-    if (i2cBusStuckLow()) {
-        g_ina219_ready = false;
-        g_rtc_ready    = false;
-        g_oled_ready   = false;
-        Serial.printf("[I2C] WARNING: Bus stuck LOW (SDA=%d, SCL=%d)! Check OLED VCC=3.3V / GND / SDA / SCL wiring.\n",
-                      kOledI2cSdaPin, kOledI2cSclPin);
-        return;
-    }
+    Wire.begin(kOledI2cSdaPin, kOledI2cSclPin, 400000);
     g_ina219_ready = i2cProbe(0x40);
     g_rtc_ready    = i2cProbe(0x68);
     g_oled_ready   = g_oled.begin(kOledUseSsd1306);
@@ -353,16 +313,6 @@ static void initAuxI2c() {
 
 static void refreshOledDisplay() {
     if (!g_oled_ready) return;
-    static uint32_t last_assert_ms = 0;
-    const uint32_t now_ms = millis();
-    if (now_ms - last_assert_ms >= 2000u) {
-        last_assert_ms = now_ms;
-        if (!g_oled.ensureDisplayOn()) {
-            g_oled_ready = false;
-            Serial.println("[OLED] Disconnected or I2C bus stuck — waiting to auto-reinit...");
-            return;
-        }
-    }
     suara_dsp::AcousticSnapshot ac_copy{};
     float dom_hz = 0.0f;
     float oct22[suara_dsp::kNumOctave22]{};
@@ -410,23 +360,19 @@ static void refreshOledDisplay() {
         g_oled.renderAcousticLive(ac_copy.laeq_1s_db, dom_hz, oct22, wave64);
     }
     if (!g_oled.ready()) {
-        g_oled_ready = false;
-        Serial.println("[OLED] I2C NACK during flush — will auto-reinit on reconnect");
+        g_oled_ready = false; // Immediately stop flushing if OLED is unplugged -> zero WebServer stall!
     }
 }
 
 // ============================================================================
-// Core 1 Real-Time Audio Acquisition & IEC 61672 DSP Task
+// Core 0 Real-Time Audio Acquisition & IEC 61672 DSP Task
 // ============================================================================
 static void audioDspTask(void* /*arg*/) {
     static int32_t dma_stereo[1024]; // 512 stereo pairs (L, R)
     static int32_t mono_buf[512];
-    int active_slot = 0; // Default Left slot (INMP441 L/R=GND); auto-switch only if Right has continuous real audio
+    int locked_slot = -1; // Lock L(0) or R(1) once active INMP441 slot is detected (exact 10:52 WIB logic!)
     uint32_t samples_in_sec = 0;
     uint32_t blocks_since_spec = 0;
-
-    // INMP441 datasheet wakeup time is ~83 ms after BCLK/WS start
-    vTaskDelay(pdMS_TO_TICKS(120));
 
     while (true) {
         if (!g_mic_ready || !g_i2s_rx) {
@@ -437,23 +383,31 @@ static void audioDspTask(void* /*arg*/) {
         if (i2s_channel_read(g_i2s_rx, dma_stereo, sizeof(dma_stereo), &bytes_read, pdMS_TO_TICKS(100)) == ESP_OK &&
             bytes_read > 0) {
             const size_t n_pairs = bytes_read / (2u * sizeof(int32_t));
-            // Real INMP441 channel outputs ~100% nonzero 24-bit samples; tri-state empty slot is mostly 0/-1 + rare EMI spikes!
             uint32_t nz_l = 0, nz_r = 0;
+            uint64_t energy_l = 0, energy_r = 0;
             for (size_t i = 0; i < n_pairs; ++i) {
                 const int32_t vl = dma_stereo[i * 2u] >> 8;
                 const int32_t vr = dma_stereo[i * 2u + 1u] >> 8;
                 if (vl != 0 && vl != -1) ++nz_l;
                 if (vr != 0 && vr != -1) ++nz_r;
+                if (locked_slot < 0) {
+                    energy_l += static_cast<uint64_t>(vl >= 0 ? vl : -vl);
+                    energy_r += static_cast<uint64_t>(vr >= 0 ? vr : -vr);
+                }
                 if (i < 8u) { g_dbg_raw_l[i] = vl; g_dbg_raw_r[i] = vr; }
             }
             g_dbg_nz_l = nz_l;
             g_dbg_nz_r = nz_r;
-            if (nz_l > (n_pairs / 2u) && nz_l >= nz_r) {
-                active_slot = 0;
-            } else if (nz_r > (n_pairs / 2u) && nz_r > nz_l) {
-                active_slot = 1;
+            if (locked_slot < 0) {
+                if (nz_l > 64u && nz_l >= nz_r) locked_slot = 0;
+                else if (nz_r > 64u && nz_r > nz_l) locked_slot = 1;
+                else if (energy_l > 1000u || energy_r > 1000u) locked_slot = (energy_r > energy_l) ? 1 : 0;
+            } else if (locked_slot == 0 && nz_l < 16u && nz_r > 128u) {
+                locked_slot = 1; // Auto-failover if L/R pin moved to VDD
+            } else if (locked_slot == 1 && nz_r < 16u && nz_l > 128u) {
+                locked_slot = 0; // Auto-failover if L/R pin moved to GND
             }
-            const size_t slot_off = static_cast<size_t>(active_slot);
+            const size_t slot_off = (locked_slot == 1) ? 1u : 0u;
             for (size_t i = 0; i < n_pairs; ++i) {
                 mono_buf[i] = dma_stereo[i * 2u + slot_off];
             }
@@ -982,11 +936,86 @@ static void printPinTable() {
     }
 }
 
+static String g_wifi_last_err = "";
+
+static String findExactSsidCaseInsensitive(const String& target) {
+    int n = WiFi.scanNetworks(false, false, false, 200);
+    String best = target;
+    int best_rssi = -999;
+    String target_lo = target;
+    target_lo.toLowerCase();
+    for (int i = 0; i < n; ++i) {
+        String s = WiFi.SSID(i);
+        String slo = s;
+        slo.toLowerCase();
+        if (slo == target_lo && WiFi.RSSI(i) > best_rssi) {
+            best = s;
+            best_rssi = WiFi.RSSI(i);
+        }
+    }
+    WiFi.scanDelete();
+    return best;
+}
+
+static void connectEnterpriseWifi(const String& ssid, const String& user, const String& pass, uint8_t method) {
+    WiFi.disconnect(true, true);
+    delay(150);
+    WiFi.mode(WIFI_STA);
+    WiFi.setSleep(false);
+    WiFi.setTxPower(WIFI_POWER_15dBm);
+    String exact_ssid = findExactSsidCaseInsensitive(ssid);
+    g_wifi_last_err = "";
+    const char* mname = (method == 1) ? "TTLS-PAP" : ((method == 2) ? "TTLS-MSCHAPV2" : "PEAP");
+    Serial.printf("[NET] Enterprise %s connecting to '%s' as '%s'...\n", mname, exact_ssid.c_str(), user.c_str());
+    if (method == 1) {
+        WiFi.begin(exact_ssid.c_str(), WPA2_AUTH_TTLS, user.c_str(), user.c_str(), pass.c_str(),
+                   nullptr, nullptr, nullptr, ESP_EAP_TTLS_PHASE2_PAP);
+    } else if (method == 2) {
+        WiFi.begin(exact_ssid.c_str(), WPA2_AUTH_TTLS, user.c_str(), user.c_str(), pass.c_str(),
+                   nullptr, nullptr, nullptr, ESP_EAP_TTLS_PHASE2_MSCHAPV2);
+    } else {
+        WiFi.begin(exact_ssid.c_str(), WPA2_AUTH_PEAP, user.c_str(), user.c_str(), pass.c_str());
+    }
+}
+
 static void handleSerialCli() {
     if (!Serial.available()) return;
     String raw = Serial.readStringUntil('\n');
     raw.trim();
     if (raw.length() == 0) return;
+
+    // Handle WPA2-Enterprise Wi-Fi provisioning: wifi_eap <SSID>|<USERNAME>|<PASSWORD>[|peap|ttls_pap|ttls_mschapv2]
+    if (raw.startsWith("wifi_eap ") || raw.startsWith("WIFI_EAP ")) {
+        String args = raw.substring(9);
+        int p1 = args.indexOf('|');
+        int p2 = (p1 > 0) ? args.indexOf('|', p1 + 1) : -1;
+        if (p1 > 0 && p2 > p1) {
+            String ssid = args.substring(0, p1);
+            String user = args.substring(p1 + 1, p2);
+            int p3 = args.indexOf('|', p2 + 1);
+            String pass = (p3 > p2) ? args.substring(p2 + 1, p3) : args.substring(p2 + 1);
+            uint8_t method = 0; // PEAP default
+            if (p3 > p2) {
+                String m = args.substring(p3 + 1);
+                m.toLowerCase();
+                if (m == "ttls_pap" || m == "pap") method = 1;
+                else if (m == "ttls_mschapv2" || m == "ttls") method = 2;
+            }
+            Preferences prefs;
+            if (prefs.begin("suara_net", false)) {
+                prefs.putBool("eap_en", true);
+                prefs.putString("eap_ssid", ssid);
+                prefs.putString("eap_user", user);
+                prefs.putString("eap_pass", pass);
+                prefs.putUChar("eap_method", method);
+                prefs.end();
+            }
+            connectEnterpriseWifi(ssid, user, pass, method);
+        } else {
+            Serial.println("Usage: wifi_eap <SSID>|<USERNAME>|<PASSWORD>[|peap|ttls_pap|ttls_mschapv2]");
+        }
+        return;
+    }
 
     // Handle case-sensitive Wi-Fi provisioning command: wifi <ssid>|<pass>
     if (raw.startsWith("wifi ") || raw.startsWith("WIFI ")) {
@@ -997,11 +1026,13 @@ static void handleSerialCli() {
             String pass = args.substring(sep + 1);
             Preferences prefs;
             if (prefs.begin("suara_net", false)) {
+                prefs.putBool("eap_en", false);
                 prefs.putString("ssid", ssid);
                 prefs.putString("pass", pass);
                 prefs.end();
             }
-            WiFi.disconnect(false);
+            WiFi.disconnect(true, true);
+            delay(100);
             WiFi.begin(ssid.c_str(), pass.c_str());
             Serial.printf("[NET] Saved & connecting STA to '%s'...\n", ssid.c_str());
         } else {
@@ -1041,11 +1072,147 @@ static void handleSerialCli() {
         delay(5);
         const int sda_lvl = digitalRead(kOledI2cSdaPin);
         const int scl_lvl = digitalRead(kOledI2cSclPin);
-        Serial.printf("I2C idle levels (with internal pull-up): SDA(GPIO%d)=%d SCL(GPIO%d)=%d  [HEALTHY idle is SDA=1 SCL=1]\n",
+        Serial.printf("I2C idle levels (with internal pull-up): SDA(GPIO%d)=%d SCL(GPIO%d)=%d\n",
                       kOledI2cSdaPin, sda_lvl, kOledI2cSclPin, scl_lvl);
         initAuxI2c();
-        Serial.printf("Re-init OLED=%s (0x%02X) bus_stuck=%s\n",
-                      g_oled_ready ? "OK" : "FAIL", g_oled.address(), i2cBusStuckLow() ? "YES" : "NO");
+        Serial.printf("Re-init OLED=%s (0x%02X)\n", g_oled_ready ? "OK" : "FAIL", g_oled.address());
+    } else if (cmd == "micdiag") {
+        g_mic_ready = false;
+        delay(120);
+        Serial.println("=== SUARA INTENSIVE INMP441 DIAGNOSTIC ===");
+        auto runTest = [](const char* name, uint32_t fs, bool msb, bool pulldown) {
+            if (g_i2s_rx) { i2s_channel_disable(g_i2s_rx); i2s_del_channel(g_i2s_rx); g_i2s_rx = nullptr; }
+            gpio_reset_pin(static_cast<gpio_num_t>(suara_pins::kI2sSckPin));
+            gpio_reset_pin(static_cast<gpio_num_t>(suara_pins::kI2sWsPin));
+            gpio_reset_pin(static_cast<gpio_num_t>(suara_pins::kI2sSdPin));
+            i2s_chan_config_t cc = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+            cc.dma_desc_num = 8; cc.dma_frame_num = 256; cc.auto_clear = true;
+            if (i2s_new_channel(&cc, nullptr, &g_i2s_rx) != ESP_OK) { Serial.printf("[%s] new_chan FAIL\n", name); return; }
+            i2s_std_config_t sc = {
+                .clk_cfg  = I2S_STD_CLK_DEFAULT_CONFIG(fs),
+                .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO),
+                .gpio_cfg = { I2S_GPIO_UNUSED, static_cast<gpio_num_t>(suara_pins::kI2sSckPin),
+                              static_cast<gpio_num_t>(suara_pins::kI2sWsPin), I2S_GPIO_UNUSED,
+                              static_cast<gpio_num_t>(suara_pins::kI2sSdPin), {false, false, false} },
+            };
+            sc.slot_cfg.bit_shift = !msb; // true = Philips (1-BCLK shift), false = MSB-justified
+            sc.slot_cfg.slot_bit_width = I2S_SLOT_BIT_WIDTH_32BIT;
+            sc.slot_cfg.slot_mask = I2S_STD_SLOT_BOTH;
+            if (i2s_channel_init_std_mode(g_i2s_rx, &sc) != ESP_OK) { Serial.printf("[%s] init FAIL\n", name); return; }
+            gpio_set_pull_mode(static_cast<gpio_num_t>(suara_pins::kI2sSdPin),
+                               pulldown ? GPIO_PULLDOWN_ONLY : GPIO_FLOATING);
+            i2s_channel_enable(g_i2s_rx);
+            delay(150); // Allow full INMP441 83ms wakeup + settling
+            static int32_t b[1024];
+            size_t br = 0;
+            // Discard first 2 buffers (wakeup transient)
+            i2s_channel_read(g_i2s_rx, b, sizeof(b), &br, pdMS_TO_TICKS(100));
+            i2s_channel_read(g_i2s_rx, b, sizeof(b), &br, pdMS_TO_TICKS(100));
+            i2s_channel_read(g_i2s_rx, b, sizeof(b), &br, pdMS_TO_TICKS(100));
+            const size_t np = br / (2u * sizeof(int32_t));
+            int32_t lmin = 2147483647, lmax = -2147483647, rmin = 2147483647, rmax = -2147483647;
+            uint32_t nzl = 0, nzr = 0;
+            for (size_t i = 0; i < np; ++i) {
+                int32_t l = b[i * 2u] >> 8;
+                int32_t r = b[i * 2u + 1u] >> 8;
+                if (l != 0 && l != -1) ++nzl;
+                if (r != 0 && r != -1) ++nzr;
+                if (l < lmin) lmin = l; if (l > lmax) lmax = l;
+                if (r < rmin) rmin = r; if (r > rmax) rmax = r;
+            }
+            Serial.printf("[%s] fs=%lu | L: nz=%lu [%ld..%ld] p2p=%ld | R: nz=%lu [%ld..%ld] p2p=%ld\n",
+                          name, static_cast<unsigned long>(fs),
+                          static_cast<unsigned long>(nzl), static_cast<long>(lmin), static_cast<long>(lmax), static_cast<long>(lmax - lmin),
+                          static_cast<unsigned long>(nzr), static_cast<long>(rmin), static_cast<long>(rmax), static_cast<long>(rmax - rmin));
+            Serial.printf("  HEX L[0..3]: %08lX %08lX %08lX %08lX | R[0..3]: %08lX %08lX %08lX %08lX\n",
+                          static_cast<unsigned long>(b[0]), static_cast<unsigned long>(b[2]),
+                          static_cast<unsigned long>(b[4]), static_cast<unsigned long>(b[6]),
+                          static_cast<unsigned long>(b[1]), static_cast<unsigned long>(b[3]),
+                          static_cast<unsigned long>(b[5]), static_cast<unsigned long>(b[7]));
+        };
+        runTest("48k_PHILIPS_FLT", 48000, false, false);
+        runTest("48k_PHILIPS_PD ", 48000, false, true);
+        runTest("16k_PHILIPS_PD ", 16000, false, true);
+        runTest("48k_MSB_PD     ", 48000, true,  true);
+        if (g_i2s_rx) { i2s_channel_disable(g_i2s_rx); i2s_del_channel(g_i2s_rx); g_i2s_rx = nullptr; }
+        g_mic_ready = initInmp441();
+        Serial.println("=== Restored 48kHz Philips ===");
+    } else if (cmd == "rawdump") {
+        g_mic_ready = false;
+        delay(120);
+        Serial.println("=== DEEP SETTLED 6-MODE I2S TEST (600ms settle each) ===");
+        auto testSettled = [](const char* label, i2s_port_t port, uint32_t fs, bool b24, bool bclk_inv, bool ws_inv) {
+            if (g_i2s_rx) { i2s_channel_disable(g_i2s_rx); i2s_del_channel(g_i2s_rx); g_i2s_rx = nullptr; }
+            gpio_reset_pin(static_cast<gpio_num_t>(suara_pins::kI2sSckPin));
+            gpio_reset_pin(static_cast<gpio_num_t>(suara_pins::kI2sWsPin));
+            gpio_reset_pin(static_cast<gpio_num_t>(suara_pins::kI2sSdPin));
+            i2s_chan_config_t cc = I2S_CHANNEL_DEFAULT_CONFIG(port, I2S_ROLE_MASTER);
+            cc.dma_desc_num = 8; cc.dma_frame_num = 256; cc.auto_clear = true;
+            if (i2s_new_channel(&cc, nullptr, &g_i2s_rx) != ESP_OK) { Serial.printf("[%s] new_chan FAIL\n", label); return; }
+            i2s_std_config_t sc = {
+                .clk_cfg  = I2S_STD_CLK_DEFAULT_CONFIG(fs),
+                .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(
+                    b24 ? I2S_DATA_BIT_WIDTH_24BIT : I2S_DATA_BIT_WIDTH_32BIT, I2S_SLOT_MODE_STEREO),
+                .gpio_cfg = { I2S_GPIO_UNUSED, static_cast<gpio_num_t>(suara_pins::kI2sSckPin),
+                              static_cast<gpio_num_t>(suara_pins::kI2sWsPin), I2S_GPIO_UNUSED,
+                              static_cast<gpio_num_t>(suara_pins::kI2sSdPin), {false, bclk_inv, ws_inv} },
+            };
+            sc.slot_cfg.slot_bit_width = I2S_SLOT_BIT_WIDTH_32BIT;
+            sc.slot_cfg.slot_mask = I2S_STD_SLOT_BOTH;
+            if (i2s_channel_init_std_mode(g_i2s_rx, &sc) != ESP_OK) { Serial.printf("[%s] init FAIL\n", label); return; }
+            gpio_set_pull_mode(static_cast<gpio_num_t>(suara_pins::kI2sSdPin), GPIO_PULLDOWN_ONLY);
+            i2s_channel_enable(g_i2s_rx);
+            // Actively drain DMA for 650 ms so INMP441 internal HPF settles 100%!
+            static int32_t b[1024];
+            size_t br = 0;
+            const uint32_t t_end = millis() + 650u;
+            while (millis() < t_end) {
+                i2s_channel_read(g_i2s_rx, b, sizeof(b), &br, pdMS_TO_TICKS(50));
+            }
+            // Now capture 4 consecutive blocks (2048 stereo pairs = 42.6 ms @ 48 kHz)
+            int32_t lmin = 2147483647, lmax = -2147483647;
+            double sum_l = 0.0, sum_l2 = 0.0;
+            uint32_t cnt = 0, big_cnt = 0;
+            int32_t first16[16]{};
+            uint32_t first8hex[8]{};
+            for (int blk = 0; blk < 4; ++blk) {
+                if (i2s_channel_read(g_i2s_rx, b, sizeof(b), &br, pdMS_TO_TICKS(100)) == ESP_OK && br > 0) {
+                    const size_t np = br / (2u * sizeof(int32_t));
+                    for (size_t i = 0; i < np; ++i) {
+                        const int32_t raw32 = b[i * 2u];
+                        const int32_t v = raw32 >> 8;
+                        if (blk == 0 && i < 16u) first16[i] = v;
+                        if (blk == 0 && i < 8u)  first8hex[i] = static_cast<uint32_t>(raw32);
+                        if (v < lmin) lmin = v;
+                        if (v > lmax) lmax = v;
+                        if (v > 500 || v < -500) ++big_cnt;
+                        sum_l += static_cast<double>(v);
+                        sum_l2 += static_cast<double>(v) * static_cast<double>(v);
+                        ++cnt;
+                    }
+                }
+            }
+            const double mean = (cnt > 0) ? (sum_l / cnt) : 0.0;
+            const double var  = (cnt > 0) ? ((sum_l2 / cnt) - mean * mean) : 0.0;
+            const double rms  = (var > 0.0) ? sqrt(var) : 0.0;
+            Serial.printf("[%s] n=%lu min=%ld max=%ld rms=%.1f big(>500)=%lu\n",
+                          label, static_cast<unsigned long>(cnt), static_cast<long>(lmin), static_cast<long>(lmax),
+                          rms, static_cast<unsigned long>(big_cnt));
+            Serial.print("  S16:");
+            for (int i = 0; i < 16; ++i) Serial.printf(" %ld", static_cast<long>(first16[i]));
+            Serial.print("\n  HEX:");
+            for (int i = 0; i < 8; ++i) Serial.printf(" %08lX", static_cast<unsigned long>(first8hex[i]));
+            Serial.println();
+        };
+        testSettled("I2S0_48k_32b    ", I2S_NUM_0, 48000, false, false, false);
+        testSettled("I2S0_16k_32b    ", I2S_NUM_0, 16000, false, false, false);
+        testSettled("I2S0_48k_24b    ", I2S_NUM_0, 48000, true,  false, false);
+        testSettled("I2S1_48k_32b    ", I2S_NUM_1, 48000, false, false, false);
+        testSettled("I2S0_48k_BCLKINV", I2S_NUM_0, 48000, false, true,  false);
+        testSettled("I2S0_48k_WSINV  ", I2S_NUM_0, 48000, false, false, true);
+        if (g_i2s_rx) { i2s_channel_disable(g_i2s_rx); i2s_del_channel(g_i2s_rx); g_i2s_rx = nullptr; }
+        g_mic_ready = initInmp441();
+        Serial.println("=== RAWDUMP DONE ===");
     } else if (cmd == "micscan") {
         g_mic_ready = false;
         delay(120);
@@ -1074,11 +1241,48 @@ static void handleSerialCli() {
             }
         }
         if (found == 0) Serial.println("  (no I2C devices found)");
+    } else if (cmd == "wifiscan") {
+        Serial.println("=== 2.4 GHz Wi-Fi Scan ===");
+        int n = WiFi.scanNetworks(false, false, false, 200);
+        for (int i = 0; i < n; ++i) {
+            const auto auth = WiFi.encryptionType(i);
+            const char* aname = (auth == WIFI_AUTH_OPEN) ? "OPEN" :
+                                (auth == WIFI_AUTH_WPA2_ENTERPRISE) ? "WPA2_ENT" :
+                                (auth == WIFI_AUTH_WPA3_ENT_192) ? "WPA3_ENT" :
+                                (auth == WIFI_AUTH_WPA3_PSK || auth == WIFI_AUTH_WPA2_WPA3_PSK) ? "WPA3" : "WPA2";
+            Serial.printf("  [%2d] %-28s RSSI=%4d ch=%2d auth=%s\n",
+                          i, WiFi.SSID(i).c_str(), WiFi.RSSI(i), WiFi.channel(i), aname);
+        }
+        WiFi.scanDelete();
+        Serial.printf("Total APs: %d\n", n);
+    } else if (cmd == "wifi_psk") {
+        Preferences prefs;
+        String ssid, pass;
+        if (prefs.begin("suara_net", false)) {
+            prefs.putBool("eap_en", false);
+            ssid = prefs.getString("ssid", "");
+            pass = prefs.getString("pass", "");
+            prefs.end();
+        }
+        if (ssid.length() > 0) {
+            WiFi.disconnect(true, true);
+            delay(100);
+            WiFi.mode(WIFI_STA);
+            WiFi.setSleep(false);
+            WiFi.setTxPower(WIFI_POWER_15dBm);
+            WiFi.begin(ssid.c_str(), pass.c_str());
+            Serial.printf("[NET] Switched back to PSK STA '%s'\n", ssid.c_str());
+        } else {
+            Serial.println("[NET] No saved PSK SSID in NVS");
+        }
     } else if (cmd == "ip") {
-        Serial.printf("STA=%s IP=%s RSSI=%d AP=%s\n",
+        Serial.printf("STA=%s SSID=%s IP=%s GW=%s RSSI=%d LAST_ERR=%s AP=%s\n",
                       (WiFi.status() == WL_CONNECTED) ? "CONNECTED" : "CONNECTING",
+                      WiFi.SSID().c_str(),
                       WiFi.localIP().toString().c_str(),
+                      WiFi.gatewayIP().toString().c_str(),
                       (WiFi.status() == WL_CONNECTED) ? WiFi.RSSI() : 0,
+                      g_wifi_last_err.length() ? g_wifi_last_err.c_str() : "NONE",
                       WiFi.softAPIP().toString().c_str());
     } else if (cmd == "csv") {
         Serial.print(g_storage.exportRecentCsv(32));
@@ -1140,11 +1344,19 @@ void setup() {
     Serial.printf("[FS ] LittleFS=%s | Capacity=%.1f days (96B/min)\n",
                   g_storage.mounted() ? "OK" : "FAIL", g_storage.retentionDaysCapacity());
 
+#if SUARA_ENABLE_OLED
     initAuxI2c();
     Serial.printf("[I2C] Aux I2C (SDA=%d,SCL=%d) | INA219=%s | RTC=%s | OLED=%s (0x%02X)\n",
                   kOledI2cSdaPin, kOledI2cSclPin,
                   g_ina219_ready ? "OK" : "N/A", g_rtc_ready ? "OK" : "N/A",
                   g_oled_ready ? "OK" : "N/A", g_oled.address());
+#else
+    g_ina219_ready = false;
+    g_rtc_ready    = false;
+    g_oled_ready   = false;
+    g_oled_enabled = false;
+    Serial.println("[OLED] DISABLED (SUARA_ENABLE_OLED=0, Pure Audio-Only Mode)");
+#endif
 
     g_mic_ready = initInmp441();
     Serial.printf("[MIC] INMP441 I2S0 (SCK=%d,WS=%d,SD=%d) -> %s\n",
@@ -1169,17 +1381,43 @@ void setup() {
     Serial.println("[CAM] OV5640 & Computer Vision DISABLED (SUARA_ENABLE_CAMERA_CV=0, Cool Audio-Only Mode)");
 #endif
 
-    // Auto-load saved Wi-Fi STA credentials from NVS; use STA-only + 11 dBm TX power to cut heat by ~40%!
+    // Wi-Fi event telemetry for clean diagnostics (never prints credentials)
+    WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
+        if (event == ARDUINO_EVENT_WIFI_STA_GOT_IP) {
+            g_wifi_last_err = "";
+            Serial.printf("[NET] CONNECTED SSID='%s' IP=%s GW=%s RSSI=%d\n",
+                          WiFi.SSID().c_str(), WiFi.localIP().toString().c_str(),
+                          WiFi.gatewayIP().toString().c_str(), WiFi.RSSI());
+        } else if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
+            char eb[48];
+            snprintf(eb, sizeof(eb), "reason=%u", static_cast<unsigned>(info.wifi_sta_disconnected.reason));
+            g_wifi_last_err = eb;
+        }
+    });
+
+    // Auto-load saved Wi-Fi STA (Enterprise EAP or PSK) credentials from NVS
     {
         Preferences prefs;
+        bool eap_en = false;
+        String eap_ssid, eap_user, eap_pass;
+        uint8_t eap_method = 0;
         String sta_ssid = kStaSsid;
         String sta_pass = kStaPass;
-        if (sta_ssid.length() == 0 && prefs.begin("suara_net", true)) {
-            sta_ssid = prefs.getString("ssid", "");
-            sta_pass = prefs.getString("pass", "");
+        if (prefs.begin("suara_net", true)) {
+            eap_en     = prefs.getBool("eap_en", false);
+            eap_ssid   = prefs.getString("eap_ssid", "");
+            eap_user   = prefs.getString("eap_user", "");
+            eap_pass   = prefs.getString("eap_pass", "");
+            eap_method = prefs.getUChar("eap_method", 0);
+            if (sta_ssid.length() == 0) {
+                sta_ssid = prefs.getString("ssid", "");
+                sta_pass = prefs.getString("pass", "");
+            }
             prefs.end();
         }
-        if (sta_ssid.length() > 0) {
+        if (eap_en && eap_ssid.length() > 0 && eap_user.length() > 0) {
+            connectEnterpriseWifi(eap_ssid, eap_user, eap_pass, eap_method);
+        } else if (sta_ssid.length() > 0) {
             WiFi.mode(WIFI_STA);
             WiFi.setSleep(false);              // Prevent TCP/HTTP stalls on Windows Mobile Hotspot!
             WiFi.setTxPower(WIFI_POWER_15dBm); // Cooler than 19.5 dBm while keeping strong link
@@ -1214,25 +1452,22 @@ void loop() {
     g_server.handleClient();
     handleSerialCli();
 
+    const uint32_t now_ms = millis();
+#if SUARA_ENABLE_OLED
     static uint32_t last_oled_ms = 0;
     static uint32_t last_oled_probe_ms = 0;
-    const uint32_t now_ms = millis();
-    if (!g_oled_ready && (now_ms - last_oled_probe_ms >= 2000u)) {
+    if (!g_oled_ready && (now_ms - last_oled_probe_ms >= 3000u)) {
         last_oled_probe_ms = now_ms;
-        if (i2cBusStuckLow()) {
-            Wire.end();
-            recoverI2cBus();
-            Wire.begin(kOledI2cSdaPin, kOledI2cSclPin, 100000);
-        }
-        if (!i2cBusStuckLow() && g_oled.begin(kOledUseSsd1306)) {
+        if (g_oled.begin(kOledUseSsd1306)) {
             g_oled_ready = true;
-            Serial.printf("[OLED] Hot-plug/recovery OK at 0x%02X! Live display started.\n", g_oled.address());
+            Serial.printf("[OLED] Hot-plug detected at 0x%02X! Live display started.\n", g_oled.address());
         }
     }
-    if (g_oled_ready && g_oled_enabled && (now_ms - last_oled_ms >= 500u)) {
+    if (g_oled_ready && g_oled_enabled && (now_ms - last_oled_ms >= 125u)) {
         last_oled_ms = now_ms;
         refreshOledDisplay();
     }
+#endif
 
     static uint32_t last_1s_ms = 0;
     if (now_ms - last_1s_ms >= 1000u) {

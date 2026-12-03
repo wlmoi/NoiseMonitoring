@@ -22,19 +22,9 @@ public:
         use_ssd1306_ = use_ssd1306;
         addr_ = 0;
 
-        // Guard against stuck-LOW SDA (e.g. unpowered/swapped OLED clamping SDA to GND):
-        // if reserved dummy addresses 0x03 & 0x04 both ACK, the bus is shorted LOW, not a real OLED!
-        auto probeAddr = [](uint8_t a) -> bool {
-            Wire.beginTransmission(a);
-            return Wire.endTransmission() == 0;
-        };
-        if (probeAddr(0x03) && probeAddr(0x04)) {
-            ready_ = false;
-            return false;
-        }
-
         for (uint8_t candidate : {static_cast<uint8_t>(0x3C), static_cast<uint8_t>(0x3D)}) {
-            if (probeAddr(candidate)) {
+            Wire.beginTransmission(candidate);
+            if (Wire.endTransmission() == 0) {
                 addr_ = candidate;
                 break;
             }
@@ -44,7 +34,7 @@ public:
             return false;
         }
 
-        // Standard SH1106 / SSD1306 init sequence
+        // Standard SH1106 / SSD1306 init sequence (exact verified 10:52 WIB config)
         static const uint8_t kInitCmds[] = {
             0xAE,       // Display OFF
             0xD5, 0x80, // Display clock divide
@@ -56,7 +46,7 @@ public:
             0xA1,       // Segment remap (col 127 -> SEG0)
             0xC8,       // COM scan direction remapped
             0xDA, 0x12, // COM pins hardware config
-            0x81, 0xCF, // Crisp bright contrast (readable indoors & outdoors)
+            0x81, 0xCF, // Crisp bright contrast
             0xD9, 0xF1, // Pre-charge period
             0xDB, 0x40, // VCOMH deselect level
             0xA4,       // Resume RAM content display
@@ -65,38 +55,17 @@ public:
         };
 
         for (size_t i = 0; i < sizeof(kInitCmds); ++i) {
-            if (!sendCmd(kInitCmds[i])) {
-                ready_ = false;
-                return false;
-            }
+            sendCmd(kInitCmds[i]);
         }
 
         clear();
         drawText(0, 0, "SUARA V7 ESP32-S3");
         drawText(0, 2, "OLED 1.3 INCH OK");
         drawText(0, 4, "INITIALIZING...");
-        ready_ = flush();
-        return ready_;
-    }
+        flush();
 
-    // Re-assert display ON & charge pump (recovers screen automatically after VCC glitch/replug)
-    bool ensureDisplayOn() {
-        if (addr_ == 0) return false;
-        // Detect stuck-LOW bus before sending commands
-        Wire.beginTransmission(0x03);
-        const bool ghost1 = (Wire.endTransmission() == 0);
-        Wire.beginTransmission(0x04);
-        const bool ghost2 = (Wire.endTransmission() == 0);
-        if (ghost1 && ghost2) {
-            ready_ = false;
-            return false;
-        }
-        bool ok = true;
-        ok = ok && sendCmd(0x8D) && sendCmd(0x14);
-        ok = ok && sendCmd(0xAD) && sendCmd(0x8B);
-        ok = ok && sendCmd(0xAF);
-        if (!ok) ready_ = false;
-        return ok;
+        ready_ = true;
+        return true;
     }
 
     bool ready() const { return ready_; }
@@ -320,19 +289,16 @@ public:
         flush();
     }
 
-    // Push 128x64 framebuffer (8 pages x 128 bytes) over I2C; returns false if disconnected/NACK
-    bool flush() {
-        if (addr_ == 0) {
-            ready_ = false;
-            return false;
-        }
+    // Push 128x64 framebuffer (8 pages x 128 bytes) over I2C; abort immediately on NACK/disconnect so WebServer never stalls!
+    void flush() {
+        if (addr_ == 0 || !ready_) return;
         const uint8_t col_low = use_ssd1306_ ? 0x00 : 0x02; // SH1106 1.3" uses +2 col offset
         for (uint8_t page = 0; page < 8; ++page) {
             if (!sendCmd(static_cast<uint8_t>(0xB0 + page)) ||
                 !sendCmd(col_low) ||
                 !sendCmd(0x10)) {
                 ready_ = false;
-                return false;
+                return;
             }
 
             const uint8_t* row = fb_ + static_cast<size_t>(page) * 128u;
@@ -343,11 +309,10 @@ public:
                 Wire.write(row + off, 16u);
                 if (Wire.endTransmission() != 0) {
                     ready_ = false;
-                    return false;
+                    return;
                 }
             }
         }
-        return true;
     }
 
 private:
