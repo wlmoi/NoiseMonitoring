@@ -152,14 +152,23 @@ struct VisionFrameResult {
     uint32_t total_us = 0;
 };
 
-// Preallocated working memory (~116 KiB) — place in PSRAM on ESP32-S3 or static RAM on host.
+// Reused across frames. Keep this in PSRAM on ESP32-S3.
 struct VisionWorkingBuffers {
-    uint8_t bg_model[kVisionMaxPixels] = {};
+    static constexpr std::size_t kMaxUnionLabels = 512;
+    struct BlobAccum {
+        uint16_t min_x, min_y, max_x, max_y;
+        uint32_t area;
+        uint32_t moving_px;
+    };
+    uint16_t bg_model_q6[kVisionMaxPixels] = {};
     uint8_t bg_edge[kVisionMaxPixels] = {};
     uint8_t prev_frame[kVisionMaxPixels] = {};
     uint8_t fg_mask[kVisionMaxPixels] = {};
     uint8_t morph_tmp[kVisionMaxPixels] = {};
     uint16_t label_map[kVisionMaxPixels] = {};
+    uint16_t parent[kMaxUnionLabels] = {};
+    BlobAccum blobs[kMaxUnionLabels] = {};
+    uint16_t valid_roots[kMaxUnionLabels] = {};
 };
 
 class VisionClassifier {

@@ -1,3 +1,14 @@
+menu "SUARA Hardware"
+
+    config SUARA_GPS_ENABLED
+        bool "Enable GPS receiver UART1 (9600 baud, RX GPIO14, TX GPIO2)"
+        default y
+        help
+            Receives NMEA data on a 3.3 V UART. Without a fresh fix the local
+            measurement journal indicates GPS invalid and omits coordinates.
+
+endmenu
+
 menu "SUARA Wi-Fi & Network Configuration"
 
     config SUARA_WIFI_SSID
@@ -30,5 +41,19 @@ menu "SUARA Wi-Fi & Network Configuration"
         default "suara"
         help
             Local mDNS hostname (reachable at http://<hostname>.local/).
+
+    config SUARA_CLOUD_MQTT_URI
+        string "Remote MQTT broker URI (mqtts://host:port)"
+        default ""
+        help
+            Leave blank to disable remote telemetry. Set via ignored sdkconfig.local.
+
+    config SUARA_CLOUD_MQTT_USERNAME
+        string "Remote MQTT publisher username"
+        default ""
+
+    config SUARA_CLOUD_MQTT_PASSWORD
+        string "Remote MQTT publisher password"
+        default ""
 
 endmenu

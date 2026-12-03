@@ -35,9 +35,9 @@ static constexpr int kUart0RxPin  = 44;
 static constexpr int kStrappingPins[4] = {0, 3, 45, 46};
 
 // --- INMP441 I2S0 Microphone (RandomNerdTutorials / user-requested right-side layout) ---
-static constexpr int kI2sSckPin   = 42; // BCLK / SCK
-static constexpr int kI2sWsPin    = 40; // LRCLK / WS
-static constexpr int kI2sSdPin    = 41; // DOUT / SD (internal pull-down enabled)
+static constexpr int kI2sSckPin   = 40; // BCLK / SCK
+static constexpr int kI2sWsPin    = 41; // LRCLK / WS
+static constexpr int kI2sSdPin    = 1; // DOUT / SD (internal pull-down enabled)
 // L/R tied to GND -> Left channel active (auto L/R stereo detection active)
 
 // --- OV5640 Onboard Camera (ESP-0100 Freenove/ESP32-S3-CAM layout) ---
@@ -58,7 +58,7 @@ static constexpr int kCamVsyncPin = 6;
 static constexpr int kCamHrefPin  = 7;
 static constexpr int kCamPclkPin  = 13;
 
-// --- Onboard MicroSD 1-bit SDMMC (Disabled while GPIO40 used for INMP441 WS) ---
+// --- Onboard MicroSD 1-bit SDMMC (Disabled while GPIO40 used for INMP441 SCLK) ---
 static constexpr int kSdClkPin    = 39;
 static constexpr int kSdCmdPin    = 38;
 static constexpr int kSdD0Pin     = -1;

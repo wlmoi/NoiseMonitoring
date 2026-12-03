@@ -9,7 +9,7 @@
     { sub: 'OV5640 Camera', pins: 'XCLK=15, PCLK=13, VSYNC=6, HREF=7, SDA=4, SCL=5, D0-D7=11,9,8,10,12,18,17,16', status: 'PROVISIONAL_ESP0100' },
     { sub: 'MicroSD (1-bit SDMMC)', pins: 'CLK=39, CMD=38, DATA0=40', status: 'PROVISIONAL_OPTIONAL' },
     { sub: 'Aux I2C (INA219/Env)', pins: 'SDA=2, SCL=47 (separate from SCCB 4/5)', status: 'DISABLED_DEFAULT' },
-    { sub: 'GPS UART', pins: 'RX=14, TX=21', status: 'DISABLED_DEFAULT' },
+    { sub: 'GPS UART', pins: 'RX=14, TX=2', status: 'OPTIONAL_UART1' },
     { sub: 'Flash / Octal PSRAM', pins: 'GPIO 26–37 (RESERVED)', status: 'SYSTEM_RESERVED' },
     { sub: 'USB Serial/JTAG', pins: 'GPIO 19 (D-), GPIO 20 (D+)', status: 'SYSTEM_RESERVED' },
     { sub: 'Strapping Pins', pins: 'GPIO 0, 3, 45, 46 (PROTECTED)', status: 'BOOT_PROTECTED' }
@@ -128,7 +128,7 @@
   }
 
   function normalizeRes(raw) {
-    const r = raw || {};
+    const r = raw?.resources || raw || {};
     const sram = r.internal_sram || {};
     const psram = r.psram || {};
     const dma = r.dma || {};
@@ -147,15 +147,15 @@
       dma_largest: dma.largest_block ?? r.dma_largest_block,
       flash_used: flash.used_est_bytes ?? r.flash_used_bytes,
       flash_total: flash.total_bytes ?? r.flash_total_bytes,
-      cpu0_pct: cpu.core0_pct ?? r.cpu0_pct,
-      cpu1_pct: cpu.core1_pct ?? r.cpu1_pct,
+      cpu0_pct: cpu.measured_core0_pct,
+      cpu1_pct: cpu.measured_core1_pct,
       dsp_exec_ms: dsp.exec_ms ?? (S.isFiniteNum(r.dsp_exec_us) ? r.dsp_exec_us / 1000 : r.dsp_exec_ms),
       dsp_peak_ms: dsp.peak_ms,
       dsp_deadline_ms: dsp.deadline_ms ?? DSP_DEADLINE_MS,
       dsp_misses: dsp.deadline_misses,
       queues: r.queues,
       tasks: r.tasks,
-      pins: r.pins,
+      pins: raw?.pins ?? r.pins,
       post_checks: r.post_checks,
       budget_table: r.budget_table
     };

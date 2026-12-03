@@ -112,12 +112,24 @@ std::string Terminal::formatWsOutputJson(const CommandResult& res, uint64_t ts_m
     return oss.str();
 }
 
-CommandResult Terminal::execute(const std::string& line) {
+CommandResult Terminal::execute(const std::string& line, bool usb_serial) {
     auto args = tokenize(line);
     if (args.empty()) {
         return {true, OutputSeverity::INFO, ""};
     }
     const std::string cmd = toLower(args[0]);
+    if (cmd == "wifi" && args.size() >= 2 && toLower(args[1]) == "profile") {
+        if (!usb_serial || !ctx_.network) {
+            return {false, OutputSeverity::ERR, "Wi-Fi profile provisioning requires USB serial"};
+        }
+        if (args.size() != 5 || (args[2] != "2" && args[2] != "3")) {
+            return {false, OutputSeverity::ERR, "Usage: wifi profile <2|3> \"<ssid>\" \"<password>\""};
+        }
+        const auto priority = static_cast<uint8_t>(args[2][0] - '0');
+        const bool saved = ctx_.network->saveFallbackProfile(priority, args[3], args[4]);
+        return {saved, saved ? OutputSeverity::OK : OutputSeverity::ERR,
+                saved ? "Saved Wi-Fi priority " + args[2] + " to NVS" : "Failed to save Wi-Fi profile"};
+    }
     for (const auto& entry : commands_) {
         if (entry.name == cmd) {
             return entry.handler(args);
@@ -449,7 +461,17 @@ void Terminal::registerBuiltinCommands() {
             oss << "FFT size=" << f.fft_size << " | bins=" << f.bin_count
                 << " | df=" << std::fixed << std::setprecision(2) << f.bin_width_hz << " Hz"
                 << " | peaks=" << static_cast<int>(f.peak_count);
-            if (sub == "peaks" && f.peak_count > 0) {
+            const bool has_peak = f.valid && f.peak_count > 0 &&
+                                  std::isfinite(f.peaks[0].frequency_hz) && f.peaks[0].frequency_hz > 0.0 &&
+                                  !ctx_.latest_record->self_test_active &&
+                                  ctx_.audio_driver && ctx_.audio_driver->slotDiagnostics().mic_detected;
+            oss << " | dominant=";
+            if (has_peak) oss << f.peaks[0].frequency_hz << " Hz";
+            else oss << "N/A";
+            if (ctx_.latest_record->quality_flags & (QF_SAMPLE_LOSS | QF_DMA_OVERRUN | QF_DIGITAL_CLIPPING)) {
+                oss << " | quality=FLAGGED";
+            }
+            if (sub == "peaks" && has_peak) {
                 for (uint8_t i = 0; i < f.peak_count; ++i) {
                     oss << "\n  #" << (i + 1) << " " << f.peaks[i].frequency_hz << " Hz -> "
                         << fmtDb(f.peaks[i].level_db_spl);
@@ -594,10 +616,19 @@ void Terminal::registerBuiltinCommands() {
             return {true, OutputSeverity::INFO, oss.str()};
         });
 
-    add("wifi", "wifi <status|scan|connect|save|clear>", "Wi-Fi STA/SoftAP status, scan, connect, and NVS persistence",
+    add("wifi", "wifi <status|scan|connect|save|clear|profiles|profile>", "Wi-Fi STA/SoftAP status, scan, connect, and NVS persistence",
         [this](const std::vector<std::string>& args) -> CommandResult {
             if (!ctx_.network) return {true, OutputSeverity::WARN, "Network manager not bound"};
             const std::string sub = (args.size() >= 2) ? toLower(args[1]) : "status";
+            if (sub == "profiles") {
+                const auto ssids = ctx_.network->profileSsids();
+                std::ostringstream oss;
+                for (size_t i = 0; i < ssids.size(); ++i) {
+                    if (i != 0) oss << '\n';
+                    oss << "Wi-Fi priority " << i + 1 << ": " << (ssids[i].empty() ? "(unset)" : ssids[i]);
+                }
+                return {true, OutputSeverity::INFO, oss.str()};
+            }
             if (sub == "scan") {
                 auto aps = ctx_.network->scanNetworks(20);
                 std::ostringstream oss;
@@ -650,6 +681,20 @@ void Terminal::registerBuiltinCommands() {
                         ok ? "Enqueued MQTT test message" : "Enqueue failed"};
             }
             return {true, OutputSeverity::INFO, ctx_.mqtt->statusJson()};
+        });
+
+    add("gps", "gps status", "Show GPS UART and fix status",
+        [this](const std::vector<std::string>&) -> CommandResult {
+            if (!ctx_.gps || !ctx_.gps->isEnabled() || !ctx_.on_gps_status) {
+                return {true, OutputSeverity::WARN, "GPS DISABLED"};
+            }
+            const auto fix = ctx_.on_gps_status();
+            const char* status = fix.valid ? "FIX" : (fix.sentences_ok ? "NO_FIX" : "WAITING_NMEA");
+            std::ostringstream out;
+            out << "GPS " << status << " UART1 9600 RX=" << board::kGpsUartRxPin
+                << " TX=" << board::kGpsUartTxPin << " NMEA_OK=" << fix.sentences_ok
+                << " NMEA_BAD_CRC=" << fix.sentences_bad_crc << " SATS=" << unsigned(fix.satellites);
+            return {true, OutputSeverity::INFO, out.str()};
         });
 
     add("storage", "storage <status|journal|csv>", "Show measurement journal & storage status",
@@ -813,12 +858,12 @@ void Terminal::registerBuiltinCommands() {
 
 void Terminal::pollUsbSerial() {
 #ifdef ESP_PLATFORM
-    auto feedChunk = [this](const uint8_t* data, int n) {
+    auto feedChunk = [this](const uint8_t* data, int n, bool usb_serial) {
         for (int i = 0; i < n; ++i) {
             char c = static_cast<char>(data[i]);
             if (c == '\r' || c == '\n') {
                 if (!serial_rx_buf_.empty()) {
-                    CommandResult res = execute(serial_rx_buf_);
+                    CommandResult res = execute(serial_rx_buf_, usb_serial);
                     std::printf("%s\r\n> ", res.text.c_str());
                     std::fflush(stdout);
                     serial_rx_buf_.clear();
@@ -833,10 +878,10 @@ void Terminal::pollUsbSerial() {
 
     uint8_t buf[64];
     int n_usb = usb_serial_jtag_read_bytes(buf, sizeof(buf), 0);
-    if (n_usb > 0) feedChunk(buf, n_usb);
+    if (n_usb > 0) feedChunk(buf, n_usb, true);
     if (uart_is_driver_installed(UART_NUM_0)) {
         int n = uart_read_bytes(UART_NUM_0, buf, sizeof(buf), 0);
-        if (n > 0) feedChunk(buf, n);
+        if (n > 0) feedChunk(buf, n, false);
     }
 #endif
 }

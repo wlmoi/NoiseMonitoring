@@ -190,7 +190,9 @@ HttpResponse WebServer::handleHttpRequest(const HttpRequest& req) {
     }
 
     if (req.method == "GET" && req.uri == "/api/calibration/status") {
-        if (cb_.active_cal && cb_.device_ctx) {
+        if (cb_.get_calibration_status_json) {
+            resp.body = cb_.get_calibration_status_json();
+        } else if (cb_.active_cal && cb_.device_ctx) {
             resp.body = telemetry::serializeV2Calibration(*cb_.active_cal, *cb_.device_ctx);
         } else {
             resp.body = "{\"profile_id\":0,\"mode\":0,\"validation_passed\":false}";
@@ -202,7 +204,8 @@ HttpResponse WebServer::handleHttpRequest(const HttpRequest& req) {
         if (cb_.handle_calibration_step) {
             resp.body = cb_.handle_calibration_step(req.body);
         } else {
-            resp.body = "{\"ok\":true,\"status\":\"STEP_ACCEPTED\"}";
+            resp.status_code = 503;
+            resp.body = "{\"ok\":false,\"error\":\"CALIBRATION_UNAVAILABLE\"}";
         }
         return resp;
     }
@@ -243,6 +246,17 @@ HttpResponse WebServer::handleHttpRequest(const HttpRequest& req) {
     }
 
     if (req.method == "GET" && req.uri == "/api/camera/frame") {
+        if (cb_.get_vision_preview) {
+            resp.binary_body = cb_.get_vision_preview();
+            if (!resp.binary_body.empty()) {
+                resp.content_type = "image/bmp";
+                resp.is_binary = true;
+            } else {
+                resp.status_code = 503;
+                resp.body = R"({"error":"NO_FRESH_VISION_FRAME"})";
+            }
+            return resp;
+        }
         if (cb_.camera && cb_.camera->status() == camera::CameraStatus::READY) {
             camera::CameraFrame frame{};
             if (cb_.camera->capture(frame) && frame.valid && !frame.data.empty()) {
@@ -261,6 +275,10 @@ HttpResponse WebServer::handleHttpRequest(const HttpRequest& req) {
     }
 
     if (req.method == "GET" && req.uri == "/api/vision/status") {
+        if (cb_.get_vision_status_json) {
+            resp.body = cb_.get_vision_status_json();
+            return resp;
+        }
         std::ostringstream oss;
         oss << "{\"camera_status\":\"" << (cb_.camera ? cb_.camera->statusString() : "CAMERA_UNAVAILABLE") << "\""
             << ",\"available\":" << ((cb_.device_ctx && cb_.device_ctx->camera_available) ? "true" : "false")
@@ -271,9 +289,9 @@ HttpResponse WebServer::handleHttpRequest(const HttpRequest& req) {
     }
 
     if (req.method == "POST" && req.uri == "/api/vision/config") {
-        bool ok = cb_.apply_vision_config ? cb_.apply_vision_config(req.body) : true;
+        const bool ok = cb_.apply_vision_config && cb_.apply_vision_config(req.body);
         resp.status_code = ok ? 200 : 400;
-        resp.body = ok ? "{\"ok\":true}" : "{\"ok\":false}";
+        resp.body = ok ? R"({"ok":true})" : R"({"ok":false,"error":"INVALID_VISION_CONFIG"})";
         return resp;
     }
 

@@ -15,7 +15,9 @@ extern "C" void app_main(void) {
     suara::board::BoardRuntimeConfig hw{};
     hw.camera_enabled = true;
     hw.sdcard_enabled = false;       // Provisional pins: enable after physical verification
-    hw.gps_enabled = false;          // Optional peripheral
+#if CONFIG_SUARA_GPS_ENABLED
+    hw.gps_enabled = true;
+#endif
     hw.power_monitor_enabled = false;// Optional INA219
     hw.env_sensor_enabled = false;   // Optional BME280
 

@@ -1,5 +1,6 @@
 #include "network_manager.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <sstream>
@@ -8,6 +9,7 @@
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_netif.h"
+#include "esp_timer.h"
 #include "esp_wifi.h"
 #include "mdns.h"
 #include "nvs.h"
@@ -21,6 +23,13 @@ namespace net {
 
 namespace {
 #ifdef ESP_PLATFORM
+constexpr const char* kFallbackKeys[] = {"sta_profile2", "sta_profile3"};
+
+struct StoredStaProfile {
+    char ssid[33]{};
+    char password[64]{};
+};
+
 const char* authModeName(wifi_auth_mode_t m) {
     switch (m) {
         case WIFI_AUTH_OPEN:            return "OPEN";
@@ -97,56 +106,18 @@ void NetworkManager::setTimeSynchronized(bool synced) {
 
 void NetworkManager::onWifiEvent(int32_t event_id, void* event_data) {
 #ifdef ESP_PLATFORM
-    if (event_id == WIFI_EVENT_STA_START) {
-        bool should_connect = false;
+    if (event_id == WIFI_EVENT_STA_CONNECTED) {
         {
             std::lock_guard<std::mutex> lock(mtx_);
-            should_connect = cfg_.enable_sta && !cfg_.sta_ssid.empty();
-            if (should_connect) {
-                retry_count_ = 0;
-                status_.state = status_.softap_active ? WifiModeState::STA_AND_SOFTAP
-                                                      : WifiModeState::STA_CONNECTING;
-            }
+            if (started_) dhcp_deadline_us_ = esp_timer_get_time() + 15000000;
         }
-        if (should_connect) {
-            ESP_LOGI(kTag, "STA started -> connecting to SSID '%s'...", cfg_.sta_ssid.c_str());
-            esp_wifi_connect();
-        }
-    } else if (event_id == WIFI_EVENT_STA_CONNECTED) {
-        ESP_LOGI(kTag, "STA associated with AP '%s', waiting for DHCP IP...", cfg_.sta_ssid.c_str());
         refreshRssi();
     } else if (event_id == WIFI_EVENT_STA_DISCONNECTED) {
         auto* disc = static_cast<wifi_event_sta_disconnected_t*>(event_data);
-        const uint8_t reason = disc ? disc->reason : 0;
-        bool do_retry = false;
-        uint8_t cur_retry = 0;
-        {
-            std::lock_guard<std::mutex> lock(mtx_);
-            status_.sta_connected = false;
-            status_.sta_ip = "0.0.0.0";
-            status_.rssi_dbm = -127;
-            status_.last_disconnect_reason = reason;
-            if (cfg_.enable_sta && !cfg_.sta_ssid.empty() && retry_count_ < cfg_.sta_max_retries) {
-                retry_count_++;
-                cur_retry = retry_count_;
-                status_.reconnect_attempts++;
-                status_.state = status_.softap_active ? WifiModeState::STA_AND_SOFTAP
-                                                      : WifiModeState::STA_CONNECTING;
-                do_retry = true;
-            } else {
-                status_.state = status_.softap_active ? WifiModeState::SOFTAP_ACTIVE
-                                                      : WifiModeState::OFFLINE_STANDALONE;
-            }
-        }
-        if (do_retry) {
-            ESP_LOGW(kTag, "STA disconnected (reason=%u), retry %u/%u...",
-                     static_cast<unsigned>(reason),
-                     static_cast<unsigned>(cur_retry),
-                     static_cast<unsigned>(cfg_.sta_max_retries));
-            esp_wifi_connect();
-        } else {
-            ESP_LOGW(kTag, "STA disconnected (reason=%u); max retries reached, staying in %s",
-                     static_cast<unsigned>(reason), stateString());
+        std::lock_guard<std::mutex> lock(mtx_);
+        status_.last_disconnect_reason = disc ? disc->reason : 0;
+        if (started_ && status_.sta_priority != 0) {
+            scheduleRetryLocked(esp_timer_get_time());
         }
     } else if (event_id == WIFI_EVENT_AP_STACONNECTED) {
         ESP_LOGI(kTag, "Client joined SUARA SoftAP (%s)", cfg_.ap_ssid.c_str());
@@ -165,16 +136,19 @@ void NetworkManager::onIpEvent(int32_t event_id, void* event_data) {
         std::snprintf(ip_buf, sizeof(ip_buf), IPSTR, IP2STR(&ev->ip_info.ip));
         {
             std::lock_guard<std::mutex> lock(mtx_);
+            if (!started_ || status_.sta_priority == 0 || next_attempt_us_ != 0) return;
             retry_count_ = 0;
+            dhcp_deadline_us_ = 0;
             status_.sta_connected = true;
             status_.sta_ip = ip_buf;
-            status_.sta_ssid = cfg_.sta_ssid;
             status_.state = status_.softap_active ? WifiModeState::STA_AND_SOFTAP
                                                   : WifiModeState::STA_CONNECTED;
         }
         refreshRssi();
         ESP_LOGI(kTag, "====================================================");
-        ESP_LOGI(kTag, "Wi-Fi STA CONNECTED to '%s'", cfg_.sta_ssid.c_str());
+        const auto connected = status();
+        ESP_LOGI(kTag, "Wi-Fi STA CONNECTED priority=%u SSID='%s'",
+                 static_cast<unsigned>(connected.sta_priority), connected.sta_ssid.c_str());
         ESP_LOGI(kTag, "SUARA Web UI ready at: http://%s/", ip_buf);
         ESP_LOGI(kTag, "SUARA mDNS URL:        http://%s.local/", cfg_.mdns_hostname.c_str());
         ESP_LOGI(kTag, "====================================================");
@@ -195,6 +169,20 @@ bool NetworkManager::init(const NetworkConfig& cfg) {
     }
 
 #ifdef ESP_PLATFORM
+    nvs_handle_t handle{};
+    if (nvs_open("suara_net", NVS_READONLY, &handle) == ESP_OK) {
+        for (size_t i = 0; i < fallback_profiles_.size(); ++i) {
+            StoredStaProfile stored{};
+            size_t length = sizeof(stored);
+            if (nvs_get_blob(handle, kFallbackKeys[i], &stored, &length) == ESP_OK &&
+                length == sizeof(stored) && stored.ssid[sizeof(stored.ssid) - 1] == '\0' &&
+                stored.password[sizeof(stored.password) - 1] == '\0') {
+                fallback_profiles_[i] = {stored.ssid, stored.password};
+            }
+        }
+        nvs_close(handle);
+    }
+
     esp_err_t err = esp_netif_init();
     if (err != ESP_OK && err != ESP_ERR_INVALID_STATE) {
         ESP_LOGW(kTag, "esp_netif_init: %s", esp_err_to_name(err));
@@ -245,7 +233,9 @@ bool NetworkManager::start() {
     if (!initialized_) return false;
 
 #ifdef ESP_PLATFORM
-    const bool has_sta = cfg_.enable_sta && !cfg_.sta_ssid.empty();
+    const auto ssids = profileSsids();
+    const bool has_sta = cfg_.enable_sta && std::any_of(ssids.begin(), ssids.end(),
+        [](const std::string& ssid) { return !ssid.empty(); });
     const bool has_ap  = cfg_.enable_softap_fallback;
 
     // Always enable STA capability in APSTA mode when SoftAP is on so live `wifi scan`/`wifi connect` works!
@@ -261,18 +251,8 @@ bool NetworkManager::start() {
 
     esp_wifi_set_mode(mode);
 
-    if (has_sta) {
-        wifi_config_t sta_cfg{};
-        std::strncpy(reinterpret_cast<char*>(sta_cfg.sta.ssid),
-                     cfg_.sta_ssid.c_str(), sizeof(sta_cfg.sta.ssid) - 1);
-        std::strncpy(reinterpret_cast<char*>(sta_cfg.sta.password),
-                     cfg_.sta_password.c_str(), sizeof(sta_cfg.sta.password) - 1);
-        sta_cfg.sta.threshold.authmode =
-            cfg_.sta_password.empty() ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
-        sta_cfg.sta.pmf_cfg.capable = true;
-        sta_cfg.sta.pmf_cfg.required = false;
-        esp_wifi_set_config(WIFI_IF_STA, &sta_cfg);
-    }
+    // The driver receives whichever profile is being tried. NVS is managed here.
+    esp_wifi_set_storage(WIFI_STORAGE_RAM);
 
     if (has_ap) {
         wifi_config_t ap_cfg{};
@@ -295,11 +275,13 @@ bool NetworkManager::start() {
         status_.state = WifiModeState::OFFLINE_STANDALONE;
         return false;
     }
-    started_ = true;
-
     {
         std::lock_guard<std::mutex> lock(mtx_);
-        status_.sta_ssid = cfg_.sta_ssid;
+        started_ = true;
+        profile_index_ = 0;
+        retry_count_ = 0;
+        next_attempt_us_ = has_sta ? esp_timer_get_time() : 0;
+        status_.sta_ssid.clear();
         if (has_sta) {
             status_.state = has_ap ? WifiModeState::STA_AND_SOFTAP : WifiModeState::STA_CONNECTING;
         } else {
@@ -333,13 +315,22 @@ bool NetworkManager::start() {
 
 void NetworkManager::stop() {
 #ifdef ESP_PLATFORM
-    if (initialized_ && started_) {
+    bool was_started = false;
+    {
+        std::lock_guard<std::mutex> lock(mtx_);
+        was_started = started_;
+        started_ = false;
+        next_attempt_us_ = 0;
+        dhcp_deadline_us_ = 0;
+    }
+    if (initialized_ && was_started) {
         esp_wifi_disconnect();
         esp_wifi_stop();
     }
 #endif
-    started_ = false;
     std::lock_guard<std::mutex> lock(mtx_);
+    started_ = false;
+    status_.sta_priority = 0;
     status_.sta_connected = false;
     status_.softap_active = false;
     status_.sta_ip = "0.0.0.0";
@@ -462,6 +453,125 @@ bool NetworkManager::clearCredentialsInNvs() const {
 #endif
 }
 
+NetworkManager::StaProfile NetworkManager::profileLocked(size_t index) const {
+    return index == 0 ? StaProfile{cfg_.sta_ssid, cfg_.sta_password} : fallback_profiles_[index - 1];
+}
+
+std::array<std::string, 3> NetworkManager::profileSsids() const {
+    std::lock_guard<std::mutex> lock(mtx_);
+    return {cfg_.sta_ssid, fallback_profiles_[0].ssid, fallback_profiles_[1].ssid};
+}
+
+bool NetworkManager::saveFallbackProfile(uint8_t priority, const std::string& ssid,
+                                         const std::string& password) {
+    if (priority < 2 || priority > 3 || ssid.empty() || ssid.size() > 32 ||
+        password.size() < 8 || password.size() > 63 ||
+        ssid.find('\0') != std::string::npos || password.find('\0') != std::string::npos) return false;
+
+    std::lock_guard<std::mutex> lock(mtx_);
+    const size_t index = priority - 2;
+#ifdef ESP_PLATFORM
+    nvs_handle_t handle{};
+    if (nvs_open("suara_net", NVS_READWRITE, &handle) != ESP_OK) return false;
+    StoredStaProfile stored{};
+    std::memcpy(stored.ssid, ssid.data(), ssid.size());
+    std::memcpy(stored.password, password.data(), password.size());
+    esp_err_t result = nvs_set_blob(handle, kFallbackKeys[index], &stored, sizeof(stored));
+    if (result == ESP_OK) result = nvs_commit(handle);
+    nvs_close(handle);
+    if (result != ESP_OK) return false;
+#endif
+    fallback_profiles_[index] = {ssid, password};
+    return true;
+}
+
+void NetworkManager::scheduleRetryLocked(int64_t now_us) {
+    const bool lost_connection = status_.sta_connected;
+    status_.sta_connected = false;
+    status_.sta_ip = "0.0.0.0";
+    status_.rssi_dbm = -127;
+    status_.ntp_synced = false;
+    status_.sta_priority = 0;
+    status_.state = status_.softap_active ? WifiModeState::STA_AND_SOFTAP
+                                         : WifiModeState::STA_CONNECTING;
+    dhcp_deadline_us_ = 0;
+    ++status_.reconnect_attempts;
+    next_attempt_us_ = now_us + 1000000;
+    if (lost_connection) {
+        profile_index_ = 0;
+        retry_count_ = 0;
+        return;
+    }
+
+    const bool has_fallback = !fallback_profiles_[0].ssid.empty() || !fallback_profiles_[1].ssid.empty();
+    const uint8_t attempts = has_fallback ? 3 : std::max<uint8_t>(1, cfg_.sta_max_retries);
+    if (++retry_count_ < attempts) return;
+
+    retry_count_ = 0;
+    const std::array<bool, 3> configured = {
+        !cfg_.sta_ssid.empty(), !fallback_profiles_[0].ssid.empty(), !fallback_profiles_[1].ssid.empty()
+    };
+    do {
+        profile_index_ = (profile_index_ + 1) % configured.size();
+        if (profile_index_ == 0) next_attempt_us_ = now_us + 15000000;
+    } while (!configured[profile_index_] &&
+             std::any_of(configured.begin(), configured.end(), [](bool set) { return set; }));
+}
+
+void NetworkManager::pollSta() {
+#ifdef ESP_PLATFORM
+    const int64_t now_us = esp_timer_get_time();
+    bool dhcp_timed_out = false;
+    StaProfile profile;
+    uint8_t priority = 0;
+    {
+        std::lock_guard<std::mutex> lock(mtx_);
+        if (!started_ || !cfg_.enable_sta || status_.sta_connected) return;
+        if (dhcp_deadline_us_ != 0 && now_us >= dhcp_deadline_us_) {
+            dhcp_deadline_us_ = 0;
+            dhcp_timed_out = true;
+        } else if (next_attempt_us_ != 0 && now_us >= next_attempt_us_) {
+            const std::array<bool, 3> configured = {
+                !cfg_.sta_ssid.empty(), !fallback_profiles_[0].ssid.empty(), !fallback_profiles_[1].ssid.empty()
+            };
+            for (size_t i = 0; i < configured.size() && !configured[profile_index_]; ++i) {
+                profile_index_ = (profile_index_ + 1) % configured.size();
+            }
+            next_attempt_us_ = 0;
+            if (!configured[profile_index_]) return;
+            profile = profileLocked(profile_index_);
+            priority = static_cast<uint8_t>(profile_index_ + 1);
+            status_.sta_priority = priority;
+            status_.sta_ssid = profile.ssid;
+        }
+    }
+    if (dhcp_timed_out) {
+        ESP_LOGW(kTag, "No DHCP address after 15 seconds, retrying Wi-Fi");
+        if (esp_wifi_disconnect() != ESP_OK) {
+            std::lock_guard<std::mutex> lock(mtx_);
+            if (status_.sta_priority != 0 && !status_.sta_connected) scheduleRetryLocked(now_us);
+        }
+        return;
+    }
+    if (priority == 0) return;
+
+    wifi_config_t config{};
+    std::memcpy(config.sta.ssid, profile.ssid.data(), std::min(profile.ssid.size(), sizeof(config.sta.ssid)));
+    std::memcpy(config.sta.password, profile.password.data(),
+                std::min(profile.password.size(), sizeof(config.sta.password)));
+    config.sta.threshold.authmode = profile.password.empty() ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
+    config.sta.pmf_cfg.capable = true;
+    ESP_LOGI(kTag, "Wi-Fi STA trying priority=%u SSID='%s'", static_cast<unsigned>(priority), profile.ssid.c_str());
+    esp_err_t result = esp_wifi_set_config(WIFI_IF_STA, &config);
+    if (result == ESP_OK) result = esp_wifi_connect();
+    if (result != ESP_OK) {
+        ESP_LOGW(kTag, "Could not start Wi-Fi attempt: %s", esp_err_to_name(result));
+        std::lock_guard<std::mutex> lock(mtx_);
+        if (status_.sta_priority == priority) scheduleRetryLocked(now_us);
+    }
+#endif
+}
+
 void NetworkManager::refreshRssi() {
 #ifdef ESP_PLATFORM
     wifi_ap_record_t info{};
@@ -477,6 +587,7 @@ std::string NetworkManager::statusJson() const {
     std::ostringstream oss;
     oss << "{\"state\":\"" << stateToString(st.state) << "\","
         << "\"sta_connected\":" << (st.sta_connected ? "true" : "false") << ","
+        << "\"sta_priority\":" << static_cast<unsigned>(st.sta_priority) << ","
         << "\"sta_ssid\":\"" << jsonEscape(st.sta_ssid) << "\","
         << "\"softap_active\":" << (st.softap_active ? "true" : "false") << ","
         << "\"mdns_active\":" << (st.mdns_active ? "true" : "false") << ","

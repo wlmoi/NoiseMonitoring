@@ -22,6 +22,7 @@ struct MqttConfig {
     std::string device_id = "dev_001";
     uint8_t qos = 1;                // QoS 1 default
     bool publish_legacy_topic = true; // kebisingan/alat1
+    bool include_gps = true;
     bool publish_v2_topics = true;    // suara/{device_id}/*
     size_t max_offline_queue = 64;    // Bounded offline queue
 };

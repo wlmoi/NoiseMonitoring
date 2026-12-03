@@ -1,0 +1,167 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+
+import FreeCAD as App
+import Import
+import Mesh
+
+source = Path(os.environ['SUARA_CAD_STEP'])
+out = Path(os.environ['SUARA_CAD_OUTPUT'])
+out.mkdir(parents=True, exist_ok=True)
+doc = App.newDocument('SUARA_Edge_Bench')
+Import.insert(str(source), doc.Name)
+doc.recompute()
+
+
+def find(label):
+    matches = [obj for obj in doc.Objects if obj.TypeId == 'Part::Feature' and obj.Label == label]
+    if len(matches) != 1:
+        raise ValueError(f'{label}: expected one imported solid, got {len(matches)}')
+    return matches[0]
+
+
+def style(obj, rgb, transparency=0):
+    if not App.GuiUp:
+        return
+    obj.ViewObject.ShapeColor = rgb
+    obj.ViewObject.LineColor = (0.18, 0.22, 0.26)
+    obj.ViewObject.DisplayMode = 'Flat Lines'
+    obj.ViewObject.Transparency = transparency
+
+
+imported = [obj for obj in doc.Objects if obj.TypeId == 'Part::Feature' and not obj.Shape.isNull()]
+cover, case, tray = find('M02'), find('M01'), find('M04')
+pcb, carrier, shelf, gps = [find(label) for label in ('E03', 'M05', 'M14', 'E04')]
+root = next(obj for obj in doc.Objects if obj.TypeId == 'App::Part' and obj.Label == 'SUARA_V10_PROVISIONAL')
+root.Label = '01 | Assembly nominal · hardware reference V11'
+for obj in imported:
+    label = obj.Label
+    if label.startswith('M'):
+        style(obj, (0.82, 0.85, 0.86) if label in {'M01', 'M02', 'M03', 'M07_0', 'M07_1', 'M13'} else (0.20, 0.35, 0.45))
+    elif label.startswith('E'):
+        style(obj, (0.14, 0.38, 0.30) if label in {'E01', 'E02', 'E03', 'E04', 'E06'} else (0.38, 0.44, 0.48))
+    elif label in {'H18_USB', 'H19_USB', 'H20_I2S', 'H13', 'H17_P1', 'H17_P2'}:
+        style(obj, (0.86, 0.47, 0.15) if label in {'H20_I2S', 'H13'} else (0.26, 0.45, 0.64))
+
+revisions = doc.addObject('App::DocumentObjectGroup', 'EngineeringRevisions')
+revisions.Label = '02 | Editable interface trials · provisional'
+inputs = doc.addObject('App::FeaturePython', 'FitParameters')
+inputs.Label = 'Camera clearance and PCB envelope (mm)'
+revisions.addObject(inputs)
+pcb_box = pcb.Shape.BoundBox
+for name, value in {
+    'PCBMinX': pcb_box.XMin, 'PCBMinY': pcb_box.YMin, 'PCBMinZ': pcb_box.ZMin,
+    'PCBWidth': pcb_box.XLength, 'PCBHeight': pcb_box.YLength, 'PCBThickness': pcb_box.ZLength,
+    'SideClearance': 0.40, 'FloorClearance': 0.30,
+}.items():
+    inputs.addProperty('App::PropertyDistance', name, 'Nominal geometry')
+    setattr(inputs, name, value)
+for name in ('PCBMinX', 'PCBMinY', 'PCBMinZ', 'PCBWidth', 'PCBHeight', 'PCBThickness'):
+    inputs.setEditorMode(name, 1)
+
+relief = doc.addObject('Part::Box', 'PCBKeepout')
+relief.Label = 'E03 clearance volume · board edges and underside'
+revisions.addObject(relief)
+for property_name, expression in {
+    'Length': 'FitParameters.PCBWidth + 2 * FitParameters.SideClearance',
+    'Width': 'FitParameters.PCBHeight + 2 * FitParameters.SideClearance',
+    'Height': 'FitParameters.PCBThickness + FitParameters.FloorClearance + 1 mm',
+    'Placement.Base.x': 'FitParameters.PCBMinX - FitParameters.SideClearance',
+    'Placement.Base.y': 'FitParameters.PCBMinY - FitParameters.SideClearance',
+    'Placement.Base.z': 'FitParameters.PCBMinZ - FitParameters.FloorClearance',
+}.items():
+    relief.setExpression(property_name, expression)
+
+
+def cut(name, label, base, tool, rgb):
+    obj = doc.addObject('Part::Cut', name)
+    obj.Label = label
+    obj.Base = base
+    obj.Tool = tool
+    obj.Refine = True
+    revisions.addObject(obj)
+    style(obj, rgb)
+    return obj
+
+
+camera_revision = cut('CameraCarrierRev', 'M05 | Camera PCB relief · editable', carrier, relief, (0.23, 0.70, 0.80))
+gps_trim = cut('GpsShelfCut', 'M14 | GPS shelf cut against tray · editable history', shelf, tray, (0.30, 0.62, 0.54))
+doc.recompute()
+
+# The old shelf straddles the tray plane. Keep the component on the GPS side.
+trimmed_shelf_solids = gps_trim.Shape.Solids
+gps_shelf_shape = max(trimmed_shelf_solids, key=lambda solid: solid.BoundBox.ZMax)
+gps_revision = doc.addObject('Part::Feature', 'GpsShelfRev')
+gps_revision.Label = 'M14 | GPS shelf above tray · trimmed fit trial'
+gps_revision.Shape = gps_shelf_shape
+revisions.addObject(gps_revision)
+style(gps_revision, (0.30, 0.62, 0.54))
+doc.recompute()
+
+
+def audit(label, before, after, neighbor):
+    initial_common = before.Shape.common(neighbor.Shape).Volume
+    final_common = after.Shape.common(neighbor.Shape).Volume
+    assert initial_common > 0.01, label
+    assert final_common < 0.01, label
+    assert after.Shape.isValid() and len(after.Shape.Solids) == 1 and after.Shape.Volume > 0, label
+    return {'pair': label, 'original_overlap_mm3': round(initial_common, 4),
+            'revised_overlap_mm3': round(final_common, 4), 'revised_volume_mm3': round(after.Shape.Volume, 4),
+            'valid_single_solid': True}
+
+
+checks = [audit('M05 camera carrier / E03 PCB envelope', carrier, camera_revision, pcb),
+          audit('M14 GPS shelf / M04 removable tray', shelf, gps_revision, tray)]
+other_pairs = [('H06_0', 'M04'), ('H06_1', 'M04'), ('H17_P1', 'M09'), ('H13', 'M09')]
+remaining = [{'pair': f'{a} / {b}', 'common_mm3': round(find(a).Shape.common(find(b).Shape).Volume, 4)}
+             for a, b in other_pairs]
+
+metadata = doc.addObject('App::FeaturePython', 'Provenance')
+metadata.Label = '03 | Provenance and assembly holds'
+for name, description in {
+    'Source': f'SUARA Master Hardware Reference V11 / {source.name}',
+    'Geometry': 'Bounds in millimeters. Commercial electronics are nominal envelopes.',
+    'Status': 'Bench prototype. Confirm board SKU, fasteners, FFC orientation and insertion path.',
+    'CameraBus': 'FFC DVP: XCLK15, PCLK13, VSYNC6, HREF7, SIOD4, SIOC5, D0–D7 11/9/8/10/12/18/17/16',
+    'MicBus': 'INMP441 SD1, WS41, SCK40, 3.3V/GND. Leave SD slot empty for the bench configuration.',
+    'GpsBus': 'UART1 GPS TX to GPIO14. Optional GPS RX to GPIO2, common GND, 3.3V logic.',
+}.items():
+    metadata.addProperty('App::PropertyString', name, 'Bench notes')
+    setattr(metadata, name, description)
+    metadata.setEditorMode(name, 1)
+
+legacy_source = Path(os.environ['SUARA_CAD_LEGACY_MIC'])
+legacy_group = doc.addObject('App::DocumentObjectGroup', 'LegacyHardware')
+legacy_group.Label = '04 | Reference only · Hardware/Desain_02_Ver_06'
+legacy_mic = doc.addObject('Mesh::Feature', 'LegacyMicHolder')
+legacy_mic.Label = 'B200 mic holder · historical STL for comparison'
+legacy_mic.Mesh = Mesh.Mesh(str(legacy_source))
+legacy_group.addObject(legacy_mic)
+
+# Open-cover working view. The imported cover hardware stays in the tree.
+for obj in doc.Objects:
+    if obj.Label in {'M02', 'M03', 'H01', 'H02', 'H005'} or obj.Label.startswith('H03_'):
+        obj.Visibility = False
+for obj in (carrier, shelf, relief, legacy_mic, gps_trim):
+    obj.Visibility = False
+for obj in (case, tray, pcb, gps, camera_revision, gps_revision):
+    obj.Visibility = True
+doc.recompute()
+if App.GuiUp:
+    import FreeCADGui as Gui
+    view = Gui.activeDocument().activeView()
+    view.viewIsometric()
+    view.fitAll()
+    Gui.updateGui()
+cad = out / 'SUARA_Edge_Bench_Assembly.FCStd'
+doc.saveAs(str(cad))
+report = {'revision': 'provisional bench assembly', 'freecad_version': App.Version()[:3],
+          'source_step_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
+          'legacy_mic_facet_count': legacy_mic.Mesh.CountFacets,
+          'gps_shelf_cut_components': len(trimmed_shelf_solids),
+          'imported_solids': len(imported), 'checked_interfaces': checks, 'remaining_samples': remaining}
+(out / 'cad-audit.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+if App.GuiUp:
+    view.saveImage(str(out / 'SUARA_Edge_Bench_Preview.png'), 1500, 1000, 'Current')

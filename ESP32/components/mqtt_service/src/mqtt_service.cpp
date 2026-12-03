@@ -4,6 +4,7 @@
 
 #ifdef ESP_PLATFORM
 #include "esp_log.h"
+#include "esp_crt_bundle.h"
 #include "mqtt_client.h"
 static const char* kTag = "mqtt_service";
 #endif
@@ -32,6 +33,9 @@ bool MqttService::start() {
     std::string lwt_topic = telemetry::topicV2(cfg_.device_id, "status");
     esp_mqtt_client_config_t mcfg{};
     mcfg.broker.address.uri = cfg_.broker_uri.c_str();
+    if (cfg_.use_tls) {
+        mcfg.broker.verification.crt_bundle_attach = esp_crt_bundle_attach;
+    }
     if (cfg_.port > 0) {
         mcfg.broker.address.port = cfg_.port;
     }
@@ -114,7 +118,9 @@ bool MqttService::publishMeasurement(const MeasurementRecord& rec, const telemet
         }
     }
     if (cfg_.publish_v2_topics) {
-        const std::string m_json = telemetry::serializeV2Measurement(rec, ctx);
+        auto published = ctx;
+        if (!cfg_.include_gps) published.gps.valid = false;
+        const std::string m_json = telemetry::serializeV2Measurement(rec, published);
         const std::string o_json = telemetry::serializeV2Octave(rec, ctx);
         any_enqueued |= enqueue(telemetry::topicV2(cfg_.device_id, "measurement"), m_json, cfg_.qos, false);
         any_enqueued |= enqueue(telemetry::topicV2(cfg_.device_id, "octave"), o_json, cfg_.qos, false);

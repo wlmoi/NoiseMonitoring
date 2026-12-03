@@ -8,6 +8,8 @@
   let countLine = { x1: 0.15, y1: 0.62, x2: 0.85, y2: 0.62 };
   let editMode = 'none'; // 'none' | 'roi' | 'line'
   let dragStart = null;
+  let geometryDirty = false;
+  let previewPending = false;
 
   function drawOverlayOnCanvas(canvas, v) {
     const prep = S.prepCanvas(canvas);
@@ -20,8 +22,8 @@
       ctx.drawImage(lastFrameImg, 0, 0, w, h);
     }
 
-    const r = (v && v.roi) || roi;
-    const ln = (v && v.counting_line) || countLine;
+    const r = !geometryDirty && v?.roi ? v.roi : roi;
+    const ln = !geometryDirty && v?.counting_line ? v.counting_line : countLine;
 
     // ROI rectangle
     ctx.strokeStyle = '#38BDF8';
@@ -81,11 +83,9 @@
               <div id="vp-cam-overlay" class="cam-overlay-msg">CAMERA_UNAVAILABLE — AWAITING OV5640 FRAME</div>
             </div>
             <div class="card-body form-grid">
-              <div class="field"><label for="vp-res">Resolution</label>
-                <select id="vp-res"><option value="320x240" selected>QVGA 320x240</option><option value="160x120">QQVGA 160x120</option></select>
-              </div>
-              <div class="field"><label for="vp-exp">Exposure (AEC / Manual)</label><input id="vp-exp" type="number" min="-2" max="2" step="1" value="0"></div>
-              <div class="field"><label for="vp-fps">Target Vision FPS</label><input id="vp-fps" type="number" min="1" max="10" value="3"></div>
+              <div class="field"><label>Processing resolution</label><span>160 × 120 grayscale</span></div>
+              <div class="field"><label for="vp-exp">Auto-exposure offset</label><input id="vp-exp" type="number" min="-2" max="2" step="1" value="0"></div>
+              <div class="field"><label for="vp-fps">Target Vision FPS</label><input id="vp-fps" type="number" min="1" max="10" value="5"></div>
               <div class="field" style="justify-content:flex-end;">
                 <div class="ph-tools">
                   <button type="button" class="btn btn-xs btn-primary" id="vp-apply-cam">Apply Cam</button>
@@ -157,6 +157,7 @@
       const r = canvas.getBoundingClientRect();
       const nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
       const ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+      geometryDirty = true;
       if (editMode === 'roi') {
         roi = { x: Math.min(dragStart.x, nx), y: Math.min(dragStart.y, ny), w: Math.abs(nx - dragStart.x), h: Math.abs(ny - dragStart.y) };
       } else if (editMode === 'line') {
@@ -168,18 +169,17 @@
 
     document.getElementById('vp-save-geom').addEventListener('click', () => {
       S.apiFetch('/api/vision/config', { method: 'POST', body: { roi, counting_line: countLine } })
-        .then(() => S.toast('ROI & counting line saved to ESP32'))
+        .then(() => { geometryDirty = false; S.toast('ROI and counting line applied for this session'); refresh(); })
         .catch((e) => S.toast('Save failed: ' + e.message, 'err'));
     });
     document.getElementById('vp-apply-cam').addEventListener('click', () => {
       S.apiFetch('/api/vision/config', {
         method: 'POST',
         body: {
-          resolution: document.getElementById('vp-res').value,
           exposure: Number(document.getElementById('vp-exp').value),
           target_fps: Number(document.getElementById('vp-fps').value)
         }
-      }).then(() => S.toast('Camera settings updated')).catch((e) => S.toast('Camera update failed: ' + e.message, 'err'));
+      }).then(() => { S.toast('Camera settings updated'); refresh(); }).catch((e) => S.toast('Camera update failed: ' + e.message, 'err'));
     });
     document.getElementById('vp-reset-cnt').addEventListener('click', () => {
       S.apiFetch('/api/vision/config', { method: 'POST', body: { reset_counts: true } })
@@ -189,9 +189,11 @@
   }
 
   function fetchCameraFrame() {
-    if (!S.state.connected) return;
+    if (!S.state.connected || previewPending) return;
+    previewPending = true;
     const img = new Image();
     img.onload = () => {
+      previewPending = false;
       lastFrameImg = img;
       const ov = document.getElementById('vp-cam-overlay');
       if (ov) ov.classList.add('hidden');
@@ -201,6 +203,9 @@
       if (mini && S.state.activePage === 'analyzer') drawOverlayOnCanvas(mini, visData);
     };
     img.onerror = () => {
+      previewPending = false;
+      lastFrameImg = null;
+      renderPage();
       const ov = document.getElementById('vp-cam-overlay');
       if (ov) ov.classList.remove('hidden');
     };
@@ -210,9 +215,9 @@
   async function refresh() {
     try {
       visData = await S.apiFetch('/api/vision/status');
-      if (visData && visData.roi) roi = visData.roi;
-      if (visData && visData.counting_line) countLine = visData.counting_line;
-    } catch (_) {}
+      if (!geometryDirty && visData?.roi) roi = visData.roi;
+      if (!geometryDirty && visData?.counting_line) countLine = visData.counting_line;
+    } catch (_) { visData = null; lastFrameImg = null; }
     renderPage();
   }
 
@@ -221,12 +226,17 @@
     const badge = document.getElementById('vp-cam-badge');
     const ov = document.getElementById('vp-cam-overlay');
     if (badge) {
-      badge.textContent = v.available ? `OV5640 ACTIVE (${S.fmtNum(v.fps, 1)} FPS)` : 'CAMERA_UNAVAILABLE';
-      badge.className = 'badge ' + (v.available ? 'badge-ok' : 'badge-warn');
+      badge.textContent = v.running ? `OV5640 ${S.fmtNum(v.fps, 1)} FPS` : !v.available ? 'CAMERA UNAVAILABLE'
+        : !v.capture_allowed ? 'VISION PAUSED BY MODE / GOVERNOR' : v.camera_status === 'CAPTURE_ERROR' ? 'CAMERA RETRYING' : 'WAITING FOR FRAME';
+      badge.className = 'badge ' + (v.running ? 'badge-ok' : 'badge-warn');
     }
-    if (ov) ov.classList.toggle('hidden', Boolean(v.available && lastFrameImg));
+    if (ov) {
+      ov.classList.toggle('hidden', Boolean(v.running && lastFrameImg));
+      ov.textContent = badge?.textContent || 'WAITING FOR FRAME';
+    }
     const mb = document.getElementById('vp-model-badge');
-    if (mb) mb.textContent = v.classifier_mode || 'PRESENCE_COUNT_ONLY';
+    if (mb) mb.textContent = v.model_status === 'SYNTHETIC_PROTOTYPE_UNTIL_FIELD_TRAINED'
+      ? 'SYNTHETIC PROTOTYPE' : (v.model_status || '--');
 
     const c = v.counts || {};
     const set = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
@@ -264,13 +274,20 @@
   }
 
   S.on('init', buildPage);
-  S.on('vision', (v) => { visData = v; if (S.state.activePage === 'vision') renderPage(); });
+  S.on('connection', (connected) => {
+    if (!connected) { visData = null; lastFrameImg = null; renderPage(); }
+  });
   S.on('page:enter', (p) => {
     if (camTimer) { clearInterval(camTimer); camTimer = null; }
     if (p === 'vision') {
-      refresh();
-      fetchCameraFrame();
-      camTimer = setInterval(fetchCameraFrame, 1200);
+      refresh().then(() => {
+        const fps = document.getElementById('vp-fps');
+        const exposure = document.getElementById('vp-exp');
+        if (fps && Number.isInteger(visData?.target_fps)) fps.value = visData.target_fps;
+        if (exposure && Number.isInteger(visData?.exposure)) exposure.value = visData.exposure;
+        fetchCameraFrame();
+      });
+      camTimer = setInterval(() => { refresh(); fetchCameraFrame(); }, 1200);
     }
   });
 

@@ -67,6 +67,7 @@ struct TerminalContext {
     std::function<bool(uint16_t fft_size)> on_set_fft_size;
     std::function<bool()> on_reset_session;
     std::function<bool(const std::string& action)> on_calibration_action;
+    std::function<gps::GpsFix()> on_gps_status;
     std::function<std::string()> on_run_selftest;
     std::function<std::string()> on_run_benchmark;
     std::function<void()> on_reboot;
@@ -81,7 +82,7 @@ public:
     const TerminalContext& context() const { return ctx_; }
 
     // Execute a single command line (shared by WebSocket /ws/terminal and USB Serial/JTAG)
-    CommandResult execute(const std::string& line);
+    CommandResult execute(const std::string& line, bool usb_serial = false);
 
     // Format CommandResult as WebSocket /ws/terminal JSON frame
     static std::string formatWsOutputJson(const CommandResult& res, uint64_t ts_ms);

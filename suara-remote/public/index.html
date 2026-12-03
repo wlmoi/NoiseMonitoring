@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SUARA | Monitor jarak jauh</title><link rel="stylesheet" href="/styles.css"><script type="module" src="/app.js"></script></head>
+<body>
+<aside class="sidebar">
+<div class="brand"><svg class="logo-svg" viewBox="0 0 24 24" width="27" height="27" aria-hidden="true">
+        <rect x="2" y="11" width="2.6" height="10" rx="1.2" fill="#38BDF8"/>
+        <rect x="6.5" y="6" width="2.6" height="15" rx="1.2" fill="#4ADE80"/>
+        <rect x="11" y="2.5" width="2.6" height="18.5" rx="1.2" fill="#22D3EE"/>
+        <rect x="15.5" y="7.5" width="2.6" height="13.5" rx="1.2" fill="#C4B5FD"/>
+        <rect x="20" y="13" width="2.6" height="8" rx="1.2" fill="#38BDF8"/>
+      </svg><div><strong>SUARA</strong><small>Acoustic Instrument</small></div></div>
+<nav aria-label="Monitor"><a href="#analyzer">Live Analyzer</a><a href="#quality-panel">Kualitas data</a></nav>
+</aside>
+<header class="top"><div class="brand mobile-brand"><svg class="logo-svg" viewBox="0 0 24 24" width="27" height="27" aria-hidden="true">
+        <rect x="2" y="11" width="2.6" height="10" rx="1.2" fill="#38BDF8"/>
+        <rect x="6.5" y="6" width="2.6" height="15" rx="1.2" fill="#4ADE80"/>
+        <rect x="11" y="2.5" width="2.6" height="18.5" rx="1.2" fill="#22D3EE"/>
+        <rect x="15.5" y="7.5" width="2.6" height="13.5" rx="1.2" fill="#C4B5FD"/>
+        <rect x="20" y="13" width="2.6" height="8" rx="1.2" fill="#38BDF8"/>
+      </svg></div><strong>Live Analyzer</strong><span>Monitor jarak jauh</span></header>
+<main id="analyzer">
+<section class="intro"><div><p class="eyebrow">MONITORING KEBISINGAN</p><h1>Level suara</h1><p id="device">Menghubungkan ke server…</p></div><p id="status" class="status" role="status">Menghubungkan</p></section>
+<section class="metrics" aria-label="Level terakhir">
+<article><h2>LAeq</h2><p><strong id="laeq">—</strong> <span>dBA</span></p></article>
+<article><h2>LZeq</h2><p><strong id="lzeq">—</strong> <span>dBZ</span></p></article>
+<article><h2>LCeq</h2><p><strong id="lceq">—</strong> <span>dBC</span></p></article>
+</section>
+<section class="panel"><div class="panel-head"><div><h2>Tren LAeq</h2><p id="interval">Menunggu data perangkat</p></div><button id="csv" disabled>Unduh CSV</button></div>
+<canvas id="chart" role="img" aria-label="Grafik level LAeq terhadap waktu penerimaan server"></canvas>
+<p id="chart-info" class="muted">Belum ada data.</p></section>
+<section class="panel quality" id="quality-panel"><h2>Kualitas data terakhir</h2><p id="quality">Menunggu data perangkat.</p></section>
+</main></body></html>

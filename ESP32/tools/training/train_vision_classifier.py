@@ -838,7 +838,7 @@ def main() -> int:
     summary = {
         "provenance": provenance,
         "dataset": dataset_desc,
-        "split_policy": "Zero-leakage disjoint camera-lighting session split (sessions 0-7 train, 8-9 val, 10-11 test)",
+        "split_policy": ("Provided YOLO train/val/test directories; verify camera/session separation in dataset provenance" if args.dataset_dir else "Disjoint synthetic camera-lighting sessions (0-7 train, 8-9 val, 10-11 test)"),
         "num_total": int(len(y)),
         "num_train": int(np.sum(tr_m)),
         "num_val": int(np.sum(va_m)),

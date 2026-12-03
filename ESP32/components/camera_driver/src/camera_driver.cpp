@@ -18,7 +18,7 @@ CameraDriver::~CameraDriver() {
 }
 
 const char* CameraDriver::statusString() const {
-    switch (status_) {
+    switch (status()) {
         case CameraStatus::DISABLED: return "DISABLED";
         case CameraStatus::UNAVAILABLE: return "CAMERA_UNAVAILABLE";
         case CameraStatus::READY: return "READY";
@@ -76,8 +76,8 @@ bool CameraDriver::init(const CameraConfig& cfg) {
         return false;
     }
 
-    setExposure(cfg_.auto_exposure, cfg_.exposure_value);
     initialized_ = true;
+    setExposure(cfg_.auto_exposure, cfg_.exposure_value);
     status_ = CameraStatus::READY;
     return true;
 #else
@@ -88,20 +88,20 @@ bool CameraDriver::init(const CameraConfig& cfg) {
 }
 
 void CameraDriver::deinit() {
+    std::lock_guard<std::mutex> lock(capture_mtx_);
 #ifdef ESP_PLATFORM
     if (initialized_) {
         esp_camera_deinit();
     }
 #endif
     initialized_ = false;
-    if (status_ == CameraStatus::READY) {
-        status_ = CameraStatus::DISABLED;
-    }
+    status_ = CameraStatus::DISABLED;
 }
 
 bool CameraDriver::capture(CameraFrame& out_frame) {
+    std::lock_guard<std::mutex> lock(capture_mtx_);
     out_frame.valid = false;
-    if (!initialized_ || status_ != CameraStatus::READY) {
+    if (!initialized_) {
         return false;
     }
 
@@ -123,6 +123,7 @@ bool CameraDriver::capture(CameraFrame& out_frame) {
                          : PixelMode::GRAYSCALE_QVGA;
     out_frame.data.assign(fb->buf, fb->buf + fb->len);
     out_frame.valid = true;
+    status_ = CameraStatus::READY;
 
     esp_camera_fb_return(fb);
     return true;
@@ -131,7 +132,34 @@ bool CameraDriver::capture(CameraFrame& out_frame) {
 #endif
 }
 
+bool CameraDriver::captureGrayscale2x2(uint8_t* dst, uint16_t dst_w, uint16_t dst_h, uint64_t& timestamp_us) {
+    std::lock_guard<std::mutex> lock(capture_mtx_);
+#ifdef ESP_PLATFORM
+    if (!initialized_ || !dst) return false;
+    camera_fb_t* fb = esp_camera_fb_get();
+    const bool valid = fb && fb->buf && fb->format == PIXFORMAT_GRAYSCALE &&
+        fb->width == 2u * dst_w && fb->height == 2u * dst_h && fb->len >= fb->width * fb->height;
+    if (valid) {
+        timestamp_us = static_cast<uint64_t>(esp_timer_get_time());
+        downsampleGrayscale2x2(fb->buf, fb->width, fb->height, dst, dst_w, dst_h);
+        ++frames_captured_;
+    } else {
+        ++capture_errors_;
+    }
+    if (fb) esp_camera_fb_return(fb);
+    status_ = valid ? CameraStatus::READY : CameraStatus::CAPTURE_ERROR;
+    return valid;
+#else
+    (void)dst;
+    (void)dst_w;
+    (void)dst_h;
+    (void)timestamp_us;
+    return false;
+#endif
+}
+
 bool CameraDriver::setExposure(bool auto_exp, int ae_level) {
+    std::lock_guard<std::mutex> lock(capture_mtx_);
     cfg_.auto_exposure = auto_exp;
     if (ae_level < -2) ae_level = -2;
     if (ae_level > 2) ae_level = 2;
@@ -140,15 +168,15 @@ bool CameraDriver::setExposure(bool auto_exp, int ae_level) {
     if (!initialized_) return false;
     sensor_t* s = esp_camera_sensor_get();
     if (!s) return false;
-    s->set_exposure_ctrl(s, auto_exp ? 1 : 0);
-    s->set_ae_level(s, ae_level);
-    return true;
+    return s->set_exposure_ctrl(s, auto_exp ? 1 : 0) == 0 &&
+           s->set_ae_level(s, ae_level) == 0;
 #else
     return false;
 #endif
 }
 
 bool CameraDriver::setJpegQuality(int quality) {
+    std::lock_guard<std::mutex> lock(capture_mtx_);
     if (quality < 10) quality = 10;
     if (quality > 63) quality = 63;
     cfg_.jpeg_quality = quality;

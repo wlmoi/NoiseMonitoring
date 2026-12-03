@@ -1,6 +1,7 @@
 #include "system_health.h"
 #include "board_config.h"
 
+#include <algorithm>
 #include <iomanip>
 #include <sstream>
 
@@ -9,6 +10,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/idf_additions.h"
 #endif
 
 namespace suara {
@@ -282,7 +284,27 @@ ResourceSnapshot ResourceGovernor::captureSystemSnapshot(float dsp_exec_ms, floa
     s.mqtt_queue_depth = mqtt_q;
 
 #ifdef ESP_PLATFORM
-    s.uptime_ms = static_cast<uint64_t>(esp_timer_get_time() / 1000);
+    const auto now_us = static_cast<uint64_t>(esp_timer_get_time());
+    s.uptime_ms = now_us / 1000;
+#if configGENERATE_RUN_TIME_STATS && CONFIG_FREERTOS_RUN_TIME_STATS_USING_ESP_TIMER
+    using Counter = configRUN_TIME_COUNTER_TYPE;
+    static uint64_t previous_us = 0;
+    static Counter previous_idle0 = 0;
+    static Counter previous_idle1 = 0;
+    const Counter idle0 = ulTaskGetIdleRunTimeCounterForCore(0);
+    const Counter idle1 = ulTaskGetIdleRunTimeCounterForCore(1);
+    if (previous_us && now_us > previous_us) {
+        const double dt = static_cast<double>(now_us - previous_us);
+        const auto busy = [dt](Counter delta) {
+            return static_cast<float>(std::clamp(100.0 * (1.0 - delta / dt), 0.0, 100.0));
+        };
+        s.cpu_busy_core0_pct = busy(static_cast<Counter>(idle0 - previous_idle0));
+        s.cpu_busy_core1_pct = busy(static_cast<Counter>(idle1 - previous_idle1));
+    }
+    previous_us = now_us;
+    previous_idle0 = idle0;
+    previous_idle1 = idle1;
+#endif
     s.internal_sram_free = static_cast<uint32_t>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
     s.internal_sram_min_free = static_cast<uint32_t>(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
     s.internal_largest_block = static_cast<uint32_t>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL));
@@ -365,7 +387,9 @@ std::string ResourceGovernor::resourcesJson() const {
         << ",\"min_free\":" << s.psram_min_free
         << ",\"largest_block\":" << s.psram_largest_block << "},"
         << "\"cpu\":{\"core0_pct\":" << s.cpu_core0_pct
-        << ",\"core1_pct\":" << s.cpu_core1_pct << "},"
+        << ",\"core1_pct\":" << s.cpu_core1_pct
+        << ",\"measured_core0_pct\":" << (s.cpu_busy_core0_pct >= 0 ? std::to_string(s.cpu_busy_core0_pct) : "null")
+        << ",\"measured_core1_pct\":" << (s.cpu_busy_core1_pct >= 0 ? std::to_string(s.cpu_busy_core1_pct) : "null") << "},"
         << "\"dsp\":{\"exec_ms\":" << s.dsp_block_exec_ms
         << ",\"peak_ms\":" << s.dsp_block_peak_ms
         << ",\"deadline_ms\":" << s.dsp_deadline_ms

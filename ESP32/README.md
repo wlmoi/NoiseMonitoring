@@ -7,11 +7,12 @@
 ## Hardware Target (SKU ESP-0100 Provisional Pin Map)
 
 - **MCU**: ESP32-S3-WROOM-1-N16R8 (Dual-Core 240 MHz, 512 KiB SRAM, 16 MiB QIO Flash, 8 MiB Octal PSRAM)
-- **INMP441 I2S0**: `SCK=GPIO41`, `WS=GPIO1`, `SD=GPIO42`, `L/R=GND` (100 kΩ pull-down on SD recommended)
+- **INMP441 I2S0**: `SCK=GPIO40`, `WS=GPIO41`, `SD=GPIO1`, `L/R=GND` for left or `3.3 V` for right (100 kΩ pull-down on SD recommended)
 - **OV5640 Camera (Onboard)**: `XCLK=15`, `PCLK=13`, `VSYNC=6`, `HREF=7`, `SDA=4`, `SCL=5`, `D0..D7=11,9,8,10,12,18,17,16`
-- **MicroSD 1-bit SDMMC (Provisional)**: `CLK=39`, `CMD=38`, `D0=40`
+- **MicroSD 1-bit SDMMC**: disabled in SUARA. The reference slot uses `CLK=39`, `CMD=38`, `D0=40`. GPIO40 is assigned to microphone SCK.
 - **Reserved**: Flash (`26–32`), Octal PSRAM (`33–37`), USB Serial/JTAG (`19–20`), UART0 (`43–44`), Strapping (`0, 3, 45, 46`)
-- **Optional Peripherals (Disabled by default until verified)**: Aux I2C (`SDA=2, SCL=47`), GPS UART (`RX=14, TX=21`), Status LED (`48`)
+- **Optional peripherals**: Aux I2C (`SDA=47, SCL=21`), GPS UART1 (`RX=14, TX=2`, 9600 baud), Status LED (`48`)
+- Camera wiring and bench checks: [Pin planning](docs/PIN_PLANNING.md#2-onboard-camera-ov5640--microsd-assignments-esp-0100-provisional)
 
 ## Quick Start (Windows PowerShell)
 
@@ -31,7 +32,8 @@
 
 ## Documentation & Reports
 
+- Pin Planning & Wiring (ESP32-S3 N16R8 CAM): `pinplanning.md`, `docs/PIN_PLANNING.md`, `docs/WIRING_DIAGRAM.svg`, `docs/GPIO_CONFLICT_MATRIX.csv`
+- Arduino IDE Ready Sketch: `arduino/SUARA_ESP32S3_V7/SUARA_ESP32S3_V7.ino`, `arduino/README_ARDUINO_IDE.md`, `arduino/compile_arduino.ps1`
 - Architecture & Acoustic Design: `docs/ARCHITECTURE.md`, `docs/ACOUSTIC_DESIGN_REVIEW.md`, `docs/DSP_THEORY.md`
-- Hardware & Pin Planning: `docs/PIN_PLANNING.md`, `docs/WIRING_DIAGRAM.svg`, `docs/GPIO_CONFLICT_MATRIX.csv`
 - Operation & Interfaces: `docs/USER_MANUAL.md`, `docs/TERMINAL_COMMANDS.md`, `docs/API_REFERENCE.md`
 - Verification & Status Reports: `reports/IMPLEMENTATION_STATUS.md`, `reports/FINAL_ACCEPTANCE_REPORT.md`

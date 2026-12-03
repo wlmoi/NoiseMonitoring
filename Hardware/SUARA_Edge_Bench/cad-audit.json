@@ -1,0 +1,46 @@
+{
+  "revision": "provisional bench assembly",
+  "freecad_version": [
+    "1",
+    "1",
+    "4"
+  ],
+  "source_step_sha256": "91468496eec91d3131e4f4c877ba5b38ffcf5686934445cf69e3d47cb2057d07",
+  "legacy_mic_facet_count": 92,
+  "gps_shelf_cut_components": 2,
+  "imported_solids": 270,
+  "checked_interfaces": [
+    {
+      "pair": "M05 camera carrier / E03 PCB envelope",
+      "original_overlap_mm3": 126.3611,
+      "revised_overlap_mm3": 0.0,
+      "revised_volume_mm3": 2401.2238,
+      "valid_single_solid": true
+    },
+    {
+      "pair": "M14 GPS shelf / M04 removable tray",
+      "original_overlap_mm3": 408.2827,
+      "revised_overlap_mm3": 0.0,
+      "revised_volume_mm3": 5158.8474,
+      "valid_single_solid": true
+    }
+  ],
+  "remaining_samples": [
+    {
+      "pair": "H06_0 / M04",
+      "common_mm3": 119.8558
+    },
+    {
+      "pair": "H06_1 / M04",
+      "common_mm3": 119.8558
+    },
+    {
+      "pair": "H17_P1 / M09",
+      "common_mm3": 238.5524
+    },
+    {
+      "pair": "H13 / M09",
+      "common_mm3": 41.2315
+    }
+  ]
+}

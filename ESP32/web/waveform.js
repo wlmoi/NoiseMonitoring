@@ -1,434 +1,210 @@
+
 'use strict';
 
 (function (S) {
-  const cfg = {
-    source: 'cal',
-    durationSec: 5,
-    livePreview: false
-  };
+  const windowSeconds = 10;
+  let frame = null;
+  let hoverIndex = -1;
+  let heldFrame = null;
+  let latestFrame = null;
+  let lastLoggedFrame = null;
+  const recorded = [];
+  const maxRecords = 3600;
+  let nextRecordAt = 0;
+  let nextCaptureAt = 0;
+  let capture = null;
+  let captureCount = 0;
+  let nextCalCheckAt = 0;
 
-  let isRecording = false;
-  let recStartMs = 0;
-  let recEndMs = 0;
-  let lastFrameArrivedMs = 0;
-  let recTimerHandle = null;
-  let frameCount = 0;
-
-  // Recorded points captured directly from incoming ESP32 binary WS waveform frames (type 0x02)
-  // Each point: { tsMs, elapsedS, idx, minNorm, maxNorm, midNorm, rmsDbfs, laeqDba, clipped, gap }
-  let recordedPoints = [];
-
-  // Optional live preview buffer (used only when Live toggle is explicitly enabled)
-  let liveMin = null;
-  let liveMax = null;
-  let clipped = false;
-  let gap = false;
-  let hoverIdx = -1;
-
-  function latestMetricSnapshot() {
+  function updateCalibrationCheck() {
+    const now = Date.now();
+    if (now < nextCalCheckAt) return;
+    nextCalCheckAt = now + 10000;
     const m = S.state.metrics || {};
-    return {
-      rmsDbfs: S.isFiniteNum(m.waveform_rms_dbfs) ? m.waveform_rms_dbfs : null,
-      laeqDba: (S.isFiniteNum(m.laeq) && m.laeq >= -10) ? m.laeq : null
-    };
+    const flags = m.quality_flags || [];
+    let status = 'signal OK; use Calibration with a known reference SPL';
+    if (!S.state.connected || !hasSignal()) status = 'no microphone signal';
+    else if (flags.includes('DIGITAL_CLIPPING')) status = 'blocked by clipping';
+    else if (flags.includes('SAMPLE_LOSS') || flags.includes('INSUFFICIENT_COVERAGE')) status = 'blocked by sample loss';
+    document.getElementById('wf-cal-check').textContent =
+      'Calibration readiness (every 10 s): ' + status;
   }
 
-  function updateControlsUi() {
-    const btnRec = document.getElementById('wf-rec-btn');
-    const btnStop = document.getElementById('wf-stop-btn');
-    const btnCsv = document.getElementById('wf-csv-btn');
-    const btnClr = document.getElementById('wf-clear-btn');
+  function recordLatest() {
+    if (!S.state.connected || !hasSignal() || !latestFrame || latestFrame === lastLoggedFrame) return;
+    const timestamp = Date.now();
+    if (timestamp < nextRecordAt) return;
+    nextRecordAt = timestamp + 1000;
+    recorded.push({ timestamp, frame: latestFrame });
+    if (recorded.length > maxRecords) recorded.shift();
+    lastLoggedFrame = latestFrame;
+  }
+
+  function hasSignal() {
+    return S.state.metrics?.audio_hw?.mic_connected === true;
+  }
+
+  function hasWaveform() {
+    return frame !== null;
+  }
+
+  function pointAge(index) {
+    return (index + 0.5 - frame.count) * frame.meta / frame.sampleRateHz;
+  }
+
+  function update() {
+    const available = hasWaveform();
     const badge = document.getElementById('wf-rec-state');
-
-    if (btnRec) {
-      btnRec.disabled = isRecording;
-      btnRec.classList.toggle('recording', isRecording);
-    }
-    if (btnStop) btnStop.disabled = !isRecording;
-    if (btnCsv) btnCsv.disabled = isRecording || recordedPoints.length === 0;
-    if (btnClr) btnClr.disabled = isRecording || recordedPoints.length === 0;
-
-    if (badge) {
-      if (isRecording) {
-        const el = (Date.now() - recStartMs) / 1000;
-        const tgt = cfg.durationSec > 0 ? ` / ${cfg.durationSec.toFixed(0)}s` : ' (Manual)';
-        badge.textContent = `● REC ${el.toFixed(1)}s${tgt} · ${recordedPoints.length} pts`;
-        badge.className = 'chip chip-err mono';
-      } else if (recordedPoints.length > 0) {
-        const dur = recordedPoints[recordedPoints.length - 1].elapsedS;
-        badge.textContent = `RECORDED · ${dur.toFixed(2)}s · ${recordedPoints.length} pts (${frameCount} frames)`;
-        badge.className = 'chip chip-ok mono';
-      } else if (cfg.livePreview) {
-        badge.textContent = 'LIVE PREVIEW';
-        badge.className = 'chip mono';
-      } else {
-        badge.textContent = 'READY';
-        badge.className = 'chip chip-muted mono';
-      }
-    }
-  }
-
-  function startCapture() {
-    if (isRecording) return;
-    recordedPoints = [];
-    frameCount = 0;
-    clipped = false;
-    gap = false;
-    hoverIdx = -1;
-    isRecording = true;
-    recStartMs = Date.now();
-    recEndMs = 0;
-    lastFrameArrivedMs = recStartMs;
-
-    if (recTimerHandle) clearInterval(recTimerHandle);
-    recTimerHandle = setInterval(() => {
-      if (!isRecording) return;
-      const elapsedS = (Date.now() - recStartMs) / 1000;
-      updateControlsUi();
-      if (cfg.durationSec > 0 && elapsedS >= cfg.durationSec) {
-        stopCapture(true);
-      }
-    }, 100);
-
-    updateFlags();
-    updateControlsUi();
-    draw();
-    S.toast(cfg.durationSec > 0
-      ? `Capturing Time-Domain waveform (${cfg.durationSec}s)...`
-      : 'Capturing Time-Domain waveform (click Stop when done)...');
-  }
-
-  function stopCapture(autoStopped) {
-    if (!isRecording) return;
-    isRecording = false;
-    recEndMs = Date.now();
-    if (recTimerHandle) { clearInterval(recTimerHandle); recTimerHandle = null; }
-    updateControlsUi();
-    draw();
-    if (recordedPoints.length > 0) {
-      const dur = recordedPoints[recordedPoints.length - 1].elapsedS;
-      S.toast(`Captured ${recordedPoints.length} waveform points (${dur.toFixed(2)}s) — ready to export CSV`);
-    } else if (autoStopped) {
-      S.toast('No ESP32 waveform frames received during capture window', 'warn');
-    }
-  }
-
-  function clearCapture() {
-    if (isRecording) return;
-    recordedPoints = [];
-    frameCount = 0;
-    hoverIdx = -1;
-    clipped = false;
-    gap = false;
-    updateFlags();
-    updateControlsUi();
-    updateCursorHud();
-    draw();
-  }
-
-  function exportCsv() {
-    if (!recordedPoints.length) {
-      S.toast('No recorded waveform data to export', 'warn');
-      return;
-    }
-    const header = 'timestamp_ms,elapsed_s,sample_index,min_norm,max_norm,mid_norm,rms_dbfs,laeq_dba';
-    const rows = [header];
-    for (let i = 0; i < recordedPoints.length; i++) {
-      const p = recordedPoints[i];
-      rows.push([
-        Math.round(p.tsMs),
-        p.elapsedS.toFixed(4),
-        p.idx,
-        p.minNorm.toFixed(6),
-        p.maxNorm.toFixed(6),
-        p.midNorm.toFixed(6),
-        p.rmsDbfs != null ? p.rmsDbfs.toFixed(2) : '',
-        p.laeqDba != null ? p.laeqDba.toFixed(2) : ''
-      ].join(','));
-    }
-    const iso = new Date(recStartMs || Date.now()).toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    S.downloadText(`suara_waveform_${iso}.csv`, rows.join('\n'), 'text/csv');
-    S.toast(`Exported ${recordedPoints.length} points to CSV`);
-  }
-
-  function onWaveformFrame(frame) {
-    if (!frame || !frame.minVals || !frame.maxVals) return;
-    liveMin = frame.minVals;
-    liveMax = frame.maxVals;
-
-    if (isRecording) {
-      const now = Date.now();
-      const spanMs = Math.max(50, now - lastFrameArrivedMs);
-      const frameStartMs = Math.max(recStartMs, now - spanMs);
-      lastFrameArrivedMs = now;
-      frameCount++;
-
-      if (frame.clipped) clipped = true;
-      if (frame.gap) gap = true;
-
-      const snap = latestMetricSnapshot();
-      const n = frame.minVals.length;
-      const baseIdx = recordedPoints.length;
-      for (let i = 0; i < n; i++) {
-        const frac = n > 1 ? i / (n - 1) : 0;
-        const tsMs = frameStartMs + frac * spanMs;
-        const elapsedS = Math.max(0, (tsMs - recStartMs) / 1000);
-        const minNorm = Math.max(-1, Math.min(1, frame.minVals[i] / 32768));
-        const maxNorm = Math.max(-1, Math.min(1, frame.maxVals[i] / 32768));
-        recordedPoints.push({
-          tsMs,
-          elapsedS,
-          idx: baseIdx + i,
-          minNorm,
-          maxNorm,
-          midNorm: (minNorm + maxNorm) * 0.5,
-          rmsDbfs: snap.rmsDbfs,
-          laeqDba: snap.laeqDba,
-          clipped: Boolean(frame.clipped),
-          gap: Boolean(frame.gap)
-        });
-      }
-      updateFlags();
-      updateControlsUi();
-      draw();
-      return;
-    }
-
-    if (cfg.livePreview) {
-      clipped = Boolean(frame.clipped);
-      gap = Boolean(frame.gap);
-      updateFlags();
-      draw();
-    }
-  }
-
-  function updateMetrics(m) {
-    const elRms = document.getElementById('wf-rms');
-    const elPeak = document.getElementById('wf-peak');
-    if (elRms) {
-      elRms.textContent = m && S.isFiniteNum(m.waveform_rms_dbfs)
-        ? m.waveform_rms_dbfs.toFixed(1) + ' dBFS'
-        : '--.-';
-    }
-    if (elPeak) {
-      elPeak.textContent = m && S.isFiniteNum(m.waveform_peak_dbfs)
-        ? m.waveform_peak_dbfs.toFixed(1) + ' dBFS'
-        : '--.-';
-    }
-    if (m && Array.isArray(m.quality_flags) && !recordedPoints.length) {
-      clipped = m.quality_flags.includes('DIGITAL_CLIPPING') || m.quality_flags.includes('CLIPPED');
-      gap = m.quality_flags.includes('SAMPLE_LOSS') || m.quality_flags.includes('DMA_OVERRUN');
-      updateFlags();
-    }
-  }
-
-  function updateFlags() {
-    const elClip = document.getElementById('wf-clip-ind');
-    const elGap = document.getElementById('wf-gap-ind');
-    if (elClip) elClip.className = 'pill ' + (clipped ? 'pill-err' : 'pill-off');
-    if (elGap) elGap.className = 'pill ' + (gap ? 'pill-warn' : 'pill-off');
-  }
-
-  function updateCursorHud() {
-    const hud = document.getElementById('wf-cursor');
-    if (!hud) return;
-    if (hoverIdx >= 0 && hoverIdx < recordedPoints.length) {
-      const p = recordedPoints[hoverIdx];
-      const amp = Math.max(Math.abs(p.minNorm), Math.abs(p.maxNorm));
-      hud.textContent = `t=${p.elapsedS.toFixed(2)}s [${p.minNorm.toFixed(3)}, ${p.maxNorm.toFixed(3)}] amp=${amp.toFixed(3)}`;
-    } else if (recordedPoints.length > 0) {
-      hud.textContent = 'Hover wave to inspect';
-    } else {
-      hud.textContent = 'Hover: --';
-    }
+    badge.textContent = heldFrame ? 'SNAPSHOT' : !S.state.connected ? 'OFFLINE' : !hasSignal() ? 'NO MIC SIGNAL' : available ? 'LIVE' : 'WAITING';
+    badge.className = 'chip mono ' + (S.state.connected && hasSignal() && available && !heldFrame ? 'chip-ok' : 'chip-muted');
+    document.getElementById('wf-csv-btn').disabled = !recorded.length;
+    document.getElementById('wf-hold-btn').disabled = !capture && !heldFrame;
+    document.getElementById('wf-hold-btn').textContent = heldFrame ? 'Resume Live' : 'Review 10 s';
+    document.getElementById('wf-capture-status').textContent = capture
+      ? '10 s snapshots: ' + captureCount + ' (' + new Date(capture.timestamp).toLocaleTimeString() + ')'
+      : 'First snapshot pending';
+    document.getElementById('wf-log-status').textContent = recorded.length
+      ? 'Logged: ' + recorded.length + ' | ' + new Date(recorded[recorded.length - 1].timestamp).toLocaleTimeString()
+      : 'Waiting for first 1 s log';
+    document.getElementById('wf-clip-ind').className = 'pill ' + (available && frame.clipped ? 'pill-err' : 'pill-off');
+    document.getElementById('wf-gap-ind').className = 'pill ' + (available && frame.gap ? 'pill-warn' : 'pill-off');
+    document.getElementById('wf-cursor').textContent = available && hoverIndex >= 0 && hoverIndex < frame.count
+      ? pointAge(hoverIndex).toFixed(2) + ' s  [' + (frame.minVals[hoverIndex] / 32768).toFixed(3) + ', ' + (frame.maxVals[hoverIndex] / 32768).toFixed(3) + ']'
+      : 'Hover: --';
+    if (S.state.activePage === 'analyzer') draw();
   }
 
   function draw() {
-    const canvas = document.getElementById('canvas-waveform');
-    const prep = S.prepCanvas(canvas);
+    const prep = S.prepCanvas(document.getElementById('canvas-waveform'));
     if (!prep) return;
     const { ctx, w, h } = prep;
-    const padL = 38, padR = 12, padT = 18, padB = 24;
-    const pw = w - padL - padR;
-    const ph = h - padT - padB;
-    const midY = padT + ph / 2;
+    const left = 38, right = w - 16, top = 18, bottom = h - 24;
+    const mid = (top + bottom) / 2;
+    const xAt = age => right + (age / windowSeconds) * (right - left);
+    const available = hasWaveform();
+    let scale = 1;
+    if (available) {
+      let peak = 0;
+      for (let i = 0; i < frame.count; i++) {
+        peak = Math.max(peak, Math.abs(frame.minVals[i]), Math.abs(frame.maxVals[i]));
+      }
+      scale = Math.min(1, Math.max(0.001, Math.pow(2, Math.ceil(Math.log2(peak / 32768 || 0.001)))));
+    }
+    const yAt = value => mid - value / scale * (bottom - top) / 2;
 
-    const bgGrad = ctx.createLinearGradient(0, padT, 0, padT + ph);
-    bgGrad.addColorStop(0, '#070C14');
-    bgGrad.addColorStop(0.5, '#0A1220');
-    bgGrad.addColorStop(1, '#070C14');
-    ctx.fillStyle = bgGrad;
+    ctx.fillStyle = '#0A1220';
     ctx.fillRect(0, 0, w, h);
-
-    // Amplitude grid (+1, +0.5, 0, -0.5, -1)
-    ctx.save();
-    ctx.font = '9.5px ui-monospace, Consolas, monospace';
-    ctx.textAlign = 'right';
+    ctx.font = '10px ui-monospace, Consolas, monospace';
+    ctx.fillStyle = '#94A3B8';
+    ctx.strokeStyle = '#324763';
+    ctx.lineWidth = 1;
     ctx.textBaseline = 'middle';
-    [1, 0.5, 0, -0.5, -1].forEach((lvl) => {
-      const y = Math.round(midY - lvl * (ph / 2)) + 0.5;
-      ctx.strokeStyle = lvl === 0 ? 'rgba(148, 163, 184, 0.35)' : 'rgba(51, 72, 99, 0.45)';
-      ctx.setLineDash(lvl === 0 ? [] : [3, 3]);
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
-      ctx.fillStyle = '#94A3B8';
-      ctx.fillText(lvl === 0 ? '0' : (lvl > 0 ? '+' + lvl : String(lvl)), padL - 5, y);
-    });
-
-    const totalSec = recordedPoints.length > 0
-      ? Math.max(0.1, recordedPoints[recordedPoints.length - 1].elapsedS)
-      : (cfg.durationSec > 0 ? cfg.durationSec : 5);
-
+    ctx.textAlign = 'right';
+    for (const value of [-scale, -scale / 2, 0, scale / 2, scale]) {
+      const y = yAt(value);
+      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+      ctx.fillText(String(Number(value.toPrecision(2))), left - 5, y);
+    }
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.strokeStyle = 'rgba(51, 72, 99, 0.4)';
-    ctx.setLineDash([3, 3]);
-    for (let t = 0; t <= 4; t++) {
-      const x = Math.round(padL + (t / 4) * pw) + 0.5;
-      ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
-      ctx.fillText(((t / 4) * totalSec).toFixed(2) + 's', x, padT + ph + 5);
-    }
-    ctx.restore();
-
-    // Render recorded capture (primary mode)
-    if (recordedPoints.length > 0 && (!cfg.livePreview || isRecording)) {
-      const n = recordedPoints.length;
-      const wfGrad = ctx.createLinearGradient(0, padT, 0, padT + ph);
-      if (clipped) {
-        wfGrad.addColorStop(0, '#FCA5A5');
-        wfGrad.addColorStop(0.5, '#F87171');
-        wfGrad.addColorStop(1, '#FCA5A5');
-      } else {
-        wfGrad.addColorStop(0, '#7DD3FC');
-        wfGrad.addColorStop(0.5, '#38BDF8');
-        wfGrad.addColorStop(1, '#7DD3FC');
-      }
-      ctx.strokeStyle = wfGrad;
-      ctx.lineWidth = Math.max(1.1, Math.min(2.4, pw / n));
-      ctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        const p = recordedPoints[i];
-        const x = padL + (i / Math.max(1, n - 1)) * pw;
-        const yTop = midY - p.maxNorm * (ph / 2);
-        const yBot = midY - p.minNorm * (ph / 2);
-        ctx.moveTo(x, yTop);
-        ctx.lineTo(x, Math.max(yTop + 1.2, yBot));
-      }
-      ctx.stroke();
-
-      // Interactive hover crosshair on recorded waveform
-      if (hoverIdx >= 0 && hoverIdx < n) {
-        const hx = padL + (hoverIdx / Math.max(1, n - 1)) * pw;
-        ctx.strokeStyle = 'rgba(248, 250, 252, 0.5)';
-        ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + ph); ctx.stroke();
-      }
-    } else if (cfg.livePreview && liveMin && liveMax && liveMin.length > 0) {
-      // Optional live preview peek
-      const n = liveMin.length;
-      ctx.strokeStyle = '#22D3EE';
-      ctx.lineWidth = Math.max(1.2, pw / n);
-      ctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        const x = padL + (i / Math.max(1, n - 1)) * pw;
-        const mn = Math.max(-1, Math.min(1, liveMin[i] / 32768));
-        const mx = Math.max(-1, Math.min(1, liveMax[i] / 32768));
-        ctx.moveTo(x, midY - mx * (ph / 2));
-        ctx.lineTo(x, Math.max(midY - mx * (ph / 2) + 1.2, midY - mn * (ph / 2)));
-      }
-      ctx.stroke();
-    } else {
-      // Clean helpful empty state before recording
-      const bw = Math.min(440, pw * 0.88);
-      const bx = padL + (pw - bw) / 2;
-      const by = midY - 24;
-      ctx.fillStyle = 'rgba(17, 26, 38, 0.92)';
-      ctx.fillRect(bx, by, bw, 48);
-      ctx.strokeStyle = '#324763';
-      ctx.strokeRect(bx, by, bw, 48);
-      ctx.fillStyle = '#E2E8F0';
-      ctx.font = '600 11.5px system-ui, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(
-        isRecording
-          ? 'Recording — waiting for incoming ESP32-S3 waveform frames...'
-          : 'Press Record to capture incoming Time-Domain waveform from ESP32-S3',
-        padL + pw / 2,
-        by + 17
-      );
-      ctx.fillStyle = '#8FA3BA';
-      ctx.font = '10.5px ui-monospace, Consolas, monospace';
-      const micOk = S.state.metrics && S.state.metrics.audio_hw && S.state.metrics.audio_hw.mic_connected;
-      const stTxt = S.state.connected
-        ? `ESP32 Online · ${micOk ? 'Mic Live' : 'Mic No Signal'} · Ready to record & export CSV`
-        : 'ESP32 Disconnected · Reconnecting...';
-      ctx.fillText(stTxt, padL + pw / 2, by + 35);
+    for (const seconds of [-10, -8, -6, -4, -2, 0]) {
+      const x = xAt(seconds);
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
+      ctx.fillText(seconds === 0 ? 'Now' : seconds + ' s', x, bottom + 12);
     }
 
-    ctx.fillStyle = '#8FA3BA';
-    ctx.font = '600 10px ui-monospace, Consolas, monospace';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    const modeLbl = isRecording ? 'RECORDING' : (recordedPoints.length > 0 ? 'RECORDED CAPTURE' : (cfg.livePreview ? 'LIVE PREVIEW' : 'CAPTURE READY'));
-    ctx.fillText(`${modeLbl} · Path: ${cfg.source.toUpperCase()}`, padL + 6, 4);
+    if (!hasWaveform()) {
+      const message = !S.state.connected ? 'Waiting for ESP32 connection'
+        : !hasSignal() ? 'Waiting for microphone signal' : 'Waiting for waveform data';
+      ctx.fillText(message, (left + right) / 2, mid - 12);
+      return;
+    }
+
+    const binSeconds = frame.meta / frame.sampleRateHz;
+    ctx.fillStyle = frame.clipped ? '#F87171' : '#38BDF8';
+    for (let i = 0; i < frame.count; i++) {
+      const age = pointAge(i);
+      const x0 = Math.max(left, xAt(age - binSeconds / 2));
+      const x1 = Math.min(right, xAt(age + binSeconds / 2));
+      if (x1 <= x0) continue;
+      const y = yAt(frame.maxVals[i] / 32768);
+      ctx.fillRect(x0, y, x1 - x0, Math.max(1, yAt(frame.minVals[i] / 32768) - y));
+    }
   }
 
-  function sendConfig() {
-    S.apiFetch('/api/metrics/config', {
-      method: 'POST',
-      body: { waveform_source: cfg.source }
-    }).catch(() => {});
-  }
-
-  function bindControls() {
-    const canvas = document.getElementById('canvas-waveform');
-    const btnRec = document.getElementById('wf-rec-btn');
-    const btnStop = document.getElementById('wf-stop-btn');
-    const selDur = document.getElementById('wf-rec-dur');
-    const btnCsv = document.getElementById('wf-csv-btn');
-    const btnClr = document.getElementById('wf-clear-btn');
-    const selSrc = document.getElementById('wf-src');
-    const btnLive = document.getElementById('wf-live-btn');
-
-    if (btnRec) btnRec.addEventListener('click', startCapture);
-    if (btnStop) btnStop.addEventListener('click', () => stopCapture(false));
-    if (selDur) selDur.addEventListener('change', () => { cfg.durationSec = Number(selDur.value) || 0; draw(); });
-    if (btnCsv) btnCsv.addEventListener('click', exportCsv);
-    if (btnClr) btnClr.addEventListener('click', clearCapture);
-    if (selSrc) selSrc.addEventListener('change', () => { cfg.source = selSrc.value; sendConfig(); draw(); });
-    if (btnLive) btnLive.addEventListener('click', () => {
-      cfg.livePreview = !cfg.livePreview;
-      btnLive.classList.toggle('active', cfg.livePreview);
-      updateControlsUi();
-      draw();
+  S.on('init', () => {
+    document.getElementById('wf-src').addEventListener('change', event => {
+      latestFrame = null;
+      if (!heldFrame) frame = null;
+      update();
+      S.apiFetch('/api/metrics/config', {
+        method: 'POST',
+        body: { waveform_source: event.target.value, waveform_timebase_ms: windowSeconds * 1000 }
+      }).catch(() => S.toast('Waveform source update failed', 'warn'));
     });
-
-    if (canvas) {
-      canvas.addEventListener('mousemove', (e) => {
-        if (!recordedPoints.length) return;
-        const rect = canvas.getBoundingClientRect();
-        const padL = 38, padR = 12;
-        const pw = Math.max(1, rect.width - padL - padR);
-        const x = e.clientX - rect.left - padL;
-        if (x >= 0 && x <= pw) {
-          hoverIdx = Math.max(0, Math.min(recordedPoints.length - 1, Math.round((x / pw) * (recordedPoints.length - 1))));
-        } else {
-          hoverIdx = -1;
+    document.getElementById('wf-hold-btn').addEventListener('click', () => {
+      heldFrame = heldFrame ? null : capture?.frame;
+      frame = heldFrame || latestFrame;
+      hoverIndex = -1;
+      update();
+    });
+    document.getElementById('wf-csv-btn').addEventListener('click', () => {
+      if (!recorded.length) return;
+      const rows = ['received_at_utc,seconds_before_frame,min_norm,max_norm,clip,gap'];
+      for (const item of recorded) {
+        const saved = item.frame;
+        const timestamp = new Date(item.timestamp).toISOString();
+        for (let i = 0; i < saved.count; i++) {
+          const age = (saved.count - i - 0.5) * saved.meta / saved.sampleRateHz;
+          if (age > 1) continue;
+          rows.push([timestamp, age.toFixed(6), (saved.minVals[i] / 32768).toFixed(6),
+            (saved.maxVals[i] / 32768).toFixed(6), Number(saved.clipped), Number(saved.gap)].join(','));
         }
-        updateCursorHud();
-        draw();
-      });
-      canvas.addEventListener('mouseleave', () => { hoverIdx = -1; updateCursorHud(); draw(); });
+      }
+      S.downloadText('suara_waveform_1s_log.csv', rows.join('\n'), 'text/csv');
+    });
+    const canvas = document.getElementById('canvas-waveform');
+    canvas.addEventListener('mousemove', event => {
+      if (!hasWaveform()) return;
+      const rect = canvas.getBoundingClientRect();
+      const age = (event.clientX - rect.left - rect.width + 16) * windowSeconds / Math.max(1, rect.width - 54);
+      hoverIndex = Math.floor(frame.count + age * frame.sampleRateHz / frame.meta);
+      update();
+    });
+    canvas.addEventListener('mouseleave', () => { hoverIndex = -1; update(); });
+    update();
+  });
+  S.on('ws:waveform', incoming => {
+    if (!incoming.count || !incoming.meta || !incoming.sampleRateHz) return;
+    if (!hasSignal()) return;
+    latestFrame = incoming;
+    const now = Date.now();
+    if (!nextCaptureAt) nextCaptureAt = now + 10000;
+    if (now >= nextCaptureAt && incoming.count * incoming.meta / incoming.sampleRateHz >= 9.95) {
+      capture = { frame: incoming, timestamp: now };
+      captureCount++;
+      nextCaptureAt = now + 10000;
     }
-  }
-
-  S.on('init', () => { bindControls(); updateControlsUi(); draw(); });
-  S.on('ws:waveform', onWaveformFrame);
-  S.on('metrics', updateMetrics);
-  S.on('connection', () => draw());
-  S.on('page:enter', (p) => { if (p === 'analyzer') setTimeout(draw, 30); });
+    if (!nextRecordAt) nextRecordAt = Date.now() + 1000;
+    recordLatest();
+    if (!heldFrame) frame = incoming;
+    update();
+  });
+  S.on('metrics', metrics => {
+    updateCalibrationCheck();
+    for (const metric of ['rms', 'peak']) {
+      const value = metrics?.['waveform_' + metric + '_dbfs'];
+      document.getElementById('wf-' + metric).textContent = hasSignal() && S.isFiniteNum(value) ? value.toFixed(1) + ' dBFS' : '--.-';
+    }
+    update();
+  });
+  S.on('connection', () => {
+    if (!S.state.connected) nextCaptureAt = 0;
+    updateCalibrationCheck();
+    update();
+  });
+  S.on('page:enter', page => { if (page === 'analyzer') setTimeout(draw, 30); });
   window.addEventListener('resize', () => { if (S.state.activePage === 'analyzer') draw(); });
 
-  S.waveformPlot = { draw, startCapture, stopCapture, clearCapture, exportCsv, getRecordedPoints: () => recordedPoints };
+  S.waveformPlot = { draw };
 })(window.SUARA);
+

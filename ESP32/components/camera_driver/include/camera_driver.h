@@ -1,7 +1,9 @@
 #pragma once
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -50,12 +52,13 @@ public:
 
     // Capture a frame into caller's CameraFrame buffer (returns false & sets CAMERA_UNAVAILABLE if absent)
     bool capture(CameraFrame& out_frame);
+    bool captureGrayscale2x2(uint8_t* dst, uint16_t dst_w, uint16_t dst_h, uint64_t& timestamp_us);
 
     // Adjust exposure / quality dynamically
     bool setExposure(bool auto_exp, int ae_level);
     bool setJpegQuality(int quality);
 
-    CameraStatus status() const { return status_; }
+    CameraStatus status() const { return status_.load(); }
     const char* statusString() const;
     const CameraConfig& config() const { return cfg_; }
     uint64_t framesCaptured() const { return frames_captured_; }
@@ -67,9 +70,10 @@ public:
 
 private:
     CameraConfig cfg_{};
-    CameraStatus status_ = CameraStatus::DISABLED;
-    uint64_t frames_captured_ = 0;
-    uint64_t capture_errors_ = 0;
+    mutable std::mutex capture_mtx_;
+    std::atomic<CameraStatus> status_{CameraStatus::DISABLED};
+    std::atomic<uint32_t> frames_captured_{0};
+    std::atomic<uint32_t> capture_errors_{0};
     bool initialized_ = false;
 };
 

@@ -28,4 +28,5 @@ idf_component_register(
         spiffs
         esp_timer
         driver
+        json
 )

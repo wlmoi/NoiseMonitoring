@@ -79,7 +79,7 @@
                 <span class="chip chip-muted mono" id="laeq-wmode">ROLLING</span>
                 <span class="chip chip-muted" id="part-laeq">DISCONNECTED</span>
               </div>
-              <span id="hero-mic-pill" class="mic-chip mic-off mono" title="INMP441 I2S live signal monitor">No Signal on GPIO 47/21/2</span>
+              <span id="hero-mic-pill" class="mic-chip mic-off mono" title="INMP441 I2S live signal monitor">Mic: --</span>
             </div>
             <div class="hm-readout">
               <span class="hm-val mono" id="val-laeq">--.-</span>
@@ -98,7 +98,7 @@
             <div class="metric-compact metric-lzeq">
               <div class="mc-head">
                 <span class="mc-label">LZeq</span>
-                <span class="mc-sub mono"><span id="lzeq-int">60s</span> · Z-wtd</span>
+                <span class="mc-sub mono"><span id="lzeq-int">60s</span> Z-wtd</span>
               </div>
               <div class="mc-val-row">
                 <span class="mc-val mono" id="val-lzeq">--.-</span>
@@ -112,7 +112,7 @@
             <div class="metric-compact metric-lceq">
               <div class="mc-head">
                 <span class="mc-label">LCeq</span>
-                <span class="mc-sub mono"><span id="lceq-int">60s</span> · C-wtd</span>
+                <span class="mc-sub mono"><span id="lceq-int">60s</span> C-wtd</span>
               </div>
               <div class="mc-val-row">
                 <span class="mc-val mono" id="val-lceq">--.-</span>
@@ -194,37 +194,28 @@
         <div id="primary-analyzer-grid" class="viz-card">
           <div class="viz-hdr">
             <div class="viz-tabs" id="viz-tabs" role="tablist">
-              <button type="button" class="viz-tab active" data-viz="waveform">Time-Domain Waveform</button>
+              <button type="button" class="viz-tab active" data-viz="waveform">Waveform</button>
               <button type="button" class="viz-tab" data-viz="split">Waveform + 1/3 Octave</button>
               <button type="button" class="viz-tab" data-viz="octave">1/3 Octave</button>
               <button type="button" class="viz-tab" data-viz="fft">FFT Spectrum</button>
             </div>
             <div class="viz-tools">
               <span class="viz-tool-set wf-cta-bar" data-for="waveform split">
-                <button type="button" class="btn btn-sm btn-rec-cta" id="wf-rec-btn">&#9679; Record</button>
-                <button type="button" class="btn btn-sm" id="wf-stop-btn" disabled>&#9632; Stop</button>
-                <select id="wf-rec-dur" class="sel-md" title="Capture Duration">
-                  <option value="3">3 sec</option>
-                  <option value="5" selected>5 sec</option>
-                  <option value="10">10 sec</option>
-                  <option value="0">Manual</option>
-                </select>
-                <button type="button" class="btn btn-sm btn-primary" id="wf-csv-btn" disabled>&#8595; Export CSV</button>
-                <button type="button" class="btn btn-sm" id="wf-clear-btn" disabled>Clear</button>
+                <button type="button" class="btn btn-sm btn-primary" id="wf-csv-btn" disabled>Export 1 s Log CSV</button>
+                <button type="button" class="btn btn-sm" id="wf-hold-btn" disabled>Review 10 s</button>
                 <select id="wf-src" title="Signal Path">
                   <option value="cal" selected>Cal</option>
                   <option value="raw">Raw</option>
-                  <option value="A">A-wtd</option>
-                  <option value="C">C-wtd</option>
+                  <option value="a">A-wtd</option>
+                  <option value="c">C-wtd</option>
                 </select>
-                <button type="button" class="btn btn-xs toggle" id="wf-live-btn" title="Optional live preview while idle">Live</button>
               </span>
 
               <span class="viz-tool-set hidden" data-for="octave split">
                 <select id="oct-weight" title="Octave Weighting">
                   <option value="Z" selected>Z-wtd</option>
-                  <option value="A">A-wtd</option>
-                  <option value="C">C-wtd</option>
+                  <option value="a">A-wtd</option>
+                  <option value="c">C-wtd</option>
                 </select>
                 <select id="oct-win" title="Octave Window">
                   <option value="1s" selected>1s</option>
@@ -269,10 +260,12 @@
             <article id="panel-waveform" class="viz-pane">
               <div class="vp-bar">
                 <span class="vp-title">
-                  <span class="dot dot-laeq"></span>Recorded Time-Domain Waveform
-                  <span id="wf-rec-state" class="chip chip-muted mono">READY</span>
+                  Live waveform <span class="muted small">10 s window</span>
+                  <span id="wf-rec-state" class="chip chip-muted mono">WAITING</span>
                 </span>
                 <div class="wf-hud mono">
+                  <span id="wf-log-status">Waiting for signal</span>
+                  <span id="wf-capture-status">First snapshot pending</span>
                   <span id="wf-cursor" class="muted">Hover: --</span>
                   <span>RMS <b id="wf-rms">--.-</b></span>
                   <span>Peak <b id="wf-peak">--.-</b></span>
@@ -283,6 +276,7 @@
               <div class="canvas-wrap wf-wrap">
                 <canvas id="canvas-waveform" width="1200" height="320"></canvas>
               </div>
+              <div id="wf-cal-check" class="waveform-check">Calibration check pending</div>
             </article>
 
             <!-- 31-Band 1/3-Octave Pane -->
@@ -311,12 +305,13 @@
 
         <!-- SLIM BOTTOM SYSTEM STATUS RIBBON + OPTIONAL COLLAPSIBLE DETAILS -->
         <div id="analyzer-lower" class="sys-ribbon">
+          <div class="system-heading">Device health</div>
           <div class="sys-ribbon-row mono">
-            <span class="sr-item"><b>SRAM</b> <span id="hlth-sram">--</span></span>
-            <span class="sr-item"><b>PSRAM</b> <span id="hlth-psram">--</span></span>
-            <span class="sr-item"><b>DSP</b> <span id="hlth-dsp">-- / 10.67 ms</span></span>
-            <span class="sr-item"><b>CPU</b> <span id="hlth-cpu">-- / --</span></span>
-            <span class="sr-item"><b>Gov</b> <span id="hdr-gov-badge" class="sr-gov">--</span></span>
+            <span class="sr-item"><b>SRAM free</b> <span id="hlth-sram">--</span></span>
+            <span class="sr-item"><b>PSRAM free</b> <span id="hlth-psram">--</span></span>
+            <span class="sr-item"><b>DSP / budget</b> <span id="hlth-dsp">-- / 10.67 ms</span></span>
+            <span class="sr-item"><b>CPU core 0 / 1</b> <span id="hlth-cpu">-- / --</span></span>
+            <span class="sr-item"><b>Protection mode</b> <span id="hdr-gov-badge" class="sr-gov">--</span></span>
             <span class="sr-item"><b>Uptime</b> <span id="hlth-uptime">--</span></span>
             <span class="sr-item"><span id="mqtt-status-badge" class="sr-mqtt">MQTT: --</span></span>
             <button type="button" id="btn-lower-details" class="btn btn-xs sr-more" aria-expanded="false">More &#9662;</button>

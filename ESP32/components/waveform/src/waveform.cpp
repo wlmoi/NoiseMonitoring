@@ -8,7 +8,7 @@ namespace suara {
 WaveformCapture::WaveformCapture()
     : fs_hz_(static_cast<double>(kSampleRateHz)),
       tap_(WaveformTap::CALIBRATED_PA),
-      timebase_ms_(100.0),
+      timebase_ms_(10000.0),
       trigger_enabled_(false),
       trigger_level_(0.0f),
       triggered_(false),
@@ -290,6 +290,7 @@ WaveformSnapshot WaveformCapture::snapshot(uint16_t requested_points) const {
             if (gap) out.any_gap = true;
         }
         out.point_count = actual_pts;
+        out.timebase_ms = 1000.0 * avail / fs_hz_;
     } else {
         size_t req_buckets = static_cast<size_t>(std::llround(timebase_ms_ / 5.0));
         size_t avail = std::min(req_buckets, coarse_filled_);
@@ -332,6 +333,7 @@ WaveformSnapshot WaveformCapture::snapshot(uint16_t requested_points) const {
             if (gap) out.any_gap = true;
         }
         out.point_count = actual_pts;
+        out.timebase_ms = 1000.0 * avail * kCoarseBucketSamps / fs_hz_;
     }
 
     out.window_rms = (total_n > 0) ? static_cast<float>(std::sqrt(total_sq / static_cast<double>(total_n))) : 0.0f;

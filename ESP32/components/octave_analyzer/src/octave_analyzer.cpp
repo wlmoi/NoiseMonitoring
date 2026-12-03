@@ -4,13 +4,36 @@
 
 namespace suara {
 
+namespace {
+template <size_t Slots>
+void advance_energy_ring(size_t slot, const double* energies, const uint32_t* counts,
+                         double (&energy_ring)[Slots][kOctaveBandCount],
+                         uint32_t (&count_ring)[Slots][kOctaveBandCount],
+                         double* rolling_energy, uint32_t* rolling_counts) {
+    for (size_t band = 0; band < kOctaveBandCount; ++band) {
+        rolling_energy[band] += energies[band] - energy_ring[slot][band];
+        rolling_counts[band] -= count_ring[slot][band];
+        rolling_counts[band] += counts[band];
+        energy_ring[slot][band] = energies[band];
+        count_ring[slot][band] = counts[band];
+    }
+
+    // Rebase one band per slot to bound cancellation error without a full scan on any block.
+    // Both production rings have more slots than bands.
+    static_assert(Slots >= kOctaveBandCount);
+    if (slot < kOctaveBandCount) {
+        double energy = 0.0;
+        for (size_t i = 0; i < Slots; ++i) energy += energy_ring[i][slot];
+        rolling_energy[slot] = energy;
+    }
+}
+} // namespace
+
 OctaveAnalyzer::OctaveAnalyzer()
     : fs_hz_(static_cast<double>(kSampleRateHz)),
       ring_1s_head_(0),
-      ring_1s_filled_(0),
       cur_1s_input_samples_(0),
       ring_60s_head_(0),
-      ring_60s_filled_(0),
       has_valid_data_(false)
 {
     init(fs_hz_);
@@ -44,10 +67,12 @@ void OctaveAnalyzer::reset() {
     std::memset(session_sum_sq_, 0, sizeof(session_sum_sq_));
     std::memset(session_counts_, 0, sizeof(session_counts_));
     ring_1s_head_ = 0;
-    ring_1s_filled_ = 0;
+    std::memset(rolling_1s_sum_sq_, 0, sizeof(rolling_1s_sum_sq_));
+    std::memset(rolling_1s_counts_, 0, sizeof(rolling_1s_counts_));
     cur_1s_input_samples_ = 0;
     ring_60s_head_ = 0;
-    ring_60s_filled_ = 0;
+    std::memset(rolling_60s_sum_sq_, 0, sizeof(rolling_60s_sum_sq_));
+    std::memset(rolling_60s_counts_, 0, sizeof(rolling_60s_counts_));
     has_valid_data_ = false;
     reset_max_hold();
 }
@@ -59,16 +84,13 @@ void OctaveAnalyzer::reset_max_hold() {
 }
 
 void OctaveAnalyzer::commit_1s_bucket() {
+    advance_energy_ring(ring_60s_head_, cur_1s_sum_sq_, cur_1s_counts_,
+                        ring_60s_sum_sq_, ring_60s_counts_, rolling_60s_sum_sq_, rolling_60s_counts_);
     for (size_t b = 0; b < kOctaveBandCount; ++b) {
-        ring_60s_sum_sq_[ring_60s_head_][b] = cur_1s_sum_sq_[b];
-        ring_60s_counts_[ring_60s_head_][b] = cur_1s_counts_[b];
         cur_1s_sum_sq_[b] = 0.0;
         cur_1s_counts_[b] = 0;
     }
     ring_60s_head_ = (ring_60s_head_ + 1) % kSec60Slots;
-    if (ring_60s_filled_ < kSec60Slots) {
-        ++ring_60s_filled_;
-    }
     cur_1s_input_samples_ = 0;
 }
 
@@ -149,10 +171,9 @@ void OctaveAnalyzer::process_block_f32(const float* p_z, size_t count, bool sett
         }
 
         if (!settling) {
+            advance_energy_ring(ring_1s_head_, block_sum_sq, block_cnt,
+                                ring_1s_sum_sq_, ring_1s_counts_, rolling_1s_sum_sq_, rolling_1s_counts_);
             for (size_t b = 0; b < kOctaveBandCount; ++b) {
-                ring_1s_sum_sq_[ring_1s_head_][b] = block_sum_sq[b];
-                ring_1s_counts_[ring_1s_head_][b] = block_cnt[b];
-
                 cur_1s_sum_sq_[b] += block_sum_sq[b];
                 cur_1s_counts_[b] += block_cnt[b];
 
@@ -161,9 +182,6 @@ void OctaveAnalyzer::process_block_f32(const float* p_z, size_t count, bool sett
             }
 
             ring_1s_head_ = (ring_1s_head_ + 1) % kSub1sSlots;
-            if (ring_1s_filled_ < kSub1sSlots) {
-                ++ring_1s_filled_;
-            }
 
             cur_1s_input_samples_ += static_cast<uint32_t>(chunk);
             if (cur_1s_input_samples_ >= static_cast<uint32_t>(fs_hz_)) {
@@ -209,22 +227,14 @@ OctaveSpectrumSnapshot OctaveAnalyzer::snapshot(double broadband_lzeq_1s_db) con
         }
 
         // 1-second rolling Leq
-        double sum1 = 0.0;
-        uint64_t cnt1 = 0;
-        for (size_t i = 0; i < ring_1s_filled_; ++i) {
-            sum1 += ring_1s_sum_sq_[i][b];
-            cnt1 += ring_1s_counts_[i][b];
-        }
+        const double sum1 = std::max(0.0, rolling_1s_sum_sq_[b]);
+        const uint32_t cnt1 = rolling_1s_counts_[b];
         double db1 = (cnt1 > 0) ? math::mean_square_pa_to_db_spl(sum1 / static_cast<double>(cnt1)) : NAN;
         out.leq_1s_z_db[b] = db1;
 
         // 60-second rolling Leq (includes active partial second + completed 1s buckets)
-        double sum60 = cur_1s_sum_sq_[b];
-        uint64_t cnt60 = cur_1s_counts_[b];
-        for (size_t i = 0; i < ring_60s_filled_; ++i) {
-            sum60 += ring_60s_sum_sq_[i][b];
-            cnt60 += ring_60s_counts_[i][b];
-        }
+        const double sum60 = cur_1s_sum_sq_[b] + std::max(0.0, rolling_60s_sum_sq_[b]);
+        const uint32_t cnt60 = cur_1s_counts_[b] + rolling_60s_counts_[b];
         out.leq_60s_z_db[b] = (cnt60 > 0)
                                   ? math::mean_square_pa_to_db_spl(sum60 / static_cast<double>(cnt60))
                                   : NAN;

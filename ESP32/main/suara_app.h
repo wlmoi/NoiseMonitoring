@@ -67,6 +67,7 @@ public:
     // Portable single-step entry points (also called by FreeRTOS tasks & host integration tests)
     bool stepAudioBlock();
     void stepMaintenance1Hz();
+    void broadcastLiveWaveform();
     void stepAudioAi();
     void stepVisionFrame();
 
@@ -86,6 +87,10 @@ private:
     void wireTerminalAndWebCallbacks();
     void appendCurrentJournalRecord();
     std::string buildStatusJson() const;
+    std::string buildVisionStatusJson() const;
+    bool applyVisionConfig(const std::string& body);
+    std::vector<uint8_t> buildVisionPreview() const;
+    bool visionPolicyAllowsCapture() const;
 
     board::BoardRuntimeConfig hw_cfg_{};
     std::atomic<OperatingMode> mode_{OperatingMode::FULL_MULTIMODAL};
@@ -107,6 +112,17 @@ private:
     VisionWorkingBuffers* vision_bufs_ = nullptr;
     VisionClassifier* vision_clf_ = nullptr;
     ObjectTracker tracker_;
+    mutable std::mutex vision_mtx_;
+    mutable std::mutex vision_preview_mtx_;
+    TrackerFrameOutput vision_tracks_{};  // Preview and REST only, guarded by vision_preview_mtx_.
+    uint8_t* vision_preview_gray_ = nullptr;
+    uint64_t vision_last_frame_us_ = 0;
+    uint64_t vision_frames_ = 0;
+    uint32_t vision_process_us_ = 0;
+    float vision_measured_fps_ = 0.0f;
+    int vision_exposure_ = 0;  // Guarded by vision_mtx_.
+    std::atomic<int> vision_target_fps_{5};
+    std::atomic<health::GovernorState> vision_governor_state_{health::GovernorState::NORMAL};
     SensorFusion fusion_;
 
     mqtt::MqttService mqtt_;
@@ -119,6 +135,10 @@ private:
     mutable std::mutex state_mtx_;
     MeasurementRecord latest_record_{};
     CalibrationProfile active_cal_{};
+    int mode_b_request_ = 0; // 94/114: start; -1: abort. Guarded by state_mtx_.
+    ModeBCalDiagnostics mode_b_status_{};
+    bool mode_b_running_ = false; // Guarded by state_mtx_.
+    uint64_t mode_b_started_us_ = 0; // Audio task only.
     telemetry::DeviceContext device_ctx_{};
     std::vector<FusedEventRecord> recent_events_;
 

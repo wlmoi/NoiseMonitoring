@@ -67,7 +67,8 @@ private:
     double              ring_1s_sum_sq_[kSub1sSlots][kOctaveBandCount];
     uint32_t            ring_1s_counts_[kSub1sSlots][kOctaveBandCount];
     size_t              ring_1s_head_;
-    size_t              ring_1s_filled_;
+    double              rolling_1s_sum_sq_[kOctaveBandCount];
+    uint32_t            rolling_1s_counts_[kOctaveBandCount];
 
     // Current 1-second sub-accumulator -> rolls into 60-second ring every 48000 input samples
     double              cur_1s_sum_sq_[kOctaveBandCount];
@@ -78,7 +79,8 @@ private:
     double              ring_60s_sum_sq_[kSec60Slots][kOctaveBandCount];
     uint32_t            ring_60s_counts_[kSec60Slots][kOctaveBandCount];
     size_t              ring_60s_head_;
-    size_t              ring_60s_filled_;
+    double              rolling_60s_sum_sq_[kOctaveBandCount];
+    uint32_t            rolling_60s_counts_[kOctaveBandCount];
 
     // Session-wide double-precision energy accumulators
     double              session_sum_sq_[kOctaveBandCount];

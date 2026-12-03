@@ -17,7 +17,8 @@ namespace suara {
 
 namespace {
 
-constexpr std::size_t kMaxUnionLabels = 512;
+constexpr std::size_t kMaxUnionLabels = VisionWorkingBuffers::kMaxUnionLabels;
+constexpr int kBackgroundScale = 64;  // Six fractional bits preserve subpixel-luma updates.
 
 inline uint64_t vision_time_us() noexcept {
 #ifdef ESP_PLATFORM
@@ -136,11 +137,12 @@ void VisionClassifier::load_default_prototype_model() noexcept {
 void VisionClassifier::set_config(const VisionConfig& cfg) noexcept {
     config_ = cfg;
     if (config_.edge_scan_interval == 0) config_.edge_scan_interval = 1;
+    config_.bg_alpha_num = std::min<uint8_t>(config_.bg_alpha_num, kBackgroundScale);
 }
 
 void VisionClassifier::reset_background() noexcept {
     VisionWorkingBuffers* b = buffers();
-    std::memset(b->bg_model, 0, sizeof(b->bg_model));
+    std::memset(b->bg_model_q6, 0, sizeof(b->bg_model_q6));
     std::memset(b->bg_edge, 0, sizeof(b->bg_edge));
     std::memset(b->prev_frame, 0, sizeof(b->prev_frame));
     std::memset(b->fg_mask, 0, sizeof(b->fg_mask));
@@ -158,7 +160,9 @@ bool VisionClassifier::initialize_background(const uint8_t* gray_frame, uint16_t
     }
     VisionWorkingBuffers* b = buffers();
     const std::size_t n = static_cast<std::size_t>(width) * height;
-    std::memcpy(b->bg_model, gray_frame, n);
+    for (std::size_t i = 0; i < n; ++i) {
+        b->bg_model_q6[i] = static_cast<uint16_t>(gray_frame[i] * kBackgroundScale);
+    }
     std::memcpy(b->prev_frame, gray_frame, n);
     compute_edge_map(gray_frame, b->bg_edge, width, height);
     bg_w_ = width;
@@ -431,7 +435,8 @@ VisionFrameResult VisionClassifier::process_frame(const uint8_t* gray_frame,
         for (uint16_t x = roi.x; x < x_end; ++x) {
             const std::size_t p = row_off + x;
             const int cur = static_cast<int>(gray_frame[p]);
-            const int bg = static_cast<int>(b->bg_model[p]);
+            const int background = b->bg_model_q6[p];
+            const int bg = background / kBackgroundScale;
             const int prev = static_cast<int>(b->prev_frame[p]);
 
             const int d_bg = std::abs(cur - bg);
@@ -457,8 +462,8 @@ VisionFrameResult VisionClassifier::process_frame(const uint8_t* gray_frame,
                 b->fg_mask[p] = 255u;
             } else if (!b->fg_mask[p]) {
                 // Slow background adaptation ONLY on non-foreground pixels (preserves stationary vehicles!)
-                const int updated = bg + ((cur - bg) * static_cast<int>(config_.bg_alpha_num)) / 64;
-                b->bg_model[p] = static_cast<uint8_t>(std::max(0, std::min(255, updated)));
+                const int error = cur * kBackgroundScale - background;
+                b->bg_model_q6[p] = static_cast<uint16_t>(background + error * config_.bg_alpha_num / kBackgroundScale);
             }
         }
     }
@@ -476,7 +481,7 @@ VisionFrameResult VisionClassifier::process_frame(const uint8_t* gray_frame,
 
     // Stage 3: 4-Connected Component Labeling (Union-Find, bounded static table)
     std::memset(b->label_map, 0, static_cast<std::size_t>(width) * height * sizeof(uint16_t));
-    uint16_t parent[kMaxUnionLabels];
+    auto& parent = b->parent;
     for (std::size_t i = 0; i < kMaxUnionLabels; ++i) parent[i] = static_cast<uint16_t>(i);
     uint16_t next_label = 1;
 
@@ -503,12 +508,9 @@ VisionFrameResult VisionClassifier::process_frame(const uint8_t* gray_frame,
         }
     }
 
-    struct BlobAccum {
-        uint16_t min_x = 0xFFFF, min_y = 0xFFFF, max_x = 0, max_y = 0;
-        uint32_t area = 0;
-        uint32_t moving_px = 0;
-    };
-    BlobAccum blobs[kMaxUnionLabels];
+    using BlobAccum = VisionWorkingBuffers::BlobAccum;
+    auto& blobs = b->blobs;
+    std::fill_n(blobs, next_label, BlobAccum{0xFFFF, 0xFFFF, 0, 0, 0, 0});
     for (uint16_t y = roi.y; y < y_end; ++y) {
         const std::size_t row = static_cast<std::size_t>(y) * width;
         for (uint16_t x = roi.x; x < x_end; ++x) {
@@ -521,14 +523,14 @@ VisionFrameResult VisionClassifier::process_frame(const uint8_t* gray_frame,
             if (y < ba.min_y) ba.min_y = y;
             if (y > ba.max_y) ba.max_y = y;
             ba.area++;
-            if (std::abs(static_cast<int>(gray_frame[row + x]) - static_cast<int>(b->bg_model[row + x])) > config_.bg_diff_threshold) {
+            if (std::abs(static_cast<int>(gray_frame[row + x]) - b->bg_model_q6[row + x] / kBackgroundScale) > config_.bg_diff_threshold) {
                 ba.moving_px++;
             }
         }
     }
 
     // Collect valid candidate blobs sorted by area descending (cap at kVisionMaxDetections)
-    uint16_t valid_roots[kMaxUnionLabels];
+    auto& valid_roots = b->valid_roots;
     std::size_t valid_cnt = 0;
     for (uint16_t i = 1; i < next_label; ++i) {
         const BlobAccum& ba = blobs[i];

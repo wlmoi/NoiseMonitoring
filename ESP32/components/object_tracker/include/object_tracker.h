@@ -90,6 +90,7 @@ public:
 
     void reset() noexcept;
     void reset_counts() noexcept;
+    void reset_tracks() noexcept;
 
     // Update tracks from current frame detections (zero heap allocation).
     TrackerFrameOutput update(const VisionDetection* detections,

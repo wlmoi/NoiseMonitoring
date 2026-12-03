@@ -1,0 +1,203 @@
+{
+  "project": "SUARA ESP32-S3 WROOM N16R8 CAM \u2014 3D-Print Enclosure v2",
+  "units": "millimeters (1 unit = 1 mm)",
+  "all_parts_watertight_2manifold": true,
+  "all_parts_zero_supports_z0": true,
+  "printable_parts": {
+    "01_PrintReady_Base_Enclosure": {
+      "dimensions_mm": [
+        74.0,
+        102.0,
+        26.0
+      ],
+      "z_min_mm": 0.0,
+      "print_orientation": "Flat on Z=0, zero supports",
+      "vertices": 6194,
+      "triangles": 12396,
+      "degenerate_tris": 0,
+      "non_manifold_edges": 0,
+      "unmatched_directed_edges": 0,
+      "volume_mm3": 45726.08,
+      "watertight_2manifold": true
+    },
+    "02_PrintReady_Top_Lid": {
+      "dimensions_mm": [
+        74.0,
+        102.0,
+        14.4
+      ],
+      "z_min_mm": 0.0,
+      "print_orientation": "Flipped face-down on Z=0, zero supports",
+      "vertices": 3430,
+      "triangles": 6884,
+      "degenerate_tris": 0,
+      "non_manifold_edges": 0,
+      "unmatched_directed_edges": 0,
+      "volume_mm3": 29433.29,
+      "watertight_2manifold": true
+    },
+    "03_PrintReady_Mic_Wand": {
+      "dimensions_mm": [
+        34.0,
+        20.0,
+        80.0
+      ],
+      "z_min_mm": 0.0,
+      "print_orientation": "Upright flanged tower on Z=0, zero supports (4mm brim recommended)",
+      "vertices": 576,
+      "triangles": 1088,
+      "degenerate_tris": 0,
+      "non_manifold_edges": 0,
+      "unmatched_directed_edges": 0,
+      "volume_mm3": 16235.64,
+      "watertight_2manifold": true
+    },
+    "04_PrintReady_Mic_Acoustic_Cap": {
+      "dimensions_mm": [
+        18.0,
+        18.0,
+        9.0
+      ],
+      "z_min_mm": 0.0,
+      "print_orientation": "Front-face down on Z=0, zero supports",
+      "vertices": 448,
+      "triangles": 896,
+      "degenerate_tris": 0,
+      "non_manifold_edges": 0,
+      "unmatched_directed_edges": 0,
+      "volume_mm3": 848.8,
+      "watertight_2manifold": true
+    },
+    "05_PrintReady_OV5640_Camera_Cradle": {
+      "dimensions_mm": [
+        29.6,
+        9.8,
+        28.4
+      ],
+      "z_min_mm": 0.0,
+      "print_orientation": "Flat on Z=0, zero supports",
+      "vertices": 96,
+      "triangles": 188,
+      "degenerate_tris": 0,
+      "non_manifold_edges": 0,
+      "unmatched_directed_edges": 0,
+      "volume_mm3": 3256.83,
+      "watertight_2manifold": true
+    }
+  },
+  "placement_and_clearance_audit": {
+    "hardware_envelopes_mm": {
+      "ESP32_S3_N16R8_CAM": {
+        "min": [
+          -2.5,
+          -19.0,
+          3.8
+        ],
+        "max": [
+          25.9,
+          45.5,
+          13.6
+        ],
+        "size": [
+          28.4,
+          64.5,
+          9.8
+        ]
+      },
+      "OV5640_Camera": {
+        "min": [
+          -12.2,
+          -55.0,
+          7.2
+        ],
+        "max": [
+          12.2,
+          -38.0,
+          30.8
+        ],
+        "size": [
+          24.4,
+          17.0,
+          23.6
+        ]
+      },
+      "GPS_NEO6M_Optional": {
+        "min": [
+          -32.2,
+          -12.0,
+          6.0
+        ],
+        "max": [
+          -6.2,
+          24.2,
+          13.6
+        ],
+        "size": [
+          26.0,
+          36.2,
+          7.6
+        ]
+      },
+      "INMP441_MEMS_Mic": {
+        "min": [
+          4.45,
+          4.95,
+          107.2
+        ],
+        "max": [
+          18.55,
+          19.05,
+          110.1
+        ],
+        "size": [
+          14.1,
+          14.1,
+          2.9
+        ]
+      }
+    },
+    "pairwise_collision_checks": [
+      {
+        "pair": "ESP32_S3_N16R8_CAM vs GPS_NEO6M_Optional",
+        "overlap_mm3": 0.0,
+        "min_3d_gap_mm": 3.7,
+        "pass": true
+      },
+      {
+        "pair": "ESP32_S3_N16R8_CAM vs INMP441_MEMS_Mic",
+        "overlap_mm3": 0.0,
+        "min_3d_gap_mm": 93.6,
+        "pass": true
+      },
+      {
+        "pair": "ESP32_S3_N16R8_CAM vs OV5640_Camera",
+        "overlap_mm3": 0.0,
+        "min_3d_gap_mm": 19.0,
+        "pass": true
+      },
+      {
+        "pair": "GPS_NEO6M_Optional vs INMP441_MEMS_Mic",
+        "overlap_mm3": 0.0,
+        "min_3d_gap_mm": 94.2,
+        "pass": true
+      },
+      {
+        "pair": "GPS_NEO6M_Optional vs OV5640_Camera",
+        "overlap_mm3": 0.0,
+        "min_3d_gap_mm": 26.0,
+        "pass": true
+      },
+      {
+        "pair": "INMP441_MEMS_Mic vs OV5640_Camera",
+        "overlap_mm3": 0.0,
+        "min_3d_gap_mm": 87.65,
+        "pass": true
+      }
+    ],
+    "all_hardware_pairs_collision_free": true,
+    "mic_wand_bolt_alignment_error_mm": 0.0,
+    "camera_fov_clear_of_mic_wand": true,
+    "inmp441_cup_radial_clearance_mm": 0.2,
+    "esp32_header_floor_clearance_mm": 1.2
+  }
+}

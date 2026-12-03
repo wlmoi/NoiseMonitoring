@@ -1,0 +1,65 @@
+# SUARA v2 Production CAD Materials
+newmtl casing_base
+Kd 0.16 0.21 0.28
+Ks 0.25 0.25 0.25
+Ns 40.0
+
+newmtl casing_lid
+Kd 0.24 0.31 0.40
+Ks 0.30 0.30 0.30
+Ns 50.0
+
+newmtl casing_mic
+Kd 0.20 0.62 0.86
+Ks 0.35 0.35 0.35
+Ns 60.0
+
+newmtl casing_cradle
+Kd 0.92 0.62 0.14
+Ks 0.30 0.30 0.30
+Ns 50.0
+
+newmtl pcb_green
+Kd 0.08 0.48 0.24
+Ks 0.30 0.30 0.30
+Ns 50.0
+
+newmtl pcb_black
+Kd 0.12 0.13 0.16
+Ks 0.20 0.20 0.20
+Ns 30.0
+
+newmtl metal_shield
+Kd 0.76 0.79 0.82
+Ks 0.75 0.75 0.75
+Ns 90.0
+
+newmtl lens_dark
+Kd 0.14 0.14 0.17
+Ks 0.45 0.45 0.45
+Ns 70.0
+
+newmtl lens_glass
+Kd 0.12 0.42 0.78
+Ks 0.90 0.90 0.90
+Ns 120.0
+
+newmtl gps_blue
+Kd 0.12 0.34 0.72
+Ks 0.30 0.30 0.30
+Ns 50.0
+
+newmtl ceramic_tan
+Kd 0.78 0.66 0.46
+Ks 0.25 0.25 0.25
+Ns 35.0
+
+newmtl mic_purple
+Kd 0.52 0.20 0.74
+Ks 0.30 0.30 0.30
+Ns 45.0
+
+newmtl gold_mems
+Kd 0.88 0.70 0.22
+Ks 0.80 0.80 0.80
+Ns 100.0

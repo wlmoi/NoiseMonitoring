@@ -41,9 +41,13 @@ void ObjectTracker::set_config(const TrackerConfig& cfg) noexcept {
 }
 
 void ObjectTracker::reset() noexcept {
-    for (auto& t : tracks_) t = TrackedObject{};
+    reset_tracks();
     reset_counts();
     next_track_id_ = 1;
+}
+
+void ObjectTracker::reset_tracks() noexcept {
+    for (auto& t : tracks_) t = TrackedObject{};
     last_timestamp_us_ = 0;
 }
 

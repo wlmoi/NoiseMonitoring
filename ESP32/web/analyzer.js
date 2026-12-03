@@ -58,14 +58,15 @@
     }
     const live = Boolean(hw.mic_connected);
     const slot = hw.active_slot || 'LEFT';
-    const tip = `Slot: ${slot} | L peak: ${hw.left_peak_abs ?? '--'} | R peak: ${hw.right_peak_abs ?? '--'} | lag1 corr: ${S.fmtNum(hw.lag1_corr, 3)} | zero blks: ${hw.zero_blocks ?? 0}`;
+    const pins = 'SD ' + (hw.sd_pin ?? '--') + ' / WS ' + (hw.ws_pin ?? '--') + ' / SCLK ' + (hw.sck_pin ?? '--');
+    const tip = pins + ' | ' + `Slot: ${slot} | L peak: ${hw.left_peak_abs ?? '--'} | R peak: ${hw.right_peak_abs ?? '--'} | lag1 corr: ${S.fmtNum(hw.lag1_corr, 3)} | zero blks: ${hw.zero_blocks ?? 0}`;
     if (hdrMic) {
-      hdrMic.textContent = live ? `INMP441 Connected (${slot[0]})` : 'No Signal (GPIO 47/21/2)';
+      hdrMic.textContent = live ? `INMP441 Connected (${slot[0]})` : 'No Signal (' + pins + ')';
       hdrMic.className = 'pill-status ' + (live ? 'pill-ok' : 'pill-warn');
       hdrMic.title = tip;
     }
     if (heroMic) {
-      heroMic.textContent = live ? `INMP441 Connected (${slot})` : 'No Signal on GPIO 47/21/2';
+      heroMic.textContent = live ? `INMP441 Connected (${slot})` : 'No Signal (' + pins + ')';
       heroMic.className = 'mic-chip mono ' + (live ? 'mic-live' : 'mic-off');
       heroMic.title = tip;
     }
@@ -145,13 +146,13 @@
     const pEl = document.getElementById('part-laeq');
     if (pEl) {
       if (mv === false) {
-        pEl.textContent = `FLAGGED · ${S.fmtDuration(m.elapsed_s)}`;
+        pEl.textContent = `FLAGGED | ${S.fmtDuration(m.elapsed_s)}`;
         pEl.className = 'chip chip-warn';
       } else if (m.partial) {
-        pEl.textContent = `PARTIAL · ${S.fmtDuration(m.elapsed_s)}`;
+        pEl.textContent = `PARTIAL | ${S.fmtDuration(m.elapsed_s)}`;
         pEl.className = 'chip chip-muted';
       } else {
-        pEl.textContent = S.isFiniteNum(m.elapsed_s) ? `VALID · ${S.fmtDuration(m.elapsed_s)}` : 'VALID';
+        pEl.textContent = S.isFiniteNum(m.elapsed_s) ? `VALID | ${S.fmtDuration(m.elapsed_s)}` : 'VALID';
         pEl.className = 'chip chip-ok';
       }
     }
@@ -255,19 +256,21 @@
     setText('hlth-mqtt-stat', `${mq.tx_ok ?? '--'} / ${mq.tx_err ?? '--'} / Q:${mq.queued ?? '--'}`);
   }
 
-  function renderResourcesRibbon(r) {
-    if (!r) return;
+  function renderResourcesRibbon(response) {
+    if (!response) return;
+    const r = response.resources || response;
     const sramFree = r.internal_sram ? r.internal_sram.free : r.sram_free_bytes;
     const psramFree = r.psram ? r.psram.free : r.psram_free_bytes;
     const dspMs = r.dsp ? r.dsp.exec_ms : r.dsp_exec_ms;
     const dspDeadline = (r.dsp && r.dsp.deadline_ms) || 10.67;
-    const c0 = r.cpu ? r.cpu.core0_pct : r.cpu0_pct;
-    const c1 = r.cpu ? r.cpu.core1_pct : r.cpu1_pct;
+    const c0 = r.cpu?.measured_core0_pct;
+    const c1 = r.cpu?.measured_core1_pct;
     const upS = S.isFiniteNum(r.uptime_ms) ? r.uptime_ms / 1000 : r.uptime_s;
 
     setText('hlth-sram', S.fmtBytes(sramFree));
     setText('hlth-psram', S.fmtBytes(psramFree));
     setText('hlth-dsp', S.isFiniteNum(dspMs) ? `${dspMs.toFixed(2)} / ${dspDeadline.toFixed(2)} ms` : '-- / 10.67 ms');
+    document.getElementById('hlth-dsp').classList.toggle('over-budget', S.isFiniteNum(dspMs) && dspMs > dspDeadline);
     setText('hlth-cpu', `${S.isFiniteNum(c0) ? c0.toFixed(0) + '%' : '--'} / ${S.isFiniteNum(c1) ? c1.toFixed(0) + '%' : '--'}`);
     if (S.isFiniteNum(upS)) setText('hlth-uptime', S.fmtDuration(upS));
   }

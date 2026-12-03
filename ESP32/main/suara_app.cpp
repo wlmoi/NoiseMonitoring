@@ -4,6 +4,8 @@
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include "cJSON.h"
+#include <ctime>
 #include <cstring>
 #include <memory>
 #include <new>
@@ -15,6 +17,7 @@
 #include "driver/usb_serial_jtag.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_netif_sntp.h"
 #include "esp_spiffs.h"
 #include "esp_system.h"
 #include "esp_timer.h"
@@ -68,17 +71,19 @@ SuaraApp::~SuaraApp() {
         heap_caps_free(vision_bufs_);
         vision_bufs_ = nullptr;
     }
-    if (vision_gray_160x120_) {
-        heap_caps_free(vision_gray_160x120_);
-        vision_gray_160x120_ = nullptr;
-    }
+    heap_caps_free(vision_gray_160x120_);
+    heap_caps_free(vision_preview_gray_);
+    vision_gray_160x120_ = nullptr;
+    vision_preview_gray_ = nullptr;
 #else
     delete dsp_;
     dsp_ = nullptr;
     delete vision_bufs_;
     vision_bufs_ = nullptr;
     delete[] vision_gray_160x120_;
+    delete[] vision_preview_gray_;
     vision_gray_160x120_ = nullptr;
+    vision_preview_gray_ = nullptr;
 #endif
 }
 
@@ -123,23 +128,26 @@ bool SuaraApp::init(const board::BoardRuntimeConfig& hw_cfg,
         if (!dsp_mem) return false;
         dsp_ = new (dsp_mem) AcousticEngine();
     }
-    if (!vision_bufs_) {
-        vision_bufs_ = static_cast<VisionWorkingBuffers*>(
-            heap_caps_calloc(1, sizeof(VisionWorkingBuffers), big_caps));
-    }
+    // Use the classifier workspace reserved in external BSS on this single app instance.
     if (!vision_gray_160x120_) {
         vision_gray_160x120_ = static_cast<uint8_t*>(
             heap_caps_calloc(kVisionMaxPixels, sizeof(uint8_t), big_caps));
+    }
+    if (!vision_preview_gray_) {
+        vision_preview_gray_ = static_cast<uint8_t*>(heap_caps_calloc(kVisionMaxPixels, sizeof(uint8_t), big_caps));
     }
 #else
     if (!dsp_) dsp_ = new AcousticEngine();
     if (!vision_bufs_) vision_bufs_ = new VisionWorkingBuffers{};
     if (!vision_gray_160x120_) vision_gray_160x120_ = new uint8_t[kVisionMaxPixels]{};
+    if (!vision_preview_gray_) vision_preview_gray_ = new uint8_t[kVisionMaxPixels]{};
     storage_ok = true;
 #endif
 
     vision_clf_ = new VisionClassifier(vision_bufs_);
-    vision_clf_->load_default_prototype_model();
+    auto tracker_config = tracker_.config();
+    tracker_config.roi = vision_clf_->config().roi;
+    tracker_.set_config(tracker_config);
     audio_clf_.load_default_prototype_model();
 
     // 5. Open power-loss-resilient journal (trims corrupted tail if any)
@@ -190,7 +198,7 @@ bool SuaraApp::init(const board::BoardRuntimeConfig& hw_cfg,
     power_.init(hw_cfg_.power_monitor_enabled);
     env_sensor_.init(hw_cfg_.env_sensor_enabled);
 
-    // 8. Initialize Audio Driver (48 kHz 24-bit I2S0 on default SCK=42, WS=40, SD=41)
+    // 8. Initialize Audio Driver (48 kHz 24-bit I2S0 on the configured board pins)
     audio::AudioDriverConfig acfg{};
     acfg.sample_rate_hz = kSampleRateHz;
     acfg.sck_pin = board::kI2sSckPin;
@@ -206,9 +214,8 @@ bool SuaraApp::init(const board::BoardRuntimeConfig& hw_cfg,
         }
         const auto& sd = audio_.slotDiagnostics();
         if (sd.left_nonzero == 0 && sd.right_nonzero == 0) {
-            ESP_LOGW(kTag, "No signal on default I2S pins (%d,%d,%d) after 140ms -> launching autoProbePins()",
+            ESP_LOGW(kTag, "No signal at startup on configured I2S pins (SCLK=%d, WS=%d, SD=%d); keeping board pin routing",
                      audio_.sckPin(), audio_.wsPin(), audio_.sdPin());
-            audio_.autoProbePins(camera_ok);
         } else {
             ESP_LOGI(kTag, "INMP441 ACTIVE on default pins SCK=%d WS=%d SD=%d (slot=%s Lnz=%lu Rnz=%lu Lpk=%ld Rpk=%ld)",
                      audio_.sckPin(), audio_.wsPin(), audio_.sdPin(),
@@ -254,9 +261,23 @@ bool SuaraApp::init(const board::BoardRuntimeConfig& hw_cfg,
     network_.start();
 
     mqtt::MqttConfig mcfg{};
-    mcfg.enabled = false; // Configurable via Settings/API; never hardcoded localhost
     mcfg.device_id = device_ctx_.device_id;
+#ifdef CONFIG_SUARA_CLOUD_MQTT_URI
+    mcfg.broker_uri = CONFIG_SUARA_CLOUD_MQTT_URI;
+    mcfg.username = CONFIG_SUARA_CLOUD_MQTT_USERNAME;
+    mcfg.password = CONFIG_SUARA_CLOUD_MQTT_PASSWORD;
+    mcfg.enabled = mcfg.broker_uri.rfind("mqtts://", 0) == 0 &&
+                   !mcfg.username.empty() && !mcfg.password.empty();
+    mcfg.use_tls = mcfg.enabled;
+    mcfg.port = 0;  // Respect the port in the URI.
+    mcfg.publish_legacy_topic = false;
+    mcfg.include_gps = false;
+    if (!mcfg.enabled && !mcfg.broker_uri.empty()) {
+        ESP_LOGW(kTag, "Remote MQTT requires an mqtts URI and publisher credentials");
+    }
+#endif
     mqtt_.init(mcfg);
+
 
     device_ctx_.operating_mode = operatingModeToString(mode_.load());
     device_ctx_.camera_available = camera_ok;
@@ -280,6 +301,10 @@ void SuaraApp::wireTerminalAndWebCallbacks() {
     tctx.data_logger = &logger_;
     tctx.camera = &camera_;
     tctx.gps = &gps_;
+    tctx.on_gps_status = [this]() {
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        return device_ctx_.gps;
+    };
     tctx.power = &power_;
     tctx.env_sensor = &env_sensor_;
     tctx.soundscape = &soundscape_;
@@ -348,6 +373,58 @@ void SuaraApp::wireTerminalAndWebCallbacks() {
     wcb.governor = &governor_;
     wcb.terminal = &terminal_;
     wcb.get_status_json = [this]() { return buildStatusJson(); };
+    wcb.get_vision_status_json = [this]() { return buildVisionStatusJson(); };
+    wcb.get_vision_preview = [this]() { return buildVisionPreview(); };
+    wcb.apply_vision_config = [this](const std::string& body) { return applyVisionConfig(body); };
+    wcb.get_calibration_status_json = [this]() {
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        const auto profile = telemetry::serializeV2Calibration(active_cal_, device_ctx_);
+        auto json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>(cJSON_Parse(profile.c_str()), cJSON_Delete);
+        if (!json) return std::string("{}");
+        const auto& diag = mode_b_status_;
+        cJSON_AddBoolToObject(json.get(), "running", mode_b_running_ || mode_b_request_ > 0);
+        cJSON_AddBoolToObject(json.get(), "accepted", diag.accepted);
+        cJSON_AddStringToObject(json.get(), "message", mode_b_request_ > 0 ? "Calibration queued"
+            : diag.status_message[0] ? diag.status_message : "Attach a known 1 kHz SPL reference");
+        if (diag.tone_detected && std::isfinite(diag.detected_freq_hz)) {
+            cJSON_AddNumberToObject(json.get(), "detected_freq_hz", diag.detected_freq_hz);
+        }
+        if (diag.tone_detected && std::isfinite(diag.tone_snr_db)) {
+            cJSON_AddNumberToObject(json.get(), "detected_snr_db", diag.tone_snr_db);
+        }
+        if (std::isfinite(diag.validation_error_db) && diag.accepted) {
+            cJSON_AddNumberToObject(json.get(), "validation_residual_db", diag.validation_error_db);
+        }
+        auto encoded = std::unique_ptr<char, decltype(&cJSON_free)>(cJSON_PrintUnformatted(json.get()), cJSON_free);
+        return encoded ? std::string(encoded.get()) : std::string("{}");
+    };
+    wcb.handle_calibration_step = [this](const std::string& body) -> std::string {
+        auto json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>(cJSON_Parse(body.c_str()), cJSON_Delete);
+        if (!json) return R"({"ok":false,"error":"Invalid calibration request"})";
+        const auto* action = cJSON_GetObjectItemCaseSensitive(json.get(), "action");
+        if (!cJSON_IsString(action)) return R"({"ok":false,"error":"Missing action"})";
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        if (std::strcmp(action->valuestring, "abort") == 0) {
+            mode_b_request_ = -1;
+            return R"({"ok":true,"status":"ABORT_QUEUED"})";
+        }
+        const auto* spl = cJSON_GetObjectItemCaseSensitive(json.get(), "ref_spl_db");
+        const auto* freq = cJSON_GetObjectItemCaseSensitive(json.get(), "ref_freq_hz");
+        const auto* confirmed = cJSON_GetObjectItemCaseSensitive(json.get(), "reference_confirmed");
+        if (std::strcmp(action->valuestring, "start_mode_b") != 0 || !cJSON_IsTrue(confirmed) ||
+            !cJSON_IsNumber(spl) || (spl->valuedouble != 94.0 && spl->valuedouble != 114.0) ||
+            !cJSON_IsNumber(freq) || freq->valuedouble != 1000.0) {
+            return R"({"ok":false,"error":"Confirm an attached 1 kHz reference at 94 or 114 dB SPL"})";
+        }
+        if (mode_b_running_ || mode_b_request_ != 0) {
+            return R"({"ok":false,"error":"Calibration command already pending or running"})";
+        }
+        if (!device_ctx_.mic_connected || latest_record_.self_test_active) {
+            return R"({"ok":false,"error":"A live microphone signal is required"})";
+        }
+        mode_b_request_ = spl->valueint;
+        return R"({"ok":true,"status":"QUEUED"})";
+    };
     wcb.run_selftest_json = []() { return selftest::runBuiltInSelfTest().toJson(); };
     wcb.apply_metrics_config = [this](const std::string& body) -> bool {
         if (!dsp_) return false;
@@ -433,9 +510,51 @@ bool SuaraApp::setOperatingMode(OperatingMode mode) {
 
 bool SuaraApp::stepAudioBlock() {
     if (!dsp_) return false;
+    {
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        const auto now_us = static_cast<uint64_t>(
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now().time_since_epoch()).count());
+        if (mode_b_request_ < 0 || (mode_b_running_ && now_us - mode_b_started_us_ >= 10000000)) {
+            const bool timed_out = mode_b_request_ >= 0;
+            dsp_->abort_calibration();
+            mode_b_status_ = dsp_->calibration().mode_b_diagnostics();
+            mode_b_status_.accepted = false;
+            if (timed_out) {
+                std::snprintf(mode_b_status_.status_message, sizeof(mode_b_status_.status_message),
+                              "Timed out after 10 s; active profile preserved");
+            }
+            mode_b_running_ = false;
+        } else if (mode_b_request_ > 0) {
+            ModeBCalConfig cfg{};
+            cfg.reference_spl_db = mode_b_request_;
+            mode_b_running_ = dsp_->start_mode_b_calibration(cfg);
+            mode_b_started_us_ = now_us;
+            mode_b_status_ = dsp_->calibration().mode_b_diagnostics();
+            if (!mode_b_running_) {
+                mode_b_status_.accepted = false;
+                std::snprintf(mode_b_status_.status_message, sizeof(mode_b_status_.status_message),
+                              "Engine refused to start; active profile preserved");
+            }
+        }
+        mode_b_request_ = 0;
+    }
     audio::AudioBlock blk{};
     if (!audio_.readBlock(blk, 50)) {
         return false;
+    }
+
+    if (blk.self_test || blk.discontinuity) {
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        if (mode_b_running_) {
+            dsp_->abort_calibration();
+            mode_b_running_ = false;
+            mode_b_status_ = dsp_->calibration().mode_b_diagnostics();
+            mode_b_status_.accepted = false;
+            std::snprintf(mode_b_status_.status_message, sizeof(mode_b_status_.status_message),
+                          "%s; active profile preserved",
+                          blk.self_test ? "Aborted: digital self-test" : "Rejected: missing audio samples");
+        }
     }
 
     // Non-blocking tap to WAV recorder BEFORE DSP (never blocks Core 1 audio path)
@@ -472,6 +591,12 @@ bool SuaraApp::stepAudioBlock() {
         std::lock_guard<std::mutex> lock(state_mtx_);
         latest_record_ = rec;
         active_cal_ = dsp_->calibration().active_profile();
+        if (mode_b_running_) {
+            mode_b_status_ = dsp_->calibration().mode_b_diagnostics();
+            const auto state = mode_b_status_.state;
+            mode_b_running_ = state == CalWizardState::MODE_B_ACQUIRING ||
+                              state == CalWizardState::MODE_B_VALIDATING;
+        }
         device_ctx_.audio_integrity = audio_.integrity().counters();
         const auto& sd = audio_.slotDiagnostics();
         device_ctx_.mic_connected = sd.mic_detected;
@@ -553,49 +678,143 @@ void SuaraApp::stepAudioAi() {
     aobs.acoustic_active_mask = cres.active_classes_mask;
 
     FusedEventRecord fev{};
-    bool emitted = fusion_.push_acoustic(aobs, &fev);
-
     std::lock_guard<std::mutex> lock(state_mtx_);
     device_ctx_.audio_class = cres;
-    if (emitted) {
+    if (fusion_.push_acoustic(aobs, &fev)) {
         if (recent_events_.size() >= 16) recent_events_.erase(recent_events_.begin());
         recent_events_.push_back(fev);
     }
 }
 
+namespace {
+
+uint64_t visionClockUs() {
+#ifdef ESP_PLATFORM
+    return static_cast<uint64_t>(esp_timer_get_time());
+#else
+    return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count());
+#endif
+}
+
+constexpr uint64_t kVisionStaleUs = 2000000;
+
+bool readVisionNumber(const cJSON* object, const char* key, double lower, double upper, double& out) {
+    const auto* field = cJSON_GetObjectItemCaseSensitive(object, key);
+    if (!cJSON_IsNumber(field) || !std::isfinite(field->valuedouble) ||
+        field->valuedouble < lower || field->valuedouble > upper) return false;
+    out = field->valuedouble;
+    return true;
+}
+
+}  // namespace
+
+bool SuaraApp::visionPolicyAllowsCapture() const {
+    const auto mode = mode_.load();
+    const auto policy = health::ResourceGovernor::policyForState(vision_governor_state_.load());
+    return policy.allow_camera && policy.allow_vision_cv && vision_clf_ && vision_gray_160x120_ &&
+           (mode == OperatingMode::FULL_MULTIMODAL || mode == OperatingMode::TRAFFIC_VISION);
+}
+
+bool SuaraApp::applyVisionConfig(const std::string& body) {
+    auto request = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>(
+        cJSON_ParseWithOpts(body.c_str(), nullptr, true), cJSON_Delete);
+    if (!cJSON_IsObject(request.get()) || !request->child || !vision_clf_) return false;
+
+    std::lock_guard<std::mutex> lock(vision_mtx_);
+    auto vision_config = vision_clf_->config();
+    auto tracker_config = tracker_.config();
+    int target_fps = vision_target_fps_.load();
+    int exposure = vision_exposure_;
+    bool exposure_changed = false;
+    bool geometry_changed = false;
+    bool reset_counts = false;
+    for (const cJSON* field = request->child; field; field = field->next) {
+        if (!field->string) return false;
+        const std::string key(field->string);
+        double value = 0.0;
+        if (key == "target_fps") {
+            if (!readVisionNumber(request.get(), "target_fps", 1, 10, value) || std::floor(value) != value) return false;
+            target_fps = static_cast<int>(value);
+        } else if (key == "exposure") {
+            if (!readVisionNumber(request.get(), "exposure", -2, 2, value) || std::floor(value) != value) return false;
+            exposure = static_cast<int>(value);
+            exposure_changed = exposure != vision_exposure_;
+        } else if (key == "roi") {
+            double x, y, w, h;
+            if (!readVisionNumber(field, "x", 0, 1, x) || !readVisionNumber(field, "y", 0, 1, y) ||
+                !readVisionNumber(field, "w", 0, 1, w) || !readVisionNumber(field, "h", 0, 1, h) ||
+                x + w > 1.000001 || y + h > 1.000001) return false;
+            const int x0 = std::lround(x * kVisionMaxWidth);
+            const int y0 = std::lround(y * kVisionMaxHeight);
+            const int wpx = std::lround((x + w) * kVisionMaxWidth) - x0;
+            const int hpx = std::lround((y + h) * kVisionMaxHeight) - y0;
+            if (wpx < 8 || hpx < 8) return false;
+            vision_config.roi = {static_cast<uint16_t>(x0), static_cast<uint16_t>(y0),
+                                 static_cast<uint16_t>(wpx), static_cast<uint16_t>(hpx)};
+            tracker_config.roi = vision_config.roi;
+            geometry_changed = true;
+        } else if (key == "counting_line") {
+            double x1, y1, x2, y2;
+            if (!readVisionNumber(field, "x1", 0, 1, x1) || !readVisionNumber(field, "y1", 0, 1, y1) ||
+                !readVisionNumber(field, "x2", 0, 1, x2) || !readVisionNumber(field, "y2", 0, 1, y2)) return false;
+            if (std::hypot((x2 - x1) * kVisionMaxWidth, (y2 - y1) * kVisionMaxHeight) < 4.0) return false;
+            tracker_config.counting_line = {static_cast<float>(x1 * kVisionMaxWidth), static_cast<float>(y1 * kVisionMaxHeight),
+                                            static_cast<float>(x2 * kVisionMaxWidth), static_cast<float>(y2 * kVisionMaxHeight), true};
+            geometry_changed = true;
+        } else if (key == "reset_counts") {
+            if (!cJSON_IsTrue(field)) return false;
+            reset_counts = true;
+        } else {
+            return false;
+        }
+    }
+    if (exposure_changed && !camera_.setExposure(true, exposure)) return false;
+
+    vision_exposure_ = exposure;
+    vision_target_fps_.store(target_fps);
+    if (geometry_changed || exposure_changed) {
+        vision_clf_->set_config(vision_config);
+        vision_clf_->reset_background();
+        tracker_.set_config(tracker_config);
+        tracker_.reset_tracks();
+    }
+    if (reset_counts) tracker_.reset_counts();
+    if (geometry_changed || exposure_changed || reset_counts) {
+        std::lock_guard<std::mutex> preview_lock(vision_preview_mtx_);
+        if (geometry_changed || exposure_changed) {
+            vision_last_frame_us_ = 0;
+            vision_measured_fps_ = 0.0f;
+        }
+        vision_tracks_.session_counts = tracker_.session_counts();
+    }
+    return true;
+}
+
 void SuaraApp::stepVisionFrame() {
-    const OperatingMode m = mode_.load();
-    const auto pol = governor_.policy();
-    if (!pol.allow_camera || !pol.allow_vision_cv || !vision_clf_ || !vision_gray_160x120_ ||
-        (m != OperatingMode::FULL_MULTIMODAL && m != OperatingMode::TRAFFIC_VISION)) {
+    if (!visionPolicyAllowsCapture()) {
+        std::lock_guard<std::mutex> lock(vision_preview_mtx_);
+        vision_last_frame_us_ = 0;
+        vision_measured_fps_ = 0.0f;
         return;
     }
-    if (camera_.status() != camera::CameraStatus::READY) {
-        return;
-    }
+    auto camera_status = camera_.status();
+    if (camera_status != camera::CameraStatus::READY && camera_status != camera::CameraStatus::CAPTURE_ERROR) return;
 
-    camera::CameraFrame frame{};
-    if (!camera_.capture(frame) || !frame.valid || frame.mode != camera::PixelMode::GRAYSCALE_QVGA) {
-        return;
-    }
+    const uint64_t started_us = visionClockUs();
+    uint64_t timestamp_us = 0;
+    if (!camera_.captureGrayscale2x2(vision_gray_160x120_, kVisionMaxWidth, kVisionMaxHeight, timestamp_us)) return;
 
-    if (!camera::CameraDriver::downsampleGrayscale2x2(
-            frame.data.data(), frame.width, frame.height,
-            vision_gray_160x120_, static_cast<uint16_t>(kVisionMaxWidth),
-            static_cast<uint16_t>(kVisionMaxHeight))) {
-        return;
-    }
-
-    VisionFrameResult vres = vision_clf_->process_frame(
-        vision_gray_160x120_, static_cast<uint16_t>(kVisionMaxWidth),
-        static_cast<uint16_t>(kVisionMaxHeight), static_cast<uint64_t>(frame.timestamp_us));
-    TrackerFrameOutput tout = tracker_.update(
-        vres.detections, vres.detection_count, static_cast<uint64_t>(frame.timestamp_us));
+    std::lock_guard<std::mutex> config_lock(vision_mtx_);
+    if (!visionPolicyAllowsCapture()) return;
+    const VisionFrameResult vres = vision_clf_->process_frame(vision_gray_160x120_, kVisionMaxWidth, kVisionMaxHeight, timestamp_us);
+    if (!vres.frame_valid) return;
+    const TrackerFrameOutput tout = tracker_.update(vres.detections, vres.detection_count, timestamp_us);
 
     VisualObservation vobs{};
-    vobs.timestamp_us = tout.timestamp_us;
+    vobs.timestamp_us = timestamp_us;
     vobs.camera_available = true;
-    vobs.frame_valid = vres.frame_valid;
+    vobs.frame_valid = true;
     vobs.vision_mode = vres.mode;
     vobs.total_active_tracks = tout.active_track_count;
     vobs.total_new_crossings = tout.frame_new_crossings.total;
@@ -604,16 +823,113 @@ void SuaraApp::stepVisionFrame() {
         vobs.new_crossings_by_class[i] = tout.frame_new_crossings.by_class[i];
     }
 
-    FusedEventRecord fev{};
-    bool emitted = fusion_.push_visual(vobs, &fev);
+    float fps;
+    {
+        std::lock_guard<std::mutex> lock(vision_preview_mtx_);
+        const uint64_t delta_us = timestamp_us - vision_last_frame_us_;
+        if (vision_last_frame_us_ && delta_us > 0 && delta_us <= kVisionStaleUs) {
+            const float instantaneous_fps = 1000000.0f / static_cast<float>(delta_us);
+            vision_measured_fps_ += (instantaneous_fps - vision_measured_fps_) * (vision_measured_fps_ ? 0.25f : 1.0f);
+        } else {
+            vision_measured_fps_ = 0.0f;
+        }
+        fps = vision_measured_fps_;
+        vision_last_frame_us_ = timestamp_us;
+        ++vision_frames_;
+        vision_process_us_ = static_cast<uint32_t>(visionClockUs() - started_us);
+        vision_tracks_ = tout;
+        if (vision_preview_gray_) std::memcpy(vision_preview_gray_, vision_gray_160x120_, kVisionMaxPixels);
+    }
 
+    FusedEventRecord fev{};
     std::lock_guard<std::mutex> lock(state_mtx_);
     device_ctx_.tracker = tout;
+    device_ctx_.vision_fps = fps;
     device_ctx_.camera_available = true;
-    if (emitted) {
+    if (fusion_.push_visual(vobs, &fev)) {
         if (recent_events_.size() >= 16) recent_events_.erase(recent_events_.begin());
         recent_events_.push_back(fev);
     }
+}
+
+std::string SuaraApp::buildVisionStatusJson() const {
+    const auto camera_status = camera_.status();
+    const bool enabled = visionPolicyAllowsCapture();
+    const char* model_status = "MODEL_NOT_INSTALLED";
+    const char* classifier_mode = "DISABLED";
+    VisionRoi roi{};
+    CountingLine line{};
+    int target_fps;
+    int exposure;
+    {
+        std::lock_guard<std::mutex> lock(vision_mtx_);
+        if (vision_clf_) {
+            roi = vision_clf_->config().roi;
+            classifier_mode = vision_mode_name(vision_clf_->config().mode);
+            if (const auto* model = vision_clf_->model()) model_status = vision_model_status_name(model->provenance);
+        }
+        line = tracker_.config().counting_line;
+        target_fps = vision_target_fps_.load();
+        exposure = vision_exposure_;
+    }
+
+    std::lock_guard<std::mutex> lock(vision_preview_mtx_);
+    const bool fresh = enabled && vision_last_frame_us_ && visionClockUs() - vision_last_frame_us_ <= kVisionStaleUs;
+    const auto& count = vision_tracks_.session_counts;
+    constexpr float width = kVisionMaxWidth, height = kVisionMaxHeight;
+    std::ostringstream out;
+    out << "{\"camera_status\":\"" << camera_.statusString() << "\",\"available\":"
+        << ((camera_status == camera::CameraStatus::READY || camera_status == camera::CameraStatus::CAPTURE_ERROR) ? "true" : "false")
+        << ",\"running\":" << (fresh ? "true" : "false") << ",\"capture_allowed\":" << (enabled ? "true" : "false")
+        << ",\"fps\":" << (fresh ? vision_measured_fps_ : 0.0f) << ",\"target_fps\":" << target_fps
+        << ",\"exposure\":" << exposure << ",\"processed_frames\":" << vision_frames_ << ",\"processing_us\":" << (fresh ? vision_process_us_ : 0)
+        << ",\"capture_errors\":" << camera_.captureErrors() << ",\"model_status\":\"" << model_status
+        << "\",\"classifier_mode\":\"" << classifier_mode << "\",\"speed_calibrated\":false"
+        << ",\"roi\":{\"x\":" << roi.x / width << ",\"y\":" << roi.y / height
+        << ",\"w\":" << roi.w / width << ",\"h\":" << roi.h / height << "}"
+        << ",\"counting_line\":{\"x1\":" << line.x1 / width << ",\"y1\":" << line.y1 / height
+        << ",\"x2\":" << line.x2 / width << ",\"y2\":" << line.y2 / height << "}"
+        << ",\"counts\":{\"motorcycle\":" << count.by_class[0] << ",\"car\":" << count.by_class[1]
+        << ",\"van\":" << count.by_class[2] << ",\"heavy_vehicle\":" << count.by_class[3]
+        << ",\"unknown\":" << count.by_class[4] << ",\"total\":" << count.total << "},\"tracks\":[";
+    bool first_track = true;
+    if (fresh) {
+        for (const auto& track : vision_tracks_.tracks) {
+            if (!track.active || track.missed_frames) continue;
+            if (!first_track) out << ',';
+            first_track = false;
+            out << "{\"id\":" << track.track_id << ",\"label\":\"" << vehicle_class_name(track.label)
+                << "\",\"confidence\":" << track.confidence << ",\"state\":\"" << (track.confirmed ? "CONFIRMED" : "TENTATIVE")
+                << "\",\"bbox\":{\"x\":" << track.x / width << ",\"y\":" << track.y / height
+                << ",\"w\":" << track.w / width << ",\"h\":" << track.h / height << "}}";
+        }
+    }
+    out << "]}";
+    return out.str();
+}
+
+std::vector<uint8_t> SuaraApp::buildVisionPreview() const {
+    if (!vision_preview_gray_ || !visionPolicyAllowsCapture()) return {};
+    std::lock_guard<std::mutex> lock(vision_preview_mtx_);
+    if (!vision_last_frame_us_ || visionClockUs() - vision_last_frame_us_ > kVisionStaleUs) return {};
+    // Uncompressed 8-bit BMP with a gray palette and top-down rows.
+    static_assert(kVisionMaxWidth % 4 == 0, "BMP rows must be aligned");
+    constexpr size_t header_size = 54, palette_size = 256 * 4, pixel_offset = header_size + palette_size;
+    std::vector<uint8_t> bmp(pixel_offset + kVisionMaxPixels, 0);
+    const auto put32 = [&](size_t offset, uint32_t value) {
+        for (unsigned i = 0; i < 4; ++i) bmp[offset + i] = static_cast<uint8_t>(value >> (i * 8));
+    };
+    bmp[0] = 'B'; bmp[1] = 'M';
+    put32(2, bmp.size()); put32(10, pixel_offset); put32(14, 40);
+    put32(18, kVisionMaxWidth); put32(22, static_cast<uint32_t>(-static_cast<int32_t>(kVisionMaxHeight)));
+    bmp[26] = 1; bmp[28] = 8;
+    put32(34, kVisionMaxPixels); put32(46, 256);
+    for (size_t gray = 0; gray < 256; ++gray) {
+        const size_t at = header_size + gray * 4;
+        bmp[at] = bmp[at + 1] = bmp[at + 2] = static_cast<uint8_t>(gray);
+    }
+    std::memcpy(bmp.data() + pixel_offset, vision_preview_gray_, kVisionMaxPixels);
+    return bmp;
 }
 
 void SuaraApp::appendCurrentJournalRecord() {
@@ -658,14 +974,63 @@ void SuaraApp::appendCurrentJournalRecord() {
 }
 
 void SuaraApp::stepMaintenance1Hz() {
+#ifdef ESP_PLATFORM
+    {
+        IntervalLeq interval{};
+        double dominant_hz = 0.0;
+        uint64_t sequence = 0;
+        uint32_t flags = 0;
+        bool live_measurement = false;
+        bool mic_connected = false;
+        {
+            std::lock_guard<std::mutex> lock(state_mtx_);
+            interval = latest_record_.intervals[static_cast<size_t>(IntervalId::INT_1S)];
+            sequence = latest_record_.sequence_number;
+            flags = latest_record_.quality_flags;
+            live_measurement = !latest_record_.self_test_active;
+            mic_connected = device_ctx_.mic_connected;
+            const auto& fft = latest_record_.fft_summary;
+            if (mic_connected && fft.valid && fft.peak_count > 0) {
+                dominant_hz = fft.peaks[0].frequency_hz;
+            }
+        }
+        if (live_measurement) {
+            char laeq[20] = "N/A";
+            char lzeq[20] = "N/A";
+            char lceq[20] = "N/A";
+            char peak_hz[20] = "N/A";
+            if (std::isfinite(dominant_hz) && dominant_hz > 0.0) {
+                std::snprintf(peak_hz, sizeof(peak_hz), "%.2f", dominant_hz);
+            }
+            if (mic_connected && interval.valid) {
+                if (std::isfinite(interval.laeq_db)) std::snprintf(laeq, sizeof(laeq), "%.2f", interval.laeq_db);
+                if (std::isfinite(interval.lzeq_db)) std::snprintf(lzeq, sizeof(lzeq), "%.2f", interval.lzeq_db);
+                if (std::isfinite(interval.lceq_db)) std::snprintf(lceq, sizeof(lceq), "%.2f", interval.lceq_db);
+            }
+            std::printf(
+                "SUARA_1S uptime_ms=%lld seq=%llu LAeq_dBA=%s LZeq_dBZ=%s LCeq_dBC=%s dominant_Hz=%s mic=%s coverage_pct=%.1f clip=%u gap=%u\r\n",
+                static_cast<long long>(esp_timer_get_time() / 1000),
+                static_cast<unsigned long long>(sequence), laeq, lzeq, lceq, peak_hz,
+                mic_connected ? "SIGNAL" : "NO_SIGNAL", interval.coverage_ratio * 100.0,
+                (flags & QF_DIGITAL_CLIPPING) != 0 ? 1u : 0u,
+                (flags & (QF_SAMPLE_LOSS | QF_DMA_OVERRUN)) != 0 ? 1u : 0u);
+            std::fflush(stdout);
+        }
+    }
+#endif
     // 1. Flush any pending WAV recorder samples in background (off Core 1)
     recorder_.flushPending(nullptr);
 
     // 2. Sample optional GPS / Power / Env sensors & refresh Wi-Fi RSSI
-    const int64_t now_ms = static_cast<int64_t>(governor_.lastSnapshot().uptime_ms);
-    gps_.poll(now_ms);
+#ifdef ESP_PLATFORM
+    const int64_t gps_now_ms = esp_timer_get_time() / 1000;
+#else
+    const int64_t gps_now_ms = static_cast<int64_t>(governor_.lastSnapshot().uptime_ms);
+    gps_.poll(gps_now_ms);
+#endif
     power::PowerReading pwr{};
     power_.sample(pwr);
+    network_.pollSta();
     if (network_.status().sta_connected) {
         network_.refreshRssi();
     }
@@ -675,12 +1040,22 @@ void SuaraApp::stepMaintenance1Hz() {
     auto snap = governor_.captureSystemSnapshot(
         last_dsp_ms_, peak_dsp_ms_, dsp_misses_, 0, 0, mstats.queued_count);
     auto gstate = governor_.update(snap);
+    vision_governor_state_.store(gstate);
+    float current_vision_fps = 0.0f;
+    {
+        std::lock_guard<std::mutex> lock(vision_preview_mtx_);
+        if (visionPolicyAllowsCapture() && vision_last_frame_us_ &&
+            visionClockUs() - vision_last_frame_us_ <= kVisionStaleUs) {
+            current_vision_fps = vision_measured_fps_;
+        }
+    }
 
     {
         std::lock_guard<std::mutex> lock(state_mtx_);
-        device_ctx_.gps = gps_.getFix(now_ms);
+        device_ctx_.gps = gps_.getFix(gps_now_ms);
         device_ctx_.power = pwr;
         device_ctx_.governor_state = gstate;
+        device_ctx_.vision_fps = current_vision_fps;
         device_ctx_.mqtt_connected = mstats.connected;
         device_ctx_.mqtt_tx_ok = mstats.tx_ok;
         device_ctx_.mqtt_tx_err = mstats.tx_err;
@@ -697,8 +1072,24 @@ void SuaraApp::stepMaintenance1Hz() {
     // 5. Append to power-loss-resilient journal & enqueue MQTT telemetry
     if (!latest_record_.self_test_active) {
         appendCurrentJournalRecord();
-        mqtt_.publishMeasurement(latest_record_, device_ctx_);
-        mqtt_.flushQueue(nullptr);
+        if (mqtt_.config().enabled) {
+#ifdef ESP_PLATFORM
+            // The broker certificate requires a synchronized system clock.
+            static bool clock_started = false;
+            static bool mqtt_started = false;
+            if (network_.status().sta_connected && !clock_started) {
+                esp_sntp_config_t clock = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
+                clock_started = esp_netif_sntp_init(&clock) == ESP_OK;
+            }
+            if (network_.status().sta_connected && !mqtt_started && std::time(nullptr) >= 1700000000) {
+                mqtt_started = mqtt_.start();
+            }
+            if (mqtt_started) {
+                mqtt_.publishMeasurement(latest_record_, device_ctx_);
+                mqtt_.flushQueue(nullptr);
+            }
+#endif
+        }
     }
 
     // 6. Broadcast WebSocket telemetry frames to connected browsers
@@ -740,42 +1131,57 @@ void SuaraApp::stepMaintenance1Hz() {
             web_.broadcastWsBinary(fft_bin);
         }
 
-        // 6c. Peak-preserving min/max Waveform envelope binary frame (frame_type = 2)
-        // Heap-allocate WaveformSnapshot (~8.3 KiB) to avoid blowing telemetry_task stack!
-        auto wsnap = std::make_unique<WaveformSnapshot>(dsp_->waveform().snapshot(256));
-        if (wsnap && wsnap->point_count > 0) {
-            std::vector<int16_t> pairs;
-            pairs.reserve(static_cast<size_t>(wsnap->point_count) * 2u);
-            const double full_scale = (wsnap->tap == WaveformTap::RAW_PCM)
-                                          ? 1.0
-                                          : std::max(1.0, active_cal_.pa_per_norm_unit);
-            auto toI16 = [full_scale](float v) -> int16_t {
-                if (!std::isfinite(v)) return 0;
-                double norm = static_cast<double>(v) / full_scale;
-                if (norm > 1.0) norm = 1.0;
-                if (norm < -1.0) norm = -1.0;
-                long iv = std::lround(norm * 32767.0);
-                if (iv > 32767) iv = 32767;
-                if (iv < -32768) iv = -32768;
-                return static_cast<int16_t>(iv);
-            };
-            for (uint16_t i = 0; i < wsnap->point_count; ++i) {
-                pairs.push_back(toI16(wsnap->points[i].min_val));
-                pairs.push_back(toI16(wsnap->points[i].max_val));
-            }
-            uint8_t wf_flags = base_flags;
-            if (wsnap->any_clipped) wf_flags |= 0x02u;
-            if (wsnap->any_gap) wf_flags |= 0x04u;
-            const uint16_t samps_per_bin = static_cast<uint16_t>(
-                std::max(1.0, (wsnap->timebase_ms * 0.001 * kSampleRateHz) / wsnap->point_count));
-            auto wf_bin = telemetry::encodeWsBinaryWaveform(
-                ++ws_bin_seq_, kSampleRateHz, samps_per_bin, pairs.data(), wsnap->point_count, wf_flags);
-            web_.broadcastWsBinary(wf_bin);
-        }
     }
 
     // 7. Poll interactive USB Serial/JTAG terminal
     terminal_.pollUsbSerial();
+}
+
+void SuaraApp::broadcastLiveWaveform() {
+    if (!dsp_) return;
+    uint8_t flags = 0;
+    double pa_per_norm_unit = 1.0;
+    {
+        std::lock_guard<std::mutex> lock(state_mtx_);
+        if (active_cal_.mode != CalibrationMode::MODE_A_FACTORY_ESTIMATE && active_cal_.validation_passed) {
+            flags |= 0x01u;
+        }
+        if ((latest_record_.quality_flags & QF_DIGITAL_CLIPPING) != 0) flags |= 0x02u;
+        if ((latest_record_.quality_flags & (QF_SAMPLE_LOSS | QF_DMA_OVERRUN)) != 0) flags |= 0x04u;
+        pa_per_norm_unit = active_cal_.pa_per_norm_unit;
+    }
+    // Peak-preserving min/max Waveform envelope binary frame (frame_type = 2)
+    // Heap-allocate WaveformSnapshot (~8.3 KiB) to avoid blowing telemetry_task stack!
+    auto wsnap = std::make_unique<WaveformSnapshot>(dsp_->waveform().snapshot(256));
+    if (wsnap && wsnap->point_count > 0) {
+        std::vector<int16_t> pairs;
+        pairs.reserve(static_cast<size_t>(wsnap->point_count) * 2u);
+        const double full_scale = (wsnap->tap == WaveformTap::RAW_PCM)
+                                      ? 1.0
+                                      : std::max(1.0, pa_per_norm_unit);
+        auto toI16 = [full_scale](float v) -> int16_t {
+            if (!std::isfinite(v)) return 0;
+            double norm = static_cast<double>(v) / full_scale;
+            if (norm > 1.0) norm = 1.0;
+            if (norm < -1.0) norm = -1.0;
+            long iv = std::lround(norm * 32767.0);
+            if (iv > 32767) iv = 32767;
+            if (iv < -32768) iv = -32768;
+            return static_cast<int16_t>(iv);
+        };
+        for (uint16_t i = 0; i < wsnap->point_count; ++i) {
+            pairs.push_back(toI16(wsnap->points[i].min_val));
+            pairs.push_back(toI16(wsnap->points[i].max_val));
+        }
+        uint8_t wf_flags = flags;
+        if (wsnap->any_clipped) wf_flags |= 0x02u;
+        if (wsnap->any_gap) wf_flags |= 0x04u;
+        const uint16_t samps_per_bin = static_cast<uint16_t>(
+            std::max(1.0, (wsnap->timebase_ms * 0.001 * kSampleRateHz) / wsnap->point_count));
+        auto wf_bin = telemetry::encodeWsBinaryWaveform(
+            ++ws_bin_seq_, kSampleRateHz, samps_per_bin, pairs.data(), wsnap->point_count, wf_flags);
+        web_.broadcastWsBinary(wf_bin);
+    }
 }
 
 std::string SuaraApp::buildStatusJson() const {
@@ -827,13 +1233,22 @@ bool SuaraApp::startTasks() {
     xTaskCreatePinnedToCore(
         [](void* arg) {
             auto* app = static_cast<SuaraApp*>(arg);
-            uint32_t tick_50ms = 0;
+            int64_t next_maintenance_us = 0;
+            int64_t next_waveform_us = 0;
             while (app->running_.load()) {
                 app->terminal_.pollUsbSerial();
-                if ((tick_50ms % 20u) == 0u) {
+                const int64_t now_us = esp_timer_get_time();
+                app->gps_.poll(now_us / 1000);
+                if (now_us >= next_waveform_us) {
+                    const bool protecting_dsp =
+                        app->governor_.state() == health::GovernorState::PRECISION_PROTECTION;
+                    next_waveform_us = now_us + (protecting_dsp ? 500000 : 250000);
+                    app->broadcastLiveWaveform();
+                }
+                if (now_us >= next_maintenance_us) {
+                    next_maintenance_us = now_us + 1000000;
                     app->stepMaintenance1Hz();
                 }
-                tick_50ms++;
                 vTaskDelay(pdMS_TO_TICKS(50));
             }
             vTaskDelete(nullptr);
@@ -857,8 +1272,12 @@ bool SuaraApp::startTasks() {
         [](void* arg) {
             auto* app = static_cast<SuaraApp*>(arg);
             while (app->running_.load()) {
+                const uint64_t started_us = esp_timer_get_time();
                 app->stepVisionFrame();
-                vTaskDelay(pdMS_TO_TICKS(200));
+                const uint64_t period_us = 1000000u / app->vision_target_fps_.load();
+                const uint64_t elapsed_us = esp_timer_get_time() - started_us;
+                const uint32_t wait_ms = elapsed_us < period_us ? (period_us - elapsed_us + 999) / 1000 : 0;
+                vTaskDelay(std::max<TickType_t>(1, pdMS_TO_TICKS(wait_ms)));
             }
             vTaskDelete(nullptr);
         },

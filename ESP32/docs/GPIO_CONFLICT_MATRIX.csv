@@ -1,7 +1,7 @@
 gpio,suara_esp0100_assignment,subsystem,status,strapping_or_reserved,legacy_edge_cpp_use,conflict_notes
 0,BOOT_USER_BTN_OPT,System/UI,PROVISIONAL_OPTIONAL,STRAPPING_BOOT_LOW,Unused,Internal pull-up; do not hold LOW at power-on; safe for post-boot button
-1,I2S0_WS,INMP441_Audio,ASSIGNED_CLEAN,None,Unused,INMP441 Word Select (48 kHz LRCLK) - clean conflict-free GPIO
-2,AUX_I2C_SDA_OPT,Power_Env_I2C,OPTIONAL_DISABLED,None,Unused,Optional secondary I2C SDA (INA219/BME280) isolated from camera SCCB
+1,I2S0_SD,INMP441_Audio,ASSIGNED_CLEAN,None,Unused,INMP441 Serial Data In (DOUT) + mandatory external 100k pull-down to GND
+2,GPS_UART1_TX_OPT,GPS_UART,OPTIONAL_DISABLED,None,Unused,Optional ESP32 TX -> NEO-6M/7M GPS RX (9600 baud)
 3,RESERVED_STRAPPING,Reserved,DO_NOT_USE,STRAPPING_JTAG,BTN_UP,JTAG strapping pin; legacy BTN_UP removed to prevent boot/JTAG issues
 4,CAM_SIOD_SDA,OV5640_Camera,ONBOARD_PROVISIONAL,None,I2C_SDA,Onboard OV5640 SCCB data; conflicts with legacy INA219 I2C_SDA
 5,CAM_SIOC_SCL,OV5640_Camera,ONBOARD_PROVISIONAL,None,I2C_SCL,Onboard OV5640 SCCB clock; conflicts with legacy INA219 I2C_SCL
@@ -20,7 +20,7 @@ gpio,suara_esp0100_assignment,subsystem,status,strapping_or_reserved,legacy_edge
 18,CAM_D5_Y7,OV5640_Camera,ONBOARD_PROVISIONAL,None,RXD2,Onboard OV5640 DVP data bit 5; CONFLICTS with legacy GPS RXD2
 19,USB_D_MINUS,USB_Serial_JTAG,RESERVED_SYSTEM,USB_OTG_JTAG,Unused,Native USB D- for terminal console and flashing
 20,USB_D_PLUS,USB_Serial_JTAG,RESERVED_SYSTEM,USB_OTG_JTAG,Unused,Native USB D+ for terminal console and flashing
-21,GPS_UART1_TX_OPT,GPS_UART,OPTIONAL_DISABLED,None,Unused,Optional ESP32 TX -> NEO-6M/7M GPS RX (9600 baud)
+21,AUX_I2C_SCL_OPT,Power_Env_OLED_I2C,OPTIONAL_AUTO_DETECT,None,Unused,Optional secondary I2C SCL (OLED 1.3in 0x3C / INA219 0x40 / DS3231 0x68 / BME280) isolated from camera SCCB
 22,NOT_EXPOSED,Internal,UNAVAILABLE,ESP32S3_NO_PAD,Unused,Not broken out on ESP32-S3-WROOM-1 module
 23,NOT_EXPOSED,Internal,UNAVAILABLE,ESP32S3_NO_PAD,Unused,Not broken out on ESP32-S3-WROOM-1 module
 24,NOT_EXPOSED,Internal,UNAVAILABLE,ESP32S3_NO_PAD,Unused,Not broken out on ESP32-S3-WROOM-1 module
@@ -37,14 +37,14 @@ gpio,suara_esp0100_assignment,subsystem,status,strapping_or_reserved,legacy_edge
 35,OPI_PSRAM_D6,Internal_PSRAM,HARD_RESERVED,OCTAL_PSRAM_8MB,Unused,Internal 8 MiB Octal PSRAM (N16R8) - NEVER USE
 36,OPI_PSRAM_D7,Internal_PSRAM,HARD_RESERVED,OCTAL_PSRAM_8MB,Unused,Internal 8 MiB Octal PSRAM (N16R8) - NEVER USE
 37,OPI_PSRAM_DQS,Internal_PSRAM,HARD_RESERVED,OCTAL_PSRAM_8MB,Unused,Internal 8 MiB Octal PSRAM (N16R8) - NEVER USE
-38,SDMMC_CMD,MicroSD_Slot,ONBOARD_PROVISIONAL,None,Unused,Onboard 1-bit SDMMC CMD (verify physical ESP-0100 continuity)
-39,SDMMC_CLK,MicroSD_Slot,ONBOARD_PROVISIONAL,None,I2S_SCK,Onboard 1-bit SDMMC CLK; CONFLICTS with legacy I2S_SCK
-40,SDMMC_DATA0,MicroSD_Slot,ONBOARD_PROVISIONAL,None,Unused,Onboard 1-bit SDMMC DATA0 (verify physical ESP-0100 continuity)
-41,I2S0_SCK,INMP441_Audio,ASSIGNED_CLEAN,None,Unused,INMP441 Bit Clock (3.072 MHz) - clean conflict-free GPIO
-42,I2S0_SD,INMP441_Audio,ASSIGNED_CLEAN,None,Unused,INMP441 Serial Data In + mandatory 100k pull-down to GND
+38,SDMMC_CMD,MicroSD_Slot,ONBOARD_PROVISIONAL_DISABLED,None,Unused,Onboard 1-bit SDMMC CMD (disabled while GPIO40 is used by INMP441 SCK)
+39,SDMMC_CLK,MicroSD_Slot,ONBOARD_PROVISIONAL_DISABLED,None,I2S_SCK,Onboard 1-bit SDMMC CLK; CONFLICTS with legacy I2S_SCK
+40,I2S0_SCK,INMP441_Audio,ASSIGNED_CLEAN,None,Unused,INMP441 Bit Clock (3.072 MHz) - keep MicroSD card removed unless relocated to GPIO42
+41,I2S0_WS,INMP441_Audio,ASSIGNED_CLEAN,None,Unused,INMP441 Word Select (48 kHz LRCLK) - clean conflict-free GPIO
+42,FREE_SPARE,Spare,AVAILABLE,None,Unused,Clean free GPIO; recommended relocation target for I2S0_SCK if onboard MicroSD is enabled
 43,UART0_TXD,Debug_Console,RESERVED_SYSTEM,UART0_ROM_LOG,Unused,UART0 TX debug console
 44,UART0_RXD,Debug_Console,RESERVED_SYSTEM,UART0_ROM_LOG,Unused,UART0 RX debug console
 45,RESERVED_STRAPPING,Reserved,DO_NOT_USE,STRAPPING_VDD_SPI,Unused,CRITICAL: VDD_SPI voltage strap (LOW=3.3V) - NEVER pull HIGH at boot
 46,RESERVED_STRAPPING,Reserved,DO_NOT_USE,STRAPPING_LOG,Unused,Boot/ROM log strapping pin - leave unconnected
-47,AUX_I2C_SCL_OPT,Power_Env_I2C,OPTIONAL_DISABLED,None,Unused,Optional secondary I2C SCL (INA219/BME280) isolated from camera SCCB
+47,AUX_I2C_SDA_OPT,Power_Env_OLED_I2C,OPTIONAL_AUTO_DETECT,None,Unused,Optional secondary I2C SDA (OLED 1.3in 0x3C / INA219 0x40 / DS3231 0x68 / BME280) isolated from camera SCCB
 48,RGB_LED_OPT,Status_LED,PROVISIONAL_OPTIONAL,None,Unused,Often wired to onboard WS2812 RGB LED on ESP32-S3-CAM; verify silkscreen

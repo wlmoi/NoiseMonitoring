@@ -61,9 +61,12 @@ struct WebServerCallbacks {
 
     std::function<std::string()> get_status_json;
     std::function<std::string()> get_settings_json;
+    std::function<std::string()> get_calibration_status_json;
     std::function<bool(const std::string& json_body)> apply_metrics_config;
     std::function<std::string(const std::string& json_body)> handle_calibration_step;
     std::function<bool(const std::string& json_body)> apply_vision_config;
+    std::function<std::string()> get_vision_status_json;
+    std::function<std::vector<uint8_t>()> get_vision_preview;
     std::function<bool(const std::string& json_body)> apply_settings;
     std::function<std::string()> run_selftest_json;
     std::function<void()> request_reboot;

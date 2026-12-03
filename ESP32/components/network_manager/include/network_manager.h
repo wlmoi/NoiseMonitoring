@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <mutex>
 #include <string>
@@ -40,6 +41,7 @@ struct NetworkStatus {
     std::string hostname = "suara.local";
     uint32_t reconnect_attempts = 0;
     uint8_t last_disconnect_reason = 0;
+    uint8_t sta_priority = 0;
 };
 
 struct WifiScanEntry {
@@ -69,7 +71,9 @@ public:
     bool loadCredentialsFromNvs(std::string& out_ssid, std::string& out_password) const;
     bool clearCredentialsInNvs() const;
 
-    // Poll current RSSI while STA connected
+    bool saveFallbackProfile(uint8_t priority, const std::string& ssid, const std::string& password);
+    std::array<std::string, 3> profileSsids() const;
+    void pollSta();
     void refreshRssi();
 
     void setTimeSynchronized(bool synced);
@@ -85,7 +89,18 @@ private:
     void onIpEvent(int32_t event_id, void* event_data);
 
     mutable std::mutex mtx_;
+    struct StaProfile {
+        std::string ssid;
+        std::string password;
+    };
+    StaProfile profileLocked(size_t index) const;
+    void scheduleRetryLocked(int64_t now_us);
+
     NetworkConfig cfg_{};
+    std::array<StaProfile, 2> fallback_profiles_{};
+    size_t profile_index_ = 0;
+    int64_t next_attempt_us_ = 0;
+    int64_t dhcp_deadline_us_ = 0;
     NetworkStatus status_{};
     bool initialized_ = false;
     bool started_ = false;

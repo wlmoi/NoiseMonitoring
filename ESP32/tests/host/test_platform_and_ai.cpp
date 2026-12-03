@@ -6,7 +6,9 @@
 #include <cstring>
 #include <fstream>
 #include <iomanip>
+#include <algorithm>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -434,7 +436,32 @@ int main(int argc, char** argv) {
 
         // Verify web_assets_embed.h lookup
         const auto* idx_asset = suara_web_find_asset("/");
-        bool web_ok = (idx_asset != nullptr && idx_asset->is_gzip == 1 && SUARA_WEB_ASSETS_COUNT >= 17);
+        const auto* bundle_asset = suara_web_find_asset("/bundle.js");
+        const bool web_ok = idx_asset && idx_asset->is_gzip == 1 && bundle_asset && bundle_asset->is_gzip == 1;
+
+        web::HttpRequest status{};
+        status.method = "GET";
+        status.uri = "/api/vision/status";
+        const auto initial_status = app->webServer().handleHttpRequest(status);
+        web::HttpRequest config{};
+        config.method = "POST";
+        config.uri = "/api/vision/config";
+        config.body = R"({"target_fps":7,"roi":{"x":0.1,"y":0.2,"w":0.6,"h":0.5}})";
+        const auto unauthorized = app->webServer().handleHttpRequest(config);
+        config.token_header = web::WebServerConfig{}.auth_token;
+        const auto accepted = app->webServer().handleHttpRequest(config);
+        config.body = R"({"target_fps":9,"counting_line":{"x1":0.5,"x2":0.5,"y1":0.5,"y2":0.5}})";
+        const auto rejected = app->webServer().handleHttpRequest(config);
+        const auto final_status = app->webServer().handleHttpRequest(status);
+        status.uri = "/api/camera/frame";
+        const auto no_frame = app->webServer().handleHttpRequest(status);
+        const bool vision_api_ok = initial_status.status_code == 200 &&
+            initial_status.body.find("\"running\":false") != std::string::npos &&
+            unauthorized.status_code == 401 && accepted.status_code == 200 && rejected.status_code == 400 &&
+            final_status.body.find("\"target_fps\":7") != std::string::npos &&
+            final_status.body.find("\"roi\":{\"x\":0.1,\"y\":0.2,\"w\":0.6,\"h\":0.5}") != std::string::npos &&
+            no_frame.status_code == 503 && !no_frame.is_binary;
+        check(vision_api_ok, "P07_VisionApi_ConfigValidation_And_OfflinePreview", "Checks auth, no partial config, and no stale preview");
 
         // Save exact sizeof() footprint evidence JSON for static memory analysis!
         std::ofstream mf(evidence_dir + "/platform_sizeof_footprint.json");
@@ -476,6 +503,28 @@ int main(int argc, char** argv) {
               " dram_safe=" + std::to_string(dram_safe) +
               " cal_sos8=" + std::to_string(cal_sos8_ok) +
               (fail_str.empty() ? "" : (" FAILED: " + fail_str)));
+    }
+
+    {
+        auto workspace = std::make_unique<VisionWorkingBuffers>();
+        VisionClassifier classifier(workspace.get());
+        std::vector<uint8_t> frame(kVisionMaxPixels, 90);
+        classifier.initialize_background(frame.data(), kVisionMaxWidth, kVisionMaxHeight);
+        uint32_t frames = 0;
+        for (uint8_t brightness = 91; brightness <= 125; ++brightness) {
+            std::fill(frame.begin(), frame.end(), brightness);
+            for (int repeat = 0; repeat < 10; ++repeat) {
+                classifier.process_frame(frame.data(), kVisionMaxWidth, kVisionMaxHeight, ++frames * 200000ULL);
+            }
+        }
+        const auto center = workspace->bg_model_q6[60 * kVisionMaxWidth + 80] / 64;
+        for (int y = 45; y < 69; ++y) {
+            for (int x = 58; x < 89; ++x) frame[y * kVisionMaxWidth + x] = 185;
+        }
+        const auto vehicle = classifier.process_frame(frame.data(), kVisionMaxWidth, kVisionMaxHeight, ++frames * 200000ULL);
+        check(center >= 115 && center <= 125 && vehicle.frame_valid && vehicle.detection_count == 1,
+              "P08_VisionSlowLightingChange_AndForegroundRetention",
+              "background=" + std::to_string(center) + " detections=" + std::to_string(vehicle.detection_count));
     }
 
     std::cout << "\nSUMMARY: " << g_pass << " PASSED, " << g_fail << " FAILED\n";

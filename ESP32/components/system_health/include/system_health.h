@@ -62,6 +62,8 @@ struct ResourceSnapshot {
     // CPU & DSP timing
     float cpu_core0_pct = 25.0f;
     float cpu_core1_pct = 35.0f;
+    float cpu_busy_core0_pct = -1.0f;
+    float cpu_busy_core1_pct = -1.0f;
     float dsp_block_exec_ms = 2.1f;
     float dsp_block_peak_ms = 2.8f;
     float dsp_deadline_ms = 10.6667f;

@@ -16,6 +16,8 @@
 
   let activeStep = 1;
   let calState = null;
+  let calPoll = null;
+  let sending = false;
 
   // Web Audio local excitation generator (explicitly NOT a physical SPL reference!)
   let audioCtx = null;
@@ -170,8 +172,9 @@
                     <div class="field"><label for="cal-ref-unc">Ref Uncertainty U (dB, k=2)</label><input id="cal-ref-unc" type="number" step="0.05" value="0.25"></div>
                     <div class="field"><label for="cal-prof-name">Profile Name</label><input id="cal-prof-name" type="text" value="field_cal_1"></div>
                   </div>
+                  <label class="field field-check"><input type="checkbox" id="cal-ref-confirmed"> A known 1 kHz acoustic calibrator is attached and on</label>
                   <div class="ph-tools">
-                    <button type="button" class="btn btn-primary" id="cal-run-step-btn">Execute Step on ESP32</button>
+                    <button type="button" class="btn btn-primary" id="cal-run-step-btn">Run automatic Mode B</button>
                     <button type="button" class="btn" id="cal-prev-btn">Prev</button>
                     <button type="button" class="btn" id="cal-next-btn">Next</button>
                     <button type="button" class="btn btn-danger" id="cal-abort-btn">Abort</button>
@@ -241,7 +244,7 @@
     document.getElementById('cal-prev-btn').addEventListener('click', () => selectStep(Math.max(1, activeStep - 1)));
     document.getElementById('cal-next-btn').addEventListener('click', () => selectStep(Math.min(10, activeStep + 1)));
     document.getElementById('cal-run-step-btn').addEventListener('click', executeActiveStep);
-    document.getElementById('cal-abort-btn').addEventListener('click', () => postStep(activeStep, 'abort'));
+    document.getElementById('cal-abort-btn').addEventListener('click', () => postModeB('abort'));
     document.getElementById('cal-rollback-btn').addEventListener('click', () => postStep(10, 'rollback'));
     document.getElementById('cal-refresh-btn').addEventListener('click', refreshStatus);
     document.getElementById('cal-export-btn').addEventListener('click', exportProfile);
@@ -263,36 +266,49 @@
     if (d) d.textContent = st.desc;
   }
 
-  async function postStep(step, action) {
-    const payload = {
-      step,
+  async function postModeB(action) {
+    if (sending) return;
+    const fields = {
       action,
-      ref_spl_db: Number(document.getElementById('cal-ref-spl').value) || 94.0,
-      ref_freq_hz: Number(document.getElementById('cal-ref-freq').value) || 1000,
-      calibrator_class: document.getElementById('cal-ref-class').value,
-      calibrator_uncertainty_db: Number(document.getElementById('cal-ref-unc').value) || 0.25,
-      profile_name: document.getElementById('cal-prof-name').value || 'field_cal_1'
+      ref_spl_db: Number(document.getElementById('cal-ref-spl').value),
+      ref_freq_hz: Number(document.getElementById('cal-ref-freq').value),
+      reference_confirmed: document.getElementById('cal-ref-confirmed').checked
     };
+    if (action === 'start_mode_b' &&
+        (!fields.reference_confirmed || ![94, 114].includes(fields.ref_spl_db) || fields.ref_freq_hz !== 1000)) {
+      S.toast('Confirm a 1 kHz calibrator at 94 or 114 dB SPL', 'warn');
+      return;
+    }
+    sending = true;
+    renderStatus();
     try {
-      const res = await S.apiFetch('/api/calibration/step', { method: 'POST', body: payload });
-      calState = res;
-      renderStatus();
-      S.toast(`Calibration step ${step} (${action}) completed`);
+      const res = await S.apiFetch('/api/calibration/step', {method: 'POST', body: fields});
+      if (res?.ok !== true) throw new Error(res?.error || 'Calibration request was not accepted');
+      S.toast(action === 'abort' ? 'Abort requested' : 'Mode B requested; keep the reference attached');
+      await refreshStatus();
     } catch (e) {
-      S.toast(`Calibration step failed: ${e.message}`, 'err');
+      S.toast(e.message, 'err');
+    } finally {
+      sending = false;
+      renderStatus();
     }
   }
 
   function executeActiveStep() {
-    const st = WIZARD_STEPS[activeStep - 1];
-    postStep(st.n, st.action);
+    postModeB('start_mode_b');
   }
 
   async function refreshStatus() {
+    clearTimeout(calPoll);
     try {
       calState = await S.apiFetch('/api/calibration/status');
-      renderStatus();
-    } catch (_) { renderStatus(); }
+    } catch (_) {
+      calState = {message: 'Calibration status unavailable'};
+    }
+    renderStatus();
+    if (calState?.running && S.state.activePage === 'calibration') {
+      calPoll = setTimeout(refreshStatus, 800);
+    }
   }
 
   async function exportProfile() {
@@ -306,19 +322,24 @@
 
   function renderStatus() {
     const c = calState || {};
+    const start = document.getElementById('cal-run-step-btn');
+    const abort = document.getElementById('cal-abort-btn');
+    if (start) start.disabled = sending || Boolean(c.running);
+    if (abort) abort.disabled = sending || !c.running;
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
     const badge = document.getElementById('cal-profile-badge');
     if (badge) {
       badge.textContent = 'PROFILE: ' + (c.profile_id || 'UNAVAILABLE');
       badge.className = 'badge ' + (c.cal_mode && c.cal_mode !== 'MODE_A_FACTORY_ESTIMATE' ? 'badge-ok' : 'badge-warn');
     }
-    set('cal-kv-mode', c.cal_mode || 'UNCALIBRATED');
-    set('cal-kv-sens', S.isFiniteNum(c.sensitivity_dbfs) ? `${c.sensitivity_dbfs.toFixed(2)} dBFS @ 94 dB` : '-- dBFS @ 94 dB');
+    set('cal-kv-mode', ['Factory estimate', 'Mode B', 'Mode C'][c.mode] || c.cal_mode || 'Unavailable');
+    const sensitivity = c.sensitivity_dbfs_at_94db ?? c.sensitivity_dbfs;
+    set('cal-kv-sens', S.isFiniteNum(sensitivity) ? `${sensitivity.toFixed(2)} dBFS @ 94 dB` : '-- dBFS @ 94 dB');
     set('cal-kv-offset', S.isFiniteNum(c.offset_db) ? `${c.offset_db >= 0 ? '+' : ''}${c.offset_db.toFixed(2)} dB` : '-- dB');
     set('cal-kv-amb', S.isFiniteNum(c.ambient_dba) ? `${c.ambient_dba.toFixed(1)} dBA` : '-- dBA');
     set('cal-kv-tone', (S.isFiniteNum(c.detected_freq_hz) ? `${c.detected_freq_hz.toFixed(1)} Hz` : '-- Hz') + ' / SNR ' + (S.isFiniteNum(c.detected_snr_db) ? `${c.detected_snr_db.toFixed(1)} dB` : '-- dB'));
     set('cal-kv-stab', S.isFiniteNum(c.stability_sigma_db) ? `${c.stability_sigma_db.toFixed(3)} dB` : '-- dB');
-    set('cal-kv-sos', `${c.sos_sections ?? '--'} / ${S.isFiniteNum(c.max_pole_radius) ? c.max_pole_radius.toFixed(4) : '--'}`);
+    set('cal-kv-sos', `${c.comp_sos_count ?? c.sos_sections ?? '--'} / ${S.isFiniteNum(c.max_pole_radius) ? c.max_pole_radius.toFixed(4) : '--'}`);
     set('cal-kv-res', S.isFiniteNum(c.validation_residual_db) ? `${c.validation_residual_db.toFixed(2)} dB` : '-- dB');
     set('cal-kv-unc', S.isFiniteNum(c.combined_uncertainty_db) ? `± ${c.combined_uncertainty_db.toFixed(2)} dB` : '-- dB');
     set('cal-kv-msg', c.message || (S.state.connected ? 'Ready' : 'DISCONNECTED'));

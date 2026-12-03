@@ -5,6 +5,7 @@
   let recActive = false;
   let recTargetSec = 10;
   let recStartMs = 0;
+  let recPollPending = false;
   let recTimerHandle = null;
   let recordingsData = { files: [], storage_free_bytes: null, storage_total_bytes: null, storage_target: 'psram' };
   let historyRows = [];
@@ -28,20 +29,45 @@
       btnStart.classList.toggle('recording', recActive);
     }
     if (btnStop) btnStop.disabled = !recActive;
+    const pageStart = document.getElementById('rec-page-start');
+    const pageStop = document.getElementById('rec-page-stop');
+    if (pageStart) pageStart.disabled = recActive;
+    if (pageStop) pageStop.disabled = !recActive;
 
     if (elTimer) {
-      const elapsed = recActive ? (Date.now() - recStartMs) / 1000 : 0;
+      const elapsed = recActive ? (recordingsData.active_duration_s ?? (Date.now() - recStartMs) / 1000) : 0;
       elTimer.textContent = `${S.fmtDuration(elapsed)} / ${S.fmtDuration(recTargetSec)}`;
     }
 
     if (elCap) {
       if (S.isFiniteNum(recordingsData.storage_free_bytes)) {
-        const maxSec = Math.floor(recordingsData.storage_free_bytes / PCM24_48K_BYTES_PER_SEC);
+        const maxSec = recordingsData.storage_max_duration_s ?? Math.floor(recordingsData.storage_free_bytes / PCM24_48K_BYTES_PER_SEC);
         elCap.textContent = `Free: ${S.fmtBytes(recordingsData.storage_free_bytes)} (max ~${S.fmtDuration(maxSec)} @ 48k/24b)`;
       } else {
         elCap.textContent = 'Storage: --';
       }
     }
+  }
+
+  function syncTimer() {
+    if (recActive && !recTimerHandle) {
+      recTimerHandle = setInterval(async () => {
+        if (recPollPending) return;
+        recPollPending = true;
+        try { await refreshRecordings(); }
+        finally { recPollPending = false; }
+      }, 1000);
+    } else if (!recActive && recTimerHandle) {
+      clearInterval(recTimerHandle);
+      recTimerHandle = null;
+    }
+  }
+
+  function recordingError(action, error) {
+    const message = error.message === 'UNAUTHORIZED'
+      ? 'Open Settings, enter the device API token, and click Save Local Token.'
+      : error.message;
+    S.toast(`Record ${action} failed: ${message}`, 'err');
   }
 
   async function startRecording(targetOverride) {
@@ -54,20 +80,14 @@
       });
       recActive = true;
       recStartMs = Date.now();
-      if (recTimerHandle) clearInterval(recTimerHandle);
-      recTimerHandle = setInterval(() => {
-        updateRecUi();
-        if (recActive && (Date.now() - recStartMs) / 1000 >= recTargetSec + 1) {
-          recActive = false;
-          clearInterval(recTimerHandle);
-          refreshRecordings();
-          updateRecUi();
-        }
-      }, 250);
+      recordingsData.active_duration_s = 0;
+      syncTimer();
       updateRecUi();
+      updateLatestDownload();
+      renderRecordingsPage();
       S.toast(`Recording started (${recTargetSec}s, PCM24 48kHz)`);
     } catch (e) {
-      S.toast('Record start failed: ' + e.message, 'err');
+      recordingError('start', e);
     }
   }
 
@@ -75,12 +95,12 @@
     try {
       await S.apiFetch('/api/recordings/stop', { method: 'POST', body: {} });
       recActive = false;
-      if (recTimerHandle) clearInterval(recTimerHandle);
+      syncTimer();
       updateRecUi();
       await refreshRecordings();
       S.toast('Recording stopped & finalized');
     } catch (e) {
-      S.toast('Record stop failed: ' + e.message, 'err');
+      recordingError('stop', e);
     }
   }
 
@@ -89,9 +109,27 @@
       const d = await S.apiFetch('/api/recordings');
       if (d && typeof d === 'object') {
         recordingsData = Object.assign(recordingsData, d);
-        if (typeof d.active === 'boolean') recActive = d.active;
+        if (Array.isArray(d.recordings)) {
+          recordingsData.files = d.recordings.slice().reverse().map((record) => ({
+            ...record,
+            filename: (record.file_path || '').split(/[\\/]/).pop() || `${record.id}.wav`,
+            timestamp: Number.isFinite(record.start_timestamp_ms) && record.start_timestamp_ms > 0
+              ? `Uptime ${S.fmtDuration(record.start_timestamp_ms / 1000)}` : null,
+            storage_target: (record.file_path || '').startsWith('psram://') ? 'psram' : null,
+            calibration_profile_id: record.cal_profile_id
+          }));
+        }
+        if (d.storage && typeof d.storage === 'object') {
+          recordingsData.storage_free_bytes = d.storage.free_bytes;
+          recordingsData.storage_total_bytes = d.storage.total_bytes;
+          recordingsData.storage_max_duration_s = d.storage.max_duration_s;
+        }
+        if (typeof d.recording === 'boolean') recActive = d.recording;
+        else if (typeof d.active === 'boolean') recActive = d.active;
+        recordingsData.active_duration_s = S.isFiniteNum(d.active?.duration_s) ? d.active.duration_s : null;
       }
     } catch (_) {}
+    syncTimer();
     updateRecUi();
     updateLatestDownload();
     renderRecordingsPage();
@@ -110,7 +148,7 @@
     const dl = document.getElementById('rec-dl-latest');
     const player = document.getElementById('rec-audio-player');
     const files = recordingsData.files || [];
-    if (files.length > 0) {
+    if (!recActive && files.length > 0) {
       const latest = files[0];
       const url = `/api/recordings/download?id=${encodeURIComponent(latest.id)}`;
       if (dl) {
@@ -119,12 +157,12 @@
         dl.classList.remove('disabled');
       }
       if (player) {
-        player.src = url;
+        if (player.getAttribute('src') !== url) player.src = url;
         player.classList.remove('hidden');
       }
     } else {
       if (dl) { dl.removeAttribute('href'); dl.classList.add('disabled'); }
-      if (player) player.classList.add('hidden');
+      if (player) { player.pause(); player.removeAttribute('src'); player.classList.add('hidden'); }
     }
   }
 
@@ -206,7 +244,7 @@
     const banner = document.getElementById('rec-storage-banner');
     if (banner) {
       if (S.isFiniteNum(recordingsData.storage_free_bytes)) {
-        const maxS = Math.floor(recordingsData.storage_free_bytes / PCM24_48K_BYTES_PER_SEC);
+        const maxS = recordingsData.storage_max_duration_s ?? Math.floor(recordingsData.storage_free_bytes / PCM24_48K_BYTES_PER_SEC);
         banner.textContent = `Target: ${recordingsData.storage_target || '--'} | Free: ${S.fmtBytes(recordingsData.storage_free_bytes)} / Total: ${S.fmtBytes(recordingsData.storage_total_bytes)} | Max PCM24 48kHz Duration: ${S.fmtDuration(maxS)}`;
       } else {
         banner.textContent = 'Storage status UNAVAILABLE (disconnected or storage backend not mounted).';
@@ -219,8 +257,13 @@
       if (!files.length) {
         tb.innerHTML = '<tr><td colspan="7" class="muted">No WAV recordings available</td></tr>';
       } else {
-        tb.innerHTML = files.map((f) => {
+        tb.innerHTML = files.map((f, index) => {
           const url = `/api/recordings/download?id=${encodeURIComponent(f.id)}`;
+          const available = !recActive && index === 0;
+          const playback = available ? `
+              <button type="button" class="btn btn-xs" data-play="${S.escHtml(url)}">Play</button>
+              <a class="btn btn-xs" href="${S.escHtml(url)}" download="${S.escHtml(f.filename || 'rec.wav')}">WAV</a>
+            ` : '<span class="muted">WAV unavailable</span>';
           return `<tr>
             <td>${S.escHtml(f.filename || f.id)}</td>
             <td>${S.escHtml(f.timestamp || '--')}</td>
@@ -229,8 +272,7 @@
             <td>${S.escHtml(f.storage_target || '--')}</td>
             <td>${S.escHtml(f.calibration_profile_id || '--')}</td>
             <td>
-              <button type="button" class="btn btn-xs" data-play="${S.escHtml(url)}">Play</button>
-              <a class="btn btn-xs" href="${S.escHtml(url)}" download="${S.escHtml(f.filename || 'rec.wav')}">WAV</a>
+              ${playback}
               <button type="button" class="btn btn-xs btn-danger" data-del="${S.escHtml(f.id)}">Del</button>
             </td>
           </tr>`;
