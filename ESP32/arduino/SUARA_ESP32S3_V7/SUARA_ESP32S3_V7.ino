@@ -26,6 +26,7 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
+#include <lwip/dns.h>
 #include <esp_eap_client.h>
 #include <WebServer.h>
 #include <Wire.h>
@@ -944,18 +945,37 @@ static String g_cloud_url     = kDefaultCloudUrl;
 static String g_cloud_key     = "";
 static uint32_t g_cloud_tx_ok  = 0;
 static uint32_t g_cloud_tx_err = 0;
+static int      g_cloud_last_code = 0;
+static uint32_t g_wifi_last_failover_ms = 0;
 
-static void pushRecordToCloud(const suara_store::MeasurementRecord96& rec) {
+static void ensureDnsServers() {
+    if (WiFi.dnsIP(0) == IPAddress(0, 0, 0, 0)) {
+        ip_addr_t d0{}, d1{};
+        IP_ADDR4(&d0, 1, 1, 1, 1);
+        IP_ADDR4(&d1, 8, 8, 8, 8);
+        dns_setserver(0, &d0);
+        dns_setserver(1, &d1);
+        Serial.println("[NET] DHCP gave dns0=0.0.0.0 -> set fallback DNS 1.1.1.1 & 8.8.8.8");
+    }
+}
+
+static void pushSnapshotToCloud(float laeq, float lceq, float lzeq, float laf_max, float lcpk, const char* src_mode) {
     if (g_cloud_url.length() < 10 || WiFi.status() != WL_CONNECTED) return;
+    ensureDnsServers();
+
+    // Keep buffers off loopTask stack so mbedTLS handshake has plenty of stack headroom
+    static float s_oct31[suara_dsp::kNumOctave31];
+    static float s_fft96[suara_dsp::kNumFftLogPts];
+    static int8_t s_wave64[suara_dsp::kWavePoints];
+    static char s_hdr[360];
 
     float dom_hz = 0.0f;
-    float oct31[suara_dsp::kNumOctave31]{};
-    int8_t wave64[suara_dsp::kWavePoints]{};
     float l10 = 0.0f, l50 = 0.0f, l90 = 0.0f;
     if (xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(15)) == pdTRUE) {
         dom_hz = g_live_dom_hz;
-        memcpy(oct31, g_live_oct31, sizeof(oct31));
-        memcpy(wave64, g_live_wave64, sizeof(wave64));
+        memcpy(s_oct31, g_live_oct31, sizeof(s_oct31));
+        memcpy(s_fft96, g_live_fft96, sizeof(s_fft96));
+        memcpy(s_wave64, g_live_wave64, sizeof(s_wave64));
         l10 = g_latest_ac.l10_db;
         l50 = g_latest_ac.l50_db;
         l90 = g_latest_ac.l90_db;
@@ -963,48 +983,83 @@ static void pushRecordToCloud(const suara_store::MeasurementRecord96& rec) {
     }
 
     String body;
-    body.reserve(1024);
-    char hdr[320];
-    snprintf(hdr, sizeof(hdr),
+    body.reserve(2200);
+    snprintf(s_hdr, sizeof(s_hdr),
              "{\"device_id\":\"suara-esp32s3-01\",\"seq\":%llu,"
              "\"laeq_db\":%.2f,\"lceq_db\":%.2f,\"lzeq_db\":%.2f,"
              "\"laf_max_db\":%.2f,\"lc_peak_db\":%.2f,"
              "\"l10_db\":%.1f,\"l50_db\":%.1f,\"l90_db\":%.1f,"
              "\"dom_hz\":%.1f,\"sram_free\":%u,\"psram_free\":%u,"
-             "\"rssi\":%d,\"oled_ok\":%s,\"source_mode\":\"esp32_cloud\",\"oct31\":[",
+             "\"rssi\":%d,\"oled_ok\":%s,\"source_mode\":\"%s\",\"oct31\":[",
              static_cast<unsigned long long>(g_storage.lastSeq()),
-             rec.laeq_db, rec.lceq_db, rec.lzeq_db,
-             rec.laf_max_db, rec.lc_peak_db,
+             laeq, lceq, lzeq, laf_max, lcpk,
              l10, l50, l90, dom_hz,
              static_cast<unsigned>(ESP.getFreeHeap()),
              static_cast<unsigned>(ESP.getFreePsram()),
-             WiFi.RSSI(), g_oled_ready ? "true" : "false");
-    body += hdr;
+             WiFi.RSSI(), g_oled_ready ? "true" : "false", src_mode);
+    body += s_hdr;
     for (size_t i = 0; i < suara_dsp::kNumOctave31; ++i) {
         if (i > 0) body += ',';
         char nb[12];
-        snprintf(nb, sizeof(nb), "%.1f", oct31[i]);
+        snprintf(nb, sizeof(nb), "%.1f", s_oct31[i]);
+        body += nb;
+    }
+    body += "],\"fft96\":[";
+    for (size_t i = 0; i < suara_dsp::kNumFftLogPts; ++i) {
+        if (i > 0) body += ',';
+        char nb[12];
+        snprintf(nb, sizeof(nb), "%.1f", s_fft96[i]);
         body += nb;
     }
     body += "],\"wave64\":[";
     for (size_t i = 0; i < suara_dsp::kWavePoints; ++i) {
         if (i > 0) body += ',';
-        body += String(static_cast<int>(wave64[i]));
+        body += String(static_cast<int>(s_wave64[i]));
     }
     body += "]}";
 
+    // Extract host for DNS diagnostic & keep TLS client on heap
+    IPAddress resolved_ip;
+    String host = "";
+    int p_start = g_cloud_url.indexOf("://");
+    if (p_start >= 0) {
+        int p_end = g_cloud_url.indexOf('/', p_start + 3);
+        host = (p_end > 0) ? g_cloud_url.substring(p_start + 3, p_end) : g_cloud_url.substring(p_start + 3);
+        int p_col = host.indexOf(':');
+        if (p_col > 0) host = host.substring(0, p_col);
+    }
+    const bool dns_ok = (host.length() > 0) && (WiFi.hostByName(host.c_str(), resolved_ip) == 1);
+    if (!dns_ok) {
+        ++g_cloud_tx_err;
+        g_cloud_last_code = -2;
+        Serial.printf("[CLOUD] DNS FAIL host='%s' dns0=%s (ok=%lu err=%lu)\n",
+                      host.c_str(), WiFi.dnsIP(0).toString().c_str(),
+                      static_cast<unsigned long>(g_cloud_tx_ok),
+                      static_cast<unsigned long>(g_cloud_tx_err));
+        return;
+    }
+
+    WiFiClientSecure* tls = nullptr;
     HTTPClient http;
-    http.setTimeout(4000);
+    http.setReuse(false);
+    http.setConnectTimeout(8000);
+    http.setTimeout(10000);
     bool began = false;
-    WiFiClientSecure tls;
     if (g_cloud_url.startsWith("https://")) {
-        tls.setInsecure(); // Works across Vercel / Cloudflare / Supabase edge cert rotations
-        began = http.begin(tls, g_cloud_url);
+        tls = new WiFiClientSecure();
+        if (tls) {
+            tls->setInsecure();
+            tls->setHandshakeTimeout(12);
+            tls->setTimeout(10);
+            began = http.begin(*tls, g_cloud_url);
+        }
     } else {
         began = http.begin(g_cloud_url);
     }
     if (!began) {
+        if (tls) delete tls;
         ++g_cloud_tx_err;
+        g_cloud_last_code = -1;
         return;
     }
     http.addHeader("Content-Type", "application/json");
@@ -1012,12 +1067,39 @@ static void pushRecordToCloud(const suara_store::MeasurementRecord96& rec) {
         http.addHeader("Authorization", "Bearer " + g_cloud_key);
     }
     const int code = http.POST(body);
-    http.end();
+    g_cloud_last_code = code;
     if (code >= 200 && code < 300) {
         ++g_cloud_tx_ok;
         g_storage.acknowledgeSync(g_storage.lastSeq());
+        Serial.printf("[CLOUD] POST %d OK -> %s (%s) (ok=%lu err=%lu LAeq=%.1f dBA)\n",
+                      code, host.c_str(), resolved_ip.toString().c_str(),
+                      static_cast<unsigned long>(g_cloud_tx_ok),
+                      static_cast<unsigned long>(g_cloud_tx_err), laeq);
     } else {
         ++g_cloud_tx_err;
+        char tls_err[96] = "none";
+        if (tls) tls->lastError(tls_err, sizeof(tls_err));
+        Serial.printf("[CLOUD] POST FAIL code=%d (%s) ip=%s tls='%s' heap=%u\n",
+                      code, HTTPClient::errorToString(code).c_str(),
+                      resolved_ip.toString().c_str(), tls_err,
+                      static_cast<unsigned>(ESP.getFreeHeap()));
+    }
+    http.end();
+    if (tls) delete tls;
+}
+
+static void pushRecordToCloud(const suara_store::MeasurementRecord96& rec) {
+    pushSnapshotToCloud(rec.laeq_db, rec.lceq_db, rec.lzeq_db, rec.laf_max_db, rec.lc_peak_db, "esp32_direct");
+}
+
+static void pushLiveNowToCloud() {
+    suara_dsp::AcousticSnapshot ac{};
+    if (xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(15)) == pdTRUE) {
+        ac = g_latest_ac;
+        xSemaphoreGive(g_state_mtx);
+    }
+    if (ac.laeq_1s_db > -90.0f) {
+        pushSnapshotToCloud(ac.laeq_1s_db, ac.lceq_1s_db, ac.lzeq_1s_db, ac.laf_max_db, ac.lc_peak_db, "esp32_direct");
     }
 }
 
@@ -1058,6 +1140,99 @@ static void connectEnterpriseWifi(const String& ssid, const String& user, const 
                    nullptr, nullptr, nullptr, ESP_EAP_TTLS_PHASE2_MSCHAPV2);
     } else {
         WiFi.begin(exact_ssid.c_str(), WPA2_AUTH_PEAP, user.c_str(), user.c_str(), pass.c_str());
+    }
+}
+
+// Priority Wi-Fi manager:
+// 1) All previously saved PSK Wi-Fi networks FIRST (ssid, psk2_ssid, psk3_ssid)
+// 2) Enterprise EAP (Eduroam) strictly LAST as fallback when no saved PSK AP is nearby
+static void connectBestSavedWifi(bool allow_ap_fallback) {
+    Preferences prefs;
+    String psk_ssids[3];
+    String psk_passes[3];
+    bool eap_en = false;
+    String eap_ssid, eap_user, eap_pass;
+    uint8_t eap_method = 0;
+
+    if (prefs.begin("suara_net", true)) {
+        psk_ssids[0]  = prefs.getString("ssid", kStaSsid);
+        psk_passes[0] = prefs.getString("pass", kStaPass);
+        psk_ssids[1]  = prefs.getString("psk2_ssid", "");
+        psk_passes[1] = prefs.getString("psk2_pass", "");
+        psk_ssids[2]  = prefs.getString("psk3_ssid", "");
+        psk_passes[2] = prefs.getString("psk3_pass", "");
+        eap_en        = prefs.getBool("eap_en", false);
+        eap_ssid      = prefs.getString("eap_ssid", "");
+        eap_user      = prefs.getString("eap_user", "");
+        eap_pass      = prefs.getString("eap_pass", "");
+        eap_method    = prefs.getUChar("eap_method", 0);
+        prefs.end();
+    }
+
+    bool has_any_psk = (psk_ssids[0].length() > 0 || psk_ssids[1].length() > 0 || psk_ssids[2].length() > 0);
+    bool has_eap     = (eap_en && eap_ssid.length() > 0 && eap_user.length() > 0);
+
+    if (!has_any_psk && !has_eap) {
+        if (allow_ap_fallback) {
+            WiFi.mode(WIFI_AP);
+            WiFi.setSleep(false);
+            WiFi.setTxPower(WIFI_POWER_15dBm);
+            WiFi.softAP(kApSsid, kApPass);
+            Serial.printf("[NET] SoftAP SSID='%s' PASS='%s' -> http://%s\n",
+                          kApSsid, kApPass, WiFi.softAPIP().toString().c_str());
+        }
+        return;
+    }
+
+    WiFi.mode(WIFI_STA);
+    WiFi.setSleep(false);
+    WiFi.setTxPower(WIFI_POWER_15dBm);
+
+    int n = WiFi.scanNetworks(false, false, false, 180);
+
+    // 1) Try saved PSK networks FIRST in priority order
+    for (int p = 0; p < 3; ++p) {
+        if (psk_ssids[p].length() == 0) continue;
+        for (int i = 0; i < n; ++i) {
+            if (WiFi.SSID(i) == psk_ssids[p]) {
+                int rssi = WiFi.RSSI(i);
+                WiFi.scanDelete();
+                WiFi.disconnect(true, true);
+                delay(80);
+                WiFi.begin(psk_ssids[p].c_str(), psk_passes[p].c_str());
+                Serial.printf("[NET] Priority #%d PSK '%s' visible (RSSI=%d) -> connecting...\n",
+                              p + 1, psk_ssids[p].c_str(), rssi);
+                return;
+            }
+        }
+    }
+
+    // 2) LAST priority: Enterprise EAP (e.g. Eduroam) ONLY if no saved PSK AP was found
+    if (has_eap) {
+        String target_lo = eap_ssid;
+        target_lo.toLowerCase();
+        for (int i = 0; i < n; ++i) {
+            String slo = WiFi.SSID(i);
+            slo.toLowerCase();
+            if (slo == target_lo) {
+                int rssi = WiFi.RSSI(i);
+                WiFi.scanDelete();
+                Serial.printf("[NET] Fallback LAST priority EAP '%s' visible (RSSI=%d) -> connecting...\n",
+                              eap_ssid.c_str(), rssi);
+                connectEnterpriseWifi(eap_ssid, eap_user, eap_pass, eap_method);
+                return;
+            }
+        }
+    }
+
+    WiFi.scanDelete();
+
+    // None visible in scan yet: keep trying Priority #1 PSK first (or EAP if no PSK exists)
+    if (psk_ssids[0].length() > 0) {
+        WiFi.begin(psk_ssids[0].c_str(), psk_passes[0].c_str());
+        Serial.printf("[NET] Saved APs not in scan yet; trying Priority #1 '%s'...\n", psk_ssids[0].c_str());
+    } else if (has_eap) {
+        connectEnterpriseWifi(eap_ssid, eap_user, eap_pass, eap_method);
     }
 }
 
@@ -1124,9 +1299,42 @@ static void handleSerialCli() {
                 prefs.putUChar("eap_method", method);
                 prefs.end();
             }
-            connectEnterpriseWifi(ssid, user, pass, method);
+            Serial.printf("[NET] Saved Enterprise EAP '%s' (user='%s') as LAST fallback priority.\n",
+                          ssid.c_str(), user.c_str());
+            if (WiFi.status() != WL_CONNECTED) {
+                connectBestSavedWifi(false);
+            } else {
+                Serial.printf("[NET] Keeping active Priority Wi-Fi '%s' (IP=%s); Eduroam ready as fallback.\n",
+                              WiFi.SSID().c_str(), WiFi.localIP().toString().c_str());
+            }
         } else {
             Serial.println("Usage: wifi_eap <SSID>|<USERNAME>|<PASSWORD>[|peap|ttls_pap|ttls_mschapv2]");
+        }
+        return;
+    }
+
+    // Handle adding extra backup PSK Wi-Fi without replacing Priority #1: wifi_add <SSID>|<PASS>
+    if (raw.startsWith("wifi_add ") || raw.startsWith("WIFI_ADD ")) {
+        String args = raw.substring(9);
+        int sep = args.indexOf('|');
+        if (sep > 0) {
+            String ssid = args.substring(0, sep);
+            String pass = args.substring(sep + 1);
+            Preferences prefs;
+            if (prefs.begin("suara_net", false)) {
+                if (prefs.getString("psk2_ssid", "").length() == 0 || prefs.getString("psk2_ssid", "") == ssid) {
+                    prefs.putString("psk2_ssid", ssid);
+                    prefs.putString("psk2_pass", pass);
+                    Serial.printf("[NET] Saved Priority #2 PSK '%s'\n", ssid.c_str());
+                } else {
+                    prefs.putString("psk3_ssid", ssid);
+                    prefs.putString("psk3_pass", pass);
+                    Serial.printf("[NET] Saved Priority #3 PSK '%s'\n", ssid.c_str());
+                }
+                prefs.end();
+            }
+        } else {
+            Serial.println("Usage: wifi_add <SSID>|<PASSWORD>");
         }
         return;
     }
@@ -1140,7 +1348,6 @@ static void handleSerialCli() {
             String pass = args.substring(sep + 1);
             Preferences prefs;
             if (prefs.begin("suara_net", false)) {
-                prefs.putBool("eap_en", false);
                 prefs.putString("ssid", ssid);
                 prefs.putString("pass", pass);
                 prefs.end();
@@ -1148,7 +1355,7 @@ static void handleSerialCli() {
             WiFi.disconnect(true, true);
             delay(100);
             WiFi.begin(ssid.c_str(), pass.c_str());
-            Serial.printf("[NET] Saved & connecting STA to '%s'...\n", ssid.c_str());
+            Serial.printf("[NET] Saved Priority #1 PSK & connecting STA to '%s'...\n", ssid.c_str());
         } else {
             Serial.println("Usage: wifi <SSID>|<PASSWORD>");
         }
@@ -1389,6 +1596,25 @@ static void handleSerialCli() {
         } else {
             Serial.println("[NET] No saved PSK SSID in NVS");
         }
+    } else if (cmd == "wifi_list") {
+        Preferences prefs;
+        if (prefs.begin("suara_net", true)) {
+            Serial.println("=== Saved Wi-Fi Priority Order ===");
+            Serial.printf("  1) PSK Primary : '%s'\n", prefs.getString("ssid", kStaSsid).c_str());
+            Serial.printf("  2) PSK Backup2 : '%s'\n", prefs.getString("psk2_ssid", "").c_str());
+            Serial.printf("  3) PSK Backup3 : '%s'\n", prefs.getString("psk3_ssid", "").c_str());
+            Serial.printf("  4) LAST EAP    : '%s' (enabled=%s user='%s')\n",
+                          prefs.getString("eap_ssid", "").c_str(),
+                          prefs.getBool("eap_en", false) ? "YES" : "NO",
+                          prefs.getString("eap_user", "").c_str());
+            Serial.printf("  Cloud URL      : '%s' (tx_ok=%lu tx_err=%lu last_code=%d)\n",
+                          g_cloud_url.c_str(), static_cast<unsigned long>(g_cloud_tx_ok),
+                          static_cast<unsigned long>(g_cloud_tx_err), g_cloud_last_code);
+            prefs.end();
+        }
+    } else if (cmd == "cloudtest") {
+        Serial.printf("[CLOUD] Triggering immediate direct POST to '%s'...\n", g_cloud_url.c_str());
+        pushLiveNowToCloud();
     } else if (cmd == "ip") {
         Serial.printf("STA=%s SSID=%s IP=%s GW=%s RSSI=%d LAST_ERR=%s AP=%s\n",
                       (WiFi.status() == WL_CONNECTED) ? "CONNECTED" : "CONNECTING",
@@ -1499,9 +1725,10 @@ void setup() {
     WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
         if (event == ARDUINO_EVENT_WIFI_STA_GOT_IP) {
             g_wifi_last_err = "";
-            Serial.printf("[NET] CONNECTED SSID='%s' IP=%s GW=%s RSSI=%d\n",
+            ensureDnsServers();
+            Serial.printf("[NET] CONNECTED SSID='%s' IP=%s GW=%s DNS=%s RSSI=%d\n",
                           WiFi.SSID().c_str(), WiFi.localIP().toString().c_str(),
-                          WiFi.gatewayIP().toString().c_str(), WiFi.RSSI());
+                          WiFi.gatewayIP().toString().c_str(), WiFi.dnsIP(0).toString().c_str(), WiFi.RSSI());
         } else if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED) {
             char eb[48];
             snprintf(eb, sizeof(eb), "reason=%u", static_cast<unsigned>(info.wifi_sta_disconnected.reason));
@@ -1509,47 +1736,20 @@ void setup() {
         }
     });
 
-    // Auto-load saved Wi-Fi STA (Enterprise EAP or PSK) credentials from NVS
+    // Auto-load Cloud URL + connect Wi-Fi using Priority Order (Saved PSK first, Eduroam LAST)
     {
         Preferences prefs;
-        bool eap_en = false;
-        String eap_ssid, eap_user, eap_pass;
-        uint8_t eap_method = 0;
-        String sta_ssid = kStaSsid;
-        String sta_pass = kStaPass;
         if (prefs.begin("suara_net", true)) {
-            eap_en     = prefs.getBool("eap_en", false);
-            eap_ssid   = prefs.getString("eap_ssid", "");
-            eap_user   = prefs.getString("eap_user", "");
-            eap_pass   = prefs.getString("eap_pass", "");
-            eap_method = prefs.getUChar("eap_method", 0);
             String saved_url = prefs.getString("cloud_url", "");
             if (saved_url.length() > 0) g_cloud_url = saved_url;
             else if (!prefs.getBool("cloud_off", false)) g_cloud_url = kDefaultCloudUrl;
             else g_cloud_url = "";
             g_cloud_key = prefs.getString("cloud_key", "");
-            if (sta_ssid.length() == 0) {
-                sta_ssid = prefs.getString("ssid", "");
-                sta_pass = prefs.getString("pass", "");
-            }
             prefs.end();
         }
-        if (eap_en && eap_ssid.length() > 0 && eap_user.length() > 0) {
-            connectEnterpriseWifi(eap_ssid, eap_user, eap_pass, eap_method);
-        } else if (sta_ssid.length() > 0) {
-            WiFi.mode(WIFI_STA);
-            WiFi.setSleep(false);              // Prevent TCP/HTTP stalls on Windows Mobile Hotspot!
-            WiFi.setTxPower(WIFI_POWER_15dBm); // Cooler than 19.5 dBm while keeping strong link
-            WiFi.begin(sta_ssid.c_str(), sta_pass.c_str());
-            Serial.printf("[NET] STA-only (no-sleep 15dBm) connecting to '%s'...\n", sta_ssid.c_str());
-        } else {
-            WiFi.mode(WIFI_AP);
-            WiFi.setSleep(false);
-            WiFi.setTxPower(WIFI_POWER_15dBm);
-            WiFi.softAP(kApSsid, kApPass);
-            Serial.printf("[NET] SoftAP SSID='%s' PASS='%s' -> http://%s\n",
-                          kApSsid, kApPass, WiFi.softAPIP().toString().c_str());
-        }
+        Serial.printf("[CLOUD] Endpoint='%s'\n", g_cloud_url.c_str());
+        connectBestSavedWifi(true);
+        g_wifi_last_failover_ms = millis();
     }
     setupWebServer();
 #if SUARA_ENABLE_CAMERA_CV
@@ -1638,6 +1838,21 @@ void loop() {
         if (do_flush) {
             g_storage.append(rec);
             pushRecordToCloud(rec);
+        }
+
+        // Direct live telemetry push every 30s (includes fft96 + oct31 + wave64) for standalone 5V power supply mode
+        static uint32_t last_cloud_live_ms = 0;
+        if (WiFi.status() == WL_CONNECTED && (now_ms - last_cloud_live_ms >= 30000u)) {
+            last_cloud_live_ms = now_ms;
+            if (!do_flush) {
+                pushLiveNowToCloud();
+            }
+        }
+
+        // Automatic Wi-Fi Priority Failover every 25s when disconnected (Saved PSK first, Eduroam LAST)
+        if (WiFi.status() != WL_CONNECTED && (now_ms - g_wifi_last_failover_ms >= 25000u)) {
+            g_wifi_last_failover_ms = now_ms;
+            connectBestSavedWifi(false);
         }
     }
     delay(5);
