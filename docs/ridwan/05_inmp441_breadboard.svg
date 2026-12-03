@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="690" viewBox="0 0 1100 690" role="img" aria-labelledby="title desc">
+  <title id="title">Rangkaian breadboard INMP441 dan ESP32-S3 DevKitC-1</title>
+  <desc id="desc">Hubungkan GPIO39 ke SCK, GPIO9 ke WS, GPIO15 ke SD, 3V3 ke VDD, serta GND bersama. Hubungkan L/R ke GND dan pasang resistor 100 kiloohm antara SD dan GND jika belum tersedia.</desc>
+  <defs>
+    <marker id="blue-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#205f93"/></marker>
+    <marker id="green-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#197254"/></marker>
+    <g id="holes" fill="#fff" stroke="#788b99" stroke-width="1.6">
+      <circle cx="429" r="5"/><circle cx="460" r="5"/><circle cx="491" r="5"/><circle cx="522" r="5"/><circle cx="553" r="5"/>
+      <circle cx="641" r="5"/><circle cx="672" r="5"/><circle cx="703" r="5"/><circle cx="734" r="5"/><circle cx="765" r="5"/>
+    </g>
+  </defs>
+  <rect width="1100" height="690" fill="#fff"/>
+  <g font-family="Arial, sans-serif" fill="#193144">
+    <text x="38" y="36" font-size="13" fill="#52697a" font-weight="700">SUARA / CONTOH UJI MEJA / GPIO SISTEM ESP32–PI</text>
+    <text x="38" y="75" font-size="33" font-weight="700">INMP441 ke ESP32-S3 pada breadboard</text>
+    <text x="38" y="103" font-size="17" fill="#52697a">Satu baris untuk tiap sinyal. Cocokkan label pada breakout sebelum memasang jumper.</text>
+
+    <rect x="390" y="133" width="410" height="416" rx="15" fill="#f4f7fa" stroke="#a8bac7"/>
+    <text x="595" y="159" text-anchor="middle" font-size="18" font-weight="700">Breadboard</text>
+    <rect x="581" y="175" width="32" height="355" rx="5" fill="#dce5eb"/>
+    <text x="597" y="341" text-anchor="middle" font-size="13" transform="rotate(-90 597 341)" fill="#52697a">Celah tengah</text>
+    <g text-anchor="middle" font-size="13" fill="#52697a">
+      <text x="429" y="191">A</text><text x="460" y="191">B</text><text x="491" y="191">C</text><text x="522" y="191">D</text><text x="553" y="191">E</text>
+      <text x="641" y="191">F</text><text x="672" y="191">G</text><text x="703" y="191">H</text><text x="734" y="191">I</text><text x="765" y="191">J</text>
+    </g>
+    <g stroke="#b5c1ca" stroke-width="3" fill="none">
+      <path d="M429 223H553 M641 223H765 M429 278H553 M641 278H765 M429 333H553 M641 333H765 M429 388H553 M641 388H765 M429 443H553 M641 443H765 M429 498H553 M641 498H765"/>
+    </g>
+    <use href="#holes" y="223"/><use href="#holes" y="278"/><use href="#holes" y="333"/><use href="#holes" y="388"/><use href="#holes" y="443"/><use href="#holes" y="498"/>
+    <g font-size="13" fill="#52697a" text-anchor="middle">
+      <text x="569" y="228">1</text><text x="569" y="283">2</text><text x="569" y="338">3</text>
+      <text x="569" y="393">4</text><text x="569" y="448">5</text><text x="569" y="503">6</text>
+    </g>
+
+    <rect x="38" y="166" width="226" height="315" rx="12" fill="#edf4fa" stroke="#90afc8"/>
+    <text x="55" y="194" font-size="19" font-weight="700">ESP32-S3 DevKitC-1</text>
+    <g font-size="17" font-weight="700">
+      <text x="56" y="229">GPIO39 · SCK keluar</text><text x="56" y="284">GPIO9 · WS keluar</text>
+      <text x="56" y="339">GPIO15 · SD masuk</text><text x="56" y="394">3V3 · catu</text><text x="56" y="449">GND · ground</text>
+    </g>
+    <g stroke-width="2.8" fill="none">
+      <path d="M264 223H429" stroke="#205f93" marker-end="url(#blue-arrow)"/>
+      <path d="M264 278H429" stroke="#205f93" marker-end="url(#blue-arrow)"/>
+      <path d="M429 333H264" stroke="#197254" marker-end="url(#green-arrow)"/>
+      <path d="M264 388H429" stroke="#a45a23"/>
+      <path d="M264 443H429" stroke="#43515c"/>
+    </g>
+    <g font-size="13" font-weight="700" fill="#52697a" text-anchor="middle">
+      <text x="329" y="213">BIT CLOCK</text><text x="329" y="268">WORD SELECT</text>
+      <text x="329" y="323">DATA PCM</text><text x="329" y="378">3,3 V</text><text x="329" y="433">GROUND BERSAMA</text>
+    </g>
+
+    <path d="M475 380V400" stroke="#f4f7fa" stroke-width="15"/>
+    <g fill="none" stroke="#765888" stroke-width="2.4">
+      <path d="M491 333V348H475V356l-6 5 12 8-12 8 12 8-12 8 12 8-6 5V428H491V443"/>
+      <path d="M522 443V498"/>
+    </g>
+    <g fill="#765888"><circle cx="491" cy="333" r="4"/><circle cx="491" cy="443" r="4"/><circle cx="522" cy="443" r="4"/><circle cx="522" cy="498" r="4"/></g>
+
+    <rect x="835" y="165" width="228" height="382" rx="12" fill="#edf6f1" stroke="#96bdae"/>
+    <text x="852" y="194" font-size="19" font-weight="700">Breakout INMP441</text>
+    <g font-size="17" font-weight="700">
+      <text x="852" y="229">SCK → E1</text><text x="852" y="284">WS → E2</text>
+      <text x="852" y="339">SD → E3</text><text x="852" y="394">VDD → E4</text>
+      <text x="852" y="449">GND → E5</text><text x="852" y="504">L/R → E6</text>
+    </g>
+    <text x="852" y="528" font-size="14" fill="#52697a">Urutan label bersifat ilustratif.</text>
+    <g fill="#197254"><circle cx="553" cy="223" r="4"/><circle cx="553" cy="278" r="4"/><circle cx="553" cy="333" r="4"/><circle cx="553" cy="388" r="4"/><circle cx="553" cy="443" r="4"/><circle cx="553" cy="498" r="4"/></g>
+
+    <rect x="38" y="568" width="1025" height="85" rx="10" fill="#f5f1f8" stroke="#c8b7d5"/>
+    <text x="54" y="594" font-size="16" font-weight="700" fill="#614477">C3 ke C5: resistor 100 kΩ dari SD ke GND, jika belum tersedia pada breakout.</text>
+    <text x="54" y="618" font-size="16" fill="#193144">D5 ke D6: jumper GND ke L/R untuk memilih slot kiri.</text>
+    <text x="54" y="641" font-size="15" fill="#52697a">A–E terhubung pada tiap baris. F–J terpisah dan dibiarkan kosong. USB laptop memasok daya ke ESP32.</text>
+    <text x="38" y="675" font-size="13" fill="#52697a">Sumber pin: Software/edge.cpp dan PCB box_components. Acuan listrik: datasheet TDK INMP441.</text>
+  </g>
+</svg>
