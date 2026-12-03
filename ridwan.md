@@ -239,3 +239,41 @@ Satu periode 1 kHz mencakup sekitar **48 sampel**. Misalnya, `0x002EE000 >> 8` m
 Jika dua posisi tetap nol saat nada diputar, periksa VDD–GND pada breakout, kontinuitas `SD`, dan clock `SCK`/`WS` bila tersedia logic analyzer. Jika muncul lonjakan acak tanpa respons yang mengikuti nada, periksa ground bersama, pull-down SD, dan panjang jumper. [Catatan diagnostik mikrofon](Software/sekar.md)
 
 **Verifikasi contoh:** sketch berhasil dikompilasi dengan Arduino-ESP32 2.0.17 untuk ESP32-S3. Rangkaian dan pembacaan mikrofon fisik belum diuji untuk contoh ini.
+
+## 11. Usulan peningkatan dari sistem kelompok sebelumnya
+
+**Prioritas pengembangan adalah menambahkan kamera untuk mengenali jenis kendaraan yang melintas.** Sistem awal sudah dapat mengukur bising dan menyajikan spektrum. Kamera menambah informasi jenis kendaraan, arah lintasan, dan jumlah kendaraan per interval pengukuran. Pengujian deteksi pada video lapangan dan validasi data audio dapat berjalan paralel sebelum kedua hasil digabungkan.
+
+### Deteksi jenis kendaraan dan pencatatan lintasan
+
+1. Tempatkan kamera dengan pandangan tetap ke lajur yang dipantau. Tentukan area analisis dan garis hitung dari rekaman lokasi pemasangan. Sesuaikan sudut dan jarak agar kendaraan jauh masih cukup besar pada gambar.
+2. Deteksi kendaraan pada setiap frame, lalu lacak objek antar-frame. Catat satu peristiwa ketika lintasan melintasi garis hitung dalam arah yang ditetapkan. Langkah ini mengurangi penghitungan ganda ketika kendaraan yang sama muncul pada banyak frame.
+3. Gunakan empat kelas proyek, yaitu **sepeda motor, mobil, van, dan kendaraan berat**. Tetapkan definisi van untuk kendaraan seperti angkot, minibus, dan MPV sebelum anotasi. Simpan hasil meragukan sebagai `unknown` agar dapat diperiksa. Model COCO bawaan pada B200 mengelompokkan kendaraan tanpa kelas van tersendiri. [Alur deteksi dan penghitungan B200](B200/Traffic-CV/README.md#32-detect-vehicles-with-yolo11n)
+4. Gunakan pipeline **YOLO dan ByteTrack** di B200 sebagai pembanding pada rekaman yang sama, kemudian ukur versi **OV5640 dan ESP32-S3** bila perangkat harus bekerja mandiri. Uji prototipe klasifikasi pada kotak beranotasi sudah tersedia. Deteksi dan hitungan lintasan pada perangkat tetap perlu dibandingkan dengan anotasi video lapangan. [Benchmark empat kelas](ComputerVision.md) · [Implementasi kamera dan tracker ESP32](Cv_esp32.md)
+
+```mermaid
+flowchart LR
+    A["Kamera: frame dengan waktu tangkap"] --> B["Deteksi kelas dan pelacakan"]
+    B --> C["Peristiwa lintasan: waktu, kelas, arah, skor"]
+    D["Mikrofon: sampel dan status kualitas"] --> E["LAeq 1 detik dengan awal dan akhir interval"]
+    C --> F["Cocokkan waktu dan lokasi pengukuran"]
+    E --> F
+    F --> G["Grafik LAeq dan jumlah kendaraan per kelas"]
+```
+
+### Menggabungkan data kamera dan bising
+
+Catat waktu tangkap frame dan waktu mulai/akhir jendela akustik dengan acuan jam yang sama. Jika keduanya dicatat pada perangkat berbeda, sinkronkan waktu dan ukur selisihnya sebelum uji. Simpan ID sesi, status sinkronisasi, dan kualitas data agar rekaman dari beberapa pengujian dapat dibandingkan. Pertahankan LAeq 60 detik untuk tren dan gunakan **LAeq 1 detik di luar mode kalibrasi** untuk meninjau lintasan kendaraan dengan lebih rinci.
+
+Untuk tiap lintasan, simpan waktu, kelas, skor, arah, dan ID lintasan dalam sesi. Di dashboard, tampilkan penanda lintasan di atas grafik LAeq dan hitungan per kelas pada interval yang dipilih. Contohnya, ketika satu motor melintasi garis saat LAeq naik, tampilkan kedua kejadian pada waktu yang sama. Jika beberapa kendaraan melintas bersamaan, hasil menunjukkan hubungan waktu dengan tingkat kebisingan gabungan. Penetapan kontribusi dB tiap kendaraan memerlukan metode pengukuran tambahan. [Arsitektur dashboard dan telemetri](#arsitektur-web)
+
+### Perbaikan pendukung dan cara membuktikannya
+
+| Prioritas | Perbaikan | Cara memeriksa |
+|---|---|---|
+| Utama | **Deteksi dan hitung kendaraan di lapangan.** Pakai kamera tetap, area analisis, pelacakan, dan garis hitung. | Pisahkan sesi latih, validasi, dan uji. Bandingkan kelas serta lintasan dengan anotasi manual pada kondisi terang, redup, padat, dan saat kendaraan saling menutupi. Laporkan precision, recall, F1 per kelas, dan selisih hitungan tiap kelas. Target Macro F1 ≥ 90% pada dokumen ESP32 berlaku untuk deteksi empat kelas di rekaman nyata. [Protokol uji kamera](ComputerVision.md#target-dan-metode-evaluasi) |
+| Prasyarat penggabungan | **Pulihkan dan validasi audio.** Periksa catu, konektor, jalur I2S, dan tangkapan sampel. Terapkan koreksi DSP berdasarkan audit untuk versi yang diuji. | Periksa respons pada nada uji, hitung frame yang hilang, dan bandingkan dengan kalibrator akustik atau sound level meter referensi. Tampilkan sampel nol, korup, atau hilang sebagai data tidak valid. [Audit jalur audio awal](Software/sekar.md) |
+| Integrasi | **Sinkronkan waktu dan uji beban gabungan.** Jalankan kamera, akuisisi audio, dan pengiriman data dalam satu sesi. | Ukur FPS, latensi inferensi, selisih waktu kamera–audio, serta frame dan sampel audio yang hilang. Bandingkan sesi audio saja dengan sesi saat kamera dan Wi-Fi aktif. [Rencana verifikasi ESP32](Cv_esp32.md) |
+| Operasional | **Perjelas status data dan simpan hasil lokal.** Catat waktu ukur, status kalibrasi, kualitas, dan waktu pembaruan terakhir. Simpan metrik dan kejadian kendaraan untuk ekspor CSV. | Uji koneksi terputus, pemulihan koneksi, dan restart. Periksa apakah rekaman lokal tetap dapat diambil, dan apakah dashboard menandai data lama serta celah saat perangkat offline. [Sistem tampilan saat ini](#5-melihat-31-pita-langsung-di-pi) |
+
+**Demo pertama dapat memakai satu lokasi dan satu kamera tetap.** Tampilkan deteksi dan hitungan berdasarkan kelas, grafik LAeq, serta contoh ekspor berisi waktu dan kelas kendaraan. Sertakan hitungan manual dan catat lintasan yang terlewat atau salah kelas agar hasil demo dapat diperiksa.
