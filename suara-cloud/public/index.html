@@ -130,7 +130,7 @@ th{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--m
     <button class="nav-btn" data-tab="compvis">COMPVIS Edge AI</button>
     <button class="nav-btn active" data-tab="slm">SLM Live dan Spektrum</button>
     <button class="nav-btn" data-tab="about">ABOUT Arsitektur dan Tim</button>
-    <a class="action-btn teal" href="/api/export.csv?range=7d" style="margin-top:8px;justify-content:center">Unduh CSV 7 Hari</a>
+    <a class="action-btn teal" href="/api/export.csv?range=all" style="margin-top:8px;justify-content:center">Unduh CSV Permanen</a>
     <a class="action-btn sec" href="/api/metrics" target="_blank" style="justify-content:center">Buka Grafana Metrics</a>
   </div>
 </div>
@@ -151,12 +151,13 @@ th{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--m
         <div class="kpi"><div class="k">Total Record</div><div class="v" id="data-recs">0</div></div>
         <div class="kpi"><div class="k">SRAM Bebas</div><div class="v" id="data-sram">--</div></div>
         <div class="kpi"><div class="k">PSRAM Bebas</div><div class="v" id="data-psram">--</div></div>
-        <div class="kpi"><div class="k">Retensi Cloud</div><div class="v">7 Hari</div></div>
+        <div class="kpi"><div class="k">Retensi Backend</div><div class="v">Permanen</div></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="action-btn teal" href="/api/export.csv?range=7d">Unduh CSV 7 Hari</a>
-        <a class="action-btn sec" href="/api/export.csv?range=24h">Unduh CSV 24 Jam</a>
-        <a class="action-btn sec" href="/api/metrics" target="_blank">Grafana Prometheus Metrics</a>
+        <a class="action-btn teal" href="/api/export.csv?range=all">Unduh CSV Semua</a>
+        <a class="action-btn sec" href="/api/export.csv?range=31d">Unduh CSV 31 Hari</a>
+        <a class="action-btn sec" href="/api/export.csv?range=7d">Unduh CSV 7 Hari</a>
+        <a class="action-btn sec" href="/api/metrics" target="_blank">Grafana Metrics</a>
         <button class="action-btn" id="btn-test-ingest">Uji Kirim Data Ingest</button>
       </div>
     </div>
@@ -251,7 +252,8 @@ th{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--m
           <div class="kpi"><div class="k">PSRAM Bebas</div><div class="v" id="val-psram">--</div></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="action-btn teal" href="/api/export.csv?range=7d">Unduh CSV 7 Hari</a>
+          <a class="action-btn teal" href="/api/export.csv?range=all">Unduh CSV Permanen</a>
+          <a class="action-btn sec" href="/api/export.csv?range=31d">CSV 31 Hari</a>
           <a class="action-btn sec" href="/api/metrics" target="_blank">Grafana Metrics</a>
         </div>
       </div>
@@ -259,12 +261,14 @@ th{font-family:var(--mono);font-size:10px;text-transform:uppercase;color:var(--m
 
     <div class="card-dark">
       <div class="eyebrow">
-        <span>GRAFIK TREN TIME SERIES 7 HARI (LAeq LCeq LZeq)</span>
+        <span>GRAFIK TREN TIME SERIES (LAeq LCeq LZeq)</span>
         <div class="range-bar">
           <button class="rbtn" data-range="1h">1H</button>
           <button class="rbtn" data-range="6h">6H</button>
           <button class="rbtn active" data-range="24h">24H</button>
           <button class="rbtn" data-range="7d">7D</button>
+          <button class="rbtn" data-range="31d">31D</button>
+          <button class="rbtn" data-range="all">ALL</button>
         </div>
       </div>
       <canvas id="cv-trend" width="1100" height="290"></canvas>

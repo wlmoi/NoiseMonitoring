@@ -19,8 +19,8 @@ namespace suara_store {
 
 static constexpr uint32_t kRecordMagic      = 0x53555637u; // "SUV7"
 static constexpr uint16_t kRecordVersion    = 7u;
-static constexpr uint32_t kTarget31DayRecs  = 31u * 24u * 60u; // 44,640 (1-min intervals)
-static constexpr uint32_t kMaxRingRecords   = 50000u;          // ~34.7 days (~4.58 MiB)
+static constexpr uint32_t kTarget31DayRecs  = 31u * 24u * 60u; // 44,640 (1-min intervals = exact 31 days)
+static constexpr uint32_t kMaxRingRecords   = kTarget31DayRecs; // Auto-discard local records > 31 days (cloud keeps permanently!)
 
 #pragma pack(push, 1)
 struct MeasurementRecord96 {

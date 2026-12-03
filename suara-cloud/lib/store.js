@@ -1,13 +1,16 @@
 import { timingSafeEqual, createHash } from 'node:crypto';
 
-const SEVEN_DAYS_MS = 7 * 24 * 3600 * 1000;
-const MAX_MEM_ROWS = 10080;
+const MAX_MEM_ROWS = 50000;
 
-// In-memory ring fallback (used on Vercel if DATABASE_URL is not configured yet)
+// In-memory ring fallback (used on Vercel only until POSTGRES_URL / DATABASE_URL is attached)
 const memRows = [];
 let pgPool = null;
 let pgReady = false;
 let sqliteDb = null;
+
+function getDbUrl() {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || '';
+}
 
 function sha256(str) {
   return createHash('sha256').update(String(str || '')).digest();
@@ -64,12 +67,13 @@ export function normalizeReading(body) {
 }
 
 async function getPg() {
-  if (!process.env.DATABASE_URL) return null;
+  const dbUrl = getDbUrl();
+  if (!dbUrl) return null;
   if (!pgPool) {
     const pgMod = await import('pg');
     const Pool = pgMod.default?.Pool || pgMod.Pool;
     pgPool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: dbUrl,
       ssl: process.env.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false },
       max: 3
     });
@@ -115,14 +119,14 @@ export async function initLocalSqlite(dbPath) {
     );
     CREATE INDEX IF NOT EXISTS idx_local_ts ON suara_readings (device_id, ts_ms DESC);
   `);
-  sqliteDb.prepare('DELETE FROM suara_readings WHERE ts_ms < ?').run(Date.now() - SEVEN_DAYS_MS);
+  // Backend retention is PERMANENT (local ESP32 discards >31d, backend keeps forever)
   return sqliteDb;
 }
 
 export function getStorageBackendName() {
-  if (process.env.DATABASE_URL) return 'PostgreSQL (Supabase / Neon)';
-  if (sqliteDb) return 'SQLite 7-Day Local Journal';
-  return 'In-Memory Ring (Preview)';
+  if (getDbUrl()) return 'Vercel Serverless + PostgreSQL Permanen';
+  if (sqliteDb) return 'Node.js + SQLite Permanen (Lokal)';
+  return 'Vercel Serverless (Belum Ada DB - Pasang Neon Postgres)';
 }
 
 export async function insertReadings(items) {
@@ -146,8 +150,7 @@ export async function insertReadings(items) {
         ]
       );
     }
-    // Prune rows older than 7 days
-    await pg.query(`DELETE FROM suara_readings WHERE recorded_at < NOW() - INTERVAL '7 days'`);
+    // NO auto-delete: backend retains data permanently (local ESP32 drops >31d)
     return list.length;
   }
 
@@ -167,25 +170,30 @@ export async function insertReadings(items) {
         r.sram_free, r.psram_free, r.rssi, r.oled_ok ? 1 : 0, r.source_mode
       );
     }
-    sqliteDb.prepare('DELETE FROM suara_readings WHERE ts_ms < ?').run(Date.now() - SEVEN_DAYS_MS);
     return list.length;
   }
 
   for (const r of list) {
     memRows.push(r);
   }
-  const cutoff = Date.now() - SEVEN_DAYS_MS;
-  while (memRows.length > MAX_MEM_ROWS || (memRows.length > 0 && memRows[0].ts_ms < cutoff)) {
+  while (memRows.length > MAX_MEM_ROWS) {
     memRows.shift();
   }
   return list.length;
 }
 
-export async function queryReadings(rangeKey = '24h', limit = 2000) {
-  const ranges = { '1h': 3600e3, '6h': 6 * 3600e3, '24h': 24 * 3600e3, '7d': 7 * 24 * 3600e3 };
-  const spanMs = ranges[rangeKey] || ranges['24h'];
-  const sinceMs = Date.now() - spanMs;
-  const maxRows = Math.min(Math.max(Number(limit) || 2000, 10), 10080);
+export async function queryReadings(rangeKey = '24h', limit = 5000) {
+  const ranges = {
+    '1h': 3600e3,
+    '6h': 6 * 3600e3,
+    '24h': 24 * 3600e3,
+    '7d': 7 * 24 * 3600e3,
+    '31d': 31 * 24 * 3600e3,
+    'all': null
+  };
+  const spanMs = (rangeKey in ranges) ? ranges[rangeKey] : ranges['24h'];
+  const sinceMs = spanMs ? (Date.now() - spanMs) : 0;
+  const maxRows = Math.min(Math.max(Number(limit) || 5000, 10), 250000);
 
   const pg = await getPg();
   if (pg) {

@@ -939,7 +939,8 @@ static void printPinTable() {
 }
 
 static String g_wifi_last_err = "";
-static String g_cloud_url     = "";
+static const char* kDefaultCloudUrl = "https://sonometri.vercel.app/api/ingest";
+static String g_cloud_url     = kDefaultCloudUrl;
 static String g_cloud_key     = "";
 static uint32_t g_cloud_tx_ok  = 0;
 static uint32_t g_cloud_tx_err = 0;
@@ -1075,6 +1076,7 @@ static void handleSerialCli() {
             g_cloud_url = "";
             g_cloud_key = "";
             if (prefs.begin("suara_net", false)) {
+                prefs.putBool("cloud_off", true);
                 prefs.putString("cloud_url", "");
                 prefs.putString("cloud_key", "");
                 prefs.end();
@@ -1085,6 +1087,7 @@ static void handleSerialCli() {
             g_cloud_url = (sep > 0) ? args.substring(0, sep) : args;
             g_cloud_key = (sep > 0) ? args.substring(sep + 1) : "";
             if (prefs.begin("suara_net", false)) {
+                prefs.putBool("cloud_off", false);
                 prefs.putString("cloud_url", g_cloud_url);
                 prefs.putString("cloud_key", g_cloud_key);
                 prefs.end();
@@ -1520,7 +1523,10 @@ void setup() {
             eap_user   = prefs.getString("eap_user", "");
             eap_pass   = prefs.getString("eap_pass", "");
             eap_method = prefs.getUChar("eap_method", 0);
-            g_cloud_url = prefs.getString("cloud_url", "");
+            String saved_url = prefs.getString("cloud_url", "");
+            if (saved_url.length() > 0) g_cloud_url = saved_url;
+            else if (!prefs.getBool("cloud_off", false)) g_cloud_url = kDefaultCloudUrl;
+            else g_cloud_url = "";
             g_cloud_key = prefs.getString("cloud_key", "");
             if (sta_ssid.length() == 0) {
                 sta_ssid = prefs.getString("ssid", "");

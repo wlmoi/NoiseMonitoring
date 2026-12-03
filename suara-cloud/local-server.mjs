@@ -7,13 +7,16 @@ import { initLocalSqlite, insertReadings, queryReadings, computeSummary, toCsv, 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
 const ESP32_URL = (process.env.ESP32_URL || 'http://192.168.137.17').replace(/\/$/, '');
+const VERCEL_PUSH_URL = (process.env.VERCEL_PUSH_URL ?? 'https://sonometri.vercel.app/api/ingest').trim();
+const VERCEL_API_KEY = (process.env.INGEST_API_KEY || '').trim();
 const DB_PATH = join(__dir, 'suara_7d.sqlite');
 
 await initLocalSqlite(DB_PATH);
 
-// Live ESP32 LAN bridge: polls /api/live & /api/status if ESP32 is reachable on hotspot
+// Live ESP32 LAN bridge: polls /api/live & /api/status + forwards to Vercel every 15s
 let espSeq = 0;
 let lastLanOkMs = 0;
+let lastVercelPushMs = 0;
 let latestEspStatus = null;
 async function pollEsp32Once() {
   try {
@@ -28,7 +31,7 @@ async function pollEsp32Once() {
     if (typeof live.laeq === 'number' && live.laeq > -100) {
       espSeq++;
       lastLanOkMs = Date.now();
-      await insertReadings({
+      const reading = {
         device_id: 'suara-esp32s3-01',
         seq: espSeq,
         laeq_db: live.laeq,
@@ -46,7 +49,19 @@ async function pollEsp32Once() {
         psram_free: st?.memory?.psram_free ?? null,
         oled_ok: Boolean(st?.hardware?.oled_ok),
         source_mode: 'esp32_live'
-      });
+      };
+      await insertReadings(reading);
+      if (VERCEL_PUSH_URL && (Date.now() - lastVercelPushMs >= 15000)) {
+        lastVercelPushMs = Date.now();
+        const hdrs = { 'Content-Type': 'application/json' };
+        if (VERCEL_API_KEY) hdrs['Authorization'] = `Bearer ${VERCEL_API_KEY}`;
+        fetch(VERCEL_PUSH_URL, {
+          method: 'POST',
+          headers: hdrs,
+          body: JSON.stringify({ ...reading, source_mode: 'esp32_cloud' }),
+          signal: AbortSignal.timeout(5000)
+        }).catch(() => {});
+      }
     }
   } catch {
     // ESP32 offline or on different network (e.g. Eduroam cloud push mode)
@@ -115,11 +130,11 @@ const server = createServer(async (req, res) => {
     }
 
     if ((path === '/api/export.csv' || path === '/api/export') && req.method === 'GET') {
-      const range = url.searchParams.get('range') || '7d';
-      const rows = await queryReadings(range, 10080);
+      const range = url.searchParams.get('range') || 'all';
+      const rows = await queryReadings(range, 250000);
       const headers = { 'Content-Type': 'text/csv; charset=utf-8' };
       if (!url.searchParams.has('inline')) {
-        headers['Content-Disposition'] = `attachment; filename="suara_cloud_${range}.csv"`;
+        headers['Content-Disposition'] = `attachment; filename="sonometri_${range}.csv"`;
       }
       res.writeHead(200, headers).end(toCsv(rows));
       return;

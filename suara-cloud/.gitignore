@@ -5,3 +5,5 @@ suara_7d.sqlite-shm
 suara_7d.sqlite-wal
 .env
 .env.local
+
+.vercel
