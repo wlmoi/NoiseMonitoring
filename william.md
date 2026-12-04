@@ -278,14 +278,48 @@ const size_t   offset = static_cast<size_t>(slot) * 96u;
    - Firmware ESP32-S3 ([`SUARA_ESP32S3_V7.ino`](ESP32/arduino/SUARA_ESP32S3_V7/SUARA_ESP32S3_V7.ino)) mengirim `device_id: "sonometri-esp32s3-01"` dan `source_mode: "1_esp32s3"`.
    - Di backend [`ESP32/web/lib/store.js`](ESP32/web/lib/store.js), fungsi `cleanDeviceId()` dan `cleanSourceMode()` menormalisasi baris historis lama saat dibaca sehingga seluruh ribuan baris data uji 26+ jam tetap utuh, menyatu dalam grafik diurnal & ekspor CSV, dan konsisten tampil sebagai `sonometri-esp32s3-01` / `1_esp32s3`.
 
+4. **Cara Kerja Grafik Tren Time Series End-to-End & Osiloskop Gelombang Audio ADC `0–100`:**
+   - **Time Series End-to-End (`queryTimeSeriesBucketed` di `lib/store.js` & `drawTimeSeries` di `index.html`):**
+     - Untuk rentang `1H`, `6H`, `24H`, `7D`, `31D`, dan `ALL`, backend mengeksekusi agregasi *time-bucketing* energi langsung di Neon PostgreSQL (`10s`, `60s`, `240s`, `1800s`, `7200s`, `3600s` per bucket, maks `600` titik) sehingga grafik **selalu membentang penuh dari awal hingga akhir rentang waktu** (tidak terpotong 20 menit terakhir oleh `LIMIT`). Sementara 25 baris mentah 1 detik terbaru tetap dikirim di `recent_rows` untuk tabel log dan `/api/metrics`.
+     - Di kanvas, batas visual ditampilkan secara berlapis: **zona arsiran Kepmen LH 48/1996** (`< 55 dBA` biru lembut, `55–70 dBA` oranye lembut, `>= 70 dBA` merah lembut), **garis batas 55 & 70 dBA**, **garis batas `LAeq Maks` dan `LAeq Min` aktual**, **bingkai batas awal–akhir waktu**, *header* rentang `WIB`, serta **crosshair interaktif** (garis vertikal & horizontal saat hover).
+   - **Gelombang Audio Waktu Nyata ADC `0` hingga `100` (`drawWaveform` di `index.html`):**
+     - 64 titik sampel gelombang dari ESP32 dinormalisasi secara *auto-gain* terhadap puncak blok aktif ke skala `0` hingga `100` (`25 Bit/Div` vertikal, `16 Sample/Div` horizontal) sehingga osilasi aktif menyapu penuh garis-garis pembagi horizontal (`0, 25, 50, 75, 100`).
+     - Setiap titik sampel digambar dengan **batang vertikal (*stem*) yang menyambung langsung ke garis horizontal tengah (`50`)**, titik penanda di setiap sampel (biru/oranye/merah sesuai simpangan), serta **crosshair vertikal & horizontal** saat kursor diarahkan ke gelombang.
+
 ---
 
-## 5. Riset Deteksi Lokasi Node Tanpa GPS (Wi-Fi BSSID vs IP vs Modem 4G)
+## 5. Evolusi & Perubahan Lengkap dari Folder `Software/` (Tim TA Tahun Lalu) ke `ESP32/` (SONOMETRI V7 Terbaru)
 
-### 5.1 Mengapa IP Eduroam Menunjuk ke Gedebage Padahal Alat di ITB Ganesha?
+Sistem tahun lalu yang tersimpan di folder [`Software/`](Software/) (`edge.cpp`, `main.py`, `octave_filter.py`, dan hasil audit [`Software/sekar.md`](Software/sekar.md)) memiliki arsitektur berbasis **ESP32-S3 + Raspberry Pi + MQTT/InfluxDB/Grafana** serta beberapa keterbatasan dan bug akustik kritis. Pada folder [`ESP32/`](ESP32/) (**SONOMETRI V7**), seluruh arsitektur dirombak total menjadi instrumen **1-board mandiri berstandar desain IEC 61672-1 Kelas 1**.
+
+### 5.1 Tabel Perbandingan Komprehensif (`Software/` vs `ESP32/` SONOMETRI V7)
+
+| Aspek Teknis | Sistem Lama — Folder `Software/` (TA Tahun Lalu) | Sistem Baru — Folder `ESP32/` (SONOMETRI V7 Terbaru) | Dampak Peningkatan |
+| :--- | :--- | :--- | :--- |
+| **Arsitektur Komputasi** | **2 Perangkat Wajib:** ESP32-S3 (`edge.cpp` Single-Core `80 MHz`) hanya streaming audio mentah `24,032 B/125 ms` via USB Serial ke **Raspberry Pi** (`main.py` Python + SciPy). | **100% Standalone 1-Board ESP32-S3 (`240 MHz` Dual-Core FreeRTOS):** Core 0 khusus Real-Time I2S+DSP, Core 1 khusus FFT 4096, OLED, LittleFS, & Cloud HTTPS. | Menghilangkan Raspberry Pi sepenuhnya -> hemat daya, biaya turun drastis, bebas crash/reboot Pi & kabel USB putus. |
+| **Pin Planning & Stabilitas INMP441** | `SCK=39, WS=9, SD=15` tanpa pull-down; di `sekar.md` sering *floating* menghasilkan *random white noise* atau nol total (`NO DATA`). | `SCK=GPIO40, WS=GPIO41, SD=GPIO1` + **wajib resistor pull-down `100 kΩ` (`GPIO1`->`GND`)** + cek bentrok otomatis `static_assert` di `pin_config.h`. | Sinyal I2S 24-bit bersih, zero-conflict terhadap Flash/PSRAM/USB/OLED. |
+| **Kalibrasi Sensitivitas (`-3.01 dB` Bug)** | `MIC_OFFSET_DB = 0.0` di `main.py` membandingkan RMS ke dBFS puncak -> seluruh hasil bacaan meleset **`-3.01 dB` terlalu rendah**. | Konversi Pascal akurat (`base_pa_per_norm = 19.952623 Pa/FS`) + kalibrasi offset dB tersimpan permanen di NVS Flash. | Menghilangkan galat sistematis `-3.01 dB`. |
+| **Akurasi Bobot Frekuensi A & C** | Pembobotan dilakukan secara kasar pada tabel 1/3 oktaf; **tabel C-Weighting di `main.py` salah di atas `1.6 kHz`** (galat hingga **`+8.2 dB` di `20 kHz`**!). | **Cascade Filter SOS Biquad 48 kHz domain waktu** (`acoustic_dsp.h`) sesuai IEC 61672-1: galat digital A `<= 0.0064 dB`, C `<= 0.0022 dB`, Z `<= 0.00222 dB`. | Memenuhi target presisi filter digital IEC 61672-1 Kelas 1 pada `20 Hz–20 kHz`. |
+| **Filterbank 1/3 Oktaf 31 Pita (`20–63 Hz`)** | `main.py` memotong per blok 1 detik dan **mereset state filter orde-6 tiap detik** -> pita rendah `20–63 Hz` turun **`-1.5 dB`** akibat transien. | **Filterbank Multi-Rate Stateful Kontinu:** pita `20–63 Hz` berjalan kontinu tanpa reset pada `FP64` (desimasi `6 kHz`), dipadukan dengan FFT `4096` titik (`80 Hz–20 kHz`) + bobot dBA resmi IEC. | Respons frekuensi rendah akurat tanpa artefak transien tiap detik. |
+| **DMA Buffer & Risiko Hilang Sampel** | DMA `8 × 512` (`85 ms`) lebih pendek dari frame `125 ms` di CPU `80 MHz` single-core -> berisiko kehilangan sampel saat loop sibuk. | **I2S0 GDMA `16 × 256` frame (`5.33 ms/chunk`, ring `85.3 ms`)** di **Core 0 Priority 4 (`240 MHz`)** terisolasi total dari Wi-Fi/TLS di Core 1. | **Zero dropped samples** meski sambil kirim HTTPS 1 detik & scan Wi-Fi. |
+| **Penyimpanan Offline Lokal** | **Tidak ada di ESP32** (bila koneksi USB ke Pi terputus, data langsung hilang). | **Ring Buffer Biner 96-Byte 62 Hari (`LittleFS`, `89,280` rekaman = `8.17 MiB`)** berintegritas IEEE CRC32 + sinkronisasi otomatis saat online kembali. | Tahan mati internet hingga **2 bulan penuh (62 hari)** tanpa kehilangan data. |
+| **Konektivitas, Cloud & Database** | `MQTT localhost:1883` -> InfluxDB -> Grafana lokal (butuh setup server manual, tidak otomatis bisa diakses publik). | **Direct HTTPS POST 1.0 Detik (`1_esp32s3`)** via TLS Keep-Alive ke **Vercel Serverless + Neon PostgreSQL 512 MiB** (`https://sonometri.vercel.app/`), **Priority Wi-Fi Failover** (Hotspot utama -> `Eduroam ITB` terakhir) + DNS fallback `1.1.1.1`/`8.8.8.8`. | Akses publik dari HP/laptop di mana saja, sinkronisasi real-time 1 detik & arsip permanen. |
+| **Deteksi Lokasi Node** | Wajib modul **GPS NEO-6M eksternal** (`/dev/ttyAMA0`, interval 300s) yang gagal mengunci satelit di dalam ruangan/gedung. | **5-Tier Hybrid Wi-Fi BSSID Positioning (WPS)** bawaan ESP32-S3 (`±35 m` di Labtek VIII STEI ITB, Rp 0 biaya) + 1 klik *Kunci Lokasi GPS HP* (`±5–10 m`) + `GET /api/location` + alamat OpenStreetMap Nominatim. | Lokasi akurat bahkan di dalam ruangan/lab tanpa antena GPS tambahan (pin UART `GPIO14/2` tetap siap untuk GNSS/Modem 4G luar ruang). |
+| **Tampilan Alat & Dashboard Web** | Tidak ada layar langsung di alat; visualisasi hanya plot Matplotlib statis / Grafana terpisah; zona waktu tidak terkelola untuk asesmen harian. | **OLED 1.3" SH1106** live di alat + **Web SPA Responsif ITB/STEI** (Tab `SLM` + Time Series End-to-End berzona Kepmen LH + Osiloskop ADC 0–100; Tab `DATA` + **Diurnal 24 Jam WIB + Pemilih Tanggal 62 Hari** + CSV RFC 4180; Tab `ABOUT` + **Pin Planning Zoom Interaktif**; `/api/metrics` dual-mode Inspektor Paket & Prometheus `sonometri_*`). | Siap pakai untuk edukasi, presentasi TA, dan asesmen kebisingan 24 jam Kepmen LH 48/1996. |
+
+### 5.2 Ringkasan File Kunci yang Digantikan
+- `Software/edge.cpp` (ESP32 USB streamer 80 MHz) -> digantikan oleh [`ESP32/arduino/SUARA_ESP32S3_V7/SUARA_ESP32S3_V7.ino`](ESP32/arduino/SUARA_ESP32S3_V7/SUARA_ESP32S3_V7.ino), [`pin_config.h`](ESP32/arduino/SUARA_ESP32S3_V7/pin_config.h), [`storage_31d.h`](ESP32/arduino/SUARA_ESP32S3_V7/storage_31d.h), dan [`oled_display.h`](ESP32/arduino/SUARA_ESP32S3_V7/oled_display.h).
+- `Software/main.py` & `Software/octave_filter.py` (Python DSP di Raspberry Pi) -> seluruh algoritma DSP dipindahkan native ke C++ di [`ESP32/arduino/SUARA_ESP32S3_V7/acoustic_dsp.h`](ESP32/arduino/SUARA_ESP32S3_V7/acoustic_dsp.h) dengan perbaikan penuh bug `-3.01 dB`, C-weighting `20 kHz`, dan kontinuitas filter `20–63 Hz`.
+- Pipeline lokal `MQTT -> InfluxDB -> Grafana` -> digantikan oleh backend Serverless cloud modern di [`ESP32/web/`](ESP32/web/) (tetap menyediakan endpoint Prometheus `/api/metrics?format=prometheus` bila ingin dihubungkan kembali ke Grafana!).
+
+---
+
+## 6. Riset Deteksi Lokasi Node Tanpa GPS (Wi-Fi BSSID vs IP vs Modem 4G)
+
+### 6.1 Mengapa IP Eduroam Menunjuk ke Gedebage Padahal Alat di ITB Ganesha?
 Saat ESP32-S3 terhubung ke **`eduroam`** di Kampus ITB Ganesha, alamat IP keluar publiknya adalah blok IP publik ITB (`167.205.0.x`). Database GeoIP (MaxMind / Vercel Edge) memetakan blok BGP/gateway sentral ITB ke titik routing di **Bandung Timur (sekitar Gedebage, `-6.9419, 107.68947`)**, yang meleset sekitar **10.3 km** dari lokasi fisik alat di **Labtek VIII STEI ITB Ganesha (`-6.89056, 107.61083`)**. Artinya, **IP Geolocation semata tidak dapat diandalkan untuk lokasi presisi node**.
 
-### 5.2 Solusi yang Diterapkan: 5-Tier Hybrid Wi-Fi Positioning System (WPS — BSSID + RSSI)
+### 6.2 Solusi yang Diterapkan: 5-Tier Hybrid Wi-Fi Positioning System (WPS — BSSID + RSSI)
 Tanpa menambah perangkat keras GPS atau modem apa pun, ESP32-S3 memindai seluruh Access Point (AP) di sekitarnya dan membaca **alamat MAC unik (BSSID)** beserta **kuat sinyal (`RSSI`)** dan kanal radio. Hasil scan riil dari ESP32-S3 mendeteksi `ITB Guest`, `eduroam`, `ITB Hotspot`, `ITB IoT` (`-45` hingga `-47 dBm`) dan **`Hotspot LSKK`** (`-59 dBm`) yang merupakan penanda khas lingkungan **Labtek VIII / LSKK STEI ITB Ganesha**.
 
 Pipeline **5-Tier Hybrid Location Resolver** di [`ESP32/web/lib/store.js`](ESP32/web/lib/store.js):
@@ -299,7 +333,7 @@ Pipeline **5-Tier Hybrid Location Resolver** di [`ESP32/web/lib/store.js`](ESP32
 
 Semua tier dilengkapi **OpenStreetMap Nominatim Reverse Geocoding (`GET`)** untuk mengubah koordinat menjadi nama gedung, jalan, kelurahan, dan kota secara otomatis.
 
-### 5.3 Jawaban Pertanyaan Sekar EL23: *"Kalau Kita Pakai Modem, Apakah Modem Bisa Jadi Pendeteksi Lokasi Node (Pengganti GPS)?"*
+### 6.3 Jawaban Pertanyaan Sekar EL23: *"Kalau Kita Pakai Modem, Apakah Modem Bisa Jadi Pendeteksi Lokasi Node (Pengganti GPS)?"*
 
 Jawabannya **bergantung pada jenis modem 4G/LTE yang digunakan**:
 
@@ -310,7 +344,7 @@ Jawabannya **bergantung pada jenis modem 4G/LTE yang digunakan**:
 | **3. Modem 4G Built-in GNSS (`SIM7600G-H` / `EC25-E` + Antena GNSS)** | Chip modem punya penerima satelit **GPS + GLONASS + BeiDou** internal (`AT+CGPSINFO`) | **`2 – 5 m`** | **YA (100% Pengganti GPS Terpisah)** | Solusi terbaik untuk pinggir jalan raya: 1 modul memberi **Internet 4G + Lokasi Satelit Presisi** via `GPIO14/GPIO2`. |
 | **4. Wi-Fi BSSID Positioning (WPS) Bawaan ESP32-S3** *(Sudah Aktif!)* | ESP32 memindai BSSID router sekitar + RSSI -> 5-Tier Hybrid Resolver | **`5 – 120 m`** | **YA untuk kampus & perkotaan** | **Rp 0 biaya tambahan**, bekerja di dalam ruangan, sudah aktif di SONOMETRI V7. |
 
-### 5.4 Cara Mengambil Lokasi Node dengan 1 Panggilan `GET` Mudah
+### 6.4 Cara Mengambil Lokasi Node dengan 1 Panggilan `GET` Mudah
 
 ```bash
 curl https://sonometri.vercel.app/api/location
@@ -334,7 +368,7 @@ Contoh respons JSON terverifikasi live:
 
 ---
 
-## 6. Referensi Resmi & Standar Acuan
+## 7. Referensi Resmi & Standar Acuan
 1. **Keputusan Menteri Negara Lingkungan Hidup No. KEP-48/MENLH/11/1996** tentang Baku Tingkat Kebisingan: https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf
 2. **IEC 61672-1:2013** — *Electroacoustics — Sound level meters — Part 1: Specifications*: https://webstore.iec.ch/publication/5708
 3. **IEC 61260-1:2014** — *Electroacoustics — Octave-band and fractional-octave-band filters — Part 1: Specifications*: https://webstore.iec.ch/publication/5063

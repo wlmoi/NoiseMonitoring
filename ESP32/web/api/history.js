@@ -1,5 +1,6 @@
 import {
   queryReadings,
+  queryTimeSeriesBucketed,
   queryDiurnalProfile,
   computeSummary,
   getStorageBackendName,
@@ -18,18 +19,21 @@ export default async function handler(req, res) {
     const limit = Number(url.searchParams.get('limit') || '1200');
     const dateParam = url.searchParams.get('date') || '';
     const tzParam = url.searchParams.get('tz') || 'WIB';
+    const wantRaw = limit <= 100 || url.searchParams.get('raw') === '1';
 
-    const [rows, storage_stats, fullLoc, diurnal] = await Promise.all([
-      queryReadings(range, limit),
+    const [rawRecent, seriesPts, storage_stats, fullLoc, diurnal] = await Promise.all([
+      queryReadings('1h', wantRaw ? limit : 40),
+      wantRaw ? Promise.resolve(null) : queryTimeSeriesBucketed(range).catch(() => null),
       getStorageStats().catch(() => null),
       getLatestLocationFull().catch(() => null),
       queryDiurnalProfile(dateParam, tzParam).catch(() => null)
     ]);
 
-    const { latest, location: rowLoc } = extractLatestEnriched(rows);
+    const points = (!wantRaw && Array.isArray(seriesPts) && seriesPts.length > 0) ? seriesPts : rawRecent;
+    const { latest, location: rowLoc } = extractLatestEnriched(rawRecent.length > 0 ? rawRecent : points);
     const location = fullLoc || rowLoc;
     const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
-    const summary = computeSummary(rows, tzParam);
+    const summary = computeSummary(points, tzParam);
     if (diurnal && Array.isArray(diurnal.hourly)) {
       summary.hourly = diurnal.hourly;
     }
@@ -45,7 +49,8 @@ export default async function handler(req, res) {
       storage_stats,
       diurnal,
       summary,
-      points: rows
+      recent_rows: rawRecent.slice(-25),
+      points
     });
   } catch (err) {
     return res.status(500).json({ ok: false, error: String(err?.message || err) });

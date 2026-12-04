@@ -672,6 +672,55 @@ export async function queryReadings(rangeKey = '24h', limit = 1200) {
   return memRows.filter(r => r.ts_ms >= sinceMs).slice(-maxRows);
 }
 
+export async function queryTimeSeriesBucketed(rangeKey = '24h') {
+  const cfg = {
+    '1h':  { spanMs: 3600e3,             bucketSec: 10 },
+    '6h':  { spanMs: 6 * 3600e3,         bucketSec: 60 },
+    '24h': { spanMs: 24 * 3600e3,        bucketSec: 240 },
+    '7d':  { spanMs: 7 * 24 * 3600e3,    bucketSec: 1800 },
+    '31d': { spanMs: 31 * 24 * 3600e3,   bucketSec: 7200 },
+    'all': { spanMs: null,               bucketSec: 3600 }
+  };
+  const { spanMs, bucketSec } = (rangeKey in cfg) ? cfg[rangeKey] : cfg['24h'];
+  const sinceMs = spanMs ? (Date.now() - spanMs) : 0;
+
+  const pg = await getPg();
+  if (pg) {
+    const res = await pg.query(
+      `SELECT
+         (FLOOR(EXTRACT(EPOCH FROM recorded_at) / $2) * $2)::bigint * 1000 AS ts_ms,
+         COUNT(*)::int AS cnt,
+         ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 2) AS laeq_db,
+         ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lceq_db, laeq_db) / 10.0))))::numeric, 2) AS lceq_db,
+         ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lzeq_db, laeq_db) / 10.0))))::numeric, 2) AS lzeq_db,
+         ROUND(MIN(laeq_db)::numeric, 1) AS min_laeq,
+         ROUND(MAX(laeq_db)::numeric, 1) AS max_laeq,
+         ROUND(AVG(dom_hz)::numeric, 1) AS dom_hz,
+         MAX(source_mode) AS source_mode
+       FROM suara_readings
+       WHERE laeq_db > 0 AND recorded_at >= TO_TIMESTAMP($1 / 1000.0)
+       GROUP BY 1
+       ORDER BY 1 ASC
+       LIMIT 600`,
+      [sinceMs, bucketSec]
+    );
+    return res.rows.map(r => ({
+      ts_ms: Number(r.ts_ms),
+      recorded_at: new Date(Number(r.ts_ms)).toISOString(),
+      cnt: Number(r.cnt || 1),
+      laeq_db: Number(r.laeq_db),
+      lceq_db: r.lceq_db != null ? Number(r.lceq_db) : null,
+      lzeq_db: r.lzeq_db != null ? Number(r.lzeq_db) : null,
+      min_laeq: r.min_laeq != null ? Number(r.min_laeq) : null,
+      max_laeq: r.max_laeq != null ? Number(r.max_laeq) : null,
+      dom_hz: r.dom_hz != null ? Number(r.dom_hz) : null,
+      source_mode: cleanSourceMode(r.source_mode)
+    }));
+  }
+
+  return queryReadings(rangeKey, 600);
+}
+
 export async function queryDiurnalProfile(dateParam = '', tzParam = 'WIB') {
   const tz = resolveTz(tzParam);
   const wantAll = String(dateParam || '').toLowerCase() === 'all';
