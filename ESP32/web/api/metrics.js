@@ -1,7 +1,7 @@
 import { queryReadings } from '../lib/store.js';
 
 function renderInspectorHtml() {
-  return `<!doctype html>
+  return String.raw`<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -32,7 +32,6 @@ a{color:inherit;text-decoration:none}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;font-size:.76rem;font-weight:700;border:1px solid var(--bdr2);background:#fff;color:var(--navy);transition:all .15s}
 .btn:hover{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
 .btn.pri{background:linear-gradient(135deg,var(--navy),var(--blue));border-color:var(--blue);color:#fff}
-.btn svg{width:14px;height:14px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;padding:6px 11px;border-radius:999px;background:var(--blue-bg);color:var(--blue);border:1px solid #93c5fd}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 3px rgba(22,155,215,.22)}
 .pill.alert{background:var(--red-bg);color:var(--red);border-color:#fca5a5}
@@ -58,8 +57,8 @@ a{color:inherit;text-decoration:none}
 .card-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--surf3)}
 .card-t{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;font-weight:800;color:var(--navy)}
 .card-t svg{width:17px;height:17px;color:var(--blue)}
-.lbl{font-family:var(--mono);font-size:.7rem;font-weight:700;color:var(--blue)}
-pre.json-box{margin:0;padding:14px;border-radius:var(--rad-sm);background:#0f172a;color:#e2e8f0;font-family:var(--mono);font-size:.76rem;line-height:1.55;overflow-x:auto;max-height:370px}
+.lbl{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--blue)}
+pre.json-box{margin:0;padding:14px;border-radius:var(--rad-sm);background:#0f172a;color:#e2e8f0;font-family:var(--mono);font-size:.76rem;line-height:1.55;overflow-x:auto;max-height:390px}
 .jk{color:#7dd3fc}.jn{color:#fde68a}.js{color:#86efac}.jb{color:#fca5a5}
 .tbl-wrap{width:100%;overflow-x:auto;border:1px solid var(--bdr);border-radius:var(--rad-sm)}
 table{width:100%;border-collapse:collapse;font-size:.79rem;background:#fff}
@@ -82,7 +81,7 @@ tbody tr:hover td{background:var(--surf2)}
       <div class="brand-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h3l2.5-7 4 14 3.5-10 2.5 5H22"/></svg></div>
       <div>
         <div class="brand-t">SONOMETRI INSPEKTOR PAKET</div>
-        <div class="brand-s">Pemantau Paket Dikirim ESP32 S3 dan Data Diterima Server Cloud</div>
+        <div class="brand-s">Pemantau Paket Dikirim ESP32 S3 dan Data Diterima Server Cloud (WIB)</div>
       </div>
     </div>
     <div class="hdr-r">
@@ -101,8 +100,8 @@ tbody tr:hover td{background:var(--surf2)}
   <div class="flow">
     <div class="fstep">
       <div class="fstep-k">01 PENGIRIM</div>
-      <div class="fstep-v" id="fDev">ESP32 S3 INMP441</div>
-      <div class="fstep-s">Sampling 48 kHz 24 Bit</div>
+      <div class="fstep-v" id="fDev">sonometri-esp32s3-01</div>
+      <div class="fstep-s">Sumber 1_esp32s3 (48 kHz 24 Bit)</div>
     </div>
     <div class="fstep c2">
       <div class="fstep-k">02 PENGIRIMAN HTTPS</div>
@@ -162,7 +161,7 @@ tbody tr:hover td{background:var(--surf2)}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
           Data Terakhir yang Diterima dan Disimpan Cloud
         </span>
-        <span class="lbl" id="rxModeLbl">esp32 1s</span>
+        <span class="lbl" id="rxModeLbl">1_esp32s3</span>
       </div>
       <div class="tbl-wrap">
         <table>
@@ -179,13 +178,13 @@ tbody tr:hover td{background:var(--surf2)}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         Aliran 15 Paket Masuk Terakhir (Live 1 Detik)
       </span>
-      <span class="lbl" id="streamCntLbl">Pembaruan otomatis setiap 1 detik</span>
+      <span class="lbl" id="streamCntLbl">Pembaruan otomatis setiap 1 detik (WIB)</span>
     </div>
     <div class="tbl-wrap">
       <table>
         <thead>
           <tr>
-            <th>Waktu Masuk</th><th>Jarak</th><th>LAeq</th><th>LCeq</th><th>LZeq</th><th>Dominan</th><th>Spektrum</th><th>RSSI</th><th>Mode</th>
+            <th>Waktu Masuk (WIB)</th><th>Jarak</th><th>LAeq</th><th>LCeq</th><th>LZeq</th><th>Dominan</th><th>Spektrum</th><th>RSSI</th><th>Sumber</th>
           </tr>
         </thead>
         <tbody id="streamTbody"><tr><td colspan="9">Memuat aliran paket...</td></tr></tbody>
@@ -195,10 +194,29 @@ tbody tr:hover td{background:var(--surf2)}
 </main>
 
 <script>
-function fmt(v, d = 1) { return (v !== null && v !== undefined && Number.isFinite(Number(v))) ? Number(v).toFixed(d) : '0.0'; }
-function fmtT(ms) { return ms ? new Date(ms).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : ''; }
+const TZ_IANA = 'Asia/Jakarta';
+const TZ_LABEL = 'WIB';
+
+function fmt(v, d = 1) {
+  return (v !== null && v !== undefined && Number.isFinite(Number(v))) ? Number(v).toFixed(d) : '0.0';
+}
+function fmtT(ms) {
+  if (!ms) return '';
+  return new Date(ms).toLocaleTimeString('id-ID', {
+    timeZone: TZ_IANA, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+  }) + ' ' + TZ_LABEL;
+}
+function fmtDateTime(ms) {
+  if (!ms) return '';
+  const dt = new Date(ms);
+  const dStr = dt.toLocaleDateString('id-ID', { timeZone: TZ_IANA, day: '2-digit', month: 'short', year: 'numeric' });
+  return dStr + ', ' + fmtT(ms);
+}
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 function colorJson(obj) {
-  const s = JSON.stringify(obj, null, 2);
+  const s = escHtml(JSON.stringify(obj, null, 2));
   return s.replace(/(".*?")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?/g, (m, str, col, bool) => {
     if (str) return col ? '<span class="jk">' + str + '</span>:' : '<span class="js">' + str + '</span>';
     if (bool) return '<span class="jb">' + m + '</span>';
@@ -211,11 +229,14 @@ async function poll() {
   if (busy) return;
   busy = true;
   try {
-    const res = await fetch('/api/history?range=1h&limit=30', { cache: 'no-store' });
-    if (!res.ok) return;
+    const res = await fetch('/api/history?range=1h&limit=30&tz=WIB', { cache: 'no-store' });
+    if (!res.ok) {
+      document.getElementById('decodedTbody').innerHTML = '<tr><td colspan="3">Gagal memuat HTTP ' + res.status + '</td></tr>';
+      return;
+    }
     const d = await res.json();
-    const pts = d.points || [];
-    const r = d.latest;
+    const pts = Array.isArray(d.points) ? d.points : [];
+    const r = d.latest || (pts.length > 0 ? pts[pts.length - 1] : null);
     const st = d.storage_stats;
     const loc = d.location;
 
@@ -242,20 +263,23 @@ async function poll() {
     }
 
     if (r) {
-      document.getElementById('fDev').textContent = r.device_id || 'suara-esp32s3-01';
-      document.getElementById('kLastTs').textContent = 'Terakhir pukul ' + fmtT(r.ts_ms);
+      const devId = r.device_id || 'sonometri-esp32s3-01';
+      const srcMode = r.source_mode || '1_esp32s3';
+      document.getElementById('fDev').textContent = devId;
+      document.getElementById('kLastTs').textContent = 'Terakhir ' + fmtDateTime(r.ts_ms);
       const sramK = r.sram_free ? (r.sram_free / 1024).toFixed(1) : '0.0';
       const psramM = r.psram_free ? (r.psram_free / (1024 * 1024)).toFixed(2) : '0.00';
       document.getElementById('kSram').textContent = sramK + ' KiB SRAM';
       document.getElementById('kPsram').textContent = 'PSRAM Bebas ' + psramM + ' MiB';
       document.getElementById('kRssi').textContent = (r.rssi ?? 0) + ' dBm';
       document.getElementById('kOled').textContent = 'Layar OLED 1.3 Inci ' + (r.oled_ok ? 'Aktif' : 'Standby');
-      document.getElementById('rxModeLbl').textContent = String(r.source_mode || 'esp32').replace(/_/g, ' ');
+      document.getElementById('rxModeLbl').textContent = srcMode;
 
       const previewPkt = {
-        device_id: r.device_id,
-        recorded_at: r.recorded_at,
-        source_mode: r.source_mode,
+        device_id: devId,
+        recorded_at_wib: fmtDateTime(r.ts_ms),
+        recorded_at_utc: r.recorded_at,
+        source_mode: srcMode,
         laeq_db: r.laeq_db,
         lceq_db: r.lceq_db,
         lzeq_db: r.lzeq_db,
@@ -276,36 +300,49 @@ async function poll() {
       document.getElementById('jsonPre').innerHTML = colorJson(previewPkt);
 
       const laCls = la >= 70 ? 'b-red' : (la >= 55 ? 'b-warn' : 'b-ok');
+      const pctText = fmt(r.l10_db, 1) + ', ' + fmt(r.l50_db, 1) + ', ' + fmt(r.l90_db, 1) + ' dBA';
       document.getElementById('decodedTbody').innerHTML = [
+        ['Waktu Lokal (WIB)', '<span class="mono">' + fmtDateTime(r.ts_ms) + '</span>', 'Waktu Indonesia Barat saat paket diterima dan disimpan'],
+        ['Perangkat dan Sumber', '<span class="mono">' + escHtml(devId) + ' (' + escHtml(srcMode) + ')</span>', 'Identitas node SONOMETRI ESP32 S3 pengirim data'],
         ['LAeq (Bobot A)', '<span class="badge ' + laCls + '">' + fmt(r.laeq_db, 2) + ' dBA</span>', 'Tingkat kebisingan sesuai kepekaan telinga manusia (acuan Kepmen LH 55 dan 70 dBA)'],
         ['LCeq (Bobot C)', '<span class="mono">' + fmt(r.lceq_db, 2) + ' dBC</span>', 'Menangkap energi frekuensi rendah seperti mesin kendaraan berat dan bass'],
         ['LZeq (Datar Z)', '<span class="mono">' + fmt(r.lzeq_db, 2) + ' dBZ</span>', 'Tekanan suara murni tanpa pembobotan frekuensi (20 Hz hingga 20 kHz)'],
         ['Frekuensi Dominan', '<span class="mono">' + fmt(r.dom_hz, 1) + ' Hz</span>', 'Frekuensi dengan energi tertinggi hasil interpolasi parabolik FFT 4096 titik'],
-        ['Persentil L10 L50 L90', '<span class="mono">' + fmt(r.l10_db, 1) + ' / ' + fmt(r.l50_db, 1) + ' / ' + fmt(r.l90_db, 1) + '</span>'.replace(/ \/ /g, ', '), 'Puncak 10%, median 50%, dan latar belakang 90%'],
+        ['Persentil L10 L50 L90', '<span class="mono">' + pctText + '</span>', 'Puncak 10%, median 50%, dan latar belakang 90%'],
         ['Memori ESP32 S3', '<span class="mono">' + sramK + ' KiB SRAM, ' + psramM + ' MiB PSRAM</span>', 'Sisa memori kerja bebas saat koneksi HTTPS TLS sedang aktif'],
-        ['Lokasi Terdeteksi', '<span class="mono">' + (loc ? (loc.city || 'Bandung') : 'Menunggu') + '</span>', loc ? ('Koordinat ' + Number(loc.lat).toFixed(5) + ', ' + Number(loc.lon).toFixed(5)) : 'Menunggu paket']
+        ['Lokasi Terdeteksi', '<span class="mono">' + escHtml(loc ? (loc.city || 'Bandung') : 'Menunggu') + '</span>', loc ? ('Koordinat ' + Number(loc.lat).toFixed(5) + ', ' + Number(loc.lon).toFixed(5)) : 'Menunggu paket']
       ].map(row => '<tr><td><b>' + row[0] + '</b></td><td>' + row[1] + '</td><td>' + row[2] + '</td></tr>').join('');
+    } else {
+      document.getElementById('decodedTbody').innerHTML = '<tr><td colspan="3">Belum ada paket masuk pada rentang 1 jam terakhir.</td></tr>';
     }
 
     const recent = pts.slice(-15).reverse();
-    document.getElementById('streamTbody').innerHTML = recent.map((p, idx) => {
-      const prev = recent[idx + 1];
-      const dt = prev ? ((p.ts_ms - prev.ts_ms) / 1000).toFixed(2) + ' dtk' : 'awal';
-      const cls = Number(p.laeq_db) >= 70 ? 'b-red' : (Number(p.laeq_db) >= 55 ? 'b-warn' : 'b-ok');
-      const hasSpec = Array.isArray(p.fft96) && p.fft96.length > 0;
-      return '<tr>' +
-        '<td class="mono">' + fmtT(p.ts_ms) + '</td>' +
-        '<td class="mono">' + dt + '</td>' +
-        '<td><span class="badge ' + cls + '">' + fmt(p.laeq_db, 1) + ' dBA</span></td>' +
-        '<td class="mono">' + fmt(p.lceq_db, 1) + '</td>' +
-        '<td class="mono">' + fmt(p.lzeq_db, 1) + '</td>' +
-        '<td class="mono">' + Math.round(Number(p.dom_hz) || 0) + ' Hz</td>' +
-        '<td>' + (hasSpec ? '<span class="badge b-ok">Full FFT 96</span>' : 'Skalar 1s') + '</td>' +
-        '<td class="mono">' + (p.rssi ?? 0) + ' dBm</td>' +
-        '<td>' + String(p.source_mode || 'cloud').replace(/_/g, ' ') + '</td>' +
-        '</tr>';
-    }).join('');
-  } catch (e) {} finally { busy = false; }
+    if (recent.length === 0) {
+      document.getElementById('streamTbody').innerHTML = '<tr><td colspan="9">Belum ada aliran paket terbaru.</td></tr>';
+    } else {
+      document.getElementById('streamTbody').innerHTML = recent.map((p, idx) => {
+        const prev = recent[idx + 1];
+        const dt = prev ? ((p.ts_ms - prev.ts_ms) / 1000).toFixed(2) + ' dtk' : 'awal';
+        const cls = Number(p.laeq_db) >= 70 ? 'b-red' : (Number(p.laeq_db) >= 55 ? 'b-warn' : 'b-ok');
+        const hasSpec = Array.isArray(p.fft96) && p.fft96.length > 0;
+        return '<tr>' +
+          '<td class="mono">' + fmtT(p.ts_ms) + '</td>' +
+          '<td class="mono">' + dt + '</td>' +
+          '<td><span class="badge ' + cls + '">' + fmt(p.laeq_db, 1) + ' dBA</span></td>' +
+          '<td class="mono">' + fmt(p.lceq_db, 1) + '</td>' +
+          '<td class="mono">' + fmt(p.lzeq_db, 1) + '</td>' +
+          '<td class="mono">' + Math.round(Number(p.dom_hz) || 0) + ' Hz</td>' +
+          '<td>' + (hasSpec ? '<span class="badge b-ok">Full FFT 96</span>' : 'Skalar 1s') + '</td>' +
+          '<td class="mono">' + (p.rssi ?? 0) + ' dBm</td>' +
+          '<td class="mono">' + escHtml(p.source_mode || '1_esp32s3') + '</td>' +
+          '</tr>';
+      }).join('');
+    }
+  } catch (e) {
+    document.getElementById('decodedTbody').innerHTML = '<tr><td colspan="3">Kesalahan pemuatan: ' + escHtml(e && e.message ? e.message : e) + '</td></tr>';
+  } finally {
+    busy = false;
+  }
 }
 poll();
 setInterval(poll, 1000);
@@ -331,28 +368,29 @@ export default async function handler(req, res) {
     const rows = await queryReadings('1h', 10);
     const r = rows.length > 0 ? rows[rows.length - 1] : null;
     const lines = [
-      '# HELP suara_laeq_db Equivalent continuous A-weighted sound level (dBA)',
-      '# TYPE suara_laeq_db gauge',
-      '# HELP suara_lceq_db Equivalent continuous C-weighted sound level (dBC)',
-      '# TYPE suara_lceq_db gauge',
-      '# HELP suara_lzeq_db Equivalent continuous Z-weighted sound level (dBZ)',
-      '# TYPE suara_lzeq_db gauge',
-      '# HELP suara_dom_hz Dominant spectral frequency (Hz)',
-      '# TYPE suara_dom_hz gauge',
-      '# HELP suara_sram_free_bytes Free ESP32-S3 internal SRAM (bytes)',
-      '# TYPE suara_sram_free_bytes gauge',
-      '# HELP suara_psram_free_bytes Free ESP32-S3 Octal PSRAM (bytes)',
-      '# TYPE suara_psram_free_bytes gauge'
+      '# HELP sonometri_laeq_db Equivalent continuous A-weighted sound level (dBA)',
+      '# TYPE sonometri_laeq_db gauge',
+      '# HELP sonometri_lceq_db Equivalent continuous C-weighted sound level (dBC)',
+      '# TYPE sonometri_lceq_db gauge',
+      '# HELP sonometri_lzeq_db Equivalent continuous Z-weighted sound level (dBZ)',
+      '# TYPE sonometri_lzeq_db gauge',
+      '# HELP sonometri_dom_hz Dominant spectral frequency (Hz)',
+      '# TYPE sonometri_dom_hz gauge',
+      '# HELP sonometri_sram_free_bytes Free ESP32-S3 internal SRAM (bytes)',
+      '# TYPE sonometri_sram_free_bytes gauge',
+      '# HELP sonometri_psram_free_bytes Free ESP32-S3 Octal PSRAM (bytes)',
+      '# TYPE sonometri_psram_free_bytes gauge'
     ];
     if (r) {
-      const dev = String(r.device_id || 'suara-esp32s3-01').replace(/"/g, '');
-      const lbl = `{device="${dev}"}`;
-      if (r.laeq_db != null) lines.push(`suara_laeq_db${lbl} ${r.laeq_db}`);
-      if (r.lceq_db != null) lines.push(`suara_lceq_db${lbl} ${r.lceq_db}`);
-      if (r.lzeq_db != null) lines.push(`suara_lzeq_db${lbl} ${r.lzeq_db}`);
-      if (r.dom_hz != null)  lines.push(`suara_dom_hz${lbl} ${r.dom_hz}`);
-      if (r.sram_free != null) lines.push(`suara_sram_free_bytes${lbl} ${r.sram_free}`);
-      if (r.psram_free != null) lines.push(`suara_psram_free_bytes${lbl} ${r.psram_free}`);
+      const dev = String(r.device_id || 'sonometri-esp32s3-01').replace(/"/g, '');
+      const src = String(r.source_mode || '1_esp32s3').replace(/"/g, '');
+      const lbl = `{device="${dev}",source="${src}"}`;
+      if (r.laeq_db != null) lines.push(`sonometri_laeq_db${lbl} ${r.laeq_db}`);
+      if (r.lceq_db != null) lines.push(`sonometri_lceq_db${lbl} ${r.lceq_db}`);
+      if (r.lzeq_db != null) lines.push(`sonometri_lzeq_db${lbl} ${r.lzeq_db}`);
+      if (r.dom_hz != null)  lines.push(`sonometri_dom_hz${lbl} ${r.dom_hz}`);
+      if (r.sram_free != null) lines.push(`sonometri_sram_free_bytes${lbl} ${r.sram_free}`);
+      if (r.psram_free != null) lines.push(`sonometri_psram_free_bytes${lbl} ${r.psram_free}`);
     }
     res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
     return res.status(200).send(lines.join('\n') + '\n');

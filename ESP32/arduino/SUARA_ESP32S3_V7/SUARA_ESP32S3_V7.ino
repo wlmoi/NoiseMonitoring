@@ -1032,7 +1032,7 @@ static bool pushSnapshotToCloudWithClient(WiFiClientSecure* tls, HTTPClient& htt
     String body;
     body.reserve(include_spectrum ? 2200 : 380);
     snprintf(s_hdr, sizeof(s_hdr),
-             "{\"device_id\":\"suara-esp32s3-01\",\"seq\":%llu,"
+             "{\"device_id\":\"sonometri-esp32s3-01\",\"seq\":%llu,"
              "\"laeq_db\":%.2f,\"lceq_db\":%.2f,\"lzeq_db\":%.2f,"
              "\"laf_max_db\":%.2f,\"lc_peak_db\":%.2f,"
              "\"l10_db\":%.1f,\"l50_db\":%.1f,\"l90_db\":%.1f,"
@@ -1162,7 +1162,7 @@ static void cloudPushTask(void* /*arg*/) {
         pushSnapshotToCloudWithClient(tls, http, http_open,
                                       ac.laeq_1s_db, ac.lceq_1s_db, ac.lzeq_1s_db,
                                       ac.laf_max_db, ac.lc_peak_db,
-                                      "esp32_1s", include_spec, include_aps, verbose);
+                                      "1_esp32s3", include_spec, include_aps, verbose);
     }
 }
 

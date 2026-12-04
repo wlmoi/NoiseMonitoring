@@ -32,7 +32,7 @@ async function pollEsp32Once() {
       espSeq++;
       lastLanOkMs = Date.now();
       const reading = {
-        device_id: 'suara-esp32s3-01',
+        device_id: 'sonometri-esp32s3-01',
         seq: espSeq,
         laeq_db: live.laeq,
         lceq_db: live.lceq,
@@ -49,7 +49,7 @@ async function pollEsp32Once() {
         sram_free: st?.memory?.sram_free ?? null,
         psram_free: st?.memory?.psram_free ?? null,
         oled_ok: Boolean(st?.hardware?.oled_ok),
-        source_mode: 'esp32_live'
+        source_mode: '1_esp32s3'
       };
       await insertReadings(reading);
       if (VERCEL_PUSH_URL && (Date.now() - lastVercelPushMs >= 15000)) {
@@ -59,7 +59,7 @@ async function pollEsp32Once() {
         fetch(VERCEL_PUSH_URL, {
           method: 'POST',
           headers: hdrs,
-          body: JSON.stringify({ ...reading, source_mode: 'esp32_cloud' }),
+          body: JSON.stringify({ ...reading, source_mode: '1_esp32s3' }),
           signal: AbortSignal.timeout(5000)
         }).catch(() => {});
       }

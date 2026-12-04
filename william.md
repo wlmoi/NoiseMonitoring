@@ -41,7 +41,7 @@ $$\text{Konsumsi/hari} = \left(\frac{86\,400}{\Delta t}\right) \times \bar{B}_{\
 Rumus estimasi sisa hari pada batas gratis Neon `512 MiB` (sisa `498.35 MiB` ≈ `522.5 MB`):
 $$\text{Sisa Hari} = \frac{\text{Ruang Kosong (Byte)}}{\text{Konsumsi/hari (Byte)}}$$
 
-Untuk interval **1 detik konsisten** (`esp32_1s`), firmware memakai **Mode Hibrida 5:1**:
+Untuk interval **1 detik konsisten** (`1_esp32s3`), firmware memakai **Mode Hibrida 5:1**:
 - **4 dari 5 detik (`spec=COMPACT`)**: mengirim data skalar ringkas (`LAeq`, `LCeq`, `LZeq`, `LAFmax`, `LCpeak`, `L10`, `L50`, `L90`, `dom_hz`, `SRAM`, `PSRAM`, `RSSI`, `OLED`) ≈ **`180 byte/baris`**.
 - **Setiap detik ke-5 (`spec=FULL`)**: melampirkan spektrum lengkap (`oct31` 31 pita + `fft96` 96 bin + `wave64` 64 titik) ≈ **`1,400 byte/baris`**.
 - Rata-rata tertimbang:
@@ -238,17 +238,16 @@ const size_t   offset = static_cast<size_t>(slot) * 96u;
    - Menjalankan migrasi tabel otomatis (`suara_readings`, `suara_devices`, `suara_wifi_anchors`).
    - Menjalankan **5-Tier Hybrid Location Resolver** + **OpenStreetMap Nominatim** reverse geocoding (mengubah koordinat menjadi nama jalan & gedung).
 2. **`api/ingest.js` (`POST /api/ingest`):**
-   - Menerima payload tunggal (`esp32_1s`) maupun array batch (`records: [...]`).
-   - Menyimpan ke `suara_readings` dengan klausa `ON CONFLICT (device_id, seq) DO UPDATE` sehingga pengiriman ulang pasca-offline tidak pernah menduplikasi baris.
-   - Memperbarui status perangkat & lokasi di `suara_devices`.
-3. **`api/history.js` (`GET /api/history?range=...`):**
-   - Mengembalikan ringkasan status online (`online = true` bila paket terakhir `< 15 s`), data terbaru lengkap (`oct31`, `fft96`, `wave64`), deret waktu grafik (`1h`, `24h`, `7d`, `31d`, `all`), serta statistik penggunaan storage Neon & LittleFS.
+   - Menerima payload tunggal (`1_esp32s3`, `device_id: sonometri-esp32s3-01`) maupun array batch (`records: [...]`).
+   - Menyimpan ke database Neon PostgreSQL sekaligus menormalisasi identitas node `sonometri-esp32s3-01` & sumber `1_esp32s3`.
+3. **`api/history.js` (`GET /api/history?range=...&date=...&tz=WIB`):**
+   - Mengembalikan ringkasan status online, data terbaru lengkap (`oct31`, `fft96`, `wave64`), deret waktu grafik (`1h`, `24h`, `7d`, `31d`, `all`), **agregasi SQL Diurnal 24 Jam per tanggal & zona waktu lokal (`WIB`, `WITA`, `WIT`, `UTC`)** dengan daftar tanggal terekam (`available_dates`) dan indikator kelengkapan 24/24 jam, serta statistik kapasitas storage.
 4. **`api/location.js` (`GET /api/location` & `POST /api/location`):**
    - `GET`: langsung mengembalikan JSON lokasi node paling akurat beserta alamat jalan dan tautan OpenStreetMap.
    - `POST`: menyimpan jangkar GPS satelit HP (`±5–10 m`) ke `suara_wifi_anchors` yang diikat ke seluruh BSSID Wi-Fi di sekitar ESP32 (Tier 1).
 5. **`api/metrics.js` (`GET /api/metrics`):**
-   - **Browser (`Accept: text/html`):** merender **SONOMETRI Inspektor Paket Live** (paket JSON yang dikirim ESP32 vs baris yang tersimpan di Neon DB + aliran 15 paket terakhir real-time).
-   - **Prometheus / Grafana (`Accept: text/plain` atau `?format=prometheus`):** mengembalikan metrik gauge standar (`suara_laeq_db`, `suara_lceq_db`, `suara_lzeq_db`, `suara_dom_hz`, `suara_sram_free_bytes`, `suara_psram_free_bytes`).
+   - **Browser (`Accept: text/html`):** merender **SONOMETRI Inspektor Paket Live** dalam waktu lokal **WIB** (paket JSON yang dikirim ESP32 vs tabel data yang diterima & disimpan Cloud + aliran 15 paket terakhir real-time).
+   - **Prometheus / Grafana (`Accept: text/plain` atau `?format=prometheus`):** mengembalikan metrik gauge standar **`sonometri_laeq_db`, `sonometri_lceq_db`, `sonometri_lzeq_db`, `sonometri_dom_hz`, `sonometri_sram_free_bytes`, `sonometri_psram_free_bytes`** berlabel `{device="sonometri-esp32s3-01",source="1_esp32s3"}`.
 6. **`api/export.js` (`GET /api/export.csv`):**
    - Mengekspor data historis dalam format CSV standar **RFC 4180** (tersedia pilihan 24 Jam, 7 Hari, 31 Hari, dan Semua Data Permanen).
 7. **`public/index.html` (Frontend SPA Responsif):**
@@ -256,6 +255,28 @@ const size_t   offset = static_cast<size_t>(slot) * 96u;
    - **Tab `SLM`:** 5 grafik Canvas 2D responsif berskala Y & X lengkap + tooltip sentuh/hover, termasuk **Spektrum Sepertiga Oktaf 31 Pita dalam `dBA`** (menerapkan tabel resmi IEC 61672-1 `OCT_A_WEIGHT` dengan hover `dBA` & `dBZ`), serta **Gelombang Audio ADC `0` hingga `100`** berlabel osiloskop **`25 Bit/Div`** dan **`16 Sample/Div`**.
    - **Tab `DATA`:** Peta OpenStreetMap interaktif + tombol *Kunci Lokasi GPS HP* (`POST /api/location`), pemantau kapasitas memori, dan ekspor CSV.
    - **Tab `ABOUT`:** Konten edukatif terstruktur dalam dropdown rapi (*Hardware & Pin Planning Zoom Interaktif*, *Cara Kerja End-to-End*, *Diagram Arsitektur*, *Alokasi Tipe Data & Memori*, *Konsumsi Memori per Waktu*, *Riset Lokasi Node*, *Baku Mutu Kepmen LH 48/1996*), dengan kartu **Tim Pengembang SONOMETRI STEI ITB** selalu tampil di luar dropdown.
+
+### 4.6 Cara Kerja Profil Diurnal 24 Jam (WIB), Pemilih Tanggal, Identitas `1_esp32s3`, dan Inspektor Paket `/api/metrics`
+
+1. **Mengapa Diurnal 24 Jam Menggunakan Agregasi SQL Langsung & Zona Waktu Lokal (`WIB`)?**
+   - Pada interval pengiriman **1 detik (`1_esp32s3`)**, satu hari penuh berisi **`86,400` baris**. Jika browser hanya mengambil `LIMIT 1200` baris terbaru, jendela waktunya hanya mencakup **20 menit terakhir**, bukan 24 jam penuh. Selain itu, server Vercel berjalan di zona waktu **UTC (GMT+0)** yang selisih 7 jam dari **WIB (`Asia/Jakarta`, GMT+7)**.
+   - Oleh karena itu, fungsi `queryDiurnalProfile(dateParam, tzParam)` di [`ESP32/web/lib/store.js`](ESP32/web/lib/store.js) mengeksekusi agregasi energi akustik **langsung di Neon PostgreSQL** menggunakan konversi zona waktu asli `recorded_at AT TIME ZONE $1` (pilihan aman `WIB` / `Asia/Jakarta`, `WITA` / `Asia/Makassar`, `WIT` / `Asia/Jayapura`, dan `UTC`):
+     $$L_{Aeq,h} = 10 \log_{10}\!\left(\frac{1}{N_h}\sum_{i=1}^{N_h} 10^{L_{Aeq,i}/10}\right), \qquad h \in \{0, 1, \dots, 23\}$$
+   - Query pertama mengambil daftar **`available_dates`** (hingga **62 tanggal terakhir**) lengkap dengan jumlah jam terekam (`hours_recorded` dari `0` sampai `24`) dan `LAeq` harian.
+   - Query kedua menghitung `LAeq`, `Min`, `Maks`, dan jumlah sampel untuk setiap jam `00:00–23:59` pada tanggal yang dipilih (atau gabungan `all`).
+   - Di frontend ([`ESP32/web/public/index.html`](ESP32/web/public/index.html)), pengguna dapat memilih **tanggal tertentu** dari dropdown `#diurnalDateSel` dan **zona waktu lokal** dari `#tzSel` (default otomatis **`WIB`**). Bila seluruh 24 jam pada tanggal tersebut sudah terisi (`hours_recorded >= 24`), lencana otomatis menampilkan **`24 dari 24 Jam Lengkap (AMAN)`** sebagai bukti rekaman diurnal 24 jam penuh yang sah untuk asesmen Kepmen LH 48/1996.
+
+2. **Cara Kerja Inspektor Paket Live (`/api/metrics`) & Format Prometheus `sonometri_*`:**
+   - Endpoint [`ESP32/web/api/metrics.js`](ESP32/web/api/metrics.js) memeriksa header `Accept` dan query `?format=prometheus`:
+     - **Mode Browser (`Accept: text/html`):** mengirim halaman **SONOMETRI Inspektor Paket** menggunakan `String.raw` (mencegah kerusakan karakter escape regex di dalam template literal JS). Script browser melakukan `fetch('/api/history?range=1h&limit=30&tz=WIB')` setiap **1 detik**, menampilkan:
+       1. **Paket JSON Terakhir yang Dikirim ESP32-S3** (dengan timestamp lokal `WIB` + UTC, `device_id: "sonometri-esp32s3-01"`, `source_mode: "1_esp32s3"`, metrik akustik, memori, dan lokasi).
+       2. **Tabel Data Terakhir yang Diterima dan Disimpan Cloud** (penjelasan parameter dalam bahasa sederhana).
+       3. **Aliran 15 Paket Masuk Terakhir (Live 1 Detik)** lengkap dengan jarak antar paket (`~1.00 dtk`), status spektrum (`Full FFT 96` / `Skalar 1s`), RSSI, dan sumber `1_esp32s3`.
+     - **Mode Grafana / Prometheus (`?format=prometheus` atau `Accept: text/plain`):** mengeluarkan metrik gauge standar **`sonometri_laeq_db`**, **`sonometri_lceq_db`**, **`sonometri_lzeq_db`**, **`sonometri_dom_hz`**, **`sonometri_sram_free_bytes`**, dan **`sonometri_psram_free_bytes`** berlabel `{device="sonometri-esp32s3-01",source="1_esp32s3"}`.
+
+3. **Standarisasi Identitas `sonometri-esp32s3-01` & Sumber `1_esp32s3` Tanpa Menghapus Data Lama:**
+   - Firmware ESP32-S3 ([`SUARA_ESP32S3_V7.ino`](ESP32/arduino/SUARA_ESP32S3_V7/SUARA_ESP32S3_V7.ino)) mengirim `device_id: "sonometri-esp32s3-01"` dan `source_mode: "1_esp32s3"`.
+   - Di backend [`ESP32/web/lib/store.js`](ESP32/web/lib/store.js), fungsi `cleanDeviceId()` dan `cleanSourceMode()` menormalisasi baris historis lama saat dibaca sehingga seluruh ribuan baris data uji 26+ jam tetap utuh, menyatu dalam grafik diurnal & ekspor CSV, dan konsisten tampil sebagai `sonometri-esp32s3-01` / `1_esp32s3`.
 
 ---
 
@@ -299,7 +320,7 @@ Contoh respons JSON terverifikasi live:
 ```json
 {
   "ok": true,
-  "device_id": "suara-esp32s3-01",
+  "device_id": "sonometri-esp32s3-01",
   "lat": -6.89056,
   "lon": 107.61083,
   "accuracy_m": 35,

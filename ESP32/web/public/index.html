@@ -281,6 +281,26 @@ button{font-family:inherit}
 .rng-btn:hover{color:var(--navy);background:var(--surf3)}
 .rng-btn.active{background:var(--blue);color:#fff}
 
+.diurnal-ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sel-pill{
+  font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--navy);
+  background:var(--surf2);border:1px solid var(--bdr2);border-radius:9px;
+  padding:6px 10px;cursor:pointer;outline:none;max-width:100%;
+}
+.sel-pill:focus,.sel-pill:hover{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+.diurnal-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:10px;padding:9px 12px;border-radius:10px;
+  background:var(--surf2);border:1px solid var(--bdr);font-size:.76rem;color:var(--ink2);
+}
+.diurnal-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  font-family:var(--mono);font-size:.71rem;font-weight:800;
+  background:var(--blue-bg);color:var(--blue);border:1px solid #93c5fd;
+}
+.diurnal-badge.full{background:#dcfce7;color:#15803d;border-color:#86efac}
+.diurnal-badge.warn{background:var(--amber-bg);color:var(--amber);border-color:#fcd34d}
+
 /* CHARTS */
 .chart-box{
   position:relative;width:100%;height:268px;
@@ -710,7 +730,7 @@ tbody tr:hover td{background:var(--surf2)}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
           <span data-i18n="slm_card_meter">Target Desain IEC 61672 Kelas 1</span>
         </span>
-        <span class="lbl" id="deviceIdTxt">suara-esp32s3-01</span>
+        <span class="lbl" id="deviceIdTxt">sonometri-esp32s3-01</span>
       </div>
 
       <div class="hero-grid">
@@ -1088,7 +1108,21 @@ tbody tr:hover td{background:var(--surf2)}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
           <span data-i18n="diurnal_title">Profil Kebisingan Diurnal 24 Jam</span>
         </span>
-        <span class="lbl">00:00 hingga 23:00</span>
+        <div class="diurnal-ctrls">
+          <select id="diurnalDateSel" class="sel-pill" aria-label="Pilih Tanggal Rekaman Diurnal">
+            <option value="">Memuat tanggal...</option>
+          </select>
+          <select id="tzSel" class="sel-pill" aria-label="Pilih Zona Waktu Lokal">
+            <option value="WIB">WIB (Jakarta)</option>
+            <option value="WITA">WITA (Makassar)</option>
+            <option value="WIT">WIT (Jayapura)</option>
+            <option value="UTC">UTC</option>
+          </select>
+        </div>
+      </div>
+      <div class="diurnal-meta" id="diurnalMeta">
+        <span id="diurnalDateInfo">Menyiapkan data diurnal 24 jam (WIB)...</span>
+        <span class="diurnal-badge" id="diurnalCovBadge">Memeriksa 24 Jam</span>
       </div>
       <div class="chart-box sm" id="diurnalWrap">
         <canvas id="diurnalCanvas"></canvas>
@@ -2358,16 +2392,59 @@ document.querySelectorAll('.rng-btn').forEach(btn => {
 function fmtNum(v, dec = 1) {
   return (v !== null && v !== undefined && Number.isFinite(Number(v))) ? Number(v).toFixed(dec) : '0.0';
 }
+const TZ_IANA_MAP = { WIB: 'Asia/Jakarta', WITA: 'Asia/Makassar', WIT: 'Asia/Jayapura', UTC: 'UTC' };
+function detectDefaultTz() {
+  const saved = localStorage.getItem('sonometri_tz');
+  if (saved && TZ_IANA_MAP[saved]) return saved;
+  try {
+    const sysTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (sysTz.includes('Makassar')) return 'WITA';
+    if (sysTz.includes('Jayapura')) return 'WIT';
+  } catch {}
+  return 'WIB';
+}
+let currentTz = detectDefaultTz();
+let selectedDiurnalDate = localStorage.getItem('sonometri_diurnal_date') || '';
+const tzSelEl = document.getElementById('tzSel');
+const diurnalDateSelEl = document.getElementById('diurnalDateSel');
+if (tzSelEl) {
+  tzSelEl.value = currentTz;
+  tzSelEl.addEventListener('change', () => {
+    currentTz = TZ_IANA_MAP[tzSelEl.value] ? tzSelEl.value : 'WIB';
+    localStorage.setItem('sonometri_tz', currentTz);
+    fetchHistoryOnce();
+  });
+}
+if (diurnalDateSelEl) {
+  diurnalDateSelEl.addEventListener('change', () => {
+    selectedDiurnalDate = diurnalDateSelEl.value;
+    localStorage.setItem('sonometri_diurnal_date', selectedDiurnalDate);
+    fetchHistoryOnce();
+  });
+}
+function fmtDateLabel(dateStr) {
+  if (!dateStr || dateStr === 'all') return currentLang === 'en' ? 'All Recorded Days (Average)' : 'Semua Hari Tercatat (Rata Rata)';
+  const parts = String(dateStr).split('-');
+  if (parts.length !== 3) return dateStr;
+  const d = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12, 0, 0));
+  return d.toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'id-ID', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' });
+}
 function fmtTime(tsMs) {
   if (!tsMs) return '';
-  return new Date(tsMs).toLocaleTimeString(currentLang === 'en' ? 'en-GB' : 'id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return new Date(tsMs).toLocaleTimeString(currentLang === 'en' ? 'en-GB' : 'id-ID', {
+    timeZone: TZ_IANA_MAP[currentTz] || 'Asia/Jakarta',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+  }) + ' ' + currentTz;
 }
 function fmtShortTs(tsMs) {
   const d = new Date(tsMs);
+  const tzOpt = TZ_IANA_MAP[currentTz] || 'Asia/Jakarta';
   if (currentRange === '1h' || currentRange === '6h' || currentRange === '24h') {
-    return d.toLocaleTimeString(currentLang === 'en' ? 'en-GB' : 'id-ID', { hour: '2-digit', minute: '2-digit', second: currentRange === '1h' ? '2-digit' : undefined });
+    return d.toLocaleTimeString(currentLang === 'en' ? 'en-GB' : 'id-ID', {
+      timeZone: tzOpt, hour: '2-digit', minute: '2-digit', second: currentRange === '1h' ? '2-digit' : undefined, hour12: false
+    });
   }
-  return d.toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'id-ID', { day: '2-digit', month: 'short' });
+  return d.toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'id-ID', { timeZone: tzOpt, day: '2-digit', month: 'short' });
 }
 
 function prepCanvas(canvas) {
@@ -2860,7 +2937,7 @@ function drawDiurnal(hourly) {
     ctx.fillText(txt, w - pad.r + 3, y);
   });
 
-  drawAxisFrame(ctx, pad, w, h, 'dBA', tr('ax_hour'));
+  drawAxisFrame(ctx, pad, w, h, 'dBA', tr('ax_hour') + ' (' + currentTz + ')');
 
   const arr = Array.isArray(hourly) ? hourly : Array(24).fill(null);
   const bw = pw / 24;
@@ -2892,6 +2969,53 @@ function drawDiurnal(hourly) {
   diurnalGeom = { pad, pw, ph, bw, arr };
 }
 
+function updateDiurnalControls(diurnal) {
+  if (!diurnal) return;
+  const sel = document.getElementById('diurnalDateSel');
+  const info = document.getElementById('diurnalDateInfo');
+  const badge = document.getElementById('diurnalCovBadge');
+  const dates = Array.isArray(diurnal.available_dates) ? diurnal.available_dates : [];
+
+  if (sel) {
+    const keySig = currentLang + ':' + currentTz + ':' + dates.map(d => d.date + '_' + d.hours_recorded).join(',');
+    if (sel.dataset.sig !== keySig) {
+      sel.dataset.sig = keySig;
+      const opts = dates.map(d => {
+        const tag = d.hours_recorded >= 24
+          ? (currentLang === 'en' ? '24h Complete' : '24 Jam AMAN')
+          : (d.hours_recorded + ' dari 24 Jam');
+        return '<option value="' + d.date + '">' + fmtDateLabel(d.date) + ' (' + tag + ')</option>';
+      });
+      opts.push('<option value="all">' + fmtDateLabel('all') + '</option>');
+      sel.innerHTML = opts.join('');
+    }
+    const targetVal = diurnal.selected_date || (dates[0] ? dates[0].date : 'all');
+    if (sel.value !== targetVal) sel.value = targetVal;
+    selectedDiurnalDate = targetVal;
+  }
+
+  const hrs = Number(diurnal.hours_recorded || 0);
+  const cnt = Number(diurnal.total_samples || 0);
+  const avgTxt = (diurnal.laeq_day !== null && diurnal.laeq_day !== undefined) ? (fmtNum(diurnal.laeq_day, 1) + ' dBA') : '0.0 dBA';
+  const dateTxt = fmtDateLabel(diurnal.selected_date);
+  if (info) {
+    info.textContent = (currentLang === 'en'
+      ? ('Date ' + dateTxt + ' (' + currentTz + '), LAeq ' + avgTxt + ', ' + cnt + ' samples')
+      : ('Tanggal ' + dateTxt + ' (' + currentTz + '), LAeq ' + avgTxt + ', ' + cnt + ' sampel'));
+  }
+  if (badge) {
+    if (hrs >= 24) {
+      badge.className = 'diurnal-badge full';
+      badge.textContent = currentLang === 'en' ? '24 of 24 Hours Complete (SAFE)' : '24 dari 24 Jam Lengkap (AMAN)';
+    } else {
+      badge.className = 'diurnal-badge warn';
+      badge.textContent = currentLang === 'en'
+        ? (hrs + ' of 24 Hours Recorded (' + currentTz + ')')
+        : (hrs + ' dari 24 Jam Tercatat (' + currentTz + ')');
+    }
+  }
+}
+
 function drawVisibleCharts(data) {
   if (!data) return;
   if (currentSec === 'slm') {
@@ -2900,7 +3024,8 @@ function drawVisibleCharts(data) {
     drawOctave(data.latest);
     drawWaveform(data.latest);
   } else if (currentSec === 'data') {
-    drawDiurnal(data.summary ? data.summary.hourly : []);
+    const hArr = (data.diurnal && Array.isArray(data.diurnal.hourly)) ? data.diurnal.hourly : (data.summary ? data.summary.hourly : []);
+    drawDiurnal(hArr);
   }
 }
 
@@ -3030,7 +3155,7 @@ document.getElementById('btnLockGps').addEventListener('click', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          device_id: 'suara-esp32s3-01',
+          device_id: 'sonometri-esp32s3-01',
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
           accuracy_m: pos.coords.accuracy
@@ -3093,7 +3218,7 @@ function renderAll(data) {
     document.getElementById('vLzeq').textContent = fmtNum(latest.lzeq_db, 1) + ' dBZ';
     document.getElementById('vDom').textContent = Math.round(Number(latest.dom_hz) || 0) + ' Hz';
     document.getElementById('vLcpk').textContent = fmtNum(latest.lc_peak_db, 1) + ' dBC';
-    document.getElementById('deviceIdTxt').textContent = latest.device_id || 'suara-esp32s3-01';
+    document.getElementById('deviceIdTxt').textContent = latest.device_id || 'sonometri-esp32s3-01';
     document.getElementById('lastUpdateTxt').textContent = tr('updated_at') + ' ' + fmtTime(latest.ts_ms);
 
     const pctBar = Math.max(0, Math.min(100, ((la - 30) / 80) * 100));
@@ -3133,9 +3258,10 @@ function renderAll(data) {
   document.getElementById('barL90').style.width = Math.max(4, Math.min(100, (((Number(l90) || 30) - 30) / 70) * 100)).toFixed(0) + '%';
   document.getElementById('pctRangeBadge').textContent = tr('range_prefix') + ' ' + currentRange.toUpperCase();
 
-  // Location & Storage Cards
+  // Location, Storage & Diurnal Cards
   if (data.location) updateLocationCard(data.location);
   if (data.storage_stats) updateStorageCard(data.storage_stats);
+  if (data.diurnal) updateDiurnalControls(data.diurnal);
 
   // Summary KPIs
   document.getElementById('sAvg').textContent = fmtNum(s.laeq_avg, 1) + ' dBA';
@@ -3160,7 +3286,7 @@ function renderAll(data) {
       '<td class="mono">' + fmtNum(p.l50_db, 1) + '</td>' +
       '<td class="mono">' + fmtNum(p.l90_db, 1) + '</td>' +
       '<td class="mono">' + Math.round(Number(p.dom_hz) || 0) + ' Hz</td>' +
-      '<td>' + String(p.source_mode || 'cloud').replace(/[_+]/g, ' ') + '</td>' +
+      '<td class="mono">' + String(p.source_mode || '1_esp32s3') + '</td>' +
       '</tr>'
     )).join('');
   }
@@ -3317,19 +3443,33 @@ function onDiurnalMove(e) {
     return;
   }
   const hr = Math.min(23, Math.max(0, Math.floor((mx - pad.l) / bw)));
-  if (diurnalHoverIdx !== hr) { diurnalHoverIdx = hr; if (lastData) drawDiurnal(lastData.summary ? lastData.summary.hourly : []); }
+  const curDiurnal = lastData && lastData.diurnal ? lastData.diurnal : null;
+  const hArr = curDiurnal && Array.isArray(curDiurnal.hourly) ? curDiurnal.hourly : (lastData && lastData.summary ? lastData.summary.hourly : []);
+  if (diurnalHoverIdx !== hr) { diurnalHoverIdx = hr; if (lastData) drawDiurnal(hArr); }
   const val = arr[hr];
+  const cnt = curDiurnal && Array.isArray(curDiurnal.hourly_counts) ? curDiurnal.hourly_counts[hr] : 0;
+  const mn = curDiurnal && Array.isArray(curDiurnal.hourly_min) ? curDiurnal.hourly_min[hr] : null;
+  const mxv = curDiurnal && Array.isArray(curDiurnal.hourly_max) ? curDiurnal.hourly_max[hr] : null;
+  const dLbl = curDiurnal ? fmtDateLabel(curDiurnal.selected_date) : '';
   diurnalTipEl.innerHTML =
-    '<div><b>' + tr('hour_lbl') + ' ' + String(hr).padStart(2, '0') + ':00</b></div>' +
-    '<div>' + (val !== null && Number.isFinite(val) ? ('LAeq ' + fmtNum(val, 1) + ' dBA') : tr('no_hour_data')) + '</div>';
-  placeTip(diurnalTipEl, rect.width, mx, 155);
+    '<div><b>' + dLbl + '</b></div>' +
+    '<div>' + tr('hour_lbl') + ' ' + String(hr).padStart(2, '0') + ':00 hingga ' + String(hr).padStart(2, '0') + ':59 ' + currentTz + '</div>' +
+    '<div>' + (val !== null && Number.isFinite(val) ? ('LAeq ' + fmtNum(val, 1) + ' dBA') : tr('no_hour_data')) + '</div>' +
+    (val !== null && Number.isFinite(val) && mn !== null ? ('<div>Min ' + fmtNum(mn, 1) + ', Maks ' + fmtNum(mxv, 1) + ' dBA (' + cnt + ' sampel)</div>') : '');
+  placeTip(diurnalTipEl, rect.width, mx, 190);
 }
 diurnalCanvasEl.addEventListener('mousemove', onDiurnalMove);
 diurnalCanvasEl.addEventListener('touchstart', onDiurnalMove, { passive: true });
 diurnalCanvasEl.addEventListener('touchmove', onDiurnalMove, { passive: true });
 diurnalCanvasEl.addEventListener('mouseleave', () => {
   diurnalTipEl.style.display = 'none';
-  if (diurnalHoverIdx !== -1) { diurnalHoverIdx = -1; if (lastData) drawDiurnal(lastData.summary ? lastData.summary.hourly : []); }
+  if (diurnalHoverIdx !== -1) {
+    diurnalHoverIdx = -1;
+    if (lastData) {
+      const hArr = (lastData.diurnal && Array.isArray(lastData.diurnal.hourly)) ? lastData.diurnal.hourly : (lastData.summary ? lastData.summary.hourly : []);
+      drawDiurnal(hArr);
+    }
+  }
 });
 
 let pollingBusy = false;
@@ -3338,7 +3478,9 @@ async function fetchHistoryOnce() {
   pollingBusy = true;
   try {
     const lim = (currentRange === '1h') ? 600 : 1200;
-    const res = await fetch('/api/history?range=' + encodeURIComponent(currentRange) + '&limit=' + lim, { cache: 'no-store' });
+    let url = '/api/history?range=' + encodeURIComponent(currentRange) + '&limit=' + lim + '&tz=' + encodeURIComponent(currentTz);
+    if (selectedDiurnalDate) url += '&date=' + encodeURIComponent(selectedDiurnalDate);
+    const res = await fetch(url, { cache: 'no-store' });
     if (res.ok) {
       const data = await res.json();
       if (data && data.ok) renderAll(data);

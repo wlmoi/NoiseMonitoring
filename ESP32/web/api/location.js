@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const url = new URL(req.url, 'http://localhost');
-      const dev = url.searchParams.get('device_id') || 'suara-esp32s3-01';
+      const dev = url.searchParams.get('device_id') || 'sonometri-esp32s3-01';
       const loc = await getLatestLocationFull(dev);
       if (!loc) return res.status(404).json({ ok: false, error: 'Belum ada data lokasi' });
       return res.status(200).json({ ok: true, ...loc });
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
       const saved = await saveGpsCalibrationAnchor({
-        device_id: body.device_id || 'suara-esp32s3-01',
+        device_id: body.device_id || 'sonometri-esp32s3-01',
         lat: body.lat,
         lon: body.lon,
         accuracy_m: body.accuracy_m,

@@ -3,6 +3,36 @@ import { statSync } from 'node:fs';
 
 const MAX_MEM_ROWS = 50000;
 const NEON_FREE_LIMIT_BYTES = 512 * 1024 * 1024; // 512 MiB Neon Free Tier
+const DEFAULT_DEVICE_ID = 'sonometri-esp32s3-01';
+const DEFAULT_SOURCE_MODE = '1_esp32s3';
+const TZ_MAP = {
+  WIB:  { code: 'WIB',  iana: 'Asia/Jakarta',  offsetMin: 420 },
+  WITA: { code: 'WITA', iana: 'Asia/Makassar', offsetMin: 480 },
+  WIT:  { code: 'WIT',  iana: 'Asia/Jayapura', offsetMin: 540 },
+  UTC:  { code: 'UTC',  iana: 'UTC',           offsetMin: 0 }
+};
+
+export function resolveTz(tzParam = 'WIB') {
+  const key = String(tzParam || 'WIB').toUpperCase().trim();
+  if (TZ_MAP[key]) return TZ_MAP[key];
+  if (key.includes('MAKASSAR')) return TZ_MAP.WITA;
+  if (key.includes('JAYAPURA')) return TZ_MAP.WIT;
+  if (key.includes('UTC') || key.includes('GMT')) return TZ_MAP.UTC;
+  return TZ_MAP.WIB;
+}
+
+function cleanDeviceId(id) {
+  const s = String(id || DEFAULT_DEVICE_ID).trim();
+  if (!s || s === 'suara-esp32s3-01') return DEFAULT_DEVICE_ID;
+  return s.replace(/^suara-/i, 'sonometri-').slice(0, 48);
+}
+
+function cleanSourceMode(src) {
+  const s = String(src || DEFAULT_SOURCE_MODE).trim();
+  if (!s || s === 'esp32_1s' || s === 'cloud_push') return DEFAULT_SOURCE_MODE;
+  return s.slice(0, 24);
+}
+
 const wpsCache = new Map(); // key -> { ts, loc }
 const nominatimCache = new Map(); // "lat,lon" -> { ts, address, city }
 let lastSeenWifiAps = []; // Latest BSSID scan seen from ESP32 for self-learning GPS calibration
@@ -40,18 +70,19 @@ export async function reverseGeocodeNominatim(lat, lon) {
   }
 }
 
-async function lookupDbWifiAnchors(aps, deviceId = 'suara-esp32s3-01') {
+async function lookupDbWifiAnchors(aps, deviceId = DEFAULT_DEVICE_ID) {
   const macs = aps.map(a => String(a.mac).toUpperCase());
+  const devKeys = Array.from(new Set([`DEVICE:${cleanDeviceId(deviceId)}`, 'DEVICE:sonometri-esp32s3-01', 'DEVICE:suara-esp32s3-01']));
   const pg = await getPg();
   if (pg) {
     // Prefer exact BSSID match, or pinned device GPS anchor
     const res = await pg.query(
       `SELECT bssid, lat, lon, accuracy_m, address, city, source
          FROM suara_wifi_anchors
-        WHERE bssid = ANY($1::text[]) OR bssid = $2
-        ORDER BY CASE WHEN bssid = $2 THEN 0 ELSE 1 END, updated_at DESC
+        WHERE bssid = ANY($1::text[]) OR bssid = ANY($2::text[])
+        ORDER BY CASE WHEN bssid = ANY($2::text[]) THEN 0 ELSE 1 END, updated_at DESC
         LIMIT 8`,
-      [macs, `DEVICE:${deviceId}`]
+      [macs, devKeys]
     );
     if (res.rows.length > 0) {
       const top = res.rows[0];
@@ -67,8 +98,8 @@ async function lookupDbWifiAnchors(aps, deviceId = 'suara-esp32s3-01') {
   }
   if (sqliteDb) {
     const row = sqliteDb.prepare(
-      `SELECT bssid, lat, lon, accuracy_m, address, city, source FROM suara_wifi_anchors WHERE bssid = ? ORDER BY updated_at DESC LIMIT 1`
-    ).get(`DEVICE:${deviceId}`);
+      `SELECT bssid, lat, lon, accuracy_m, address, city, source FROM suara_wifi_anchors WHERE bssid IN (?, ?, ?) ORDER BY updated_at DESC LIMIT 1`
+    ).get(devKeys[0], devKeys[1] || devKeys[0], devKeys[2] || devKeys[0]);
     if (row) {
       return {
         geo_lat: Number(Number(row.lat).toFixed(5)),
@@ -82,7 +113,8 @@ async function lookupDbWifiAnchors(aps, deviceId = 'suara-esp32s3-01') {
   return null;
 }
 
-export async function saveGpsCalibrationAnchor({ device_id = 'suara-esp32s3-01', lat, lon, accuracy_m = 10, label = '' }) {
+export async function saveGpsCalibrationAnchor({ device_id = DEFAULT_DEVICE_ID, lat, lon, accuracy_m = 10, label = '' }) {
+  device_id = cleanDeviceId(device_id);
   const nLat = Number(lat), nLon = Number(lon);
   if (!Number.isFinite(nLat) || !Number.isFinite(nLon) || Math.abs(nLat) > 90 || Math.abs(nLon) > 180) {
     throw new Error('Koordinat lat/lon tidak valid');
@@ -136,7 +168,8 @@ export async function saveGpsCalibrationAnchor({ device_id = 'suara-esp32s3-01',
   };
 }
 
-export async function getLatestLocationFull(deviceId = 'suara-esp32s3-01') {
+export async function getLatestLocationFull(deviceId = DEFAULT_DEVICE_ID) {
+  deviceId = cleanDeviceId(deviceId);
   const dbAnchor = await lookupDbWifiAnchors([], deviceId).catch(() => null);
   const rows = await queryReadings('24h', 60);
   const { location } = extractLatestEnriched(rows);
@@ -169,7 +202,8 @@ export async function getLatestLocationFull(deviceId = 'suara-esp32s3-01') {
   };
 }
 
-export async function resolveDeviceLocation(wifiAps, headerGeo = {}, deviceId = 'suara-esp32s3-01') {
+export async function resolveDeviceLocation(wifiAps, headerGeo = {}, deviceId = DEFAULT_DEVICE_ID) {
+  deviceId = cleanDeviceId(deviceId);
   const aps = Array.isArray(wifiAps)
     ? wifiAps.filter(a => a && typeof a.mac === 'string' && a.mac.length >= 11).slice(0, 10)
     : [];
@@ -384,7 +418,7 @@ export function normalizeReading(body) {
     tsMs = Number(body.ts_ms);
   }
   return {
-    device_id: String(body.device_id || 'suara-esp32s3-01').slice(0, 48),
+    device_id: cleanDeviceId(body.device_id),
     seq: Number.isFinite(Number(body.seq)) ? Math.max(0, Math.floor(Number(body.seq))) : 0,
     ts_ms: tsMs,
     recorded_at: new Date(tsMs).toISOString(),
@@ -404,7 +438,7 @@ export function normalizeReading(body) {
     psram_free: Number.isFinite(Number(body.psram_free)) ? Math.floor(Number(body.psram_free)) : null,
     rssi: Number.isFinite(Number(body.rssi)) ? Math.floor(Number(body.rssi)) : null,
     oled_ok: Boolean(body.oled_ok),
-    source_mode: String(body.source_mode || 'cloud_push').slice(0, 24),
+    source_mode: cleanSourceMode(body.source_mode),
     client_ip: strOrNull(body.client_ip, 64),
     geo_lat: numOrNull(body.geo_lat, 5),
     geo_lon: numOrNull(body.geo_lon, 5),
@@ -607,6 +641,8 @@ export async function queryReadings(rangeKey = '24h', limit = 1200) {
     );
     return res.rows.reverse().map(r => ({
       ...r,
+      device_id: cleanDeviceId(r.device_id),
+      source_mode: cleanSourceMode(r.source_mode),
       recorded_at: r.recorded_at instanceof Date ? r.recorded_at.toISOString() : r.recorded_at,
       ts_ms: Math.round(Number(r.ts_ms))
     }));
@@ -624,6 +660,8 @@ export async function queryReadings(rangeKey = '24h', limit = 1200) {
     ).all(sinceMs, maxRows);
     return rows.reverse().map(r => ({
       ...r,
+      device_id: cleanDeviceId(r.device_id),
+      source_mode: cleanSourceMode(r.source_mode),
       oct31: r.oct31 ? JSON.parse(r.oct31) : null,
       fft96: r.fft96 ? JSON.parse(r.fft96) : null,
       wave64: r.wave64 ? JSON.parse(r.wave64) : null,
@@ -632,6 +670,200 @@ export async function queryReadings(rangeKey = '24h', limit = 1200) {
   }
 
   return memRows.filter(r => r.ts_ms >= sinceMs).slice(-maxRows);
+}
+
+export async function queryDiurnalProfile(dateParam = '', tzParam = 'WIB') {
+  const tz = resolveTz(tzParam);
+  const wantAll = String(dateParam || '').toLowerCase() === 'all';
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(String(dateParam || '')) ? String(dateParam) : '';
+
+  const emptyOut = {
+    tz_code: tz.code,
+    tz_name: tz.iana,
+    offset_min: tz.offsetMin,
+    selected_date: validDate || 'all',
+    hours_recorded: 0,
+    total_samples: 0,
+    laeq_day: null,
+    complete_24h: false,
+    hourly: Array(24).fill(null),
+    hourly_counts: Array(24).fill(0),
+    hourly_min: Array(24).fill(null),
+    hourly_max: Array(24).fill(null),
+    available_dates: []
+  };
+
+  const pg = await getPg();
+  if (pg) {
+    const datesRes = await pg.query(
+      `SELECT
+         TO_CHAR(recorded_at AT TIME ZONE $1, 'YYYY-MM-DD') AS day,
+         COUNT(*)::bigint AS total_rows,
+         COUNT(DISTINCT EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1))::int AS hours_recorded,
+         ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg
+       FROM suara_readings
+       WHERE laeq_db > 0
+       GROUP BY 1
+       ORDER BY 1 DESC
+       LIMIT 62`,
+      [tz.iana]
+    );
+    const available_dates = datesRes.rows.map(r => ({
+      date: String(r.day),
+      total_rows: Number(r.total_rows || 0),
+      hours_recorded: Number(r.hours_recorded || 0),
+      laeq_avg: r.laeq_avg != null ? Number(r.laeq_avg) : null
+    }));
+    if (available_dates.length === 0) return emptyOut;
+
+    const selectedDate = wantAll
+      ? 'all'
+      : (validDate && available_dates.some(d => d.date === validDate) ? validDate : available_dates[0].date);
+
+    const hrRes = selectedDate === 'all'
+      ? await pg.query(
+          `SELECT
+             EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
+             COUNT(*)::bigint AS cnt,
+             ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+             ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
+             ROUND(MAX(laeq_db)::numeric, 1) AS max_db
+           FROM suara_readings
+           WHERE laeq_db > 0
+           GROUP BY 1
+           ORDER BY 1`,
+          [tz.iana]
+        )
+      : await pg.query(
+          `SELECT
+             EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
+             COUNT(*)::bigint AS cnt,
+             ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+             ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
+             ROUND(MAX(laeq_db)::numeric, 1) AS max_db
+           FROM suara_readings
+           WHERE laeq_db > 0
+             AND TO_CHAR(recorded_at AT TIME ZONE $1, 'YYYY-MM-DD') = $2
+           GROUP BY 1
+           ORDER BY 1`,
+          [tz.iana, selectedDate]
+        );
+
+    const hourly = Array(24).fill(null);
+    const hourly_counts = Array(24).fill(0);
+    const hourly_min = Array(24).fill(null);
+    const hourly_max = Array(24).fill(null);
+    let hoursRecorded = 0, totalSamples = 0, eWeighted = 0;
+
+    for (const r of hrRes.rows) {
+      const h = Number(r.hr);
+      if (h >= 0 && h < 24) {
+        const val = Number(r.laeq_avg);
+        const cnt = Number(r.cnt || 0);
+        hourly[h] = val;
+        hourly_counts[h] = cnt;
+        hourly_min[h] = r.min_db != null ? Number(r.min_db) : null;
+        hourly_max[h] = r.max_db != null ? Number(r.max_db) : null;
+        if (cnt > 0) {
+          hoursRecorded++;
+          totalSamples += cnt;
+          eWeighted += cnt * Math.pow(10, val / 10);
+        }
+      }
+    }
+    const laeqDay = totalSamples > 0 ? Number((10 * Math.log10(eWeighted / totalSamples)).toFixed(1)) : null;
+    return {
+      tz_code: tz.code,
+      tz_name: tz.iana,
+      offset_min: tz.offsetMin,
+      selected_date: selectedDate,
+      hours_recorded: hoursRecorded,
+      total_samples: totalSamples,
+      laeq_day: laeqDay,
+      complete_24h: hoursRecorded >= 24,
+      hourly,
+      hourly_counts,
+      hourly_min,
+      hourly_max,
+      available_dates
+    };
+  }
+
+  // Fallback for local SQLite or memory
+  const rows = sqliteDb
+    ? sqliteDb.prepare(`SELECT ts_ms, laeq_db FROM suara_readings WHERE laeq_db > 0 ORDER BY ts_ms DESC LIMIT 200000`).all()
+    : memRows;
+
+  const byDay = new Map();
+  for (const r of rows) {
+    const v = Number(r.laeq_db);
+    if (!Number.isFinite(v) || v <= 0) continue;
+    const localMs = Number(r.ts_ms) + tz.offsetMin * 60000;
+    const d = new Date(localMs);
+    const dayStr = d.toISOString().slice(0, 10);
+    const hr = d.getUTCHours();
+    if (!byDay.has(dayStr)) {
+      byDay.set(dayStr, {
+        eSum: 0, cnt: 0,
+        hE: Array(24).fill(0), hC: Array(24).fill(0),
+        hMin: Array(24).fill(999), hMax: Array(24).fill(-999)
+      });
+    }
+    const b = byDay.get(dayStr);
+    const e = Math.pow(10, v / 10);
+    b.eSum += e; b.cnt++;
+    b.hE[hr] += e; b.hC[hr]++;
+    if (v < b.hMin[hr]) b.hMin[hr] = v;
+    if (v > b.hMax[hr]) b.hMax[hr] = v;
+  }
+
+  const available_dates = Array.from(byDay.entries())
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .slice(0, 62)
+    .map(([date, b]) => ({
+      date,
+      total_rows: b.cnt,
+      hours_recorded: b.hC.filter(c => c > 0).length,
+      laeq_avg: b.cnt > 0 ? Number((10 * Math.log10(b.eSum / b.cnt)).toFixed(1)) : null
+    }));
+  if (available_dates.length === 0) return emptyOut;
+
+  const selectedDate = wantAll
+    ? 'all'
+    : (validDate && byDay.has(validDate) ? validDate : available_dates[0].date);
+
+  const hE = Array(24).fill(0), hC = Array(24).fill(0);
+  const hMin = Array(24).fill(999), hMax = Array(24).fill(-999);
+  const pickDays = selectedDate === 'all' ? Array.from(byDay.values()) : [byDay.get(selectedDate)];
+  for (const b of pickDays) {
+    if (!b) continue;
+    for (let h = 0; h < 24; h++) {
+      hE[h] += b.hE[h]; hC[h] += b.hC[h];
+      if (b.hC[h] > 0) {
+        if (b.hMin[h] < hMin[h]) hMin[h] = b.hMin[h];
+        if (b.hMax[h] > hMax[h]) hMax[h] = b.hMax[h];
+      }
+    }
+  }
+  const hourly = hC.map((c, h) => c > 0 ? Number((10 * Math.log10(hE[h] / c)).toFixed(1)) : null);
+  const totalSamples = hC.reduce((a, b) => a + b, 0);
+  const eTot = hE.reduce((a, b) => a + b, 0);
+  const hoursRecorded = hC.filter(c => c > 0).length;
+  return {
+    tz_code: tz.code,
+    tz_name: tz.iana,
+    offset_min: tz.offsetMin,
+    selected_date: selectedDate,
+    hours_recorded: hoursRecorded,
+    total_samples: totalSamples,
+    laeq_day: totalSamples > 0 ? Number((10 * Math.log10(eTot / totalSamples)).toFixed(1)) : null,
+    complete_24h: hoursRecorded >= 24,
+    hourly,
+    hourly_counts: hC,
+    hourly_min: hC.map((c, h) => c > 0 ? Number(hMin[h].toFixed(1)) : null),
+    hourly_max: hC.map((c, h) => c > 0 ? Number(hMax[h].toFixed(1)) : null),
+    available_dates
+  };
 }
 
 export async function getStorageStats() {
@@ -740,7 +972,8 @@ export function extractLatestEnriched(rows) {
   return { latest, location };
 }
 
-export function computeSummary(rows) {
+export function computeSummary(rows, tzParam = 'WIB') {
+  const tz = resolveTz(tzParam);
   if (!rows || rows.length === 0) {
     return { count: 0, laeq_avg: null, max_laeq: null, min_laeq: null, l10: null, l50: null, l90: null, pct_over_55: 0, pct_over_70: 0, hourly: Array(24).fill(null) };
   }
@@ -762,7 +995,7 @@ export function computeSummary(rows) {
   const hCnt = Array(24).fill(0);
   for (const r of rows) {
     if (!Number.isFinite(r.laeq_db) || r.laeq_db <= 0) continue;
-    const hr = new Date(r.ts_ms).getHours();
+    const hr = new Date(Number(r.ts_ms) + tz.offsetMin * 60000).getUTCHours();
     hSum[hr] += Math.pow(10, r.laeq_db / 10);
     hCnt[hr]++;
   }
