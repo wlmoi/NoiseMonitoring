@@ -1,12 +1,14 @@
 import { timingSafeEqual, createHash } from 'node:crypto';
+import { statSync } from 'node:fs';
 
 const MAX_MEM_ROWS = 50000;
+const NEON_FREE_LIMIT_BYTES = 512 * 1024 * 1024; // 512 MiB Neon Free Tier
 
-// In-memory ring fallback (used on Vercel only until POSTGRES_URL / DATABASE_URL is attached)
 const memRows = [];
 let pgPool = null;
 let pgReady = false;
 let sqliteDb = null;
+let sqlitePath = '';
 
 function getDbUrl() {
   return process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || '';
@@ -18,16 +20,45 @@ function sha256(str) {
 
 export function verifyIngestToken(authHeader) {
   const expected = process.env.INGEST_API_KEY || '';
-  if (!expected) return true; // Open in local dev when INGEST_API_KEY is unset
+  if (!expected) return true;
   const raw = String(authHeader || '');
   const token = raw.startsWith('Bearer ') ? raw.slice(7).trim() : raw.trim();
   if (!token) return false;
   return timingSafeEqual(sha256(token), sha256(expected));
 }
 
-function numOrNull(v) {
+function numOrNull(v, dec = 2) {
+  if (v === null || v === undefined || v === '') return null;
   const n = Number(v);
-  return Number.isFinite(n) ? Number(n.toFixed(2)) : null;
+  return Number.isFinite(n) ? Number(n.toFixed(dec)) : null;
+}
+
+function strOrNull(v, maxLen = 64) {
+  if (v === null || v === undefined) return null;
+  const s = String(v).trim();
+  return s ? s.slice(0, maxLen) : null;
+}
+
+export function extractGeoFromHeaders(headers = {}) {
+  const getH = k => headers[k] || headers[k.toLowerCase()] || '';
+  const xff = String(getH('x-forwarded-for') || getH('x-real-ip') || '');
+  const client_ip = xff ? xff.split(',')[0].trim() : null;
+  const lat = numOrNull(getH('x-vercel-ip-latitude'), 5);
+  const lon = numOrNull(getH('x-vercel-ip-longitude'), 5);
+  let city = strOrNull(getH('x-vercel-ip-city'), 64);
+  if (city) {
+    try { city = decodeURIComponent(city); } catch {}
+  }
+  const region = strOrNull(getH('x-vercel-ip-country-region'), 32);
+  const country = strOrNull(getH('x-vercel-ip-country'), 16);
+  return {
+    client_ip: strOrNull(client_ip, 64),
+    geo_lat: lat,
+    geo_lon: lon,
+    geo_city: city,
+    geo_region: region,
+    geo_country: country
+  };
 }
 
 export function normalizeReading(body) {
@@ -63,7 +94,13 @@ export function normalizeReading(body) {
     psram_free: Number.isFinite(Number(body.psram_free)) ? Math.floor(Number(body.psram_free)) : null,
     rssi: Number.isFinite(Number(body.rssi)) ? Math.floor(Number(body.rssi)) : null,
     oled_ok: Boolean(body.oled_ok),
-    source_mode: String(body.source_mode || 'cloud_push').slice(0, 24)
+    source_mode: String(body.source_mode || 'cloud_push').slice(0, 24),
+    client_ip: strOrNull(body.client_ip, 64),
+    geo_lat: numOrNull(body.geo_lat, 5),
+    geo_lon: numOrNull(body.geo_lon, 5),
+    geo_city: strOrNull(body.geo_city, 64),
+    geo_region: strOrNull(body.geo_region, 32),
+    geo_country: strOrNull(body.geo_country, 16)
   };
 }
 
@@ -91,9 +128,17 @@ async function getPg() {
         l10_db REAL, l50_db REAL, l90_db REAL, dom_hz REAL,
         oct31 JSONB, fft96 JSONB, wave64 JSONB,
         sram_free INTEGER, psram_free INTEGER, rssi INTEGER,
-        oled_ok BOOLEAN DEFAULT FALSE, source_mode TEXT DEFAULT 'cloud_push'
+        oled_ok BOOLEAN DEFAULT FALSE, source_mode TEXT DEFAULT 'cloud_push',
+        client_ip TEXT, geo_lat REAL, geo_lon REAL,
+        geo_city TEXT, geo_region TEXT, geo_country TEXT
       );
       ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS fft96 JSONB;
+      ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS client_ip TEXT;
+      ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS geo_lat REAL;
+      ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS geo_lon REAL;
+      ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS geo_city TEXT;
+      ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS geo_region TEXT;
+      ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS geo_country TEXT;
       CREATE INDEX IF NOT EXISTS idx_suara_device_time ON suara_readings (device_id, recorded_at DESC);
     `);
     pgReady = true;
@@ -103,6 +148,7 @@ async function getPg() {
 
 export async function initLocalSqlite(dbPath) {
   const { DatabaseSync } = await import('node:sqlite');
+  sqlitePath = dbPath;
   sqliteDb = new DatabaseSync(dbPath);
   sqliteDb.exec(`
     PRAGMA journal_mode = WAL;
@@ -117,12 +163,18 @@ export async function initLocalSqlite(dbPath) {
       l10_db REAL, l50_db REAL, l90_db REAL, dom_hz REAL,
       oct31 TEXT, fft96 TEXT, wave64 TEXT,
       sram_free INTEGER, psram_free INTEGER, rssi INTEGER,
-      oled_ok INTEGER DEFAULT 0, source_mode TEXT DEFAULT 'lan_poll'
+      oled_ok INTEGER DEFAULT 0, source_mode TEXT DEFAULT 'lan_poll',
+      client_ip TEXT, geo_lat REAL, geo_lon REAL,
+      geo_city TEXT, geo_region TEXT, geo_country TEXT
     );
     CREATE INDEX IF NOT EXISTS idx_local_ts ON suara_readings (device_id, ts_ms DESC);
   `);
-  try { sqliteDb.exec('ALTER TABLE suara_readings ADD COLUMN fft96 TEXT;'); } catch {}
-  // Backend retention is PERMANENT (local ESP32 discards >31d, backend keeps forever)
+  for (const col of [
+    'fft96 TEXT', 'client_ip TEXT', 'geo_lat REAL', 'geo_lon REAL',
+    'geo_city TEXT', 'geo_region TEXT', 'geo_country TEXT'
+  ]) {
+    try { sqliteDb.exec(`ALTER TABLE suara_readings ADD COLUMN ${col};`); } catch {}
+  }
   return sqliteDb;
 }
 
@@ -142,19 +194,20 @@ export async function insertReadings(items) {
       await pg.query(
         `INSERT INTO suara_readings
           (device_id, seq, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
-           l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
+           l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
+           client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26)`,
         [
           r.device_id, r.seq, r.recorded_at, r.laeq_db, r.lceq_db, r.lzeq_db, r.laf_max_db, r.lc_peak_db,
           r.l10_db, r.l50_db, r.l90_db, r.dom_hz,
           r.oct31 ? JSON.stringify(r.oct31) : null,
           r.fft96 ? JSON.stringify(r.fft96) : null,
           r.wave64 ? JSON.stringify(r.wave64) : null,
-          r.sram_free, r.psram_free, r.rssi, r.oled_ok, r.source_mode
+          r.sram_free, r.psram_free, r.rssi, r.oled_ok, r.source_mode,
+          r.client_ip, r.geo_lat, r.geo_lon, r.geo_city, r.geo_region, r.geo_country
         ]
       );
     }
-    // NO auto-delete: backend retains data permanently (local ESP32 drops >31d)
     return list.length;
   }
 
@@ -162,8 +215,9 @@ export async function insertReadings(items) {
     const stmt = sqliteDb.prepare(
       `INSERT INTO suara_readings
         (device_id, seq, ts_ms, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
-         l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+         l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
+         client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
     );
     for (const r of list) {
       stmt.run(
@@ -172,22 +226,19 @@ export async function insertReadings(items) {
         r.oct31 ? JSON.stringify(r.oct31) : null,
         r.fft96 ? JSON.stringify(r.fft96) : null,
         r.wave64 ? JSON.stringify(r.wave64) : null,
-        r.sram_free, r.psram_free, r.rssi, r.oled_ok ? 1 : 0, r.source_mode
+        r.sram_free, r.psram_free, r.rssi, r.oled_ok ? 1 : 0, r.source_mode,
+        r.client_ip, r.geo_lat, r.geo_lon, r.geo_city, r.geo_region, r.geo_country
       );
     }
     return list.length;
   }
 
-  for (const r of list) {
-    memRows.push(r);
-  }
-  while (memRows.length > MAX_MEM_ROWS) {
-    memRows.shift();
-  }
+  for (const r of list) memRows.push(r);
+  while (memRows.length > MAX_MEM_ROWS) memRows.shift();
   return list.length;
 }
 
-export async function queryReadings(rangeKey = '24h', limit = 5000) {
+export async function queryReadings(rangeKey = '24h', limit = 1200) {
   const ranges = {
     '1h': 3600e3,
     '6h': 6 * 3600e3,
@@ -198,14 +249,15 @@ export async function queryReadings(rangeKey = '24h', limit = 5000) {
   };
   const spanMs = (rangeKey in ranges) ? ranges[rangeKey] : ranges['24h'];
   const sinceMs = spanMs ? (Date.now() - spanMs) : 0;
-  const maxRows = Math.min(Math.max(Number(limit) || 5000, 10), 250000);
+  const maxRows = Math.min(Math.max(Number(limit) || 1200, 10), 250000);
 
   const pg = await getPg();
   if (pg) {
     const res = await pg.query(
       `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
               laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
-              oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode
+              oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
+              client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country
          FROM suara_readings
         WHERE recorded_at >= TO_TIMESTAMP($1 / 1000.0)
         ORDER BY recorded_at DESC
@@ -222,7 +274,8 @@ export async function queryReadings(rangeKey = '24h', limit = 5000) {
   if (sqliteDb) {
     const rows = sqliteDb.prepare(
       `SELECT device_id, seq, ts_ms, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
-              l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode
+              l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
+              client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country
          FROM suara_readings
         WHERE ts_ms >= ?
         ORDER BY ts_ms DESC
@@ -238,6 +291,121 @@ export async function queryReadings(rangeKey = '24h', limit = 5000) {
   }
 
   return memRows.filter(r => r.ts_ms >= sinceMs).slice(-maxRows);
+}
+
+export async function getStorageStats() {
+  const pg = await getPg();
+  if (pg) {
+    const res = await pg.query(`
+      SELECT
+        COUNT(*)::bigint AS total_rows,
+        COUNT(*) FILTER (WHERE recorded_at >= NOW() - INTERVAL '24 hours')::bigint AS rows_24h,
+        MIN(recorded_at) AS first_ts,
+        MAX(recorded_at) AS last_ts,
+        pg_total_relation_size('suara_readings')::bigint AS table_bytes,
+        pg_database_size(current_database())::bigint AS db_bytes
+      FROM suara_readings
+    `);
+    const r = res.rows[0] || {};
+    const totalRows = Number(r.total_rows || 0);
+    const rows24h = Number(r.rows_24h || 0);
+    const tableBytes = Number(r.table_bytes || 0);
+    const dbBytes = Number(r.db_bytes || 0);
+    const avgBytes = totalRows > 0 ? Math.round(tableBytes / totalRows) : 450;
+    const freeBytes = Math.max(0, NEON_FREE_LIMIT_BYTES - dbBytes);
+    const bytesPerDayObserved = rows24h > 0 ? rows24h * avgBytes : 0;
+    const estDaysObserved = bytesPerDayObserved > 0 ? Number((freeBytes / bytesPerDayObserved).toFixed(1)) : null;
+    const estDaysAt1sCompact = Number((freeBytes / (86400 * 424)).toFixed(1));
+    const estDaysAt30s = Number((freeBytes / (2880 * Math.max(avgBytes, 800))).toFixed(1));
+    const estDaysAt60s = Number((freeBytes / (1440 * Math.max(avgBytes, 800))).toFixed(1));
+    return {
+      total_rows: totalRows,
+      rows_24h: rows24h,
+      table_bytes: tableBytes,
+      db_bytes: dbBytes,
+      limit_bytes: NEON_FREE_LIMIT_BYTES,
+      used_pct: Number(((dbBytes / NEON_FREE_LIMIT_BYTES) * 100).toFixed(2)),
+      avg_bytes_per_row: avgBytes,
+      first_ts: r.first_ts instanceof Date ? r.first_ts.toISOString() : (r.first_ts || null),
+      last_ts: r.last_ts instanceof Date ? r.last_ts.toISOString() : (r.last_ts || null),
+      est_days_observed: estDaysObserved,
+      est_days_1s: estDaysAt1sCompact,
+      est_days_30s: estDaysAt30s,
+      est_days_60s: estDaysAt60s
+    };
+  }
+
+  if (sqliteDb) {
+    const r = sqliteDb.prepare('SELECT COUNT(*) AS total_rows, MIN(recorded_at) AS first_ts, MAX(recorded_at) AS last_ts FROM suara_readings').get();
+    const r24 = sqliteDb.prepare('SELECT COUNT(*) AS c FROM suara_readings WHERE ts_ms >= ?').get(Date.now() - 86400000);
+    let fileBytes = 0;
+    try { fileBytes = statSync(sqlitePath).size; } catch {}
+    const totalRows = Number(r?.total_rows || 0);
+    const avgBytes = totalRows > 0 ? Math.round(fileBytes / totalRows) : 450;
+    return {
+      total_rows: totalRows,
+      rows_24h: Number(r24?.c || 0),
+      table_bytes: fileBytes,
+      db_bytes: fileBytes,
+      limit_bytes: NEON_FREE_LIMIT_BYTES,
+      used_pct: Number(((fileBytes / NEON_FREE_LIMIT_BYTES) * 100).toFixed(2)),
+      avg_bytes_per_row: avgBytes,
+      first_ts: r?.first_ts || null,
+      last_ts: r?.last_ts || null,
+      est_days_observed: null,
+      est_days_1s: Number(((NEON_FREE_LIMIT_BYTES - fileBytes) / (86400 * 424)).toFixed(1)),
+      est_days_30s: Number(((NEON_FREE_LIMIT_BYTES - fileBytes) / (2880 * Math.max(avgBytes, 800))).toFixed(1)),
+      est_days_60s: Number(((NEON_FREE_LIMIT_BYTES - fileBytes) / (1440 * Math.max(avgBytes, 800))).toFixed(1))
+    };
+  }
+
+  return null;
+}
+
+export function extractLatestEnriched(rows) {
+  if (!rows || rows.length === 0) return { latest: null, location: null };
+  const latest = { ...rows[rows.length - 1] };
+  let location = null;
+
+  // Carry forward newest non-null spectrum & IP geolocation so 1s compact rows stay visually continuous
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const r = rows[i];
+    if (!latest.oct31 && Array.isArray(r.oct31) && r.oct31.length > 0) latest.oct31 = r.oct31;
+    if (!latest.fft96 && Array.isArray(r.fft96) && r.fft96.length > 0) latest.fft96 = r.fft96;
+    if (!latest.wave64 && Array.isArray(r.wave64) && r.wave64.length > 0) latest.wave64 = r.wave64;
+    if (!location && (r.geo_lat != null && r.geo_lon != null)) {
+      location = {
+        client_ip: r.client_ip || null,
+        lat: r.geo_lat,
+        lon: r.geo_lon,
+        city: r.geo_city || null,
+        region: r.geo_region || null,
+        country: r.geo_country || null,
+        updated_at: r.recorded_at || null,
+        source: 'IP Geolocation'
+      };
+    }
+    if (latest.oct31 && latest.fft96 && latest.wave64 && location) break;
+  }
+
+  if (!location) {
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (rows[i].client_ip) {
+        location = {
+          client_ip: rows[i].client_ip,
+          lat: -6.8915,
+          lon: 107.6107,
+          city: 'Bandung',
+          region: 'JB',
+          country: 'ID',
+          updated_at: rows[i].recorded_at || null,
+          source: 'IP Gateway ITB'
+        };
+        break;
+      }
+    }
+  }
+  return { latest, location };
 }
 
 export function computeSummary(rows) {
@@ -258,7 +426,6 @@ export function computeSummary(rows) {
   const sorted = [...vals].sort((a, b) => a - b);
   const pct = p => Number(sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor((1 - p / 100) * (sorted.length - 1))))].toFixed(1));
 
-  // Diurnal 24-hour energy average
   const hSum = Array(24).fill(0);
   const hCnt = Array(24).fill(0);
   for (const r of rows) {
@@ -284,14 +451,15 @@ export function computeSummary(rows) {
 }
 
 export function toCsv(rows) {
-  const header = 'recorded_at,device_id,seq,laeq_db,lceq_db,lzeq_db,laf_max_db,lc_peak_db,l10_db,l50_db,l90_db,dom_hz,sram_free,psram_free,rssi,source_mode\n';
+  const header = 'recorded_at,device_id,seq,laeq_db,lceq_db,lzeq_db,laf_max_db,lc_peak_db,l10_db,l50_db,l90_db,dom_hz,sram_free,psram_free,rssi,source_mode,client_ip,geo_lat,geo_lon,geo_city\n';
   const body = rows.map(r => [
     r.recorded_at instanceof Date ? r.recorded_at.toISOString() : (r.recorded_at ?? ''),
     r.device_id, r.seq,
     r.laeq_db ?? '', r.lceq_db ?? '', r.lzeq_db ?? '',
     r.laf_max_db ?? '', r.lc_peak_db ?? '',
     r.l10_db ?? '', r.l50_db ?? '', r.l90_db ?? '',
-    r.dom_hz ?? '', r.sram_free ?? '', r.psram_free ?? '', r.rssi ?? '', r.source_mode ?? ''
+    r.dom_hz ?? '', r.sram_free ?? '', r.psram_free ?? '', r.rssi ?? '', r.source_mode ?? '',
+    r.client_ip ?? '', r.geo_lat ?? '', r.geo_lon ?? '', r.geo_city ?? ''
   ].join(',')).join('\n');
   return header + body + (body ? '\n' : '');
 }

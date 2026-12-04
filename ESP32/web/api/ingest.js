@@ -1,4 +1,4 @@
-import { insertReadings, verifyIngestToken } from '../lib/store.js';
+import { insertReadings, verifyIngestToken, extractGeoFromHeaders } from '../lib/store.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -15,9 +15,19 @@ export default async function handler(req, res) {
   }
   try {
     const payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const items = Array.isArray(payload?.records) ? payload.records : payload;
-    const inserted = await insertReadings(items);
-    return res.status(200).json({ ok: true, inserted, ts: new Date().toISOString() });
+    const rawItems = Array.isArray(payload?.records) ? payload.records : [payload];
+    const geo = extractGeoFromHeaders(req.headers);
+    const enriched = rawItems.map(item => ({
+      ...item,
+      client_ip: item?.client_ip || geo.client_ip,
+      geo_lat: item?.geo_lat ?? geo.geo_lat,
+      geo_lon: item?.geo_lon ?? geo.geo_lon,
+      geo_city: item?.geo_city || geo.geo_city,
+      geo_region: item?.geo_region || geo.geo_region,
+      geo_country: item?.geo_country || geo.geo_country
+    }));
+    const inserted = await insertReadings(enriched);
+    return res.status(200).json({ ok: true, inserted, geo, ts: new Date().toISOString() });
   } catch (err) {
     return res.status(400).json({ ok: false, error: String(err?.message || err) });
   }

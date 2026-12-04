@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { initLocalSqlite, insertReadings, queryReadings, computeSummary, toCsv, verifyIngestToken, getStorageBackendName } from './lib/store.js';
+import { initLocalSqlite, insertReadings, queryReadings, computeSummary, toCsv, verifyIngestToken, getStorageBackendName, getStorageStats, extractLatestEnriched, extractGeoFromHeaders } from './lib/store.js';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 3000);
@@ -111,9 +111,12 @@ const server = createServer(async (req, res) => {
 
     if (path === '/api/history' && req.method === 'GET') {
       const range = url.searchParams.get('range') || '24h';
-      const limit = Number(url.searchParams.get('limit') || '2000');
-      const rows = await queryReadings(range, limit);
-      const latest = rows.length > 0 ? rows[rows.length - 1] : null;
+      const limit = Number(url.searchParams.get('limit') || '1200');
+      const [rows, storage_stats] = await Promise.all([
+        queryReadings(range, limit),
+        getStorageStats().catch(() => null)
+      ]);
+      const { latest, location } = extractLatestEnriched(rows);
       const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify({
         ok: true,
@@ -123,6 +126,8 @@ const server = createServer(async (req, res) => {
         lan_bridge_active: (Date.now() - lastLanOkMs) < 15000,
         online,
         latest,
+        location,
+        storage_stats,
         esp_status: latestEspStatus,
         summary: computeSummary(rows),
         points: rows
@@ -168,6 +173,15 @@ const server = createServer(async (req, res) => {
     if (path === '/' || path === '/index.html') {
       const html = readFileSync(join(__dir, 'public', 'index.html'));
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
+      return;
+    }
+
+    if (path.startsWith('/assets/')) {
+      const fname = path.slice('/assets/'.length).replace(/[^a-zA-Z0-9._-]/g, '');
+      const fpath = join(__dir, 'public', 'assets', fname);
+      const mime = fname.endsWith('.png') ? 'image/png' : (fname.endsWith('.jpg') ? 'image/jpeg' : 'application/octet-stream');
+      const buf = readFileSync(fpath);
+      res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'public, max-age=86400' }).end(buf);
       return;
     }
 

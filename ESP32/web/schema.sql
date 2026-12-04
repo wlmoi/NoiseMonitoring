@@ -22,7 +22,13 @@ CREATE TABLE IF NOT EXISTS suara_readings (
   psram_free   INTEGER,
   rssi         INTEGER,
   oled_ok      BOOLEAN DEFAULT FALSE,
-  source_mode  TEXT DEFAULT 'cloud_push'
+  source_mode  TEXT DEFAULT 'cloud_push',
+  client_ip    TEXT,
+  geo_lat      REAL,
+  geo_lon      REAL,
+  geo_city     TEXT,
+  geo_region   TEXT,
+  geo_country  TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_suara_device_time

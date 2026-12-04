@@ -3,90 +3,108 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f2eb">
-<title>SONOMETRI Pemantauan Kebisingan ESP32 S3</title>
+<meta name="theme-color" content="#0054a6">
+<title>SONOMETRI ITB STEI Pemantauan Kebisingan ESP32 S3</title>
 <style>
 :root{
-  --bg:#f5f2eb;
+  --bg:#f3f6fb;
   --surf:#ffffff;
-  --surf2:#faf8f3;
-  --surf3:#efeae0;
-  --ink:#1c1917;
-  --ink2:#57534e;
-  --ink3:#78716c;
-  --bdr:#e4ded2;
-  --bdr2:#d6cfc2;
-  --teal:#0d7377;
-  --teal-bg:#e6f4f4;
-  --amber:#b45309;
+  --surf2:#f7faff;
+  --surf3:#e8eff9;
+  --ink:#0f172a;
+  --ink2:#475569;
+  --ink3:#64748b;
+  --bdr:#d7e2f1;
+  --bdr2:#bfd1ea;
+  --navy:#1b2a6b;
+  --blue:#0054a6;
+  --blue-bg:#e6f1fc;
+  --cyan:#169bd7;
+  --cyan-bg:#e3f5fd;
+  --amber:#d97706;
   --amber-bg:#fef3c7;
-  --green:#15803d;
-  --green-bg:#dcfce7;
-  --red:#b91c1c;
+  --green:#0f766e;
+  --green-bg:#ccfbf1;
+  --red:#dc2626;
+  --red-deep:#991b1b;
   --red-bg:#fee2e2;
-  --blue:#1d4ed8;
-  --blue-bg:#dbeafe;
-  --rad:14px;
-  --rad-sm:10px;
-  --sh:0 1px 2px rgba(28,25,23,.04),0 4px 16px rgba(28,25,23,.05);
-  --sh-lg:0 14px 36px rgba(28,25,23,.14),0 2px 8px rgba(28,25,23,.06);
+  --rad:15px;
+  --rad-sm:11px;
+  --sh:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(0,84,166,.06);
+  --sh-lg:0 16px 38px rgba(27,42,107,.16),0 2px 8px rgba(15,23,42,.06);
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-body{padding-bottom:84px;min-height:100vh}
+body{padding-bottom:88px;min-height:100vh}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 
 /* HEADER */
 .hdr{
   position:sticky;top:0;z-index:50;
-  background:rgba(245,242,235,.92);
-  backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--bdr);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(14px);
+  border-bottom:2px solid var(--blue-bg);
+  box-shadow:0 2px 12px rgba(0,84,166,.06);
 }
 .hdr-in{
-  max-width:1180px;margin:0 auto;padding:10px 16px;
+  max-width:1200px;margin:0 auto;padding:9px 16px;
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
 }
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand-ic{
   width:38px;height:38px;border-radius:11px;flex-shrink:0;
-  background:linear-gradient(135deg,#0d7377,#095053);color:#fff;
-  display:grid;place-items:center;box-shadow:0 3px 10px rgba(13,115,119,.25);
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 55%,var(--cyan) 100%);
+  color:#fff;display:grid;place-items:center;
+  box-shadow:0 4px 12px rgba(0,84,166,.28);
 }
 .brand-ic svg{width:20px;height:20px}
 .brand-txt{min-width:0}
-.brand-t{font-size:1.05rem;font-weight:800;letter-spacing:.06em;line-height:1.1;color:var(--ink)}
-.brand-s{font-size:.7rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:290px}
+.brand-t{font-size:1.05rem;font-weight:900;letter-spacing:.07em;line-height:1.1;color:var(--navy)}
+.brand-s{font-size:.69rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:255px}
 
-.hdr-ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* INSTITUTIONAL LOGOS (TOP RIGHT) */
+.inst-logos{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 8px;border-radius:12px;
+  background:var(--surf2);border:1px solid var(--bdr);
+}
+.inst-link{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:2px 4px;border-radius:8px;transition:transform .15s,background .15s;
+}
+.inst-link:hover{transform:translateY(-1px);background:#fff}
+.inst-link img{display:block;height:30px;width:auto;object-fit:contain}
+.inst-sep{width:1px;height:22px;background:var(--bdr2)}
 
 /* DROPDOWN MENU */
 .dd{position:relative}
 .dd-btn{
   display:inline-flex;align-items:center;gap:8px;
-  background:var(--surf);color:var(--ink);
+  background:var(--surf);color:var(--navy);
   border:1px solid var(--bdr2);border-radius:11px;
-  padding:8px 13px;font-size:.82rem;font-weight:700;cursor:pointer;
-  box-shadow:0 1px 2px rgba(28,25,23,.04);transition:all .15s;
+  padding:7px 12px;font-size:.82rem;font-weight:800;cursor:pointer;
+  box-shadow:0 1px 2px rgba(15,23,42,.04);transition:all .15s;
 }
-.dd-btn:hover,.dd-btn[aria-expanded="true"]{border-color:var(--teal);background:#fff}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{border-color:var(--blue);background:var(--blue-bg)}
 .dd-btn svg{width:16px;height:16px;flex-shrink:0}
-.dd-btn .ic-cur{color:var(--teal)}
+.dd-btn .ic-cur{color:var(--blue)}
 .dd-btn .chev{color:var(--ink3);transition:transform .18s}
-.dd-btn[aria-expanded="true"] .chev{transform:rotate(180deg);color:var(--teal)}
+.dd-btn[aria-expanded="true"] .chev{transform:rotate(180deg);color:var(--blue)}
 
 .dd-panel{
-  position:absolute;top:calc(100% + 8px);right:0;min-width:270px;
+  position:absolute;top:calc(100% + 8px);right:0;min-width:275px;
   background:var(--surf);border:1px solid var(--bdr2);border-radius:14px;
   box-shadow:var(--sh-lg);padding:8px;z-index:80;
   opacity:0;visibility:hidden;transform:translateY(-6px);transition:all .16s ease;
 }
 .dd.open .dd-panel{opacity:1;visibility:visible;transform:translateY(0)}
 .dd-hdr{
-  font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
   color:var(--ink3);padding:4px 10px 8px;
 }
 .dd-item{
@@ -95,8 +113,8 @@ button{font-family:inherit}
   padding:9px 10px;cursor:pointer;transition:all .14s;color:var(--ink);
 }
 .dd-item:hover{background:var(--surf2);border-color:var(--bdr)}
-.dd-item.active{background:var(--teal-bg);border-color:#b2dfdb}
-.dd-item.disabled,.dd-item:disabled{opacity:.52;cursor:not-allowed;background:var(--surf2)}
+.dd-item.active{background:var(--blue-bg);border-color:#9cc7f2}
+.dd-item.disabled,.dd-item:disabled{opacity:.5;cursor:not-allowed;background:var(--surf2)}
 .dd-item.disabled:hover,.dd-item:disabled:hover{border-color:transparent;background:var(--surf2)}
 .dd-tag-off{
   display:inline-block;margin-left:6px;padding:2px 6px;border-radius:6px;
@@ -105,40 +123,42 @@ button{font-family:inherit}
 }
 .dd-i-ic{
   width:34px;height:34px;border-radius:9px;flex-shrink:0;
-  display:grid;place-items:center;background:var(--surf3);color:var(--ink2);
+  display:grid;place-items:center;background:var(--surf3);color:var(--navy);
 }
-.dd-item.active .dd-i-ic{background:var(--teal);color:#fff}
+.dd-item.active .dd-i-ic{background:var(--blue);color:#fff}
 .dd-i-ic svg{width:17px;height:17px}
-.dd-i-t{font-size:.84rem;font-weight:700;line-height:1.2}
+.dd-i-t{font-size:.84rem;font-weight:800;line-height:1.2}
 .dd-i-s{font-size:.7rem;color:var(--ink2);margin-top:2px;line-height:1.25}
 
 /* LANGUAGE TOGGLE ID EN */
 .lang-sw{
   display:inline-flex;align-items:center;gap:2px;
-  background:var(--surf);border:1px solid var(--bdr2);border-radius:11px;padding:3px;
+  background:var(--surf2);border:1px solid var(--bdr2);border-radius:11px;padding:3px;
 }
 .lang-btn{
   border:none;background:transparent;color:var(--ink2);
-  font-size:.74rem;font-weight:800;letter-spacing:.05em;
+  font-size:.73rem;font-weight:800;letter-spacing:.05em;
   padding:5px 9px;border-radius:8px;cursor:pointer;transition:all .15s;
 }
-.lang-btn:hover{color:var(--ink)}
-.lang-btn.active{background:var(--teal);color:#fff}
+.lang-btn:hover{color:var(--navy)}
+.lang-btn.active{background:var(--blue);color:#fff}
 
 /* STATUS PILL */
 .pill{
   display:inline-flex;align-items:center;gap:6px;
-  font-size:.72rem;font-weight:700;padding:6px 11px;border-radius:999px;
+  font-size:.71rem;font-weight:800;padding:6px 10px;border-radius:999px;
   border:1px solid var(--bdr);background:var(--surf);color:var(--ink2);
 }
-.pill .dot{width:8px;height:8px;border-radius:50%;background:#a8a29e}
-.pill.ok{background:var(--green-bg);border-color:#86efac;color:var(--green)}
-.pill.ok .dot{background:var(--green);box-shadow:0 0 0 3px rgba(21,128,61,.18)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+.pill.ok{background:var(--blue-bg);border-color:#93c5fd;color:var(--blue)}
+.pill.ok .dot{background:var(--cyan);box-shadow:0 0 0 3px rgba(22,155,215,.22)}
 .pill.warn{background:var(--amber-bg);border-color:#fcd34d;color:var(--amber)}
 .pill.warn .dot{background:var(--amber)}
+.pill.alert{background:var(--red-bg);border-color:#fca5a5;color:var(--red)}
+.pill.alert .dot{background:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.25)}
 
 /* MAIN & SECTIONS */
-.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 28px}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 16px 28px}
 .sec{display:none;animation:fadeIn .18s ease}
 .sec.active{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
@@ -147,8 +167,8 @@ button{font-family:inherit}
   display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
   flex-wrap:wrap;margin-bottom:14px;
 }
-.lbl{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
-.sec-title{margin:3px 0 0;font-size:1.3rem;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.lbl{font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.sec-title{margin:3px 0 0;font-size:1.32rem;font-weight:900;letter-spacing:-.01em;color:var(--navy)}
 .sec-sub{margin:3px 0 0;font-size:.82rem;color:var(--ink2)}
 
 /* CARDS */
@@ -162,9 +182,9 @@ button{font-family:inherit}
 }
 .card-t{
   display:inline-flex;align-items:center;gap:8px;
-  font-size:.86rem;font-weight:800;letter-spacing:.02em;color:var(--ink);
+  font-size:.87rem;font-weight:800;letter-spacing:.01em;color:var(--navy);
 }
-.card-t svg{width:18px;height:18px;color:var(--teal);flex-shrink:0}
+.card-t svg{width:18px;height:18px;color:var(--blue);flex-shrink:0}
 
 /* GRIDS */
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -172,31 +192,46 @@ button{font-family:inherit}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .hero-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;align-items:stretch}
 
-/* HERO SPL METER */
+/* HERO SPL METER (BLUE ITB DEFAULT -> VIVID RED WHEN INTENSE >= 70 dBA) */
 .hero-box{
-  background:linear-gradient(155deg,#ffffff 0%,#f7f4ec 100%);
-  border:1px solid var(--bdr);border-radius:var(--rad-sm);padding:18px;
+  background:linear-gradient(150deg,#ffffff 0%,#edf5ff 100%);
+  border:1.5px solid #c3daf5;border-radius:var(--rad-sm);padding:18px;
   display:flex;flex-direction:column;justify-content:space-between;
+  transition:all .28s ease;
+}
+.hero-box.intense{
+  background:linear-gradient(150deg,#fff5f5 0%,#fee2e2 100%);
+  border-color:#ef4444;
+  box-shadow:0 0 0 3px rgba(220,38,38,.12);
+}
+.hero-box.moderate{
+  background:linear-gradient(150deg,#ffffff 0%,#fffbeb 100%);
+  border-color:#f59e0b;
 }
 .hero-val-row{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}
-.hero-num{font-family:var(--mono);font-size:3.2rem;font-weight:800;line-height:1;letter-spacing:-.03em;color:var(--ink)}
-.hero-unit{font-size:1rem;font-weight:700;color:var(--teal)}
+.hero-num{
+  font-family:var(--mono);font-size:3.25rem;font-weight:900;line-height:1;
+  letter-spacing:-.03em;color:var(--navy);transition:color .25s;
+}
+.hero-box.intense .hero-num{color:var(--red)}
+.hero-unit{font-size:1.05rem;font-weight:800;color:var(--blue)}
+.hero-box.intense .hero-unit{color:var(--red-deep)}
 .hero-badge{
   display:inline-flex;align-items:center;gap:6px;width:max-content;
-  font-size:.74rem;font-weight:700;padding:4px 10px;border-radius:999px;
-  background:var(--teal-bg);color:var(--teal);margin-top:6px;
+  font-size:.74rem;font-weight:800;padding:5px 11px;border-radius:999px;
+  background:var(--blue-bg);color:var(--blue);margin-top:6px;
 }
-.hero-badge.safe{background:var(--green-bg);color:var(--green)}
+.hero-badge.safe{background:var(--cyan-bg);color:var(--blue)}
 .hero-badge.mod{background:var(--amber-bg);color:var(--amber)}
-.hero-badge.high{background:var(--red-bg);color:var(--red)}
+.hero-badge.high{background:var(--red);color:#ffffff}
 .meter-bar{
-  height:12px;border-radius:999px;background:var(--surf3);overflow:hidden;
+  height:13px;border-radius:999px;background:var(--surf3);overflow:hidden;
   margin-top:14px;border:1px solid var(--bdr);
 }
 .meter-fill{
   height:100%;width:0%;border-radius:999px;
-  background:linear-gradient(90deg,#15803d 0%,#0d7377 45%,#d97706 75%,#b91c1c 100%);
-  transition:width .35s ease;
+  background:linear-gradient(90deg,var(--cyan) 0%,var(--blue) 42%,var(--amber) 72%,var(--red) 100%);
+  transition:width .3s ease;
 }
 .meter-scale{
   display:flex;justify-content:space-between;font-family:var(--mono);
@@ -210,16 +245,16 @@ button{font-family:inherit}
 }
 .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .kpi-ic{
-  width:26px;height:26px;border-radius:7px;display:grid;place-items:center;
-  background:var(--teal-bg);color:var(--teal);flex-shrink:0;
+  width:27px;height:27px;border-radius:8px;display:grid;place-items:center;
+  background:var(--blue-bg);color:var(--blue);flex-shrink:0;
 }
+.kpi-ic.cyn{background:var(--cyan-bg);color:var(--cyan)}
+.kpi-ic.nvy{background:#e6eaf7;color:var(--navy)}
 .kpi-ic.amb{background:var(--amber-bg);color:var(--amber)}
-.kpi-ic.grn{background:var(--green-bg);color:var(--green)}
 .kpi-ic.red{background:var(--red-bg);color:var(--red)}
-.kpi-ic.blu{background:var(--blue-bg);color:var(--blue)}
 .kpi-ic svg{width:14px;height:14px}
-.kpi-k{font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
-.kpi-v{font-family:var(--mono);font-size:1.25rem;font-weight:800;color:var(--ink);line-height:1.2}
+.kpi-k{font-size:.67rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.kpi-v{font-family:var(--mono);font-size:1.22rem;font-weight:800;color:var(--navy);line-height:1.2}
 .kpi-s{font-size:.7rem;color:var(--ink2)}
 
 /* BUTTONS & RANGE PILLS */
@@ -227,38 +262,37 @@ button{font-family:inherit}
 .btn{
   display:inline-flex;align-items:center;gap:7px;
   padding:8px 13px;border-radius:10px;font-size:.78rem;font-weight:700;
-  border:1px solid var(--bdr2);background:var(--surf);color:var(--ink);
+  border:1px solid var(--bdr2);background:var(--surf);color:var(--navy);
   cursor:pointer;transition:all .15s;
 }
-.btn:hover{border-color:var(--teal);color:var(--teal);background:var(--surf2)}
-.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
-.btn.primary:hover{background:#095d60;color:#fff}
-.btn.amber{background:var(--amber-bg);border-color:#f59e0b;color:var(--amber)}
-.btn.amber:hover{background:#fde68a}
+.btn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.btn.primary{background:linear-gradient(135deg,var(--navy),var(--blue));border-color:var(--blue);color:#fff}
+.btn.primary:hover{filter:brightness(1.08);color:#fff}
+.btn.cyan{background:var(--cyan-bg);border-color:#7dd3fc;color:var(--blue)}
+.btn.cyan:hover{background:#bae6fd}
 .btn svg{width:15px;height:15px;flex-shrink:0}
 
 .rng-grp{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;background:var(--surf2);padding:4px;border-radius:10px;border:1px solid var(--bdr)}
 .rng-btn{
   border:none;background:transparent;color:var(--ink2);
-  font-family:var(--mono);font-size:.74rem;font-weight:700;
+  font-family:var(--mono);font-size:.74rem;font-weight:800;
   padding:5px 10px;border-radius:7px;cursor:pointer;transition:all .14s;
 }
-.rng-btn:hover{color:var(--ink);background:var(--surf3)}
-.rng-btn.active{background:var(--teal);color:#fff}
+.rng-btn:hover{color:var(--navy);background:var(--surf3)}
+.rng-btn.active{background:var(--blue);color:#fff}
 
 /* CHARTS */
 .chart-box{
-  position:relative;width:100%;height:260px;
+  position:relative;width:100%;height:268px;
   background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rad-sm);overflow:hidden;
 }
-.chart-box.sm{height:210px}
-.chart-box.xs{height:165px}
+.chart-box.sm{height:224px}
 .chart-box canvas{width:100%;height:100%;display:block}
 .chart-tip{
   position:absolute;pointer-events:none;display:none;
-  background:rgba(28,25,23,.94);color:#fff;font-family:var(--mono);font-size:.72rem;
-  padding:8px 10px;border-radius:9px;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:10;
-  line-height:1.45;white-space:nowrap;
+  background:rgba(15,23,42,.95);color:#fff;font-family:var(--mono);font-size:.72rem;
+  padding:8px 10px;border-radius:9px;box-shadow:0 8px 20px rgba(0,0,0,.24);z-index:10;
+  line-height:1.48;white-space:nowrap;border:1px solid rgba(255,255,255,.12);
 }
 .legend-row{
   display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:9px;
@@ -271,7 +305,7 @@ button{font-family:inherit}
 .tbl-wrap{width:100%;overflow-x:auto;border:1px solid var(--bdr);border-radius:var(--rad-sm)}
 table{width:100%;border-collapse:collapse;font-size:.8rem;background:var(--surf)}
 thead th{
-  text-align:left;padding:10px 12px;background:var(--surf2);color:var(--ink2);
+  text-align:left;padding:10px 12px;background:var(--surf2);color:var(--navy);
   font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
   border-bottom:1px solid var(--bdr);white-space:nowrap;
 }
@@ -284,7 +318,7 @@ tbody tr:hover td{background:var(--surf2)}
 
 .type-badge{
   display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:700;
-  padding:3px 8px;border-radius:6px;background:var(--teal-bg);color:var(--teal);
+  padding:3px 8px;border-radius:6px;background:var(--blue-bg);color:var(--blue);
   white-space:nowrap;
 }
 .pct-badge{
@@ -294,23 +328,34 @@ tbody tr:hover td{background:var(--surf2)}
 }
 .pct-badge.l10{background:var(--red-bg);color:var(--red)}
 .pct-badge.l50{background:var(--amber-bg);color:var(--amber)}
-.pct-badge.l90{background:var(--green-bg);color:var(--green)}
+.pct-badge.l90{background:var(--blue-bg);color:var(--blue)}
 .pct-bar-bg{width:110px;height:8px;border-radius:999px;background:var(--surf3);overflow:hidden;display:inline-block;vertical-align:middle}
 .pct-bar-fg{height:100%;border-radius:999px;transition:width .35s ease}
 
-/* COMPVIS BARS */
-.prob-row{margin-bottom:11px}
-.prob-top{display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-bottom:4px}
-.prob-track{height:10px;border-radius:999px;background:var(--surf3);overflow:hidden}
-.prob-fill{height:100%;border-radius:999px;background:var(--teal);transition:width .3s ease}
+/* OPENSTREETMAP & STORAGE CARDS */
+.map-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:stretch}
+.map-frame-wrap{
+  width:100%;min-height:270px;border-radius:var(--rad-sm);overflow:hidden;
+  border:1px solid var(--bdr2);background:var(--surf3);position:relative;
+}
+.map-frame-wrap iframe{width:100%;height:100%;min-height:270px;border:0;display:block}
+.prog-track{height:11px;border-radius:999px;background:var(--surf3);overflow:hidden;border:1px solid var(--bdr);margin:8px 0}
+.prog-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .4s ease}
 
-/* ABOUT STEP CARDS & CREATORS */
+/* ABOUT STEP CARDS, REFS & CREATORS */
 .step-card{
   background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rad-sm);padding:15px;
+  border-top:3px solid var(--blue);
 }
-.step-idx{font-family:var(--mono);font-size:.7rem;font-weight:800;letter-spacing:.08em;color:var(--teal)}
-.step-h{font-size:.94rem;font-weight:800;margin:5px 0 6px;color:var(--ink)}
-.step-p{font-size:.8rem;color:var(--ink2);line-height:1.55;margin:0}
+.step-idx{font-family:var(--mono);font-size:.7rem;font-weight:800;letter-spacing:.08em;color:var(--cyan)}
+.step-h{font-size:.94rem;font-weight:800;margin:5px 0 6px;color:var(--navy)}
+.step-p{font-size:.8rem;color:var(--ink2);line-height:1.58;margin:0}
+
+.ref-link{
+  display:inline-flex;align-items:center;gap:5px;
+  color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px;
+}
+.ref-link:hover{color:var(--navy)}
 
 .creator-item{
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
@@ -320,23 +365,23 @@ tbody tr:hover td{background:var(--surf2)}
 .creator-item:last-child{margin-bottom:0}
 .creator-left{display:flex;align-items:center;gap:11px}
 .creator-num{
-  width:32px;height:32px;border-radius:9px;background:var(--amber-bg);color:var(--amber);
-  font-family:var(--mono);font-size:.78rem;font-weight:800;display:grid;place-items:center;
+  width:34px;height:34px;border-radius:9px;background:var(--blue-bg);color:var(--blue);
+  font-family:var(--mono);font-size:.8rem;font-weight:800;display:grid;place-items:center;
 }
-.creator-name{font-size:.92rem;font-weight:800;color:var(--ink)}
-.creator-role{font-size:.72rem;color:var(--ink2)}
+.creator-name{font-size:.93rem;font-weight:800;color:var(--navy)}
+.creator-role{font-size:.74rem;color:var(--ink2)}
 
 /* ARCH SVG BOX */
 .arch-wrap{
   width:100%;overflow-x:auto;background:var(--surf2);
   border:1px solid var(--bdr);border-radius:var(--rad-sm);padding:12px;
 }
-.arch-wrap svg{width:100%;min-width:640px;height:auto;display:block}
+.arch-wrap svg{width:100%;min-width:650px;height:auto;display:block}
 
 /* MOBILE BOTTOM NAV */
 .mob-nav{
   position:fixed;left:0;right:0;bottom:0;z-index:60;
-  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);
   border-top:1px solid var(--bdr);
   display:none;grid-template-columns:repeat(4,1fr);
   padding:6px 8px calc(6px + env(safe-area-inset-bottom));
@@ -348,28 +393,20 @@ tbody tr:hover td{background:var(--surf2)}
   letter-spacing:.04em;cursor:pointer;
 }
 .mbtn svg{width:20px;height:20px}
-.mbtn.active{color:var(--teal);background:var(--teal-bg)}
-.mbtn.disabled,.mbtn:disabled{opacity:.42;cursor:not-allowed}
+.mbtn.active{color:var(--blue);background:var(--blue-bg)}
+.mbtn.disabled,.mbtn:disabled{opacity:.4;cursor:not-allowed}
 
-/* TOAST */
-.toast{
-  position:fixed;bottom:84px;right:18px;z-index:90;
-  background:#1c1917;color:#fff;padding:10px 14px;border-radius:10px;
-  font-size:.78rem;font-weight:600;box-shadow:var(--sh-lg);
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:all .2s;
-}
-.toast.show{opacity:1;transform:translateY(0)}
-
-@media(max-width:900px){
-  .hero-grid,.g2,.g3{grid-template-columns:1fr}
+@media(max-width:940px){
+  .hero-grid,.g2,.g3,.map-grid{grid-template-columns:1fr}
   .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:760px){
   .mob-nav{display:grid}
-  .brand-s{max-width:190px}
-  .hero-num{font-size:2.6rem}
+  .brand-s{max-width:170px}
+  .hero-num{font-size:2.65rem}
+  .inst-link img{height:24px}
   .dd-panel{right:auto;left:0;min-width:255px}
-  .hdr-in{padding:9px 12px}
+  .hdr-in{padding:8px 12px}
   .wrap{padding:14px 12px 24px}
 }
 </style>
@@ -390,7 +427,7 @@ tbody tr:hover td{background:var(--surf2)}
       </div>
     </div>
 
-    <div class="hdr-ctrls">
+    <div class="hdr-right">
       <!-- DROPDOWN NAVIGATION MENU -->
       <div class="dd" id="navDropdown">
         <button class="dd-btn" id="ddTrigger" type="button" aria-haspopup="true" aria-expanded="false">
@@ -430,7 +467,7 @@ tbody tr:hover td{background:var(--surf2)}
             </span>
             <span>
               <span class="dd-i-t">DATA</span>
-              <span class="dd-i-s" data-i18n="nav_data_sub">Tabel Persentil L10 L50 L90 dan CSV</span>
+              <span class="dd-i-s" data-i18n="nav_data_sub">Persentil, Peta Lokasi, Memori, CSV</span>
             </span>
           </button>
 
@@ -440,7 +477,7 @@ tbody tr:hover td{background:var(--surf2)}
             </span>
             <span>
               <span class="dd-i-t">ABOUT</span>
-              <span class="dd-i-s" data-i18n="nav_about_sub">Arsitektur, Memori, Standar, Tim</span>
+              <span class="dd-i-s" data-i18n="nav_about_sub">Cara Kerja, Referensi, Memori, Tim</span>
             </span>
           </button>
         </div>
@@ -457,6 +494,17 @@ tbody tr:hover td{background:var(--surf2)}
         <span class="dot"></span>
         <span id="livePillTxt">STANDBY</span>
       </div>
+
+      <!-- ITB & STEI ITB LOGOS (TOP RIGHT WITH OFFICIAL LINKS) -->
+      <div class="inst-logos" aria-label="Institusi">
+        <a class="inst-link" href="https://www.itb.ac.id/" target="_blank" rel="noopener" title="Institut Teknologi Bandung">
+          <img src="/assets/itb-logo.png" alt="Institut Teknologi Bandung">
+        </a>
+        <span class="inst-sep" aria-hidden="true"></span>
+        <a class="inst-link" href="https://stei.itb.ac.id/" target="_blank" rel="noopener" title="Sekolah Teknik Elektro dan Informatika ITB">
+          <img src="/assets/stei-itb-logo.jpg" alt="STEI ITB">
+        </a>
+      </div>
     </div>
   </div>
 </header>
@@ -467,7 +515,7 @@ tbody tr:hover td{background:var(--surf2)}
   <section id="sec-slm" class="sec active">
     <div class="sec-head">
       <div>
-        <div class="lbl" data-i18n="slm_kicker">01 Pengukuran Akustik Waktu Nyata</div>
+        <div class="lbl" data-i18n="slm_kicker">01 Pengukuran Akustik Waktu Nyata Interval 1 Detik</div>
         <h1 class="sec-title" data-i18n="slm_title">Sound Level Meter dan Spektrum FFT</h1>
       </div>
       <div class="btn-grp">
@@ -486,7 +534,7 @@ tbody tr:hover td{background:var(--surf2)}
       </div>
 
       <div class="hero-grid">
-        <div class="hero-box">
+        <div class="hero-box" id="heroBox">
           <div>
             <div class="lbl" data-i18n="laeq_label">Tingkat Kebisingan Setara LAeq</div>
             <div class="hero-val-row">
@@ -507,7 +555,7 @@ tbody tr:hover td{background:var(--surf2)}
           <div class="kpi">
             <div class="kpi-top">
               <span class="kpi-k">LCeq</span>
-              <span class="kpi-ic amb">
+              <span class="kpi-ic cyn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               </span>
             </div>
@@ -518,7 +566,7 @@ tbody tr:hover td{background:var(--surf2)}
           <div class="kpi">
             <div class="kpi-top">
               <span class="kpi-k">LZeq</span>
-              <span class="kpi-ic blu">
+              <span class="kpi-ic nvy">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/></svg>
               </span>
             </div>
@@ -559,9 +607,9 @@ tbody tr:hover td{background:var(--surf2)}
           <span data-i18n="ts_title">Grafik Tren Time Series LAeq LCeq LZeq</span>
         </span>
         <div class="rng-grp" id="rangeGroup">
-          <button class="rng-btn" data-range="1h" type="button">1H</button>
+          <button class="rng-btn active" data-range="1h" type="button">1H</button>
           <button class="rng-btn" data-range="6h" type="button">6H</button>
-          <button class="rng-btn active" data-range="24h" type="button">24H</button>
+          <button class="rng-btn" data-range="24h" type="button">24H</button>
           <button class="rng-btn" data-range="7d" type="button">7D</button>
           <button class="rng-btn" data-range="31d" type="button">31D</button>
           <button class="rng-btn" data-range="all" type="button">ALL</button>
@@ -572,11 +620,11 @@ tbody tr:hover td{background:var(--surf2)}
         <div class="chart-tip" id="tsTip"></div>
       </div>
       <div class="legend-row">
-        <span class="leg-item"><span class="leg-dot" style="background:#0d7377"></span>LAeq (dBA)</span>
-        <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span>LCeq (dBC)</span>
-        <span class="leg-item"><span class="leg-dot" style="background:#2563eb"></span>LZeq (dBZ)</span>
-        <span class="leg-item"><span class="leg-dot" style="background:#15803d"></span><span data-i18n="ref_55">Batas Permukiman 55 dBA</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:#b91c1c"></span><span data-i18n="ref_70">Batas Lalu Lintas 70 dBA</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#0054a6"></span>LAeq (dBA)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#169bd7"></span>LCeq (dBC)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#1b2a6b"></span>LZeq (dBZ)</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="ref_55">Batas Permukiman 55 dBA</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span><span data-i18n="ref_70">Batas Bising Intens 70 dBA</span></span>
       </div>
     </div>
 
@@ -594,8 +642,8 @@ tbody tr:hover td{background:var(--surf2)}
         <div class="chart-tip" id="fftTip"></div>
       </div>
       <div class="legend-row">
-        <span class="leg-item"><span class="leg-dot" style="background:#0d7377"></span><span data-i18n="fft_leg_mag">Magnitudo Spektrum FFT (dB)</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:#b45309"></span><span data-i18n="fft_leg_pk">Penanda Puncak Frekuensi Dominan</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#0054a6"></span><span data-i18n="fft_leg_mag">Magnitudo Spektrum FFT (dB)</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span><span data-i18n="fft_leg_pk">Penanda Puncak Frekuensi Dominan</span></span>
         <span class="leg-item" style="margin-left:auto;color:var(--ink3)" data-i18n="hover_hint">Arahkan kursor ke grafik untuk membaca nilai eksak</span>
       </div>
     </div>
@@ -615,9 +663,9 @@ tbody tr:hover td{background:var(--surf2)}
           <div class="chart-tip" id="octTip"></div>
         </div>
         <div class="legend-row">
-          <span class="leg-item"><span class="leg-dot" style="background:#0d7377"></span><span data-i18n="oct_leg_norm">Di bawah 55 dB</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:#0054a6"></span><span data-i18n="oct_leg_norm">Di bawah 55 dB</span></span>
           <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="oct_leg_mod">55 hingga 70 dB</span></span>
-          <span class="leg-item"><span class="leg-dot" style="background:#b91c1c"></span><span data-i18n="oct_leg_high">Di atas 70 dB</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span><span data-i18n="oct_leg_high">Intens di atas 70 dB</span></span>
         </div>
       </div>
 
@@ -634,149 +682,21 @@ tbody tr:hover td{background:var(--surf2)}
           <div class="chart-tip" id="waveTip"></div>
         </div>
         <div class="legend-row">
-          <span class="leg-item"><span class="leg-dot" style="background:#0d7377"></span><span data-i18n="wave_leg_amp">Amplitudo Ternormalisasi (skala minus 120 hingga 120)</span></span>
+          <span class="leg-item"><span class="leg-dot" style="background:#169bd7"></span><span data-i18n="wave_leg_amp">Amplitudo Ternormalisasi (skala minus 120 hingga 120)</span></span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== 02. COMPVIS ==================== -->
-  <section id="sec-compvis" class="sec">
-    <div class="sec-head">
-      <div>
-        <div class="lbl" data-i18n="cv_kicker">02 Fusi Audio dan Visi Komputer</div>
-        <h2 class="sec-title" data-i18n="cv_title">Klasifikasi Sumber Kebisingan OV5640</h2>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span data-i18n="cv_hw_title">Status Sensor Kamera dan Model Edge AI</span>
-        </span>
-        <span class="lbl" id="cvModeBadge">SUARA AVNet Tiny V7</span>
-      </div>
-
-      <div class="g4">
-        <div class="kpi">
-          <div class="kpi-top">
-            <span class="kpi-k" data-i18n="cv_cam">Kamera OV5640</span>
-            <span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/></svg></span>
-          </div>
-          <div class="kpi-v" id="cvCamSt">Siap</div>
-          <div class="kpi-s" data-i18n="cv_cam_sub">DVP 8 Bit ESP32 S3</div>
-        </div>
-
-        <div class="kpi">
-          <div class="kpi-top">
-            <span class="kpi-k" data-i18n="cv_inf">Laju Inferensi</span>
-            <span class="kpi-ic amb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-          </div>
-          <div class="kpi-v" id="cvFps">1.0 FPS</div>
-          <div class="kpi-s" data-i18n="cv_inf_sub">Kuantisasi INT8 PSRAM</div>
-        </div>
-
-        <div class="kpi">
-          <div class="kpi-top">
-            <span class="kpi-k" data-i18n="cv_dom_src">Sumber Dominan</span>
-            <span class="kpi-ic grn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14l4 4v4a2 2 0 0 1-2 2h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
-          </div>
-          <div class="kpi-v" id="cvDomSrc">Latar</div>
-          <div class="kpi-s" data-i18n="cv_dom_sub">Estimasi Kontribusi Akustik</div>
-        </div>
-
-        <div class="kpi">
-          <div class="kpi-top">
-            <span class="kpi-k" data-i18n="cv_cf">Kontrafaktual LAeq</span>
-            <span class="kpi-ic blu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg></span>
-          </div>
-          <div class="kpi-v" id="cvCfLaeq">0.0 dBA</div>
-          <div class="kpi-s" data-i18n="cv_cf_sub">Prediksi Tanpa Kendaraan Berat</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="g2">
-      <div class="card">
-        <div class="card-hdr">
-          <span class="card-t">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            <span data-i18n="cv_prob_title">Probabilitas Kelas Sumber Kebisingan</span>
-          </span>
-        </div>
-        <div id="cvProbList">
-          <div class="prob-row">
-            <div class="prob-top"><span data-i18n="cls_moto">Sepeda Motor</span><span class="mono" id="pMoto">0%</span></div>
-            <div class="prob-track"><div class="prob-fill" id="bMoto" style="width:0%;background:#0d7377"></div></div>
-          </div>
-          <div class="prob-row">
-            <div class="prob-top"><span data-i18n="cls_car">Mobil Penumpang</span><span class="mono" id="pCar">0%</span></div>
-            <div class="prob-track"><div class="prob-fill" id="bCar" style="width:0%;background:#1d4ed8"></div></div>
-          </div>
-          <div class="prob-row">
-            <div class="prob-top"><span data-i18n="cls_truck">Truk dan Bus</span><span class="mono" id="pTruck">0%</span></div>
-            <div class="prob-track"><div class="prob-fill" id="bTruck" style="width:0%;background:#d97706"></div></div>
-          </div>
-          <div class="prob-row">
-            <div class="prob-top"><span data-i18n="cls_heavy">Kendaraan Berat dan Klakson</span><span class="mono" id="pHeavy">0%</span></div>
-            <div class="prob-track"><div class="prob-fill" id="bHeavy" style="width:0%;background:#b91c1c"></div></div>
-          </div>
-          <div class="prob-row" style="margin-bottom:0">
-            <div class="prob-top"><span data-i18n="cls_bg">Kebisingan Latar Lingkungan</span><span class="mono" id="pBg">0%</span></div>
-            <div class="prob-track"><div class="prob-fill" id="bBg" style="width:0%;background:#15803d"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-hdr">
-          <span class="card-t">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            <span data-i18n="cv_note_title">Fusi Spektral dan Ringkasan Deteksi</span>
-          </span>
-        </div>
-        <p style="font-size:.82rem;color:var(--ink2);line-height:1.6;margin:0 0 12px" data-i18n="cv_desc">
-          Modul COMPVIS menggabungkan profil spektral 31 pita sepertiga oktaf dengan fitur visual OV5640 untuk memperkirakan proporsi kontribusi lalu lintas terhadap LAeq serta mensimulasikan tingkat kebisingan kontrafaktual.
-        </p>
-        <div class="tbl-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th data-i18n="th_metric">Indikator</th>
-                <th data-i18n="th_value">Nilai</th>
-                <th data-i18n="th_note">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-i18n="cv_r1">Rasio Energi Rendah (LCeq dikurangi LAeq)</td>
-                <td class="mono" id="cvCminusA">0.0 dB</td>
-                <td data-i18n="cv_r1_s">Nilai tinggi menandakan dominasi mesin berat</td>
-              </tr>
-              <tr>
-                <td data-i18n="cv_r2">Indeks Impuls (LCpeak dikurangi LAeq)</td>
-                <td class="mono" id="cvImpIdx">0.0 dB</td>
-                <td data-i18n="cv_r2_s">Mendeteksi klakson atau knalpot impulsif</td>
-              </tr>
-              <tr>
-                <td data-i18n="cv_r3">Status Sinkronisasi Frame</td>
-                <td class="mono" id="cvSyncTxt">Cloud Aktif</td>
-                <td data-i18n="cv_r3_s">Berbasis telemetri akustik dan kamera lokal</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
+  <!-- ==================== 02. COMPVIS (DISABLED) ==================== -->
+  <section id="sec-compvis" class="sec"></section>
 
   <!-- ==================== 03. DATA ==================== -->
   <section id="sec-data" class="sec">
     <div class="sec-head">
       <div>
-        <div class="lbl" data-i18n="data_kicker">03 Statistik Persentil, Retensi Cloud, dan Ekspor</div>
-        <h2 class="sec-title" data-i18n="data_title">Analitik Data dan Unduhan CSV Permanen</h2>
+        <div class="lbl" data-i18n="data_kicker">02 Statistik Persentil, Peta Lokasi IP, Memori, dan CSV</div>
+        <h2 class="sec-title" data-i18n="data_title">Analitik Data, Lokasi Alat, dan Unduhan Permanen</h2>
       </div>
       <div class="btn-grp">
         <a class="btn primary" href="/api/export.csv?range=all">
@@ -791,7 +711,7 @@ tbody tr:hover td{background:var(--surf2)}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           <span data-i18n="btn_csv_7d">CSV 7 Hari</span>
         </a>
-        <a class="btn amber" href="/api/metrics" target="_blank" rel="noopener">
+        <a class="btn cyan" href="/api/metrics" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           <span data-i18n="btn_grafana">Grafana Metrics</span>
         </a>
@@ -805,7 +725,7 @@ tbody tr:hover td{background:var(--surf2)}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
           <span data-i18n="pct_table_title">Tabel Statistik Persentil Kebisingan L10 L50 L90</span>
         </span>
-        <span class="lbl" id="pctRangeBadge">Rentang 24H</span>
+        <span class="lbl" id="pctRangeBadge">Rentang 1H</span>
       </div>
       <div class="tbl-wrap">
         <table>
@@ -823,7 +743,7 @@ tbody tr:hover td{background:var(--surf2)}
               <td><span class="pct-badge l10">L10</span></td>
               <td data-i18n="pct_l10_cat">Puncak 10%</td>
               <td class="mono" id="tblL10">0.0 dBA</td>
-              <td><span class="pct-bar-bg"><span class="pct-bar-fg" id="barL10" style="width:0%;background:#b91c1c"></span></span></td>
+              <td><span class="pct-bar-bg"><span class="pct-bar-fg" id="barL10" style="width:0%;background:#dc2626"></span></span></td>
               <td data-i18n="pct_l10_desc">Tingkat kebisingan yang terlampaui selama 10 persen durasi pantau (puncak aktivitas lalu lintas)</td>
             </tr>
             <tr>
@@ -837,11 +757,97 @@ tbody tr:hover td{background:var(--surf2)}
               <td><span class="pct-badge l90">L90</span></td>
               <td data-i18n="pct_l90_cat">Latar 90%</td>
               <td class="mono" id="tblL90">0.0 dBA</td>
-              <td><span class="pct-bar-bg"><span class="pct-bar-fg" id="barL90" style="width:0%;background:#15803d"></span></span></td>
+              <td><span class="pct-bar-bg"><span class="pct-bar-fg" id="barL90" style="width:0%;background:#0054a6"></span></span></td>
               <td data-i18n="pct_l90_desc">Tingkat kebisingan latar belakang lingkungan yang selalu hadir selama 90 persen waktu</td>
             </tr>
           </tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- DEVICE LOCATION CARD (IP GEOLOCATION + OPENSTREETMAP) -->
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span data-i18n="loc_title">Lokasi Perangkat Berbasis IP Geolocation (OpenStreetMap)</span>
+        </span>
+        <a class="btn cyan" id="osmExternalLink" href="https://www.openstreetmap.org/?mlat=-6.8915&mlon=107.6107#map=15/-6.8915/107.6107" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span data-i18n="btn_open_osm">Buka di OpenStreetMap</span>
+        </a>
+      </div>
+
+      <div class="map-grid">
+        <div class="map-frame-wrap">
+          <iframe id="osmFrame" title="Peta Lokasi Perangkat SONOMETRI" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=107.5957,-6.9015,107.6257,-6.8815&layer=mapnik&marker=-6.8915,107.6107"></iframe>
+        </div>
+
+        <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+          <div class="g2" style="gap:10px">
+            <div class="kpi">
+              <div class="kpi-top">
+                <span class="kpi-k" data-i18n="loc_ip">IP Publik Gateway</span>
+                <span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+              </div>
+              <div class="kpi-v" id="locIp" style="font-size:.98rem">Menunggu IP</div>
+              <div class="kpi-s" data-i18n="loc_ip_sub">Terdeteksi otomatis saat ingest</div>
+            </div>
+
+            <div class="kpi">
+              <div class="kpi-top">
+                <span class="kpi-k" data-i18n="loc_city">Kota dan Wilayah</span>
+                <span class="kpi-ic cyn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+              </div>
+              <div class="kpi-v" id="locCity" style="font-size:.98rem">Bandung, ID</div>
+              <div class="kpi-s" id="locSource">IP Geolocation Vercel Edge</div>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpi-top">
+              <span class="kpi-k" data-i18n="loc_coord">Koordinat Estimasi (Lintang, Bujur)</span>
+              <span class="kpi-ic nvy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></span>
+            </div>
+            <div class="kpi-v" id="locCoord">-6.8915, 107.6107</div>
+            <div class="kpi-s" data-i18n="loc_note">Lokasi diestimasi dari alamat IP jaringan publik (tingkat kampus atau kota, bukan GPS satelit presisi meter kecuali modul GPS UART1 dipasang).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE CLOUD & LOCAL MEMORY CAPACITY -->
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          <span data-i18n="cap_title">Pemantauan Sisa Memori Cloud dan Estimasi Hari Rekaman</span>
+        </span>
+        <span class="lbl" id="dbUsedBadge">Neon PostgreSQL 512 MB</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="dbProgFill" style="width:1%"></div></div>
+      <div class="g4" style="margin-top:10px">
+        <div class="kpi">
+          <div class="kpi-k" data-i18n="cap_used">Terpakai di Cloud</div>
+          <div class="kpi-v" id="dbUsedVal">0.0 MB</div>
+          <div class="kpi-s" id="dbFreeSub">Sisa 512 MB gratis</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-k" data-i18n="cap_rows">Total Baris Cloud</div>
+          <div class="kpi-v" id="dbRowsVal">0</div>
+          <div class="kpi-s" id="dbRowSizeSub">Rata rata 0 byte per baris</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-k" data-i18n="cap_days1s">Estimasi pada 1 Detik</div>
+          <div class="kpi-v" id="dbDays1s">0 Hari</div>
+          <div class="kpi-s" data-i18n="cap_days1s_sub">Mode ringkas 1 detik (86.400 baris per hari)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-k" data-i18n="cap_days60s">Estimasi pada 1 Menit</div>
+          <div class="kpi-v" id="dbDays60s">0 Hari</div>
+          <div class="kpi-s" data-i18n="cap_days60s_sub">Lokal ESP32 LittleFS 31 hari berputar</div>
+        </div>
       </div>
     </div>
 
@@ -867,8 +873,8 @@ tbody tr:hover td{background:var(--surf2)}
 
       <div class="kpi">
         <div class="kpi-top">
-          <span class="kpi-k" data-i18n="k_rec">Rekaman Cloud</span>
-          <span class="kpi-ic grn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+          <span class="kpi-k" data-i18n="k_rec">Rekaman Rentang Ini</span>
+          <span class="kpi-ic cyn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
         </div>
         <div class="kpi-v" id="sCount">0</div>
         <div class="kpi-s" data-i18n="k_rec_sub">Permanen di Database Cloud</div>
@@ -877,7 +883,7 @@ tbody tr:hover td{background:var(--surf2)}
       <div class="kpi">
         <div class="kpi-top">
           <span class="kpi-k" data-i18n="k_hw">Memori ESP32 S3</span>
-          <span class="kpi-ic blu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span>
+          <span class="kpi-ic nvy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span>
         </div>
         <div class="kpi-v" id="sMem">0 KiB</div>
         <div class="kpi-s" id="sOled">OLED SH1106</div>
@@ -935,34 +941,46 @@ tbody tr:hover td{background:var(--surf2)}
   <section id="sec-about" class="sec">
     <div class="sec-head">
       <div>
-        <div class="lbl" data-i18n="about_kicker">04 Arsitektur, Memori, Standar, dan Tim Pembuat</div>
+        <div class="lbl" data-i18n="about_kicker">03 Cara Kerja End to End, Memori, Referensi, dan Tim</div>
         <h2 class="sec-title" data-i18n="about_title">Tentang Instrumen Pemantau Kebisingan SONOMETRI</h2>
       </div>
     </div>
 
-    <!-- HOW IT WORKS PIPELINE (FROM LOCAL WEB_UI) -->
+    <!-- COMPLETE 5-STAGE END-TO-END EXPLANATION -->
     <div class="card">
       <div class="card-hdr">
         <span class="card-t">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          <span data-i18n="about_how_title">Cara Kerja Sistem Secara Menyeluruh</span>
+          <span data-i18n="about_how_title">Cara Kerja Alat Secara Menyeluruh (End to End)</span>
         </span>
       </div>
-      <div class="g3">
+      <div class="g3" style="margin-bottom:12px">
         <div class="step-card">
-          <div class="step-idx" data-i18n="st1_idx">01 AKUISISI AUDIO</div>
-          <div class="step-h" data-i18n="st1_h">Mikrofon Digital INMP441</div>
-          <p class="step-p" data-i18n="st1_p">Menangkap tekanan suara 48.000 sampel per detik beresolusi 24 bit melalui I2S0 GDMA 16 deskriptor sebesar 85.3 milidetik pada Core 0 agar tidak ada satu pun sampel yang hilang.</p>
+          <div class="step-idx" data-i18n="st1_idx">01 AKUISISI AUDIO DIGITAL</div>
+          <div class="step-h" data-i18n="st1_h">Mikrofon MEMS INMP441 48 kHz</div>
+          <p class="step-p" data-i18n="st1_p">Gelombang tekanan suara ditangkap kapsul MEMS INMP441 pada laju 48.000 sampel per detik beresolusi 24 bit melalui I2S0 GDMA 16 deskriptor sebesar 85.3 milidetik pada Core 0 agar tidak ada satu pun sampel yang hilang.</p>
         </div>
         <div class="step-card">
           <div class="step-idx" data-i18n="st2_idx">02 PEMROSESAN DSP KELAS 1</div>
-          <div class="step-h" data-i18n="st2_h">Bobot IEC 61672 dan Multi Rate</div>
-          <p class="step-p" data-i18n="st2_p">Sinyal melewati HPF Butterworth orde 4 di 14 Hz, filter bobot A dan C pada FPU FP32, detektor Fast 125 ms dan Slow 1000 ms, serta filterbank IIR 6 kHz untuk 20 hingga 63 Hz.</p>
+          <div class="step-h" data-i18n="st2_h">Bobot Frekuensi A C Z dan Waktu</div>
+          <p class="step-p" data-i18n="st2_p">Data mentah dilewatkan HPF Butterworth orde 4 di 14 Hz untuk membuang offset DC, dilanjutkan filter bobot A, C, Z pada FPU FP32, detektor eksponensial Fast 125 ms dan Slow 1000 ms, serta integrasi energi FP64 untuk LAeq dan persentil L10 L50 L90.</p>
         </div>
         <div class="step-card">
-          <div class="step-idx" data-i18n="st3_idx">03 SPEKTRUM DAN CLOUD PERMANEN</div>
-          <div class="step-h" data-i18n="st3_h">FFT Core 1, OLED, LittleFS, dan Vercel</div>
-          <p class="step-p" data-i18n="st3_p">Core 1 menjalankan FFT 4096 titik, rekaman lokal 31 hari otomatis berputar di LittleFS, tampilan OLED 1.3 inci, dan sinkronisasi HTTPS ke Vercel serta Neon PostgreSQL secara permanen.</p>
+          <div class="step-idx" data-i18n="st3_idx">03 SPEKTRUM MULTI RATE DAN FFT</div>
+          <div class="step-h" data-i18n="st3_h">Oktaf 31 Pita dan FFT 4096 Titik</div>
+          <p class="step-p" data-i18n="st3_p">Pita rendah 20 hingga 63 Hz diproses oleh filterbank IIR FP64 hasil desimasi 6 kHz agar stabil, sementara Core 1 menjalankan FFT 4096 titik dengan tabel LUT, perataan Welch EMA, dan interpolasi parabolik puncak dominan hingga 20 kHz.</p>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="step-card">
+          <div class="step-idx" data-i18n="st4_idx">04 PENYIMPANAN LOKAL 31 HARI DAN OLED</div>
+          <div class="step-h" data-i18n="st4_h">Ring Buffer LittleFS dan Layar SH1106</div>
+          <p class="step-p" data-i18n="st4_p">Layar OLED 1.3 inci menampilkan spektrum, gelombang, dan angka dBA langsung di alat. Setiap menit satu rekaman biner 96 byte berintegritas CRC32 ditulis ke LittleFS sebagai ring buffer otomatis 31 hari sehingga alat tetap merekam meski internet terputus.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-idx" data-i18n="st5_idx">05 CLOUD PERMANEN, GEOLOKASI IP, DAN WEB</div>
+          <div class="step-h" data-i18n="st5_h">Failover Wi Fi, Vercel, Neon DB, dan Peta</div>
+          <p class="step-p" data-i18n="st5_p">ESP32 S3 memilih Wi Fi otomatis sesuai prioritas (Wi Fi tersimpan utama lebih dulu, Eduroam ITB di urutan akhir) lalu mengirim HTTPS POST berkala ke Vercel Serverless dan Neon PostgreSQL permanen. Header IP Edge memetakan lokasi jaringan ke OpenStreetMap dan menyajikan CSV serta metrik Grafana.</p>
         </div>
       </div>
     </div>
@@ -978,43 +996,43 @@ tbody tr:hover td{background:var(--surf2)}
       </div>
       <div class="arch-wrap">
         <svg viewBox="0 0 860 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="10" y="25" width="165" height="100" rx="12" fill="#ffffff" stroke="#0d7377" stroke-width="2"/>
-          <text x="92" y="55" text-anchor="middle" font-size="12" font-weight="800" fill="#0d7377">INMP441 DIGITAL</text>
-          <text x="92" y="78" text-anchor="middle" font-size="11" fill="#1c1917">ESP32 S3 Dual Core</text>
-          <text x="92" y="98" text-anchor="middle" font-size="10" fill="#57534e">I2S 48 kHz dan OLED</text>
-          <text x="92" y="114" text-anchor="middle" font-size="10" fill="#b45309">Ring Lokal 31 Hari</text>
+          <rect x="10" y="25" width="165" height="100" rx="12" fill="#ffffff" stroke="#1b2a6b" stroke-width="2"/>
+          <text x="92" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#1b2a6b">INMP441 DIGITAL</text>
+          <text x="92" y="77" text-anchor="middle" font-size="11" fill="#0f172a">ESP32 S3 Dual Core</text>
+          <text x="92" y="96" text-anchor="middle" font-size="10" fill="#475569">I2S 48 kHz dan OLED</text>
+          <text x="92" y="113" text-anchor="middle" font-size="10" fill="#0054a6">Ring Lokal 31 Hari</text>
 
-          <path d="M175 75H225" stroke="#0d7377" stroke-width="2.2"/>
-          <polygon points="225,75 216,70 216,80" fill="#0d7377"/>
+          <path d="M175 75H225" stroke="#0054a6" stroke-width="2.2"/>
+          <polygon points="225,75 216,70 216,80" fill="#0054a6"/>
 
-          <rect x="228" y="25" width="165" height="100" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
-          <text x="310" y="55" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">WI FI EDUROAM</text>
-          <text x="310" y="78" text-anchor="middle" font-size="11" fill="#1c1917">HTTPS POST JSON</text>
-          <text x="310" y="98" text-anchor="middle" font-size="10" fill="#57534e">Endpoint API Ingest</text>
-          <text x="310" y="114" text-anchor="middle" font-size="10" fill="#57534e">Backfill Otomatis</text>
+          <rect x="228" y="25" width="165" height="100" rx="12" fill="#ffffff" stroke="#0054a6" stroke-width="2"/>
+          <text x="310" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#0054a6">WI FI PRIORITAS</text>
+          <text x="310" y="77" text-anchor="middle" font-size="11" fill="#0f172a">HTTPS POST 1 Detik</text>
+          <text x="310" y="96" text-anchor="middle" font-size="10" fill="#475569">Eduroam Urutan Akhir</text>
+          <text x="310" y="113" text-anchor="middle" font-size="10" fill="#475569">DNS Fallback Otomatis</text>
 
-          <path d="M393 75H443" stroke="#d97706" stroke-width="2.2"/>
-          <polygon points="443,75 434,70 434,80" fill="#d97706"/>
+          <path d="M393 75H443" stroke="#169bd7" stroke-width="2.2"/>
+          <polygon points="443,75 434,70 434,80" fill="#169bd7"/>
 
-          <rect x="446" y="25" width="175" height="100" rx="12" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
-          <text x="533" y="55" text-anchor="middle" font-size="12" font-weight="800" fill="#15803d">VERCEL DAN NEON DB</text>
-          <text x="533" y="78" text-anchor="middle" font-size="11" fill="#1c1917">PostgreSQL Serverless</text>
-          <text x="533" y="98" text-anchor="middle" font-size="10" fill="#57534e">Retensi Data Permanen</text>
-          <text x="533" y="114" text-anchor="middle" font-size="10" fill="#15803d">Kapasitas 512 MB Gratis</text>
+          <rect x="446" y="25" width="175" height="100" rx="12" fill="#ffffff" stroke="#169bd7" stroke-width="2"/>
+          <text x="533" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#0054a6">VERCEL DAN NEON DB</text>
+          <text x="533" y="77" text-anchor="middle" font-size="11" fill="#0f172a">PostgreSQL Serverless</text>
+          <text x="533" y="96" text-anchor="middle" font-size="10" fill="#475569">Geolokasi IP Edge</text>
+          <text x="533" y="113" text-anchor="middle" font-size="10" fill="#169bd7">Retensi Permanen 512 MB</text>
 
-          <path d="M621 75H671" stroke="#15803d" stroke-width="2.2"/>
-          <polygon points="671,75 662,70 662,80" fill="#15803d"/>
+          <path d="M621 75H671" stroke="#1b2a6b" stroke-width="2.2"/>
+          <polygon points="671,75 662,70 662,80" fill="#1b2a6b"/>
 
-          <rect x="674" y="25" width="175" height="100" rx="12" fill="#e6f4f4" stroke="#0d7377" stroke-width="2"/>
-          <text x="761" y="55" text-anchor="middle" font-size="12" font-weight="800" fill="#0d7377">SONOMETRI WEB</text>
-          <text x="761" y="78" text-anchor="middle" font-size="11" fill="#1c1917">Grafik, FFT, dan Tabel</text>
-          <text x="761" y="98" text-anchor="middle" font-size="10" fill="#57534e">Unduh CSV Permanen</text>
-          <text x="761" y="114" text-anchor="middle" font-size="10" fill="#57534e">Grafana Prometheus</text>
+          <rect x="674" y="25" width="175" height="100" rx="12" fill="#e6f1fc" stroke="#0054a6" stroke-width="2"/>
+          <text x="761" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#1b2a6b">SONOMETRI WEB</text>
+          <text x="761" y="77" text-anchor="middle" font-size="11" fill="#0f172a">SLM, FFT, dan Oktaf</text>
+          <text x="761" y="96" text-anchor="middle" font-size="10" fill="#475569">Peta OpenStreetMap</text>
+          <text x="761" y="113" text-anchor="middle" font-size="10" fill="#475569">CSV dan Grafana</text>
         </svg>
       </div>
     </div>
 
-    <!-- DATA TYPE & MEMORY ALLOCATION TABLE (ALL 9 ROWS FROM WEB_UI.H) -->
+    <!-- DATA TYPE & MEMORY ALLOCATION TABLE -->
     <div class="card">
       <div class="card-hdr">
         <span class="card-t">
@@ -1036,119 +1054,101 @@ tbody tr:hover td{background:var(--surf2)}
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td><b data-i18n="m1_s">Input I2S INMP441</b></td>
-              <td><span class="type-badge">int32_t 24 bit signed</span></td>
-              <td data-i18n="m1_l">Internal DRAM GDMA</td>
-              <td data-i18n="m1_r">Slot stereo 32 bit digeser 8 bit ke kanan. Ukuran 2048 byte per deskriptor selalu di bawah batas keras GDMA 4092 byte.</td>
-            </tr>
-            <tr>
-              <td><b data-i18n="m2_s">Filter Bobot 48 kHz</b></td>
-              <td><span class="type-badge">FP32 float 32 bit</span></td>
-              <td data-i18n="m2_l">Register FPU Core 0</td>
-              <td data-i18n="m2_r">Dieksekusi langsung oleh FPU perangkat keras dalam 1 siklus FMA, 15 kali lebih cepat dari FP64 emulasi software dengan galat 0.00 hingga 0.11 dB.</td>
-            </tr>
-            <tr>
-              <td><b data-i18n="m3_s">Filterbank 20 hingga 63 Hz dan Energi Sesi</b></td>
-              <td><span class="type-badge">FP64 double 64 bit</span></td>
-              <td data-i18n="m3_l">Internal SRAM</td>
-              <td data-i18n="m3_r">Berjalan ringan pada 6 kHz hasil desimasi 8 kali. Presisi mantissa 53 bit mencegah ketidakstabilan kutub IIR di 0.996 dan akumulasi energi berjam jam.</td>
-            </tr>
-            <tr>
-              <td><b data-i18n="m4_s">FFT 4096 Titik dan Twiddle</b></td>
-              <td><span class="type-badge">FP32 float 32 bit</span></td>
-              <td data-i18n="m4_l">Internal SRAM 48 KiB</td>
-              <td data-i18n="m4_r">Buffer kerja fft_re, fft_im, dan tabel sin cos ditaruh di SRAM cepat sehingga FFT 4096 selesai dalam sekitar 9.2 ms di Core 1.</td>
-            </tr>
-            <tr>
-              <td><b data-i18n="m5_s">Tabel Hann, Welch PSD, Snapshot</b></td>
-              <td><span class="type-badge">FP32 float 32 bit</span></td>
-              <td data-i18n="m5_l">Octal PSRAM 8 MiB</td>
-              <td data-i18n="m5_r">Menghemat Internal SRAM secara signifikan agar tumpukan Wi Fi dan WebServer selalu memiliki ruang lega di atas 120 KiB.</td>
-            </tr>
-            <tr>
-              <td><b data-i18n="m6_s">Gelombang dan OLED</b></td>
-              <td><span class="type-badge">int8_t dan uint8_t</span></td>
-              <td data-i18n="m6_l">Internal SRAM 1 KiB</td>
-              <td data-i18n="m6_r">64 titik gelombang dinormalisasi ke rentang minus 120 hingga 120 serta framebuffer OLED 128x64 hanya memakai 1024 byte.</td>
-            </tr>
-            <tr>
-              <td><b data-i18n="m7_s">Rekaman Lokal 31 Hari LittleFS</b></td>
-              <td><span class="type-badge">Struct 96 Byte CRC32</span></td>
-              <td data-i18n="m7_l">SPI Flash 9.9 MiB</td>
-              <td data-i18n="m7_r">Ring buffer biner 44.640 rekaman berintegritas CRC32 otomatis membuang data lokal lebih dari 31 hari sementara backend cloud menyimpan permanen.</td>
-            </tr>
-            <tr>
-              <td><b data-i18n="m8_s">Web UI, API JSON, dan CSV</b></td>
-              <td><span class="type-badge">UTF 8 Teks Murni</span></td>
-              <td data-i18n="m8_l">Vercel dan Neon DB</td>
-              <td data-i18n="m8_r">Antarmuka responsif, telemetri JSON, dan file unduhan CSV RFC 4180 dapat diakses kapan saja dari ponsel maupun komputer.</td>
-            </tr>
-            <tr>
-              <td><b data-i18n="m9_s">Kalibrasi dan Wi Fi</b></td>
-              <td><span class="type-badge">FP32 dan UTF 8 NVS</span></td>
-              <td data-i18n="m9_l">Partisi NVS Flash</td>
-              <td data-i18n="m9_r">Offset kalibrasi dB dan kredensial Wi Fi tersimpan permanen melewati siklus mati daya dan pembaruan firmware.</td>
-            </tr>
+            <tr><td><b data-i18n="m1_s">Input I2S INMP441</b></td><td><span class="type-badge">int32_t 24 bit signed</span></td><td data-i18n="m1_l">Internal DRAM GDMA</td><td data-i18n="m1_r">Slot stereo 32 bit digeser 8 bit ke kanan. Ukuran 2048 byte per deskriptor selalu di bawah batas keras GDMA 4092 byte.</td></tr>
+            <tr><td><b data-i18n="m2_s">Filter Bobot 48 kHz</b></td><td><span class="type-badge">FP32 float 32 bit</span></td><td data-i18n="m2_l">Register FPU Core 0</td><td data-i18n="m2_r">Dieksekusi langsung oleh FPU perangkat keras dalam 1 siklus FMA, 15 kali lebih cepat dari FP64 emulasi software dengan galat 0.00 hingga 0.11 dB.</td></tr>
+            <tr><td><b data-i18n="m3_s">Filterbank 20 hingga 63 Hz dan Energi Sesi</b></td><td><span class="type-badge">FP64 double 64 bit</span></td><td data-i18n="m3_l">Internal SRAM</td><td data-i18n="m3_r">Berjalan ringan pada 6 kHz hasil desimasi 8 kali. Presisi mantissa 53 bit mencegah ketidakstabilan kutub IIR di 0.996 dan akumulasi energi berjam jam.</td></tr>
+            <tr><td><b data-i18n="m4_s">FFT 4096 Titik dan Twiddle</b></td><td><span class="type-badge">FP32 float 32 bit</span></td><td data-i18n="m4_l">Internal SRAM 48 KiB</td><td data-i18n="m4_r">Buffer kerja fft_re, fft_im, dan tabel sin cos ditaruh di SRAM cepat sehingga FFT 4096 selesai dalam sekitar 9.2 ms di Core 1.</td></tr>
+            <tr><td><b data-i18n="m5_s">Tabel Hann, Welch PSD, Snapshot</b></td><td><span class="type-badge">FP32 float 32 bit</span></td><td data-i18n="m5_l">Octal PSRAM 8 MiB</td><td data-i18n="m5_r">Menghemat Internal SRAM secara signifikan agar tumpukan Wi Fi dan HTTPS TLS selalu memiliki ruang lega di atas 110 KiB.</td></tr>
+            <tr><td><b data-i18n="m6_s">Gelombang dan OLED</b></td><td><span class="type-badge">int8_t dan uint8_t</span></td><td data-i18n="m6_l">Internal SRAM 1 KiB</td><td data-i18n="m6_r">64 titik gelombang dinormalisasi ke rentang minus 120 hingga 120 serta framebuffer OLED 128x64 hanya memakai 1024 byte.</td></tr>
+            <tr><td><b data-i18n="m7_s">Rekaman Lokal 31 Hari LittleFS</b></td><td><span class="type-badge">Struct 96 Byte CRC32</span></td><td data-i18n="m7_l">SPI Flash 9.9 MiB</td><td data-i18n="m7_r">Ring buffer biner 44.640 rekaman berintegritas CRC32 otomatis membuang data lokal lebih dari 31 hari sementara backend cloud menyimpan permanen.</td></tr>
+            <tr><td><b data-i18n="m8_s">Web UI, API JSON, dan CSV</b></td><td><span class="type-badge">UTF 8 Teks Murni</span></td><td data-i18n="m8_l">Vercel dan Neon DB</td><td data-i18n="m8_r">Antarmuka responsif, telemetri JSON, lokasi IP OpenStreetMap, dan file unduhan CSV RFC 4180 dapat diakses kapan saja dari ponsel maupun komputer.</td></tr>
+            <tr><td><b data-i18n="m9_s">Kalibrasi dan Prioritas Wi Fi</b></td><td><span class="type-badge">FP32 dan UTF 8 NVS</span></td><td data-i18n="m9_l">Partisi NVS Flash</td><td data-i18n="m9_r">Offset kalibrasi dB, daftar prioritas Wi Fi, dan URL cloud tersimpan permanen melewati siklus mati daya dan pembaruan firmware.</td></tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- STANDARDS REFERENCE -->
+    <!-- STANDARDS & AUTHORITATIVE REFERENCES -->
     <div class="card">
       <div class="card-hdr">
         <span class="card-t">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span data-i18n="std_title">Standar Acuan Pengukuran Kebisingan</span>
+          <span data-i18n="std_title">Standar Acuan dan Daftar Referensi Resmi</span>
         </span>
       </div>
       <div class="tbl-wrap">
         <table>
           <thead>
             <tr>
-              <th data-i18n="std_c1">Dokumen Standar</th>
+              <th data-i18n="std_c1">Dokumen Standar dan Referensi</th>
               <th data-i18n="std_c2">Parameter</th>
               <th data-i18n="std_c3">Batas Acuan</th>
-              <th data-i18n="std_c4">Keterangan</th>
+              <th data-i18n="std_c4">Keterangan dan Tautan</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><b>IEC 61672 Bagian 1</b></td>
+              <td><b>Kepmen LH No. 48 Tahun 1996</b></td>
+              <td data-i18n="s4_p">Baku Tingkat Kebisingan Indonesia</td>
+              <td data-i18n="s4_l">55 dBA Permukiman, 70 dBA Industri dan Jasa</td>
+              <td>
+                <span data-i18n="s4_d">Keputusan Menteri Negara Lingkungan Hidup Republik Indonesia.</span>
+                <a class="ref-link" href="https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf" target="_blank" rel="noopener">Unduh PDF Resmi</a>
+              </td>
+            </tr>
+            <tr>
+              <td><b>IEC 61672 Bagian 1 (2013)</b></td>
               <td data-i18n="s1_p">Instrumen Sound Level Meter</td>
               <td data-i18n="s1_l">Target Desain Kelas 1</td>
-              <td data-i18n="s1_d">Bobot frekuensi A, C, Z serta bobot waktu Fast 125 ms dan Slow 1000 ms</td>
+              <td>
+                <span data-i18n="s1_d">Bobot frekuensi A, C, Z serta bobot waktu Fast 125 ms dan Slow 1000 ms.</span>
+                <a class="ref-link" href="https://webstore.iec.ch/publication/5708" target="_blank" rel="noopener">IEC Webstore</a>
+              </td>
             </tr>
             <tr>
-              <td><b>IEC 61260 Bagian 1</b></td>
+              <td><b>IEC 61260 Bagian 1 (2014)</b></td>
               <td data-i18n="s2_p">Filter Pita Sepertiga Oktaf</td>
               <td data-i18n="s2_l">31 Pita 20 Hz hingga 20 kHz</td>
-              <td data-i18n="s2_d">Filterbank multi rate IIR dan integrasi daya pita terukur</td>
+              <td>
+                <span data-i18n="s2_d">Spesifikasi filterbank oktaf dan fraksional oktaf.</span>
+                <a class="ref-link" href="https://webstore.iec.ch/publication/5063" target="_blank" rel="noopener">IEC Webstore</a>
+              </td>
             </tr>
             <tr>
-              <td><b>WHO 2018</b></td>
+              <td><b>WHO Environmental Noise Guidelines (2018)</b></td>
               <td data-i18n="s3_p">Kebisingan Lalu Lintas Jalan</td>
               <td data-i18n="s3_l">53 dB Lden dan 45 dB Lnight</td>
-              <td data-i18n="s3_d">Rekomendasi perlindungan tidur dan kesehatan kardiovaskular</td>
+              <td>
+                <span data-i18n="s3_d">Pedoman kesehatan lingkungan dan perlindungan tidur.</span>
+                <a class="ref-link" href="https://www.who.int/europe/publications/i/item/9789289053563" target="_blank" rel="noopener">Publikasi WHO</a>
+              </td>
             </tr>
             <tr>
-              <td><b>Kepmen LH 48 Tahun 1996</b></td>
-              <td data-i18n="s4_p">Perumahan dan Permukiman</td>
-              <td data-i18n="s4_l">55 dBA</td>
-              <td data-i18n="s4_d">Baku tingkat kebisingan lingkungan di Indonesia</td>
+              <td><b>SNI 8427 Tahun 2017</b></td>
+              <td data-i18n="s5_p">Pengukuran Kebisingan Lingkungan</td>
+              <td data-i18n="s5_l">Metodologi Lsiang, Lmalam, dan LSM</td>
+              <td data-i18n="s5_d">Standar Nasional Indonesia (BSN) tata cara pengukuran tingkat kebisingan lingkungan dengan Sound Level Meter.</td>
+            </tr>
+            <tr>
+              <td><b>Espressif ESP32 S3 dan TDK INMP441</b></td>
+              <td data-i18n="s6_p">Dokumentasi Perangkat Keras</td>
+              <td data-i18n="s6_l">24 Bit I2S 48 kHz, FPU FP32, SNR 61 dBA</td>
+              <td>
+                <span data-i18n="s6_d">Manual teknis mikrokontroler dual core dan mikrofon MEMS digital.</span>
+                <a class="ref-link" href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf" target="_blank" rel="noopener">ESP32 S3 TRM</a>
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
 
-    <!-- CREATORS SECTION WITH LINKEDIN & PORTFOLIO -->
+    <!-- CREATORS SECTION -->
     <div class="card">
       <div class="card-hdr">
         <span class="card-t">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span data-i18n="cr_title">Tim Pengembang SONOMETRI</span>
+          <span data-i18n="cr_title">Tim Pengembang SONOMETRI STEI ITB</span>
         </span>
         <span class="lbl">Creators</span>
       </div>
@@ -1232,37 +1232,16 @@ tbody tr:hover td{background:var(--surf2)}
   </button>
 </nav>
 
-<div class="toast" id="toast"></div>
-
 <script>
 const I18N = {
   id: {
     nav_heading: 'Menu Dashboard',
     nav_slm_sub: 'Sound Level Meter, FFT, Oktaf, Tren',
-    nav_cv_sub: 'Kamera OV5640 dan Klasifikasi Sumber',
     nav_cv_off: 'Dinonaktifkan sementara',
     tag_disabled: 'Nonaktif',
-    hover_hint: 'Arahkan kursor ke grafik untuk membaca nilai eksak',
-    oct_leg_norm: 'Di bawah 55 dB',
-    oct_leg_mod: '55 hingga 70 dB',
-    oct_leg_high: 'Di atas 70 dB',
-    wave_leg_amp: 'Amplitudo Ternormalisasi (skala minus 120 hingga 120)',
-    ax_time: 'Waktu',
-    ax_freq: 'Frekuensi (Hz)',
-    ax_band: 'Pita Sepertiga Oktaf (Hz)',
-    ax_samp: 'Indeks Sampel (0 hingga 63)',
-    ax_hour: 'Jam Lokal (WIB)',
-    band_lbl: 'Pita',
-    of_lbl: 'dari',
-    freq_lbl: 'Frekuensi',
-    level_lbl: 'Tingkat',
-    sample_lbl: 'Sampel',
-    amp_lbl: 'Amplitudo',
-    hour_lbl: 'Jam',
-    no_hour_data: 'Belum ada data di jam ini',
-    nav_data_sub: 'Tabel Persentil L10 L50 L90 dan CSV',
-    nav_about_sub: 'Arsitektur, Memori, Standar, Tim',
-    slm_kicker: '01 Pengukuran Akustik Waktu Nyata',
+    nav_data_sub: 'Persentil, Peta Lokasi, Memori, CSV',
+    nav_about_sub: 'Cara Kerja, Referensi, Memori, Tim',
+    slm_kicker: '01 Pengukuran Akustik Waktu Nyata Interval 1 Detik',
     slm_title: 'Sound Level Meter dan Spektrum FFT',
     slm_card_meter: 'Target Desain IEC 61672 Kelas 1',
     laeq_label: 'Tingkat Kebisingan Setara LAeq',
@@ -1273,42 +1252,19 @@ const I18N = {
     lcpk_sub: 'Puncak Impuls Sesaat',
     ts_title: 'Grafik Tren Time Series LAeq LCeq LZeq',
     ref_55: 'Batas Permukiman 55 dBA',
-    ref_70: 'Batas Lalu Lintas 70 dBA',
+    ref_70: 'Batas Bising Intens 70 dBA',
     fft_title: 'Spektrum FFT Log Frekuensi 20 Hz hingga 20 kHz',
     fft_leg_mag: 'Magnitudo Spektrum FFT (dB)',
     fft_leg_pk: 'Penanda Puncak Frekuensi Dominan',
+    hover_hint: 'Arahkan kursor ke grafik untuk membaca nilai eksak',
     oct_title: 'Spektrum Sepertiga Oktaf 31 Pita',
+    oct_leg_norm: 'Di bawah 55 dB',
+    oct_leg_mod: '55 hingga 70 dB',
+    oct_leg_high: 'Intens di atas 70 dB',
     wave_title: 'Gelombang Audio Waktu Nyata 64 Titik',
-    cv_kicker: '02 Fusi Audio dan Visi Komputer',
-    cv_title: 'Klasifikasi Sumber Kebisingan OV5640',
-    cv_hw_title: 'Status Sensor Kamera dan Model Edge AI',
-    cv_cam: 'Kamera OV5640',
-    cv_cam_sub: 'DVP 8 Bit ESP32 S3',
-    cv_inf: 'Laju Inferensi',
-    cv_inf_sub: 'Kuantisasi INT8 PSRAM',
-    cv_dom_src: 'Sumber Dominan',
-    cv_dom_sub: 'Estimasi Kontribusi Akustik',
-    cv_cf: 'Kontrafaktual LAeq',
-    cv_cf_sub: 'Prediksi Tanpa Kendaraan Berat',
-    cv_prob_title: 'Probabilitas Kelas Sumber Kebisingan',
-    cls_moto: 'Sepeda Motor',
-    cls_car: 'Mobil Penumpang',
-    cls_truck: 'Truk dan Bus',
-    cls_heavy: 'Kendaraan Berat dan Klakson',
-    cls_bg: 'Kebisingan Latar Lingkungan',
-    cv_note_title: 'Fusi Spektral dan Ringkasan Deteksi',
-    cv_desc: 'Modul COMPVIS menggabungkan profil spektral 31 pita sepertiga oktaf dengan fitur visual OV5640 untuk memperkirakan proporsi kontribusi lalu lintas terhadap LAeq serta mensimulasikan tingkat kebisingan kontrafaktual.',
-    th_metric: 'Indikator',
-    th_value: 'Nilai',
-    th_note: 'Keterangan',
-    cv_r1: 'Rasio Energi Rendah (LCeq dikurangi LAeq)',
-    cv_r1_s: 'Nilai tinggi menandakan dominasi mesin berat',
-    cv_r2: 'Indeks Impuls (LCpeak dikurangi LAeq)',
-    cv_r2_s: 'Mendeteksi klakson atau knalpot impulsif',
-    cv_r3: 'Status Sinkronisasi Frame',
-    cv_r3_s: 'Berbasis telemetri akustik dan kamera lokal',
-    data_kicker: '03 Statistik Persentil, Retensi Cloud, dan Ekspor',
-    data_title: 'Analitik Data dan Unduhan CSV Permanen',
+    wave_leg_amp: 'Amplitudo Ternormalisasi (skala minus 120 hingga 120)',
+    data_kicker: '02 Statistik Persentil, Peta Lokasi IP, Memori, dan CSV',
+    data_title: 'Analitik Data, Lokasi Alat, dan Unduhan Permanen',
     btn_csv_all: 'Unduh CSV Permanen',
     btn_csv_31d: 'CSV 31 Hari',
     btn_csv_7d: 'CSV 7 Hari',
@@ -1325,9 +1281,23 @@ const I18N = {
     pct_l10_desc: 'Tingkat kebisingan yang terlampaui selama 10 persen durasi pantau (puncak aktivitas lalu lintas)',
     pct_l50_desc: 'Nilai tengah distribusi tingkat kebisingan sepanjang rentang pengamatan',
     pct_l90_desc: 'Tingkat kebisingan latar belakang lingkungan yang selalu hadir selama 90 persen waktu',
+    loc_title: 'Lokasi Perangkat Berbasis IP Geolocation (OpenStreetMap)',
+    btn_open_osm: 'Buka di OpenStreetMap',
+    loc_ip: 'IP Publik Gateway',
+    loc_ip_sub: 'Terdeteksi otomatis saat ingest',
+    loc_city: 'Kota dan Wilayah',
+    loc_coord: 'Koordinat Estimasi (Lintang, Bujur)',
+    loc_note: 'Lokasi diestimasi dari alamat IP jaringan publik (tingkat kampus atau kota, bukan GPS satelit presisi meter kecuali modul GPS UART1 dipasang).',
+    cap_title: 'Pemantauan Sisa Memori Cloud dan Estimasi Hari Rekaman',
+    cap_used: 'Terpakai di Cloud',
+    cap_rows: 'Total Baris Cloud',
+    cap_days1s: 'Estimasi pada 1 Detik',
+    cap_days1s_sub: 'Mode ringkas 1 detik (86.400 baris per hari)',
+    cap_days60s: 'Estimasi pada 1 Menit',
+    cap_days60s_sub: 'Lokal ESP32 LittleFS 31 hari berputar',
     k_avg: 'LAeq Rata Energi',
     k_over55: 'Melebihi 55 dBA',
-    k_rec: 'Rekaman Cloud',
+    k_rec: 'Rekaman Rentang Ini',
     k_rec_sub: 'Permanen di Database Cloud',
     k_hw: 'Memori ESP32 S3',
     diurnal_title: 'Profil Kebisingan Diurnal 24 Jam',
@@ -1336,113 +1306,87 @@ const I18N = {
     th_time: 'Waktu',
     th_dom: 'Dominan',
     th_src: 'Sumber',
-    about_kicker: '04 Arsitektur, Memori, Standar, dan Tim Pembuat',
+    about_kicker: '03 Cara Kerja End to End, Memori, Referensi, dan Tim',
     about_title: 'Tentang Instrumen Pemantau Kebisingan SONOMETRI',
-    about_how_title: 'Cara Kerja Sistem Secara Menyeluruh',
-    st1_idx: '01 AKUISISI AUDIO',
-    st1_h: 'Mikrofon Digital INMP441',
-    st1_p: 'Menangkap tekanan suara 48.000 sampel per detik beresolusi 24 bit melalui I2S0 GDMA 16 deskriptor sebesar 85.3 milidetik pada Core 0 agar tidak ada satu pun sampel yang hilang.',
+    about_how_title: 'Cara Kerja Alat Secara Menyeluruh (End to End)',
+    st1_idx: '01 AKUISISI AUDIO DIGITAL',
+    st1_h: 'Mikrofon MEMS INMP441 48 kHz',
+    st1_p: 'Gelombang tekanan suara ditangkap kapsul MEMS INMP441 pada laju 48.000 sampel per detik beresolusi 24 bit melalui I2S0 GDMA 16 deskriptor sebesar 85.3 milidetik pada Core 0 agar tidak ada satu pun sampel yang hilang.',
     st2_idx: '02 PEMROSESAN DSP KELAS 1',
-    st2_h: 'Bobot IEC 61672 dan Multi Rate',
-    st2_p: 'Sinyal melewati HPF Butterworth orde 4 di 14 Hz, filter bobot A dan C pada FPU FP32, detektor Fast 125 ms dan Slow 1000 ms, serta filterbank IIR 6 kHz untuk 20 hingga 63 Hz.',
-    st3_idx: '03 SPEKTRUM DAN CLOUD PERMANEN',
-    st3_h: 'FFT Core 1, OLED, LittleFS, dan Vercel',
-    st3_p: 'Core 1 menjalankan FFT 4096 titik, rekaman lokal 31 hari otomatis berputar di LittleFS, tampilan OLED 1.3 inci, dan sinkronisasi HTTPS ke Vercel serta Neon PostgreSQL secara permanen.',
+    st2_h: 'Bobot Frekuensi A C Z dan Waktu',
+    st2_p: 'Data mentah dilewatkan HPF Butterworth orde 4 di 14 Hz untuk membuang offset DC, dilanjutkan filter bobot A, C, Z pada FPU FP32, detektor eksponensial Fast 125 ms dan Slow 1000 ms, serta integrasi energi FP64 untuk LAeq dan persentil L10 L50 L90.',
+    st3_idx: '03 SPEKTRUM MULTI RATE DAN FFT',
+    st3_h: 'Oktaf 31 Pita dan FFT 4096 Titik',
+    st3_p: 'Pita rendah 20 hingga 63 Hz diproses oleh filterbank IIR FP64 hasil desimasi 6 kHz agar stabil, sementara Core 1 menjalankan FFT 4096 titik dengan tabel LUT, perataan Welch EMA, dan interpolasi parabolik puncak dominan hingga 20 kHz.',
+    st4_idx: '04 PENYIMPANAN LOKAL 31 HARI DAN OLED',
+    st4_h: 'Ring Buffer LittleFS dan Layar SH1106',
+    st4_p: 'Layar OLED 1.3 inci menampilkan spektrum, gelombang, dan angka dBA langsung di alat. Setiap menit satu rekaman biner 96 byte berintegritas CRC32 ditulis ke LittleFS sebagai ring buffer otomatis 31 hari sehingga alat tetap merekam meski internet terputus.',
+    st5_idx: '05 CLOUD PERMANEN, GEOLOKASI IP, DAN WEB',
+    st5_h: 'Failover Wi Fi, Vercel, Neon DB, dan Peta',
+    st5_p: 'ESP32 S3 memilih Wi Fi otomatis sesuai prioritas (Wi Fi tersimpan utama lebih dulu, Eduroam ITB di urutan akhir) lalu mengirim HTTPS POST berkala ke Vercel Serverless dan Neon PostgreSQL permanen. Header IP Edge memetakan lokasi jaringan ke OpenStreetMap dan menyajikan CSV serta metrik Grafana.',
     arch_title: 'Diagram Arsitektur End to End',
     arch_sub: 'Lokal 31 Hari dan Cloud Permanen',
     mem_title: 'Alokasi Tipe Data dan Memori ESP32 S3',
     mem_intro: 'ESP32 S3 memiliki arsitektur Xtensa LX7 dual core dengan unit FPU perangkat keras khusus FP32 (float 32 bit), Internal SRAM 512 KiB, Octal PSRAM 8 MiB, dan SPI Flash 16 MiB. Pemilihan tipe data dan lokasi memori dirancang tepat agar akurasi kelas 1 tercapai sekaligus bebas watchdog reset.',
-    mem_c1: 'Subsistem',
-    mem_c2: 'Tipe Data',
-    mem_c3: 'Lokasi Memori',
-    mem_c4: 'Alasan Teknis',
-    m1_s: 'Input I2S INMP441',
-    m1_l: 'Internal DRAM GDMA',
-    m1_r: 'Slot stereo 32 bit digeser 8 bit ke kanan. Ukuran 2048 byte per deskriptor selalu di bawah batas keras GDMA 4092 byte.',
-    m2_s: 'Filter Bobot 48 kHz',
-    m2_l: 'Register FPU Core 0',
-    m2_r: 'Dieksekusi langsung oleh FPU perangkat keras dalam 1 siklus FMA, 15 kali lebih cepat dari FP64 emulasi software dengan galat 0.00 hingga 0.11 dB.',
-    m3_s: 'Filterbank 20 hingga 63 Hz dan Energi Sesi',
-    m3_l: 'Internal SRAM',
-    m3_r: 'Berjalan ringan pada 6 kHz hasil desimasi 8 kali. Presisi mantissa 53 bit mencegah ketidakstabilan kutub IIR di 0.996 dan akumulasi energi berjam jam.',
-    m4_s: 'FFT 4096 Titik dan Twiddle',
-    m4_l: 'Internal SRAM 48 KiB',
-    m4_r: 'Buffer kerja fft_re, fft_im, dan tabel sin cos ditaruh di SRAM cepat sehingga FFT 4096 selesai dalam sekitar 9.2 ms di Core 1.',
-    m5_s: 'Tabel Hann, Welch PSD, Snapshot',
-    m5_l: 'Octal PSRAM 8 MiB',
-    m5_r: 'Menghemat Internal SRAM secara signifikan agar tumpukan Wi Fi dan WebServer selalu memiliki ruang lega di atas 120 KiB.',
-    m6_s: 'Gelombang dan OLED',
-    m6_l: 'Internal SRAM 1 KiB',
-    m6_r: '64 titik gelombang dinormalisasi ke rentang minus 120 hingga 120 serta framebuffer OLED 128x64 hanya memakai 1024 byte.',
-    m7_s: 'Rekaman Lokal 31 Hari LittleFS',
-    m7_l: 'SPI Flash 9.9 MiB',
-    m7_r: 'Ring buffer biner 44.640 rekaman berintegritas CRC32 otomatis membuang data lokal lebih dari 31 hari sementara backend cloud menyimpan permanen.',
-    m8_s: 'Web UI, API JSON, dan CSV',
-    m8_l: 'Vercel dan Neon DB',
-    m8_r: 'Antarmuka responsif, telemetri JSON, dan file unduhan CSV RFC 4180 dapat diakses kapan saja dari ponsel maupun komputer.',
-    m9_s: 'Kalibrasi dan Wi Fi',
-    m9_l: 'Partisi NVS Flash',
-    m9_r: 'Offset kalibrasi dB dan kredensial Wi Fi tersimpan permanen melewati siklus mati daya dan pembaruan firmware.',
-    std_title: 'Standar Acuan Pengukuran Kebisingan',
-    std_c1: 'Dokumen Standar',
-    std_c2: 'Parameter',
-    std_c3: 'Batas Acuan',
-    std_c4: 'Keterangan',
-    s1_p: 'Instrumen Sound Level Meter',
-    s1_l: 'Target Desain Kelas 1',
-    s1_d: 'Bobot frekuensi A, C, Z serta bobot waktu Fast 125 ms dan Slow 1000 ms',
-    s2_p: 'Filter Pita Sepertiga Oktaf',
-    s2_l: '31 Pita 20 Hz hingga 20 kHz',
-    s2_d: 'Filterbank multi rate IIR dan integrasi daya pita terukur',
-    s3_p: 'Kebisingan Lalu Lintas Jalan',
-    s3_l: '53 dB Lden dan 45 dB Lnight',
-    s3_d: 'Rekomendasi perlindungan tidur dan kesehatan kardiovaskular',
-    s4_p: 'Perumahan dan Permukiman',
-    s4_l: '55 dBA',
-    s4_d: 'Baku tingkat kebisingan lingkungan di Indonesia',
-    cr_title: 'Tim Pengembang SONOMETRI',
+    mem_c1: 'Subsistem', mem_c2: 'Tipe Data', mem_c3: 'Lokasi Memori', mem_c4: 'Alasan Teknis',
+    m1_s: 'Input I2S INMP441', m1_l: 'Internal DRAM GDMA', m1_r: 'Slot stereo 32 bit digeser 8 bit ke kanan. Ukuran 2048 byte per deskriptor selalu di bawah batas keras GDMA 4092 byte.',
+    m2_s: 'Filter Bobot 48 kHz', m2_l: 'Register FPU Core 0', m2_r: 'Dieksekusi langsung oleh FPU perangkat keras dalam 1 siklus FMA, 15 kali lebih cepat dari FP64 emulasi software dengan galat 0.00 hingga 0.11 dB.',
+    m3_s: 'Filterbank 20 hingga 63 Hz dan Energi Sesi', m3_l: 'Internal SRAM', m3_r: 'Berjalan ringan pada 6 kHz hasil desimasi 8 kali. Presisi mantissa 53 bit mencegah ketidakstabilan kutub IIR di 0.996 dan akumulasi energi berjam jam.',
+    m4_s: 'FFT 4096 Titik dan Twiddle', m4_l: 'Internal SRAM 48 KiB', m4_r: 'Buffer kerja fft_re, fft_im, dan tabel sin cos ditaruh di SRAM cepat sehingga FFT 4096 selesai dalam sekitar 9.2 ms di Core 1.',
+    m5_s: 'Tabel Hann, Welch PSD, Snapshot', m5_l: 'Octal PSRAM 8 MiB', m5_r: 'Menghemat Internal SRAM secara signifikan agar tumpukan Wi Fi dan HTTPS TLS selalu memiliki ruang lega di atas 110 KiB.',
+    m6_s: 'Gelombang dan OLED', m6_l: 'Internal SRAM 1 KiB', m6_r: '64 titik gelombang dinormalisasi ke rentang minus 120 hingga 120 serta framebuffer OLED 128x64 hanya memakai 1024 byte.',
+    m7_s: 'Rekaman Lokal 31 Hari LittleFS', m7_l: 'SPI Flash 9.9 MiB', m7_r: 'Ring buffer biner 44.640 rekaman berintegritas CRC32 otomatis membuang data lokal lebih dari 31 hari sementara backend cloud menyimpan permanen.',
+    m8_s: 'Web UI, API JSON, dan CSV', m8_l: 'Vercel dan Neon DB', m8_r: 'Antarmuka responsif, telemetri JSON, lokasi IP OpenStreetMap, dan file unduhan CSV RFC 4180 dapat diakses kapan saja dari ponsel maupun komputer.',
+    m9_s: 'Kalibrasi dan Prioritas Wi Fi', m9_l: 'Partisi NVS Flash', m9_r: 'Offset kalibrasi dB, daftar prioritas Wi Fi, dan URL cloud tersimpan permanen melewati siklus mati daya dan pembaruan firmware.',
+    std_title: 'Standar Acuan dan Daftar Referensi Resmi',
+    std_c1: 'Dokumen Standar dan Referensi', std_c2: 'Parameter', std_c3: 'Batas Acuan', std_c4: 'Keterangan dan Tautan',
+    s1_p: 'Instrumen Sound Level Meter', s1_l: 'Target Desain Kelas 1', s1_d: 'Bobot frekuensi A, C, Z serta bobot waktu Fast 125 ms dan Slow 1000 ms.',
+    s2_p: 'Filter Pita Sepertiga Oktaf', s2_l: '31 Pita 20 Hz hingga 20 kHz', s2_d: 'Spesifikasi filterbank oktaf dan fraksional oktaf.',
+    s3_p: 'Kebisingan Lalu Lintas Jalan', s3_l: '53 dB Lden dan 45 dB Lnight', s3_d: 'Pedoman kesehatan lingkungan dan perlindungan tidur.',
+    s4_p: 'Baku Tingkat Kebisingan Indonesia', s4_l: '55 dBA Permukiman, 70 dBA Industri dan Jasa', s4_d: 'Keputusan Menteri Negara Lingkungan Hidup Republik Indonesia.',
+    s5_p: 'Pengukuran Kebisingan Lingkungan', s5_l: 'Metodologi Lsiang, Lmalam, dan LSM', s5_d: 'Standar Nasional Indonesia (BSN) tata cara pengukuran tingkat kebisingan lingkungan dengan Sound Level Meter.',
+    s6_p: 'Dokumentasi Perangkat Keras', s6_l: '24 Bit I2S 48 kHz, FPU FP32, SNR 61 dBA', s6_d: 'Manual teknis mikrokontroler dual core dan mikrofon MEMS digital.',
+    cr_title: 'Tim Pengembang SONOMETRI STEI ITB',
     cr_intro: 'Instrumen pemantauan kebisingan mandiri berbasis ESP32 S3 dan platform cloud ini dirancang dan dikembangkan bersama oleh tim berikut.',
     cr_r1: 'Arsitektur Sistem, Integrasi Perangkat Keras, dan Akuisisi DSP',
     cr_r2: 'Rekayasa Akustik dan Validasi Pengukuran',
     cr_r3: 'Web Maintenance',
     btn_portfolio: 'Web Portofolio',
-    status_online: 'ONLINE',
+    status_online: 'LIVE 1S',
     status_standby: 'STANDBY',
-    spl_quiet: 'Tenang (Memenuhi Baku Mutu)',
-    spl_mod: 'Sedang (Perlu Pemantauan)',
-    spl_high: 'Bising Tinggi (Melebihi 70 dBA)',
+    spl_quiet: 'Normal (Di Bawah 55 dBA Kepmen LH)',
+    spl_mod: 'Sedang (55 hingga 70 dBA)',
+    spl_high: 'Bising Intens (Melebihi 70 dBA)',
     waiting_data: 'Belum ada data masuk',
     updated_at: 'Pembaruan terakhir',
     range_prefix: 'Rentang',
-    over70_prefix: 'Di atas 70 dBA sebesar'
+    over70_prefix: 'Di atas 70 dBA sebesar',
+    ax_time: 'Waktu',
+    ax_freq: 'Frekuensi (Hz)',
+    ax_band: 'Pita Sepertiga Oktaf (Hz)',
+    ax_samp: 'Indeks Sampel (0 hingga 63)',
+    ax_hour: 'Jam Lokal (WIB)',
+    band_lbl: 'Pita',
+    of_lbl: 'dari',
+    freq_lbl: 'Frekuensi',
+    level_lbl: 'Tingkat',
+    sample_lbl: 'Sampel',
+    amp_lbl: 'Amplitudo',
+    hour_lbl: 'Jam',
+    no_hour_data: 'Belum ada data di jam ini',
+    days_unit: 'Hari',
+    free_prefix: 'Sisa',
+    avg_row_prefix: 'Rata rata',
+    bytes_per_row: 'byte per baris'
   },
   en: {
     nav_heading: 'Dashboard Menu',
     nav_slm_sub: 'Sound Level Meter, FFT, Octave, Trend',
-    nav_cv_sub: 'OV5640 Camera and Source Classification',
     nav_cv_off: 'Temporarily disabled',
     tag_disabled: 'Disabled',
-    hover_hint: 'Hover over any chart to inspect exact values',
-    oct_leg_norm: 'Below 55 dB',
-    oct_leg_mod: '55 to 70 dB',
-    oct_leg_high: 'Above 70 dB',
-    wave_leg_amp: 'Normalized Amplitude (minus 120 to 120 scale)',
-    ax_time: 'Time',
-    ax_freq: 'Frequency (Hz)',
-    ax_band: 'One Third Octave Band (Hz)',
-    ax_samp: 'Sample Index (0 to 63)',
-    ax_hour: 'Local Hour',
-    band_lbl: 'Band',
-    of_lbl: 'of',
-    freq_lbl: 'Frequency',
-    level_lbl: 'Level',
-    sample_lbl: 'Sample',
-    amp_lbl: 'Amplitude',
-    hour_lbl: 'Hour',
-    no_hour_data: 'No data recorded for this hour',
-    nav_data_sub: 'L10 L50 L90 Percentile Table and CSV',
-    nav_about_sub: 'Architecture, Memory, Standards, Team',
-    slm_kicker: '01 Real Time Acoustic Measurement',
+    nav_data_sub: 'Percentiles, Location Map, Storage, CSV',
+    nav_about_sub: 'How It Works, References, Memory, Team',
+    slm_kicker: '01 Real Time Acoustic Measurement 1 Second Interval',
     slm_title: 'Sound Level Meter and FFT Spectrum',
     slm_card_meter: 'IEC 61672 Class 1 Design Target',
     laeq_label: 'Equivalent Continuous Sound Level LAeq',
@@ -1453,42 +1397,19 @@ const I18N = {
     lcpk_sub: 'Instantaneous Impulse Peak',
     ts_title: 'Time Series Trend Chart LAeq LCeq LZeq',
     ref_55: 'Residential Limit 55 dBA',
-    ref_70: 'Traffic Threshold 70 dBA',
+    ref_70: 'Intense Noise Threshold 70 dBA',
     fft_title: 'Log Frequency FFT Spectrum 20 Hz to 20 kHz',
     fft_leg_mag: 'FFT Spectrum Magnitude (dB)',
     fft_leg_pk: 'Dominant Frequency Peak Marker',
+    hover_hint: 'Hover over any chart to inspect exact values',
     oct_title: 'One Third Octave Spectrum 31 Bands',
+    oct_leg_norm: 'Below 55 dB',
+    oct_leg_mod: '55 to 70 dB',
+    oct_leg_high: 'Intense above 70 dB',
     wave_title: 'Real Time Audio Waveform 64 Points',
-    cv_kicker: '02 Audio Visual Fusion',
-    cv_title: 'OV5640 Noise Source Classification',
-    cv_hw_title: 'Camera Sensor and Edge AI Model Status',
-    cv_cam: 'OV5640 Camera',
-    cv_cam_sub: '8 Bit DVP on ESP32 S3',
-    cv_inf: 'Inference Rate',
-    cv_inf_sub: 'INT8 Quantized in PSRAM',
-    cv_dom_src: 'Dominant Source',
-    cv_dom_sub: 'Acoustic Contribution Estimate',
-    cv_cf: 'Counterfactual LAeq',
-    cv_cf_sub: 'Predicted Without Heavy Vehicles',
-    cv_prob_title: 'Noise Source Class Probabilities',
-    cls_moto: 'Motorcycle',
-    cls_car: 'Passenger Car',
-    cls_truck: 'Truck and Bus',
-    cls_heavy: 'Heavy Vehicle and Horn',
-    cls_bg: 'Ambient Background Noise',
-    cv_note_title: 'Spectral Fusion and Detection Summary',
-    cv_desc: 'The COMPVIS module combines 31 band one third octave spectral profiles with OV5640 visual cues to estimate traffic contribution to LAeq and simulate counterfactual noise levels.',
-    th_metric: 'Indicator',
-    th_value: 'Value',
-    th_note: 'Description',
-    cv_r1: 'Low Frequency Ratio (LCeq minus LAeq)',
-    cv_r1_s: 'High values indicate heavy engine dominance',
-    cv_r2: 'Impulse Index (LCpeak minus LAeq)',
-    cv_r2_s: 'Detects horns or impulsive exhaust peaks',
-    cv_r3: 'Frame Sync Status',
-    cv_r3_s: 'Derived from acoustic telemetry and local camera',
-    data_kicker: '03 Percentile Statistics, Cloud Retention, and Export',
-    data_title: 'Data Analytics and Permanent CSV Downloads',
+    wave_leg_amp: 'Normalized Amplitude (minus 120 to 120 scale)',
+    data_kicker: '02 Percentile Statistics, IP Location Map, Storage, and CSV',
+    data_title: 'Data Analytics, Device Location, and Permanent Downloads',
     btn_csv_all: 'Download Permanent CSV',
     btn_csv_31d: 'CSV 31 Days',
     btn_csv_7d: 'CSV 7 Days',
@@ -1505,9 +1426,23 @@ const I18N = {
     pct_l10_desc: 'Sound level exceeded for 10 percent of monitoring time (intermittent traffic peaks)',
     pct_l50_desc: 'Median level of the measured noise distribution across the selected window',
     pct_l90_desc: 'Residual ambient background noise floor present for 90 percent of the time',
+    loc_title: 'Device Location via IP Geolocation (OpenStreetMap)',
+    btn_open_osm: 'Open in OpenStreetMap',
+    loc_ip: 'Public Gateway IP',
+    loc_ip_sub: 'Detected automatically on ingest',
+    loc_city: 'City and Region',
+    loc_coord: 'Estimated Coordinates (Lat, Lon)',
+    loc_note: 'Location is estimated from the public network gateway IP (campus or city accuracy, not meter level satellite GPS unless a UART1 GPS receiver is attached).',
+    cap_title: 'Cloud Storage Capacity and Remaining Recording Days',
+    cap_used: 'Cloud Storage Used',
+    cap_rows: 'Total Cloud Rows',
+    cap_days1s: 'Estimate at 1 Second',
+    cap_days1s_sub: 'Compact 1 second mode (86,400 rows per day)',
+    cap_days60s: 'Estimate at 1 Minute',
+    cap_days60s_sub: 'Local ESP32 LittleFS 31 day rolling ring',
     k_avg: 'Energy Mean LAeq',
     k_over55: 'Exceeding 55 dBA',
-    k_rec: 'Cloud Records',
+    k_rec: 'Records in Window',
     k_rec_sub: 'Permanent in Cloud Database',
     k_hw: 'ESP32 S3 Memory',
     diurnal_title: '24 Hour Diurnal Noise Profile',
@@ -1516,85 +1451,78 @@ const I18N = {
     th_time: 'Timestamp',
     th_dom: 'Dominant',
     th_src: 'Source',
-    about_kicker: '04 Architecture, Memory, Standards, and Creators',
+    about_kicker: '03 End to End Working Principle, Memory, References, and Team',
     about_title: 'About the SONOMETRI Noise Monitoring Instrument',
-    about_how_title: 'End to End System Pipeline',
-    st1_idx: '01 AUDIO ACQUISITION',
-    st1_h: 'INMP441 Digital Microphone',
-    st1_p: 'Captures 48,000 samples per second at 24 bit resolution via 16 descriptor I2S0 GDMA (85.3 ms buffer) on Core 0 so zero audio samples are ever dropped.',
+    about_how_title: 'How the Device Works End to End',
+    st1_idx: '01 DIGITAL AUDIO ACQUISITION',
+    st1_h: 'INMP441 48 kHz MEMS Microphone',
+    st1_p: 'Acoustic pressure waves are captured by the INMP441 MEMS microphone at 48,000 samples per second and 24 bit resolution through a 16 descriptor I2S0 GDMA ring (85.3 ms) on Core 0 so zero samples are dropped.',
     st2_idx: '02 CLASS 1 DSP ENGINE',
-    st2_h: 'IEC 61672 Weighting and Multi Rate',
-    st2_p: 'Signals pass through a 4th order 14 Hz Butterworth HPF, A and C weighting on hardware FP32 FPU, Fast 125 ms and Slow 1000 ms detectors, and a 6 kHz IIR bank for 20 to 63 Hz.',
-    st3_idx: '03 SPECTRUM AND PERMANENT CLOUD',
-    st3_h: 'Core 1 FFT, OLED, LittleFS, and Vercel',
-    st3_p: 'Core 1 executes a 4096 point FFT, rotates a 31 day local LittleFS ring buffer, drives the 1.3 inch OLED, and syncs over HTTPS to Vercel and Neon PostgreSQL permanently.',
+    st2_h: 'A C Z Frequency and Time Weighting',
+    st2_p: 'Raw audio passes a 4th order 14 Hz Butterworth HPF to remove DC offset, followed by hardware FP32 FPU A, C, and Z weightings, Fast 125 ms and Slow 1000 ms detectors, plus FP64 energy integration for LAeq and L10 L50 L90.',
+    st3_idx: '03 MULTI RATE SPECTRUM AND FFT',
+    st3_h: '31 Band Octave and 4096 Point FFT',
+    st3_p: 'Low frequency bands (20 to 63 Hz) run on a 6 kHz decimated FP64 IIR filterbank for numerical stability, while Core 1 executes a 4096 point LUT FFT with Welch EMA smoothing and parabolic peak interpolation up to 20 kHz.',
+    st4_idx: '04 31 DAY LOCAL RING AND OLED',
+    st4_h: 'LittleFS Binary Ring and SH1106 Display',
+    st4_p: 'The 1.3 inch OLED renders live spectrum, waveform, and dBA metrics directly on the node. Every minute a 96 byte CRC32 binary record is appended to a 31 day local LittleFS ring buffer so zero data is lost offline.',
+    st5_idx: '05 PERMANENT CLOUD, IP GEO, AND WEB',
+    st5_h: 'Priority Wi Fi, Vercel, Neon DB, and Map',
+    st5_p: 'ESP32 S3 selects Wi Fi by priority (saved primary Wi Fi first, ITB Eduroam last) and posts over HTTPS to Vercel Serverless and permanent Neon PostgreSQL. Edge IP headers map the network location onto OpenStreetMap alongside permanent CSV and Grafana metrics.',
     arch_title: 'End to End Architecture Diagram',
     arch_sub: '31 Day Local Ring and Permanent Cloud',
     mem_title: 'ESP32 S3 Data Type and Memory Allocation',
     mem_intro: 'ESP32 S3 uses a dual core Xtensa LX7 architecture with a dedicated FP32 hardware FPU, 512 KiB Internal SRAM, 8 MiB Octal PSRAM, and 16 MiB SPI Flash. Every data type and memory region is selected for Class 1 accuracy without watchdog resets.',
-    mem_c1: 'Subsystem',
-    mem_c2: 'Data Type',
-    mem_c3: 'Memory Region',
-    mem_c4: 'Engineering Rationale',
-    m1_s: 'INMP441 I2S Input',
-    m1_l: 'Internal DRAM GDMA',
-    m1_r: '32 bit stereo slots right shifted by 8 bits. Each 2048 byte descriptor stays safely below the 4092 byte GDMA hardware limit.',
-    m2_s: '48 kHz Weighting Filters',
-    m2_l: 'Core 0 FPU Registers',
-    m2_r: 'Executed directly on hardware FPU in a single FMA cycle, 15 times faster than software FP64 with 0.00 to 0.11 dB error.',
-    m3_s: '20 to 63 Hz Bank and Session Energy',
-    m3_l: 'Internal SRAM',
-    m3_r: 'Runs lightly at 6 kHz after 8x decimation. 53 bit mantissa precision prevents IIR pole instability at 0.996 and multi hour energy drift.',
-    m4_s: '4096 Point FFT and Twiddle',
-    m4_l: 'Internal SRAM 48 KiB',
-    m4_r: 'fft_re, fft_im, and sin cos lookup tables reside in fast SRAM so a 4096 point FFT completes in about 9.2 ms on Core 1.',
-    m5_s: 'Hann Table, Welch PSD, Snapshots',
-    m5_l: 'Octal PSRAM 8 MiB',
-    m5_r: 'Saves substantial Internal SRAM so the Wi Fi and HTTP stack always maintain more than 120 KiB of free headroom.',
-    m6_s: 'Waveform and OLED Buffer',
-    m6_l: 'Internal SRAM 1 KiB',
-    m6_r: '64 point waveform normalized to minus 120 to 120 and the 128x64 OLED framebuffer require only 1024 bytes.',
-    m7_s: '31 Day LittleFS Local Ring',
-    m7_l: 'SPI Flash 9.9 MiB',
-    m7_r: 'Compact 96 byte binary ring buffer of 44,640 CRC32 records auto discards local data past 31 days while the cloud backend stores forever.',
-    m8_s: 'Web UI, JSON API, and CSV',
-    m8_l: 'Vercel and Neon DB',
-    m8_r: 'Responsive dashboard, JSON telemetry, and RFC 4180 CSV exports accessible anytime from mobile or desktop.',
-    m9_s: 'Calibration and Wi Fi',
-    m9_l: 'NVS Flash Partition',
-    m9_r: 'Calibration dB offsets and Wi Fi credentials persist across power cycles and firmware updates.',
-    std_title: 'Noise Measurement Reference Standards',
-    std_c1: 'Standard Document',
-    std_c2: 'Parameter',
-    std_c3: 'Reference Limit',
-    std_c4: 'Details',
-    s1_p: 'Sound Level Meter Instrument',
-    s1_l: 'Class 1 Design Target',
-    s1_d: 'A, C, Z frequency weightings with Fast 125 ms and Slow 1000 ms time weightings',
-    s2_p: 'One Third Octave Band Filters',
-    s2_l: '31 Bands 20 Hz to 20 kHz',
-    s2_d: 'Multi rate IIR filterbank and measured band power integration',
-    s3_p: 'Road Traffic Noise',
-    s3_l: '53 dB Lden and 45 dB Lnight',
-    s3_d: 'Guidelines for sleep protection and cardiovascular health',
-    s4_p: 'Residential Areas',
-    s4_l: '55 dBA',
-    s4_d: 'Indonesian environmental noise quality standard',
-    cr_title: 'SONOMETRI Development Team',
+    mem_c1: 'Subsystem', mem_c2: 'Data Type', mem_c3: 'Memory Region', mem_c4: 'Engineering Rationale',
+    m1_s: 'INMP441 I2S Input', m1_l: 'Internal DRAM GDMA', m1_r: '32 bit stereo slots right shifted by 8 bits. Each 2048 byte descriptor stays safely below the 4092 byte GDMA hardware limit.',
+    m2_s: '48 kHz Weighting Filters', m2_l: 'Core 0 FPU Registers', m2_r: 'Executed directly on hardware FPU in a single FMA cycle, 15 times faster than software FP64 with 0.00 to 0.11 dB error.',
+    m3_s: '20 to 63 Hz Bank and Session Energy', m3_l: 'Internal SRAM', m3_r: 'Runs lightly at 6 kHz after 8x decimation. 53 bit mantissa precision prevents IIR pole instability at 0.996 and multi hour energy drift.',
+    m4_s: '4096 Point FFT and Twiddle', m4_l: 'Internal SRAM 48 KiB', m4_r: 'fft_re, fft_im, and sin cos lookup tables reside in fast SRAM so a 4096 point FFT completes in about 9.2 ms on Core 1.',
+    m5_s: 'Hann Table, Welch PSD, Snapshots', m5_l: 'Octal PSRAM 8 MiB', m5_r: 'Saves substantial Internal SRAM so the Wi Fi and HTTPS TLS stack always maintain over 110 KiB of free headroom.',
+    m6_s: 'Waveform and OLED Buffer', m6_l: 'Internal SRAM 1 KiB', m6_r: '64 point waveform normalized to minus 120 to 120 and the 128x64 OLED framebuffer require only 1024 bytes.',
+    m7_s: '31 Day LittleFS Local Ring', m7_l: 'SPI Flash 9.9 MiB', m7_r: 'Compact 96 byte binary ring buffer of 44,640 CRC32 records auto discards local data past 31 days while the cloud backend stores forever.',
+    m8_s: 'Web UI, JSON API, and CSV', m8_l: 'Vercel and Neon DB', m8_r: 'Responsive dashboard, JSON telemetry, OpenStreetMap IP location, and RFC 4180 CSV exports accessible anytime from mobile or desktop.',
+    m9_s: 'Calibration and Wi Fi Priority', m9_l: 'NVS Flash Partition', m9_r: 'Calibration dB offsets, Wi Fi priority list, and cloud URL persist across power cycles and firmware updates.',
+    std_title: 'Reference Standards and Authoritative Citations',
+    std_c1: 'Standard and Reference Document', std_c2: 'Parameter', std_c3: 'Reference Limit', std_c4: 'Description and Link',
+    s1_p: 'Sound Level Meter Instrument', s1_l: 'Class 1 Design Target', s1_d: 'A, C, Z frequency weightings with Fast 125 ms and Slow 1000 ms time weightings.',
+    s2_p: 'One Third Octave Band Filters', s2_l: '31 Bands 20 Hz to 20 kHz', s2_d: 'Octave band and fractional octave band filterbank specifications.',
+    s3_p: 'Road Traffic Noise', s3_l: '53 dB Lden and 45 dB Lnight', s3_d: 'Guidelines for environmental health and sleep protection.',
+    s4_p: 'Indonesian Environmental Noise Limit', s4_l: '55 dBA Residential, 70 dBA Commercial and Industrial', s4_d: 'Decree of the Indonesian Minister of Environment.',
+    s5_p: 'Environmental Noise Measurement', s5_l: 'Lday, Lnight, and LSM Methodology', s5_d: 'Indonesian National Standard (BSN) procedure for measuring environmental noise with a Sound Level Meter.',
+    s6_p: 'Hardware Technical Documentation', s6_l: '24 Bit I2S 48 kHz, FP32 FPU, 61 dBA SNR', s6_d: 'Dual core microcontroller reference manual and digital MEMS microphone specs.',
+    cr_title: 'SONOMETRI Development Team STEI ITB',
     cr_intro: 'This standalone ESP32 S3 noise monitoring instrument and cloud platform was designed and built by the following team.',
     cr_r1: 'System Architecture, Hardware Integration, and DSP Acquisition',
     cr_r2: 'Acoustic Engineering and Measurement Validation',
     cr_r3: 'Web Maintenance',
     btn_portfolio: 'Portfolio Website',
-    status_online: 'ONLINE',
+    status_online: 'LIVE 1S',
     status_standby: 'STANDBY',
-    spl_quiet: 'Quiet (Within Standard Limit)',
-    spl_mod: 'Moderate (Monitor Regularly)',
-    spl_high: 'High Noise (Above 70 dBA)',
+    spl_quiet: 'Normal (Below 55 dBA Limit)',
+    spl_mod: 'Moderate (55 to 70 dBA)',
+    spl_high: 'Intense Noise (Above 70 dBA)',
     waiting_data: 'Waiting for incoming data',
     updated_at: 'Last update',
     range_prefix: 'Range',
-    over70_prefix: 'Above 70 dBA at'
+    over70_prefix: 'Above 70 dBA at',
+    ax_time: 'Time',
+    ax_freq: 'Frequency (Hz)',
+    ax_band: 'One Third Octave Band (Hz)',
+    ax_samp: 'Sample Index (0 to 63)',
+    ax_hour: 'Local Hour',
+    band_lbl: 'Band',
+    of_lbl: 'of',
+    freq_lbl: 'Frequency',
+    level_lbl: 'Level',
+    sample_lbl: 'Sample',
+    amp_lbl: 'Amplitude',
+    hour_lbl: 'Hour',
+    no_hour_data: 'No data recorded for this hour',
+    days_unit: 'Days',
+    free_prefix: 'Free',
+    avg_row_prefix: 'Average',
+    bytes_per_row: 'bytes per row'
   }
 };
 
@@ -1603,10 +1531,6 @@ const NAV_META = {
   slm: {
     label: 'SLM',
     icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>'
-  },
-  compvis: {
-    label: 'COMPVIS',
-    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>'
   },
   data: {
     label: 'DATA',
@@ -1620,17 +1544,11 @@ const NAV_META = {
 
 let currentLang = localStorage.getItem('sonometri_lang') === 'en' ? 'en' : 'id';
 let currentSec = 'slm';
-let currentRange = '24h';
+let currentRange = '1h';
 let lastData = null;
-let tsGeom = null;
-let fftGeom = null;
-let octGeom = null;
-let waveGeom = null;
-let diurnalGeom = null;
-let octHoverIdx = -1;
-let fftHoverIdx = -1;
-let waveHoverIdx = -1;
-let diurnalHoverIdx = -1;
+let lastMapKey = '';
+let tsGeom = null, fftGeom = null, octGeom = null, waveGeom = null, diurnalGeom = null;
+let octHoverIdx = -1, fftHoverIdx = -1, waveHoverIdx = -1, diurnalHoverIdx = -1;
 
 function tr(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.id[key] || key;
@@ -1663,9 +1581,7 @@ function setSection(sec) {
   document.getElementById('ddCurLabel').textContent = NAV_META[sec].label;
   document.getElementById('ddCurIcon').innerHTML = NAV_META[sec].icon;
   closeDropdown();
-  if (lastData) {
-    requestAnimationFrame(() => drawVisibleCharts(lastData));
-  }
+  if (lastData) requestAnimationFrame(() => drawVisibleCharts(lastData));
 }
 
 const ddEl = document.getElementById('navDropdown');
@@ -1679,12 +1595,8 @@ ddTrig.addEventListener('click', (e) => {
   const isOpen = ddEl.classList.toggle('open');
   ddTrig.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
 });
-document.addEventListener('click', (e) => {
-  if (!ddEl.contains(e.target)) closeDropdown();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeDropdown();
-});
+document.addEventListener('click', (e) => { if (!ddEl.contains(e.target)) closeDropdown(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDropdown(); });
 document.querySelectorAll('.dd-item, .mbtn').forEach(btn => {
   btn.addEventListener('click', () => {
     if (btn.disabled || btn.dataset.sec === 'compvis') return;
@@ -1699,7 +1611,7 @@ document.querySelectorAll('.rng-btn').forEach(btn => {
     currentRange = btn.dataset.range;
     document.querySelectorAll('.rng-btn').forEach(b => b.classList.toggle('active', b === btn));
     document.getElementById('pctRangeBadge').textContent = tr('range_prefix') + ' ' + currentRange.toUpperCase();
-    fetchHistory();
+    fetchHistoryOnce();
   });
 });
 
@@ -1708,13 +1620,12 @@ function fmtNum(v, dec = 1) {
 }
 function fmtTime(tsMs) {
   if (!tsMs) return '';
-  const d = new Date(tsMs);
-  return d.toLocaleTimeString(currentLang === 'en' ? 'en-GB' : 'id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return new Date(tsMs).toLocaleTimeString(currentLang === 'en' ? 'en-GB' : 'id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 function fmtShortTs(tsMs) {
   const d = new Date(tsMs);
   if (currentRange === '1h' || currentRange === '6h' || currentRange === '24h') {
-    return d.toLocaleTimeString(currentLang === 'en' ? 'en-GB' : 'id-ID', { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleTimeString(currentLang === 'en' ? 'en-GB' : 'id-ID', { hour: '2-digit', minute: '2-digit', second: currentRange === '1h' ? '2-digit' : undefined });
   }
   return d.toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'id-ID', { day: '2-digit', month: 'short' });
 }
@@ -1735,7 +1646,7 @@ function prepCanvas(canvas) {
 }
 
 function drawAxisFrame(ctx, pad, w, h, yUnit, xTitle) {
-  ctx.strokeStyle = '#cfc8ba';
+  ctx.strokeStyle = '#bfd1ea';
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(pad.l, pad.t);
@@ -1744,14 +1655,14 @@ function drawAxisFrame(ctx, pad, w, h, yUnit, xTitle) {
   ctx.stroke();
 
   if (yUnit) {
-    ctx.fillStyle = '#57534e';
+    ctx.fillStyle = '#1b2a6b';
     ctx.font = '700 9.5px ui-monospace,monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(yUnit, 6, 4);
   }
   if (xTitle) {
-    ctx.fillStyle = '#78716c';
+    ctx.fillStyle = '#475569';
     ctx.font = '700 9.5px system-ui,sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
@@ -1770,26 +1681,24 @@ function drawTimeSeries(points) {
   const minDb = 30, maxDb = 100;
   const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
 
-  // Horizontal grid + Y ticks
   ctx.font = '600 10px ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   for (let db = 30; db <= 100; db += 10) {
     const y = yOf(db);
-    ctx.strokeStyle = '#e7e2d8';
+    ctx.strokeStyle = '#e5edf7';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-    ctx.fillStyle = '#57534e';
+    ctx.fillStyle = '#475569';
     ctx.fillText(String(db), pad.l - 7, y);
   }
 
-  // Reference lines 55 & 70 dBA with labels
-  [[55, '#15803d', '55'], [70, '#b91c1c', '70']].forEach(([val, col, txt]) => {
+  [[55, '#d97706', '55'], [70, '#dc2626', '70']].forEach(([val, col, txt]) => {
     const y = yOf(val);
     ctx.save();
     ctx.setLineDash([5, 4]);
     ctx.strokeStyle = col;
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1.25;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
     ctx.restore();
     ctx.fillStyle = col;
@@ -1802,7 +1711,7 @@ function drawTimeSeries(points) {
   drawAxisFrame(ctx, pad, w, h, 'dB', tr('ax_time'));
 
   if (!points || points.length === 0) {
-    ctx.fillStyle = '#78716c';
+    ctx.fillStyle = '#64748b';
     ctx.textAlign = 'center';
     ctx.font = '600 12px system-ui,sans-serif';
     ctx.fillText(tr('waiting_data'), pad.l + pw / 2, pad.t + ph / 2);
@@ -1815,8 +1724,7 @@ function drawTimeSeries(points) {
   const tMax = Math.max(tMin + 1000, points[n - 1].ts_ms);
   const xOf = ts => n === 1 ? pad.l + pw / 2 : pad.l + pw * ((ts - tMin) / (tMax - tMin));
 
-  // X ticks + vertical faint grid
-  ctx.fillStyle = '#57534e';
+  ctx.fillStyle = '#475569';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   ctx.font = '600 10px ui-monospace,monospace';
@@ -1824,17 +1732,16 @@ function drawTimeSeries(points) {
   for (let i = 0; i <= ticks; i++) {
     const ts = tMin + (tMax - tMin) * (i / ticks);
     const x = pad.l + pw * (i / ticks);
-    ctx.strokeStyle = '#efeae0';
+    ctx.strokeStyle = '#edf3fa';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
     ctx.fillText(fmtShortTs(ts), x, h - pad.b + 5);
   }
 
-  // Draw series
   const series = [
-    { key: 'lzeq_db', col: '#2563eb', lw: 1.5, fill: false },
-    { key: 'lceq_db', col: '#d97706', lw: 1.7, fill: false },
-    { key: 'laeq_db', col: '#0d7377', lw: 2.3, fill: true }
+    { key: 'lzeq_db', col: '#1b2a6b', lw: 1.4, fill: false },
+    { key: 'lceq_db', col: '#169bd7', lw: 1.7, fill: false },
+    { key: 'laeq_db', col: '#0054a6', lw: 2.3, fill: true }
   ];
   series.forEach(s => {
     const pts = points.filter(p => Number.isFinite(p[s.key]));
@@ -1853,9 +1760,19 @@ function drawTimeSeries(points) {
       ctx.lineTo(xOf(pts[0].ts_ms), pad.t + ph);
       ctx.closePath();
       const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
-      grad.addColorStop(0, 'rgba(13,115,119,0.20)');
-      grad.addColorStop(1, 'rgba(13,115,119,0.01)');
+      grad.addColorStop(0, 'rgba(0,84,166,0.22)');
+      grad.addColorStop(1, 'rgba(22,155,215,0.02)');
       ctx.fillStyle = grad;
+      ctx.fill();
+    }
+  });
+
+  // Highlight intense red points >= 70 dBA on LAeq
+  ctx.fillStyle = '#dc2626';
+  points.forEach(p => {
+    if (Number.isFinite(p.laeq_db) && p.laeq_db >= 70) {
+      ctx.beginPath();
+      ctx.arc(xOf(p.ts_ms), yOf(p.laeq_db), 2.4, 0, Math.PI * 2);
       ctx.fill();
     }
   });
@@ -1863,7 +1780,6 @@ function drawTimeSeries(points) {
   tsGeom = { pad, pw, ph, tMin, tMax, points };
 }
 
-// Build 96-bin log-FFT from real fft96 OR smooth interpolation of oct31
 function buildFftBins(latest) {
   if (latest && Array.isArray(latest.fft96) && latest.fft96.length >= 32) {
     return { bins: latest.fft96.map(Number), real: true };
@@ -1879,8 +1795,7 @@ function buildFftBins(latest) {
       while (idx < OCT_FREQS.length - 2 && OCT_FREQS[idx + 1] < f) idx++;
       const f0 = OCT_FREQS[idx], f1 = OCT_FREQS[idx + 1];
       const u = Math.max(0, Math.min(1, (Math.log10(f) - Math.log10(f0)) / (Math.log10(f1) - Math.log10(f0))));
-      const v = (src[idx] || 20) * (1 - u) + (src[idx + 1] || 20) * u;
-      out.push(v);
+      out.push((src[idx] || 20) * (1 - u) + (src[idx + 1] || 20) * u);
     }
     return { bins: out, real: false };
   }
@@ -1896,74 +1811,70 @@ function drawFft(latest) {
   const ph = h - pad.t - pad.b;
 
   const { bins, real } = buildFftBins(latest);
-  document.getElementById('fftMetaTxt').textContent = real ? '4096 Titik Core 1 Live' : 'Interpolasi Spektrum 20 Hz hingga 20 kHz';
+  document.getElementById('fftMetaTxt').textContent = real ? '4096 Titik Core 1 Live' : 'Spektrum 20 Hz hingga 20 kHz';
 
   const minDb = 10, maxDb = 95;
   const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
   const logMin = Math.log10(20), logMax = Math.log10(20000);
   const xOfHz = hz => pad.l + pw * Math.max(0, Math.min(1, (Math.log10(Math.max(20, hz)) - logMin) / (logMax - logMin)));
 
-  // Horizontal grid + Y ticks
   ctx.font = '600 10px ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   for (let db = 20; db <= 95; db += 15) {
     const y = yOf(db);
-    ctx.strokeStyle = '#e7e2d8';
+    ctx.strokeStyle = '#e5edf7';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-    ctx.fillStyle = '#57534e';
+    ctx.fillStyle = '#475569';
     ctx.fillText(String(db), pad.l - 7, y);
   }
 
-  // Vertical log frequency grid & labels
   const freqTicks = [20, 50, 100, 250, 500, 1000, 2000, 5000, 10000, 20000];
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   freqTicks.forEach(hz => {
     const x = xOfHz(hz);
-    ctx.strokeStyle = '#ede8de';
+    ctx.strokeStyle = '#edf3fa';
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
-    ctx.fillStyle = '#57534e';
+    ctx.fillStyle = '#475569';
     ctx.fillText(hz >= 1000 ? (hz / 1000) + 'k' : String(hz), x, h - pad.b + 5);
   });
 
   drawAxisFrame(ctx, pad, w, h, 'dB', tr('ax_freq'));
 
   if (bins.length === 0) {
-    ctx.fillStyle = '#78716c';
+    ctx.fillStyle = '#64748b';
     ctx.font = '600 12px system-ui,sans-serif';
     ctx.fillText(tr('waiting_data'), pad.l + pw / 2, pad.t + ph / 2);
     fftGeom = null;
     return;
   }
 
-  // Spectrum curve & gradient fill
   ctx.beginPath();
   bins.forEach((v, i) => {
     const x = pad.l + pw * (i / (bins.length - 1));
     const y = yOf(v);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
-  ctx.strokeStyle = '#0d7377';
-  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#0054a6';
+  ctx.lineWidth = 2.1;
   ctx.stroke();
 
   ctx.lineTo(pad.l + pw, pad.t + ph);
   ctx.lineTo(pad.l, pad.t + ph);
   ctx.closePath();
   const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
-  grad.addColorStop(0, 'rgba(13,115,119,0.34)');
-  grad.addColorStop(1, 'rgba(13,115,119,0.03)');
+  grad.addColorStop(0, 'rgba(0,84,166,0.34)');
+  grad.addColorStop(1, 'rgba(22,155,215,0.03)');
   ctx.fillStyle = grad;
   ctx.fill();
 
-  // Dominant frequency vertical marker
   if (latest && Number.isFinite(latest.dom_hz) && latest.dom_hz >= 20 && latest.dom_hz <= 20000) {
     const px = xOfHz(latest.dom_hz);
     ctx.save();
     ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = '#b45309';
+    ctx.strokeStyle = '#dc2626';
     ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
     ctx.restore();
@@ -1972,7 +1883,7 @@ function drawFft(latest) {
     ctx.font = '700 10px ui-monospace,monospace';
     const tw = ctx.measureText(lbl).width + 12;
     const bx = Math.max(pad.l + 4, Math.min(w - pad.r - tw - 4, px - tw / 2));
-    ctx.fillStyle = '#b45309';
+    ctx.fillStyle = '#dc2626';
     ctx.beginPath();
     ctx.roundRect(bx, pad.t + 2, tw, 18, 5);
     ctx.fill();
@@ -1982,17 +1893,16 @@ function drawFft(latest) {
     ctx.fillText(lbl, bx + tw / 2, pad.t + 11);
   }
 
-  // Hover indicator on FFT
   if (fftHoverIdx >= 0 && fftHoverIdx < bins.length) {
     const hx = pad.l + pw * (fftHoverIdx / (bins.length - 1));
     const hy = yOf(bins[fftHoverIdx]);
     ctx.save();
-    ctx.strokeStyle = '#1c1917';
+    ctx.strokeStyle = '#1b2a6b';
     ctx.lineWidth = 1.2;
     ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ph); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = '#1c1917';
+    ctx.fillStyle = '#1b2a6b';
     ctx.beginPath(); ctx.arc(hx, hy, 4, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.5;
@@ -2013,26 +1923,24 @@ function drawOctave(latest) {
   const minDb = 15, maxDb = 95;
   const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
 
-  // Y-axis grid & numeric scale (20 to 95 dB)
   ctx.font = '600 9.5px ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   [20, 35, 50, 65, 80, 95].forEach(db => {
     const y = yOf(db);
-    ctx.strokeStyle = '#e7e2d8';
+    ctx.strokeStyle = '#e5edf7';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-    ctx.fillStyle = '#57534e';
+    ctx.fillStyle = '#475569';
     ctx.fillText(String(db), pad.l - 6, y);
   });
 
-  // Reference thresholds 55 & 70 dB
-  [[55, '#15803d', '55'], [70, '#b91c1c', '70']].forEach(([val, col, txt]) => {
+  [[55, '#d97706', '55'], [70, '#dc2626', '70']].forEach(([val, col, txt]) => {
     const y = yOf(val);
     ctx.save();
     ctx.setLineDash([4, 3]);
     ctx.strokeStyle = col;
-    ctx.lineWidth = 1.1;
+    ctx.lineWidth = 1.15;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
     ctx.restore();
     ctx.fillStyle = col;
@@ -2046,7 +1954,7 @@ function drawOctave(latest) {
 
   const oct = (latest && Array.isArray(latest.oct31)) ? latest.oct31.map(Number) : [];
   if (oct.length === 0) {
-    ctx.fillStyle = '#78716c';
+    ctx.fillStyle = '#64748b';
     ctx.textAlign = 'center';
     ctx.font = '600 12px system-ui,sans-serif';
     ctx.fillText(tr('waiting_data'), pad.l + pw / 2, pad.t + ph / 2);
@@ -2064,11 +1972,11 @@ function drawOctave(latest) {
     const isHov = (i === octHoverIdx);
 
     if (isHov) {
-      ctx.fillStyle = 'rgba(28,25,23,0.08)';
+      ctx.fillStyle = 'rgba(0,84,166,0.12)';
       ctx.fillRect(pad.l + i * bw, pad.t, bw, ph);
     }
 
-    ctx.fillStyle = isHov ? '#1c1917' : (v >= 70 ? '#b91c1c' : (v >= 55 ? '#d97706' : '#0d7377'));
+    ctx.fillStyle = isHov ? '#1b2a6b' : (v >= 70 ? '#dc2626' : (v >= 55 ? '#d97706' : '#0054a6'));
     ctx.fillRect(x, y, barW, bh);
 
     if (isHov) {
@@ -2078,8 +1986,7 @@ function drawOctave(latest) {
     }
   });
 
-  // X-axis frequency scale ticks
-  ctx.fillStyle = '#57534e';
+  ctx.fillStyle = '#475569';
   ctx.font = '600 9px ui-monospace,monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
@@ -2103,27 +2010,25 @@ function drawWaveform(latest) {
   const ph = h - pad.t - pad.b;
   const yOf = val => pad.t + ph * (0.5 - (Math.max(-120, Math.min(120, val)) / 240));
 
-  // Y-axis grid & numeric amplitude scale (-120 to 120)
   ctx.font = '600 9.5px ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   [120, 60, 0, -60, -120].forEach(val => {
     const y = yOf(val);
-    ctx.strokeStyle = val === 0 ? '#cfc8ba' : '#ece7dd';
+    ctx.strokeStyle = val === 0 ? '#bfd1ea' : '#eaf0f8';
     ctx.lineWidth = val === 0 ? 1.3 : 1;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-    ctx.fillStyle = '#57534e';
+    ctx.fillStyle = '#475569';
     ctx.fillText(String(val), pad.l - 6, y);
   });
 
-  // X-axis sample scale (0, 16, 32, 48, 63)
-  ctx.fillStyle = '#57534e';
+  ctx.fillStyle = '#475569';
   ctx.font = '600 9.5px ui-monospace,monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   [0, 16, 32, 48, 63].forEach(sIdx => {
     const x = pad.l + pw * (sIdx / 63);
-    ctx.strokeStyle = '#efeae0';
+    ctx.strokeStyle = '#edf3fa';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
     ctx.fillText(String(sIdx), x, h - pad.b + 5);
@@ -2133,7 +2038,7 @@ function drawWaveform(latest) {
 
   const wv = (latest && Array.isArray(latest.wave64)) ? latest.wave64.map(Number) : [];
   if (wv.length === 0) {
-    ctx.fillStyle = '#78716c';
+    ctx.fillStyle = '#64748b';
     ctx.textAlign = 'center';
     ctx.font = '600 12px system-ui,sans-serif';
     ctx.fillText(tr('waiting_data'), pad.l + pw / 2, pad.t + ph / 2);
@@ -2147,7 +2052,7 @@ function drawWaveform(latest) {
     const y = yOf(v);
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   });
-  ctx.strokeStyle = '#0d7377';
+  ctx.strokeStyle = '#169bd7';
   ctx.lineWidth = 2.2;
   ctx.stroke();
 
@@ -2155,11 +2060,11 @@ function drawWaveform(latest) {
     const hx = pad.l + pw * (waveHoverIdx / Math.max(1, wv.length - 1));
     const hy = yOf(wv[waveHoverIdx]);
     ctx.save();
-    ctx.strokeStyle = '#1c1917';
+    ctx.strokeStyle = '#1b2a6b';
     ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ph); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = '#b45309';
+    ctx.fillStyle = '#dc2626';
     ctx.beginPath(); ctx.arc(hx, hy, 4, 0, Math.PI * 2); ctx.fill();
   }
 
@@ -2177,32 +2082,32 @@ function drawDiurnal(hourly) {
   const minDb = 30, maxDb = 95;
   const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
 
-  // Y-axis grid & dBA scale
   ctx.font = '600 9.5px ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   [30, 50, 70, 90].forEach(db => {
     const y = yOf(db);
-    ctx.strokeStyle = '#e7e2d8';
+    ctx.strokeStyle = '#e5edf7';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-    ctx.fillStyle = '#57534e';
+    ctx.fillStyle = '#475569';
     ctx.fillText(String(db), pad.l - 6, y);
   });
 
-  // 55 dBA reference line
-  const y55 = yOf(55);
-  ctx.save();
-  ctx.setLineDash([4, 3]);
-  ctx.strokeStyle = '#15803d';
-  ctx.lineWidth = 1.1;
-  ctx.beginPath(); ctx.moveTo(pad.l, y55); ctx.lineTo(w - pad.r, y55); ctx.stroke();
-  ctx.restore();
-  ctx.fillStyle = '#15803d';
-  ctx.font = '700 8.5px ui-monospace,monospace';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('55', w - pad.r + 3, y55);
+  [[55, '#d97706', '55'], [70, '#dc2626', '70']].forEach(([val, col, txt]) => {
+    const y = yOf(val);
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = col;
+    ctx.font = '700 8.5px ui-monospace,monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, w - pad.r + 3, y);
+  });
 
   drawAxisFrame(ctx, pad, w, h, 'dBA', tr('ax_hour'));
 
@@ -2212,20 +2117,20 @@ function drawDiurnal(hourly) {
     const x = pad.l + hr * bw + 2;
     const isHov = (hr === diurnalHoverIdx);
     if (isHov) {
-      ctx.fillStyle = 'rgba(28,25,23,0.07)';
+      ctx.fillStyle = 'rgba(0,84,166,0.10)';
       ctx.fillRect(pad.l + hr * bw, pad.t, bw, ph);
     }
     if (v !== null && Number.isFinite(v)) {
       const y = yOf(v);
       const bh = Math.max(4, pad.t + ph - y);
-      ctx.fillStyle = isHov ? '#1c1917' : (v >= 70 ? '#b91c1c' : (v >= 55 ? '#d97706' : '#0d7377'));
+      ctx.fillStyle = isHov ? '#1b2a6b' : (v >= 70 ? '#dc2626' : (v >= 55 ? '#d97706' : '#0054a6'));
       ctx.fillRect(x, y, Math.max(3, bw - 4), bh);
     } else {
-      ctx.fillStyle = '#e7e2d8';
+      ctx.fillStyle = '#dbe5f2';
       ctx.fillRect(x, pad.t + ph - 4, Math.max(3, bw - 4), 4);
     }
     if (hr % 3 === 0 || hr === 23) {
-      ctx.fillStyle = '#57534e';
+      ctx.fillStyle = '#475569';
       ctx.font = '600 9px ui-monospace,monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
@@ -2248,45 +2153,50 @@ function drawVisibleCharts(data) {
   }
 }
 
-function updateCompvis(latest) {
-  if (!latest) return;
-  const la = Number(latest.laeq_db) || 45;
-  const lc = Number(latest.lceq_db) || la;
-  const pk = Number(latest.lc_peak_db) || la;
-  const cMinusA = Math.max(0, lc - la);
-  const impIdx = Math.max(0, pk - la);
+function updateLocationCard(loc) {
+  if (!loc) return;
+  const lat = Number(loc.lat);
+  const lon = Number(loc.lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
-  document.getElementById('cvCminusA').textContent = cMinusA.toFixed(1) + ' dB';
-  document.getElementById('cvImpIdx').textContent = impIdx.toFixed(1) + ' dB';
+  document.getElementById('locIp').textContent = loc.client_ip || 'Gateway ITB';
+  const cityParts = [loc.city, loc.region, loc.country].filter(Boolean);
+  document.getElementById('locCity').textContent = cityParts.length ? cityParts.join(', ') : 'Bandung, ID';
+  document.getElementById('locSource').textContent = loc.source || 'IP Geolocation Vercel Edge';
+  document.getElementById('locCoord').textContent = lat.toFixed(4) + ', ' + lon.toFixed(4);
 
-  // Acoustic-spectral prior probabilities (reflects live noise profile when camera frame idle)
-  let pHeavy = Math.min(85, Math.max(5, Math.round((cMinusA - 4) * 7 + (la > 72 ? 15 : 0))));
-  let pTruck = Math.min(80, Math.max(8, Math.round(cMinusA * 5)));
-  let pMoto  = Math.min(80, Math.max(10, Math.round((impIdx - 8) * 3 + (la > 60 ? 22 : 8))));
-  let pCar   = Math.min(75, Math.max(12, Math.round((la - 45) * 1.4)));
-  let pBg    = Math.max(5, 100 - Math.min(92, Math.round((la - 38) * 2.1)));
-  const sum = pHeavy + pTruck + pMoto + pCar + pBg || 1;
-  const norm = v => Math.round((v / sum) * 100);
-  const nMoto = norm(pMoto), nCar = norm(pCar), nTruck = norm(pTruck), nHeavy = norm(pHeavy);
-  const nBg = Math.max(0, 100 - nMoto - nCar - nTruck - nHeavy);
+  const key = lat.toFixed(4) + ',' + lon.toFixed(4);
+  if (key !== lastMapKey) {
+    lastMapKey = key;
+    const dLat = 0.012, dLon = 0.018;
+    const bbox = [
+      (lon - dLon).toFixed(5),
+      (lat - dLat).toFixed(5),
+      (lon + dLon).toFixed(5),
+      (lat + dLat).toFixed(5)
+    ].join(',');
+    document.getElementById('osmFrame').src =
+      'https://www.openstreetmap.org/export/embed.html?bbox=' + bbox + '&layer=mapnik&marker=' + lat.toFixed(5) + ',' + lon.toFixed(5);
+    document.getElementById('osmExternalLink').href =
+      'https://www.openstreetmap.org/?mlat=' + lat.toFixed(5) + '&mlon=' + lon.toFixed(5) + '#map=15/' + lat.toFixed(5) + '/' + lon.toFixed(5);
+  }
+}
 
-  const pairs = [
-    ['Moto', nMoto, tr('cls_moto')],
-    ['Car', nCar, tr('cls_car')],
-    ['Truck', nTruck, tr('cls_truck')],
-    ['Heavy', nHeavy, tr('cls_heavy')],
-    ['Bg', nBg, tr('cls_bg')]
-  ];
-  let best = pairs[0];
-  pairs.forEach(item => {
-    document.getElementById('p' + item[0]).textContent = item[1] + '%';
-    document.getElementById('b' + item[0]).style.width = item[1] + '%';
-    if (item[1] > best[1]) best = item;
-  });
+function updateStorageCard(st) {
+  if (!st) return;
+  const usedMb = (st.db_bytes || 0) / (1024 * 1024);
+  const limMb = (st.limit_bytes || 536870912) / (1024 * 1024);
+  const freeMb = Math.max(0, limMb - usedMb);
+  const pct = Math.max(0.5, Math.min(100, (usedMb / limMb) * 100));
 
-  document.getElementById('cvDomSrc').textContent = best[2];
-  const cfLaeq = Math.max(32, la - Math.min(9.5, (nHeavy + nTruck) * 0.14));
-  document.getElementById('cvCfLaeq').textContent = cfLaeq.toFixed(1) + ' dBA';
+  document.getElementById('dbProgFill').style.width = pct.toFixed(1) + '%';
+  document.getElementById('dbUsedBadge').textContent = usedMb.toFixed(2) + ' MB dari ' + Math.round(limMb) + ' MB (' + pct.toFixed(2) + '%)';
+  document.getElementById('dbUsedVal').textContent = usedMb.toFixed(2) + ' MB';
+  document.getElementById('dbFreeSub').textContent = tr('free_prefix') + ' ' + freeMb.toFixed(1) + ' MB';
+  document.getElementById('dbRowsVal').textContent = String(st.total_rows || 0);
+  document.getElementById('dbRowSizeSub').textContent = tr('avg_row_prefix') + ' ' + (st.avg_bytes_per_row || 0) + ' ' + tr('bytes_per_row');
+  document.getElementById('dbDays1s').textContent = fmtNum(st.est_days_1s, 1) + ' ' + tr('days_unit');
+  document.getElementById('dbDays60s').textContent = Math.round(Number(st.est_days_60s) || 0) + ' ' + tr('days_unit');
 }
 
 function renderAll(data) {
@@ -2294,21 +2204,21 @@ function renderAll(data) {
   const cleanBackend = String(data.backend || 'Cloud').replace(/[+–—•|]/g, ' ').replace(/\s+/g, ' ').trim();
   document.getElementById('backendName').textContent = cleanBackend;
 
+  const latest = data.latest;
+  const s = data.summary || {};
+  const la = latest ? (Number(latest.laeq_db) || 0) : 0;
+
   const pill = document.getElementById('livePill');
   const pillTxt = document.getElementById('livePillTxt');
   if (data.online) {
-    pill.className = 'pill ok';
+    pill.className = la >= 70 ? 'pill alert' : 'pill ok';
     pillTxt.textContent = tr('status_online');
   } else {
     pill.className = 'pill warn';
     pillTxt.textContent = tr('status_standby');
   }
 
-  const latest = data.latest;
-  const s = data.summary || {};
-
   if (latest) {
-    const la = Number(latest.laeq_db) || 0;
     document.getElementById('vLaeq').textContent = fmtNum(la, 1);
     document.getElementById('vLceq').textContent = fmtNum(latest.lceq_db, 1) + ' dBC';
     document.getElementById('vLzeq').textContent = fmtNum(latest.lzeq_db, 1) + ' dBZ';
@@ -2320,14 +2230,18 @@ function renderAll(data) {
     const pctBar = Math.max(0, Math.min(100, ((la - 30) / 80) * 100));
     document.getElementById('splBar').style.width = pctBar.toFixed(1) + '%';
 
+    const heroBox = document.getElementById('heroBox');
     const badge = document.getElementById('splClassBadge');
     if (la >= 70) {
+      heroBox.className = 'hero-box intense';
       badge.className = 'hero-badge high';
       badge.textContent = tr('spl_high');
     } else if (la >= 55) {
+      heroBox.className = 'hero-box moderate';
       badge.className = 'hero-badge mod';
       badge.textContent = tr('spl_mod');
     } else {
+      heroBox.className = 'hero-box';
       badge.className = 'hero-badge safe';
       badge.textContent = tr('spl_quiet');
     }
@@ -2336,7 +2250,6 @@ function renderAll(data) {
     const psramMib = latest.psram_free ? (latest.psram_free / (1024 * 1024)).toFixed(2) : '0.00';
     document.getElementById('sMem').textContent = sramKib + ' KiB SRAM';
     document.getElementById('sOled').textContent = 'PSRAM ' + psramMib + ' MiB OLED ' + (latest.oled_ok ? 'OK' : 'Standby');
-    updateCompvis(latest);
   }
 
   // Percentile Table (L10 L50 L90)
@@ -2350,6 +2263,10 @@ function renderAll(data) {
   document.getElementById('barL50').style.width = Math.max(4, Math.min(100, (((Number(l50) || 30) - 30) / 70) * 100)).toFixed(0) + '%';
   document.getElementById('barL90').style.width = Math.max(4, Math.min(100, (((Number(l90) || 30) - 30) / 70) * 100)).toFixed(0) + '%';
   document.getElementById('pctRangeBadge').textContent = tr('range_prefix') + ' ' + currentRange.toUpperCase();
+
+  // Location & Storage Cards
+  if (data.location) updateLocationCard(data.location);
+  if (data.storage_stats) updateStorageCard(data.storage_stats);
 
   // Summary KPIs
   document.getElementById('sAvg').textContent = fmtNum(s.laeq_avg, 1) + ' dBA';
@@ -2367,7 +2284,7 @@ function renderAll(data) {
     tb.innerHTML = pts.map(p => (
       '<tr>' +
       '<td class="mono">' + fmtTime(p.ts_ms) + '</td>' +
-      '<td class="mono">' + fmtNum(p.laeq_db, 1) + '</td>' +
+      '<td class="mono" style="color:' + ((Number(p.laeq_db) >= 70) ? '#dc2626' : '#0054a6') + '">' + fmtNum(p.laeq_db, 1) + '</td>' +
       '<td class="mono">' + fmtNum(p.lceq_db, 1) + '</td>' +
       '<td class="mono">' + fmtNum(p.lzeq_db, 1) + '</td>' +
       '<td class="mono">' + fmtNum(p.l10_db, 1) + '</td>' +
@@ -2388,7 +2305,6 @@ function placeTip(tipEl, rectWidth, mx, tipWidth) {
   tipEl.style.top = '10px';
   tipEl.style.display = 'block';
 }
-
 function pointerX(canvasEl, e) {
   const rect = canvasEl.getBoundingClientRect();
   const cx = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
@@ -2437,10 +2353,7 @@ function onFftMove(e) {
   const u = Math.max(0, Math.min(1, (mx - pad.l) / pw));
   const idx = Math.min(bins.length - 1, Math.max(0, Math.round(u * (bins.length - 1))));
   const hz = Math.pow(10, logMin + (logMax - logMin) * (idx / (bins.length - 1)));
-  if (fftHoverIdx !== idx) {
-    fftHoverIdx = idx;
-    if (lastData) drawFft(lastData.latest);
-  }
+  if (fftHoverIdx !== idx) { fftHoverIdx = idx; if (lastData) drawFft(lastData.latest); }
   fftTipEl.innerHTML =
     '<div><b>' + tr('freq_lbl') + ' ' + fmtHz(hz) + '</b></div>' +
     '<div>' + tr('level_lbl') + ' ' + fmtNum(bins[idx], 1) + ' dB</div>';
@@ -2454,7 +2367,7 @@ fftCanvasEl.addEventListener('mouseleave', () => {
   if (fftHoverIdx !== -1) { fftHoverIdx = -1; if (lastData) drawFft(lastData.latest); }
 });
 
-// 3. 31-Band 1/3-Octave Spectrum hover (highlight active band + exact dB tooltip + header readout)
+// 3. 31-Band 1/3-Octave hover
 const octCanvasEl = document.getElementById('octCanvas');
 const octTipEl = document.getElementById('octTip');
 const octReadoutEl = document.getElementById('octHoverReadout');
@@ -2471,10 +2384,7 @@ function onOctMove(e) {
   const idx = Math.min(oct.length - 1, Math.max(0, Math.floor((mx - pad.l) / bw)));
   const freq = OCT_FREQS[idx] || 0;
   const val = oct[idx];
-  if (octHoverIdx !== idx) {
-    octHoverIdx = idx;
-    if (lastData) drawOctave(lastData.latest);
-  }
+  if (octHoverIdx !== idx) { octHoverIdx = idx; if (lastData) drawOctave(lastData.latest); }
   octReadoutEl.textContent = fmtHz(freq) + ' ' + fmtNum(val, 1) + ' dB';
   octTipEl.innerHTML =
     '<div><b>' + tr('band_lbl') + ' ' + (idx + 1) + ' ' + tr('of_lbl') + ' ' + oct.length + '</b></div>' +
@@ -2507,10 +2417,7 @@ function onWaveMove(e) {
   }
   const u = Math.max(0, Math.min(1, (mx - pad.l) / pw));
   const idx = Math.min(wv.length - 1, Math.max(0, Math.round(u * (wv.length - 1))));
-  if (waveHoverIdx !== idx) {
-    waveHoverIdx = idx;
-    if (lastData) drawWaveform(lastData.latest);
-  }
+  if (waveHoverIdx !== idx) { waveHoverIdx = idx; if (lastData) drawWaveform(lastData.latest); }
   waveReadoutEl.textContent = tr('sample_lbl') + ' ' + idx + ' Amp ' + Math.round(wv[idx]);
   waveTipEl.innerHTML =
     '<div><b>' + tr('sample_lbl') + ' ' + idx + '</b></div>' +
@@ -2539,10 +2446,7 @@ function onDiurnalMove(e) {
     return;
   }
   const hr = Math.min(23, Math.max(0, Math.floor((mx - pad.l) / bw)));
-  if (diurnalHoverIdx !== hr) {
-    diurnalHoverIdx = hr;
-    if (lastData) drawDiurnal(lastData.summary ? lastData.summary.hourly : []);
-  }
+  if (diurnalHoverIdx !== hr) { diurnalHoverIdx = hr; if (lastData) drawDiurnal(lastData.summary ? lastData.summary.hourly : []); }
   const val = arr[hr];
   diurnalTipEl.innerHTML =
     '<div><b>' + tr('hour_lbl') + ' ' + String(hr).padStart(2, '0') + ':00</b></div>' +
@@ -2557,14 +2461,21 @@ diurnalCanvasEl.addEventListener('mouseleave', () => {
   if (diurnalHoverIdx !== -1) { diurnalHoverIdx = -1; if (lastData) drawDiurnal(lastData.summary ? lastData.summary.hourly : []); }
 });
 
-async function fetchHistory() {
+let pollingBusy = false;
+async function fetchHistoryOnce() {
+  if (pollingBusy) return;
+  pollingBusy = true;
   try {
-    const res = await fetch('/api/history?range=' + encodeURIComponent(currentRange) + '&limit=2000', { cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data && data.ok) renderAll(data);
+    const lim = (currentRange === '1h') ? 600 : 1200;
+    const res = await fetch('/api/history?range=' + encodeURIComponent(currentRange) + '&limit=' + lim, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.ok) renderAll(data);
+    }
   } catch (err) {
-    // Silent retry on next poll
+    // Retry on next 1-second tick
+  } finally {
+    pollingBusy = false;
   }
 }
 
@@ -2573,8 +2484,8 @@ window.addEventListener('resize', () => {
 });
 
 applyLang(currentLang);
-fetchHistory();
-setInterval(fetchHistory, 4000);
+fetchHistoryOnce();
+setInterval(fetchHistoryOnce, 1000);
 </script>
 </body>
 </html>

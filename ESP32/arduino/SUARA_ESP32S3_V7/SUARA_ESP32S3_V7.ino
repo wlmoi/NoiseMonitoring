@@ -959,11 +959,12 @@ static void ensureDnsServers() {
     }
 }
 
-static void pushSnapshotToCloud(float laeq, float lceq, float lzeq, float laf_max, float lcpk, const char* src_mode) {
-    if (g_cloud_url.length() < 10 || WiFi.status() != WL_CONNECTED) return;
+static bool pushSnapshotToCloudWithClient(WiFiClientSecure* tls, HTTPClient& http, bool& http_open,
+                                          float laeq, float lceq, float lzeq, float laf_max, float lcpk,
+                                          const char* src_mode, bool include_spectrum, bool verbose_log) {
+    if (g_cloud_url.length() < 10 || WiFi.status() != WL_CONNECTED) return false;
     ensureDnsServers();
 
-    // Keep buffers off loopTask stack so mbedTLS handshake has plenty of stack headroom
     static float s_oct31[suara_dsp::kNumOctave31];
     static float s_fft96[suara_dsp::kNumFftLogPts];
     static int8_t s_wave64[suara_dsp::kWavePoints];
@@ -973,9 +974,11 @@ static void pushSnapshotToCloud(float laeq, float lceq, float lzeq, float laf_ma
     float l10 = 0.0f, l50 = 0.0f, l90 = 0.0f;
     if (xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(15)) == pdTRUE) {
         dom_hz = g_live_dom_hz;
-        memcpy(s_oct31, g_live_oct31, sizeof(s_oct31));
-        memcpy(s_fft96, g_live_fft96, sizeof(s_fft96));
-        memcpy(s_wave64, g_live_wave64, sizeof(s_wave64));
+        if (include_spectrum) {
+            memcpy(s_oct31, g_live_oct31, sizeof(s_oct31));
+            memcpy(s_fft96, g_live_fft96, sizeof(s_fft96));
+            memcpy(s_wave64, g_live_wave64, sizeof(s_wave64));
+        }
         l10 = g_latest_ac.l10_db;
         l50 = g_latest_ac.l50_db;
         l90 = g_latest_ac.l90_db;
@@ -983,14 +986,14 @@ static void pushSnapshotToCloud(float laeq, float lceq, float lzeq, float laf_ma
     }
 
     String body;
-    body.reserve(2200);
+    body.reserve(include_spectrum ? 2200 : 380);
     snprintf(s_hdr, sizeof(s_hdr),
              "{\"device_id\":\"suara-esp32s3-01\",\"seq\":%llu,"
              "\"laeq_db\":%.2f,\"lceq_db\":%.2f,\"lzeq_db\":%.2f,"
              "\"laf_max_db\":%.2f,\"lc_peak_db\":%.2f,"
              "\"l10_db\":%.1f,\"l50_db\":%.1f,\"l90_db\":%.1f,"
              "\"dom_hz\":%.1f,\"sram_free\":%u,\"psram_free\":%u,"
-             "\"rssi\":%d,\"oled_ok\":%s,\"source_mode\":\"%s\",\"oct31\":[",
+             "\"rssi\":%d,\"oled_ok\":%s,\"source_mode\":\"%s\"",
              static_cast<unsigned long long>(g_storage.lastSeq()),
              laeq, lceq, lzeq, laf_max, lcpk,
              l10, l50, l90, dom_hz,
@@ -998,70 +1001,49 @@ static void pushSnapshotToCloud(float laeq, float lceq, float lzeq, float laf_ma
              static_cast<unsigned>(ESP.getFreePsram()),
              WiFi.RSSI(), g_oled_ready ? "true" : "false", src_mode);
     body += s_hdr;
-    for (size_t i = 0; i < suara_dsp::kNumOctave31; ++i) {
-        if (i > 0) body += ',';
-        char nb[12];
-        snprintf(nb, sizeof(nb), "%.1f", s_oct31[i]);
-        body += nb;
-    }
-    body += "],\"fft96\":[";
-    for (size_t i = 0; i < suara_dsp::kNumFftLogPts; ++i) {
-        if (i > 0) body += ',';
-        char nb[12];
-        snprintf(nb, sizeof(nb), "%.1f", s_fft96[i]);
-        body += nb;
-    }
-    body += "],\"wave64\":[";
-    for (size_t i = 0; i < suara_dsp::kWavePoints; ++i) {
-        if (i > 0) body += ',';
-        body += String(static_cast<int>(s_wave64[i]));
-    }
-    body += "]}";
-
-    // Extract host for DNS diagnostic & keep TLS client on heap
-    IPAddress resolved_ip;
-    String host = "";
-    int p_start = g_cloud_url.indexOf("://");
-    if (p_start >= 0) {
-        int p_end = g_cloud_url.indexOf('/', p_start + 3);
-        host = (p_end > 0) ? g_cloud_url.substring(p_start + 3, p_end) : g_cloud_url.substring(p_start + 3);
-        int p_col = host.indexOf(':');
-        if (p_col > 0) host = host.substring(0, p_col);
-    }
-    const bool dns_ok = (host.length() > 0) && (WiFi.hostByName(host.c_str(), resolved_ip) == 1);
-    if (!dns_ok) {
-        ++g_cloud_tx_err;
-        g_cloud_last_code = -2;
-        Serial.printf("[CLOUD] DNS FAIL host='%s' dns0=%s (ok=%lu err=%lu)\n",
-                      host.c_str(), WiFi.dnsIP(0).toString().c_str(),
-                      static_cast<unsigned long>(g_cloud_tx_ok),
-                      static_cast<unsigned long>(g_cloud_tx_err));
-        return;
-    }
-
-    WiFiClientSecure* tls = nullptr;
-    HTTPClient http;
-    http.setReuse(false);
-    http.setConnectTimeout(8000);
-    http.setTimeout(10000);
-    bool began = false;
-    if (g_cloud_url.startsWith("https://")) {
-        tls = new WiFiClientSecure();
-        if (tls) {
-            tls->setInsecure();
-            tls->setHandshakeTimeout(12);
-            tls->setTimeout(10);
-            began = http.begin(*tls, g_cloud_url);
+    if (include_spectrum) {
+        body += ",\"oct31\":[";
+        for (size_t i = 0; i < suara_dsp::kNumOctave31; ++i) {
+            if (i > 0) body += ',';
+            char nb[12];
+            snprintf(nb, sizeof(nb), "%.1f", s_oct31[i]);
+            body += nb;
         }
-    } else {
-        began = http.begin(g_cloud_url);
+        body += "],\"fft96\":[";
+        for (size_t i = 0; i < suara_dsp::kNumFftLogPts; ++i) {
+            if (i > 0) body += ',';
+            char nb[12];
+            snprintf(nb, sizeof(nb), "%.1f", s_fft96[i]);
+            body += nb;
+        }
+        body += "],\"wave64\":[";
+        for (size_t i = 0; i < suara_dsp::kWavePoints; ++i) {
+            if (i > 0) body += ',';
+            body += String(static_cast<int>(s_wave64[i]));
+        }
+        body += "]";
     }
-    if (!began) {
-        if (tls) delete tls;
-        ++g_cloud_tx_err;
-        g_cloud_last_code = -1;
-        return;
+    body += "}";
+
+    if (!http_open) {
+        http.setReuse(true);
+        http.setConnectTimeout(6000);
+        http.setTimeout(6000);
+        if (g_cloud_url.startsWith("https://")) {
+            tls->setInsecure();
+            tls->setHandshakeTimeout(10);
+            tls->setTimeout(6);
+            http_open = http.begin(*tls, g_cloud_url);
+        } else {
+            http_open = http.begin(g_cloud_url);
+        }
+        if (!http_open) {
+            ++g_cloud_tx_err;
+            g_cloud_last_code = -1;
+            return false;
+        }
     }
+
     http.addHeader("Content-Type", "application/json");
     if (g_cloud_key.length() > 0) {
         http.addHeader("Authorization", "Bearer " + g_cloud_key);
@@ -1071,36 +1053,64 @@ static void pushSnapshotToCloud(float laeq, float lceq, float lzeq, float laf_ma
     if (code >= 200 && code < 300) {
         ++g_cloud_tx_ok;
         g_storage.acknowledgeSync(g_storage.lastSeq());
-        Serial.printf("[CLOUD] POST %d OK -> %s (%s) (ok=%lu err=%lu LAeq=%.1f dBA)\n",
-                      code, host.c_str(), resolved_ip.toString().c_str(),
-                      static_cast<unsigned long>(g_cloud_tx_ok),
-                      static_cast<unsigned long>(g_cloud_tx_err), laeq);
+        if (verbose_log) {
+            Serial.printf("[CLOUD] 1s POST %d OK (ok=%lu err=%lu LAeq=%.1f dBA spec=%s)\n",
+                          code, static_cast<unsigned long>(g_cloud_tx_ok),
+                          static_cast<unsigned long>(g_cloud_tx_err), laeq,
+                          include_spectrum ? "FULL" : "1S");
+        }
+        return true;
     } else {
         ++g_cloud_tx_err;
-        char tls_err[96] = "none";
-        if (tls) tls->lastError(tls_err, sizeof(tls_err));
-        Serial.printf("[CLOUD] POST FAIL code=%d (%s) ip=%s tls='%s' heap=%u\n",
-                      code, HTTPClient::errorToString(code).c_str(),
-                      resolved_ip.toString().c_str(), tls_err,
-                      static_cast<unsigned>(ESP.getFreeHeap()));
+        http.end();
+        http_open = false;
+        if (verbose_log) {
+            Serial.printf("[CLOUD] POST FAIL code=%d (%s) ok=%lu err=%lu\n",
+                          code, HTTPClient::errorToString(code).c_str(),
+                          static_cast<unsigned long>(g_cloud_tx_ok),
+                          static_cast<unsigned long>(g_cloud_tx_err));
+        }
+        return false;
     }
-    http.end();
-    if (tls) delete tls;
 }
 
-static void pushRecordToCloud(const suara_store::MeasurementRecord96& rec) {
-    pushSnapshotToCloud(rec.laeq_db, rec.lceq_db, rec.lzeq_db, rec.laf_max_db, rec.lc_peak_db, "esp32_direct");
+static volatile bool g_cloud_force_verbose = false;
+
+static void cloudPushTask(void* /*arg*/) {
+    WiFiClientSecure* tls = new WiFiClientSecure();
+    HTTPClient http;
+    bool http_open = false;
+    uint32_t tick_cnt = 0;
+    TickType_t last_wake = xTaskGetTickCount();
+
+    for (;;) {
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(1000));
+        if (g_cloud_url.length() < 10 || WiFi.status() != WL_CONNECTED) {
+            if (http_open) { http.end(); http_open = false; }
+            continue;
+        }
+
+        suara_dsp::AcousticSnapshot ac{};
+        if (xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(15)) == pdTRUE) {
+            ac = g_latest_ac;
+            xSemaphoreGive(g_state_mtx);
+        }
+        if (ac.laeq_1s_db <= -90.0f) continue;
+
+        const bool include_spec = (tick_cnt % 5u == 0u) || g_cloud_force_verbose;
+        const bool verbose = (tick_cnt % 15u == 0u) || g_cloud_force_verbose;
+        g_cloud_force_verbose = false;
+        ++tick_cnt;
+
+        pushSnapshotToCloudWithClient(tls, http, http_open,
+                                      ac.laeq_1s_db, ac.lceq_1s_db, ac.lzeq_1s_db,
+                                      ac.laf_max_db, ac.lc_peak_db,
+                                      "esp32_1s", include_spec, verbose);
+    }
 }
 
 static void pushLiveNowToCloud() {
-    suara_dsp::AcousticSnapshot ac{};
-    if (xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(15)) == pdTRUE) {
-        ac = g_latest_ac;
-        xSemaphoreGive(g_state_mtx);
-    }
-    if (ac.laeq_1s_db > -90.0f) {
-        pushSnapshotToCloud(ac.laeq_1s_db, ac.lceq_1s_db, ac.lzeq_1s_db, ac.laf_max_db, ac.lc_peak_db, "esp32_direct");
-    }
+    g_cloud_force_verbose = true;
 }
 
 static String findExactSsidCaseInsensitive(const String& target) {
@@ -1757,9 +1767,10 @@ void setup() {
 #endif
 
     // Core 0 (Priority 4): Zero-drop real-time 48 kHz I2S DMA + IEC 61672-1 A/C/Z & 6 kHz LF filterbank
-    // Core 1 (Priority 1): Precomputed-LUT 4096-pt FFT + Welch EMA + Parabolic peak analyzer
-    xTaskCreatePinnedToCore(audioDspTask, "suara_audio", 8192, nullptr, 4, nullptr, 0);
-    xTaskCreatePinnedToCore(spectrumTask, "suara_spec",  8192, nullptr, 1, nullptr, 1);
+    // Core 1 (Priority 1): Precomputed-LUT 4096-pt FFT + Welch EMA + Consistent 1-second HTTPS Cloud Push
+    xTaskCreatePinnedToCore(audioDspTask,  "suara_audio", 8192,  nullptr, 4, nullptr, 0);
+    xTaskCreatePinnedToCore(spectrumTask,  "suara_spec",  8192,  nullptr, 1, nullptr, 1);
+    xTaskCreatePinnedToCore(cloudPushTask, "suara_cloud", 10240, nullptr, 1, nullptr, 1);
 #if SUARA_ENABLE_CAMERA_CV
     xTaskCreatePinnedToCore(visionAiTask, "suara_ai",    8192, nullptr, 2, nullptr, 0);
 #endif
@@ -1837,16 +1848,6 @@ void loop() {
 
         if (do_flush) {
             g_storage.append(rec);
-            pushRecordToCloud(rec);
-        }
-
-        // Direct live telemetry push every 30s (includes fft96 + oct31 + wave64) for standalone 5V power supply mode
-        static uint32_t last_cloud_live_ms = 0;
-        if (WiFi.status() == WL_CONNECTED && (now_ms - last_cloud_live_ms >= 30000u)) {
-            last_cloud_live_ms = now_ms;
-            if (!do_flush) {
-                pushLiveNowToCloud();
-            }
         }
 
         // Automatic Wi-Fi Priority Failover every 25s when disconnected (Saved PSK first, Eduroam LAST)
