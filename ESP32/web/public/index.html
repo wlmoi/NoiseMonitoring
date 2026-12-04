@@ -487,8 +487,46 @@ tbody tr:hover td{background:var(--surf2)}
   font-size:.77rem;line-height:1.5;font-weight:600;
 }
 
+/* HARDWARE SPEC CARDS & INTERACTIVE ZOOM PINOUT VIEWER */
+.hw-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.hw-card{
+  background:linear-gradient(155deg,#ffffff 0%,#eef5ff 100%);
+  border:1px solid #c3daf5;border-top:3px solid var(--blue);
+  border-radius:var(--rad-sm);padding:10px 11px;display:flex;flex-direction:column;gap:3px;
+}
+.hw-card.c2{border-top-color:var(--navy)}
+.hw-card.c3{border-top-color:var(--amber)}
+.hw-card.c4{border-top-color:var(--cyan)}
+.hw-card.c5{border-top-color:var(--red)}
+.hw-k{font-size:.63rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.hw-v{font-family:var(--mono);font-size:.76rem;font-weight:900;color:var(--navy);line-height:1.25}
+.pin-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-bottom:10px;padding:8px 10px;border-radius:var(--rad-sm);
+  background:var(--surf2);border:1px solid var(--bdr);
+}
+.pin-stage{
+  position:relative;width:100%;height:420px;border-radius:var(--rad-sm);
+  overflow:hidden;border:1.5px solid var(--bdr2);background:#f8fafc;
+  cursor:grab;touch-action:none;margin-bottom:14px;
+}
+.pin-stage:active{cursor:grabbing}
+.pin-stage img{
+  position:absolute;top:50%;left:50%;max-width:none;height:100%;width:auto;
+  transform-origin:center center;user-select:none;-webkit-user-drag:none;
+  transition:transform .22s ease;
+}
+.pin-stage.dragging img{transition:none}
+.pin-hud{
+  position:absolute;bottom:10px;left:10px;z-index:5;
+  background:rgba(15,23,42,.88);color:#fff;font-family:var(--mono);font-size:.71rem;
+  font-weight:700;padding:5px 10px;border-radius:8px;pointer-events:none;
+}
+
 @media(max-width:940px){
   .mem-tiers,.sub-grid,.formula-grid,.learn-grid{grid-template-columns:1fr}
+  .hw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pin-stage{height:320px}
   .db-row{grid-template-columns:66px 1fr}
   .db-desc{grid-column:1 / -1;font-size:.73rem;margin-top:-4px}
 }
@@ -999,7 +1037,7 @@ tbody tr:hover td{background:var(--surf2)}
         <div class="kpi">
           <div class="kpi-k" data-i18n="cap_days60s">Estimasi pada 1 Menit</div>
           <div class="kpi-v" id="dbDays60s">0 Hari</div>
-          <div class="kpi-s" data-i18n="cap_days60s_sub">Lokal ESP32 LittleFS 31 hari berputar</div>
+          <div class="kpi-s" data-i18n="cap_days60s_sub">Lokal ESP32 LittleFS 62 hari berputar</div>
         </div>
       </div>
     </div>
@@ -1099,25 +1137,18 @@ tbody tr:hover td{background:var(--surf2)}
       </div>
     </div>
 
-    <!-- ATTRACTIVE ABOUT HERO BANNER -->
+    <!-- CLEAN MINIMALIST ABOUT HERO BANNER -->
     <div class="about-hero">
       <div class="about-hero-top">
         <div>
           <div style="font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;opacity:.85;text-transform:uppercase">STEI INSTITUT TEKNOLOGI BANDUNG</div>
           <h3 data-i18n="ah_title">Platform Pemantauan Kebisingan Mandiri Berbasis ESP32 S3</h3>
-          <p data-i18n="ah_desc">Dirancang dengan target desain IEC 61672 Kelas 1 untuk pemantauan kontinu 24 jam, pemrosesan DSP real time dual core, penyimpanan lokal 31 hari, deteksi lokasi berbasis Wi Fi BSSID, serta cloud permanen Neon PostgreSQL.</p>
+          <p data-i18n="ah_desc">Pilih topik di bawah untuk mempelajari akustik, spesifikasi hardware dan pin planning interaktif, alokasi memori, perhitungan kapasitas 62 hari lokal, hingga riset lokasi Wi Fi.</p>
         </div>
         <div class="btn-grp">
           <button class="hero-act-btn" id="btnExpandAll" type="button" data-i18n="btn_open_all">Buka Semua</button>
           <button class="hero-act-btn" id="btnCollapseAll" type="button" data-i18n="btn_close_all">Tutup Semua</button>
         </div>
-      </div>
-      <div class="hero-chips">
-        <span class="hero-chip">INMP441 48 kHz 24 Bit</span>
-        <span class="hero-chip">Xtensa LX7 Dual Core 240 MHz</span>
-        <span class="hero-chip">Ring Lokal 31 Hari</span>
-        <span class="hero-chip">Cloud Permanen 512 MB</span>
-        <span class="hero-chip">Wi Fi BSSID Positioning</span>
       </div>
     </div>
 
@@ -1188,6 +1219,86 @@ tbody tr:hover td{background:var(--surf2)}
       </div>
     </details>
 
+    <!-- DROPDOWN 0B: HARDWARE & INTERACTIVE ZOOM PIN PLANNING -->
+    <details class="acc">
+      <summary class="acc-sum">
+        <span class="acc-left">
+          <span class="acc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></span>
+          <span>
+            <span class="acc-t" data-i18n="hw_pin_title">Hardware Utama dan Pin Planning ESP32 S3 (Zoom Interaktif)</span>
+            <span class="acc-s" data-i18n="hw_pin_sub">Spesifikasi inti perangkat keras, diagram pinout zoom interaktif, dan peta kabel bebas konflik</span>
+          </span>
+        </span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="acc-body">
+        <!-- 5 HARDWARE CORE SPEC CARDS -->
+        <div class="hw-grid">
+          <div class="hw-card">
+            <span class="hw-k" data-i18n="hw_k1">Sensor Audio</span>
+            <span class="hw-v">INMP441 48 kHz 24 Bit</span>
+          </div>
+          <div class="hw-card c2">
+            <span class="hw-k" data-i18n="hw_k2">Prosesor</span>
+            <span class="hw-v">Xtensa LX7 Dual Core 240 MHz</span>
+          </div>
+          <div class="hw-card c3">
+            <span class="hw-k" data-i18n="hw_k3">Penyimpanan Lokal</span>
+            <span class="hw-v">Ring Lokal 62 Hari</span>
+          </div>
+          <div class="hw-card c4">
+            <span class="hw-k" data-i18n="hw_k4">Database Cloud</span>
+            <span class="hw-v">Cloud Permanen 512 MB</span>
+          </div>
+          <div class="hw-card c5">
+            <span class="hw-k" data-i18n="hw_k5">Deteksi Lokasi</span>
+            <span class="hw-v">Wi Fi BSSID Positioning</span>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE ZOOM & PAN PINOUT DIAGRAM -->
+        <div class="pin-toolbar">
+          <div class="btn-grp">
+            <button class="btn primary" type="button" data-pin-focus="all" data-i18n="pf_all">Semua Pin</button>
+            <button class="btn" type="button" data-pin-focus="mic" data-i18n="pf_mic">Fokus INMP441 (40, 41, 1)</button>
+            <button class="btn" type="button" data-pin-focus="oled" data-i18n="pf_oled">Fokus OLED (47, 21)</button>
+            <button class="btn" type="button" data-pin-focus="pwr" data-i18n="pf_pwr">Fokus Daya (3V3, 5V)</button>
+          </div>
+          <div class="btn-grp">
+            <button class="btn" id="pinZoomOut" type="button" data-i18n="pz_out">Perkecil</button>
+            <span class="lbl" id="pinZoomLbl" style="min-width:44px;text-align:center">100%</span>
+            <button class="btn" id="pinZoomIn" type="button" data-i18n="pz_in">Perbesar</button>
+            <button class="btn cyan" id="pinZoomReset" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="pin-stage" id="pinStage">
+          <img id="pinImg" src="/assets/esp32s3-pinout.jpg" alt="Diagram Pinout ESP32 S3 WROOM N16R8">
+          <div class="pin-hud" id="pinHud">Geser untuk pan, scroll atau klik tombol fokus untuk zoom</div>
+        </div>
+
+        <!-- ACTIVE ZERO-CONFLICT PIN PLANNING TABLE -->
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="pp_c1">Komponen</th>
+                <th data-i18n="pp_c2">Sinyal</th>
+                <th data-i18n="pp_c3">Pin ESP32 S3</th>
+                <th data-i18n="pp_c4">Keterangan Teknis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>Mikrofon INMP441</b></td><td class="mono">SCK, WS, SD</td><td class="mono" style="color:var(--blue)">GPIO40, GPIO41, GPIO1</td><td data-i18n="pp_r1">Bus I2S0 48 kHz 24 Bit. Pin L/R ke GND (kanal kiri), resistor 100k pull down pada GPIO1 ke GND.</td></tr>
+              <tr><td><b>OLED 1.3 Inci SH1106</b></td><td class="mono">SDA, SCL</td><td class="mono" style="color:var(--cyan)">GPIO47, GPIO21</td><td data-i18n="pp_r2">Bus Aux I2C 400 kHz alamat 0x3C. Sepenuhnya terpisah dari jalur I2S dan PSRAM.</td></tr>
+              <tr><td><b>Catu Daya 5V dan 3V3</b></td><td class="mono">5V, 3V3, GND</td><td class="mono" style="color:var(--amber)">USB C 5V, 3V3, GND</td><td data-i18n="pp_r3">Gunakan adaptor 5V minimal 1A via USB C. INMP441 dan OLED mengambil daya dari pin 3V3.</td></tr>
+              <tr><td><b>Pin Sistem Terkunci</b></td><td class="mono">OPI PSRAM, USB</td><td class="mono" style="color:var(--red)">GPIO35, 36, 37, 19, 20</td><td data-i18n="pp_r4">Dipakai internal oleh Octal PSRAM 8 MiB dan USB Serial CDC. Jangan disambung ke sensor luar.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
     <!-- DROPDOWN 1: CARA KERJA ALAT END TO END -->
     <details class="acc">
       <summary class="acc-sum">
@@ -1230,11 +1341,11 @@ tbody tr:hover td{background:var(--surf2)}
         <div class="g2">
           <div class="step-card s4">
             <div class="step-head">
-              <div class="step-idx" data-i18n="st4_idx">04 PENYIMPANAN LOKAL 31 HARI DAN OLED</div>
+              <div class="step-idx" data-i18n="st4_idx">04 PENYIMPANAN LOKAL 62 HARI DAN OLED</div>
               <span class="step-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
             </div>
-            <div class="step-h" data-i18n="st4_h">Ring Buffer LittleFS dan Layar SH1106</div>
-            <p class="step-p" data-i18n="st4_p">Layar OLED 1.3 inci menampilkan spektrum, gelombang, dan angka dBA langsung di alat. Setiap menit satu rekaman biner 96 byte berintegritas CRC32 ditulis ke LittleFS sebagai ring buffer otomatis 31 hari sehingga alat tetap merekam meski internet terputus.</p>
+            <div class="step-h" data-i18n="st4_h">Ring Buffer LittleFS 62 Hari dan Layar SH1106</div>
+            <p class="step-p" data-i18n="st4_p">Layar OLED 1.3 inci menampilkan spektrum, gelombang, dan angka dBA langsung di alat. Setiap menit satu rekaman biner 96 byte berintegritas CRC32 ditulis ke LittleFS sebagai ring buffer otomatis 62 hari (8.17 MiB) sehingga alat tetap merekam meski internet terputus.</p>
           </div>
           <div class="step-card s5">
             <div class="step-head">
@@ -1267,7 +1378,7 @@ tbody tr:hover td{background:var(--surf2)}
             <text x="92" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#1b2a6b">INMP441 DIGITAL</text>
             <text x="92" y="75" text-anchor="middle" font-size="11" fill="#0f172a">ESP32 S3 Dual Core</text>
             <text x="92" y="94" text-anchor="middle" font-size="10" fill="#475569">I2S 48 kHz dan OLED</text>
-            <text x="92" y="112" text-anchor="middle" font-size="10" fill="#0054a6">Ring Lokal 31 Hari</text>
+            <text x="92" y="112" text-anchor="middle" font-size="10" fill="#0054a6">Ring Lokal 62 Hari</text>
 
             <path d="M175 77H225" stroke="#0054a6" stroke-width="2.2"/>
             <polygon points="225,77 216,72 216,82" fill="#0054a6"/>
@@ -1341,11 +1452,11 @@ tbody tr:hover td{background:var(--surf2)}
             <div class="mem-tier-top"><span class="mem-tier-name">SPI Flash 16 MiB (App dan LittleFS)</span><span class="mem-tier-cap">16.0 MiB Total</span></div>
             <div class="seg-bar">
               <span class="seg" style="width:8%;background:#0054a6" title="Firmware 1.28 MiB"></span>
-              <span class="seg" style="width:27%;background:#d97706" title="Ring 31 Hari 4.29 MiB"></span>
-              <span class="seg" style="width:35%;background:#169bd7" title="Cadangan LittleFS 5.58 MiB"></span>
+              <span class="seg" style="width:51%;background:#d97706" title="Ring 62 Hari 8.17 MiB"></span>
+              <span class="seg" style="width:11%;background:#169bd7" title="Cadangan LittleFS 1.70 MiB"></span>
               <span class="seg" style="width:30%;background:#cbd5e1" title="Partisi OTA dan Sistem"></span>
             </div>
-            <div class="mem-tier-desc" data-i18n="mt_flash">Firmware memakai 1.28 MiB (40% partisi app). Partisi data LittleFS 9.87 MiB menyimpan ring buffer 31 hari (4.29 MiB maksimal).</div>
+            <div class="mem-tier-desc" data-i18n="mt_flash">Firmware memakai 1.28 MiB (40% partisi app). Partisi data LittleFS 9.87 MiB menyimpan ring buffer 62 hari (8.17 MiB maksimal, cadangan 1.70 MiB).</div>
           </div>
           <div class="mem-tier">
             <div class="mem-tier-top"><span class="mem-tier-name">Partisi NVS Non Volatile</span><span class="mem-tier-cap">20 KiB Permanen</span></div>
@@ -1390,9 +1501,9 @@ tbody tr:hover td{background:var(--surf2)}
             <p class="sub-desc" data-i18n="m6_r">64 titik gelombang dinormalisasi ke skala minus 120 hingga 120 dan framebuffer OLED 128x64 hanya memakai 1024 byte.</p>
           </div>
           <div class="sub-card">
-            <div class="sub-top"><span class="sub-title" data-i18n="m7_s">Rekaman Lokal 31 Hari</span><span class="sub-loc">Flash 9.9 MiB</span></div>
+            <div class="sub-top"><span class="sub-title" data-i18n="m7_s">Rekaman Lokal 62 Hari</span><span class="sub-loc">Flash 9.9 MiB</span></div>
             <div><span class="type-badge">Struct 96 Byte CRC32</span></div>
-            <p class="sub-desc" data-i18n="m7_r">Ring buffer biner 44.640 rekaman berintegritas CRC32 otomatis membuang data lokal lebih dari 31 hari sementara cloud menyimpan permanen.</p>
+            <p class="sub-desc" data-i18n="m7_r">Ring buffer biner 89.280 rekaman (8.17 MiB) berintegritas CRC32 otomatis membuang data lokal lebih dari 62 hari sementara cloud menyimpan permanen.</p>
           </div>
           <div class="sub-card">
             <div class="sub-top"><span class="sub-title" data-i18n="m8_s">Web UI, API JSON, dan CSV</span><span class="sub-loc">Vercel Cloud</span></div>
@@ -1424,8 +1535,8 @@ tbody tr:hover td{background:var(--surf2)}
         <div class="formula-grid">
           <div class="formula-card">
             <div class="formula-title" data-i18n="fc1_t">Memori Lokal ESP32 S3 (LittleFS 9.87 MiB)</div>
-            <div class="formula-eq">1440 rekaman per hari x 96 Byte = 138.24 KiB per hari</div>
-            <p class="formula-p" data-i18n="fc1_p">Audit riil setelah 1 hari lebih: 1.888 rekaman hanya memakai 192.5 KiB (1.86% dari 10.35 MB). Kapasitas fisik mencapai 74.9 hari dan dibatasi ring buffer otomatis 31 hari (4.29 MiB) untuk umur pakai Flash jangka panjang.</p>
+            <div class="formula-eq">1440 rekaman per hari x 96 Byte = 138.24 KiB per hari (62 Hari = 8.17 MiB)</div>
+            <p class="formula-p" data-i18n="fc1_p">Audit riil setelah 1 hari lebih: 1.888 rekaman hanya memakai 192.5 KiB (1.86% dari 10.35 MB). Kapasitas fisik mencapai 74.9 hari dan diatur menjadi ring buffer otomatis 62 hari (89.280 rekaman = 8.17 MiB, sisa 1.70 MiB cadangan keausan Flash).</p>
           </div>
           <div class="formula-card amb">
             <div class="formula-title" data-i18n="fc2_t">Memori Cloud Neon PostgreSQL (512 MiB Gratis)</div>
@@ -1492,8 +1603,8 @@ tbody tr:hover td{background:var(--surf2)}
                 <td class="mono">1.440</td>
                 <td class="mono">96 Byte Biner</td>
                 <td class="mono" style="color:var(--blue)">0.138 MB</td>
-                <td class="mono" style="color:var(--blue)">4.29 MB</td>
-                <td class="mono">74.9 Hari (9.87 MiB)</td>
+                <td class="mono" style="color:var(--blue)">8.17 MB (62 Hari)</td>
+                <td class="mono">Ring 62 Hari (74.9 Hari Fisik)</td>
               </tr>
             </tbody>
           </table>
@@ -1824,7 +1935,7 @@ const I18N = {
     cap_days1s: 'Estimasi pada 1 Detik',
     cap_days1s_sub: 'Mode ringkas 1 detik (86.400 baris per hari)',
     cap_days60s: 'Estimasi pada 1 Menit',
-    cap_days60s_sub: 'Lokal ESP32 LittleFS 31 hari berputar',
+    cap_days60s_sub: 'Lokal ESP32 LittleFS 62 hari berputar',
     k_avg: 'LAeq Rata Energi',
     k_over55: 'Melebihi 55 dBA',
     k_rec: 'Rekaman Rentang Ini',
@@ -1839,7 +1950,17 @@ const I18N = {
     about_kicker: '03 Dokumentasi Teknis End to End, Memori, Lokasi, dan Referensi',
     about_title: 'Tentang Instrumen Pemantau Kebisingan SONOMETRI',
     ah_title: 'Platform Pemantauan Kebisingan Mandiri Berbasis ESP32 S3',
-    ah_desc: 'Dirancang dengan target desain IEC 61672 Kelas 1 untuk pemantauan kontinu 24 jam, pemrosesan DSP real time dual core, penyimpanan lokal 31 hari, deteksi lokasi berbasis Wi Fi BSSID, serta cloud permanen Neon PostgreSQL.',
+    ah_desc: 'Pilih topik di bawah untuk mempelajari akustik, spesifikasi hardware dan pin planning interaktif, alokasi memori, perhitungan kapasitas 62 hari lokal, hingga riset lokasi Wi Fi.',
+    hw_pin_title: 'Hardware Utama dan Pin Planning ESP32 S3 (Zoom Interaktif)',
+    hw_pin_sub: 'Spesifikasi inti perangkat keras, diagram pinout zoom interaktif, dan peta kabel bebas konflik',
+    hw_k1: 'Sensor Audio', hw_k2: 'Prosesor', hw_k3: 'Penyimpanan Lokal', hw_k4: 'Database Cloud', hw_k5: 'Deteksi Lokasi',
+    pf_all: 'Semua Pin', pf_mic: 'Fokus INMP441 (40, 41, 1)', pf_oled: 'Fokus OLED (47, 21)', pf_pwr: 'Fokus Daya (3V3, 5V)',
+    pz_out: 'Perkecil', pz_in: 'Perbesar',
+    pp_c1: 'Komponen', pp_c2: 'Sinyal', pp_c3: 'Pin ESP32 S3', pp_c4: 'Keterangan Teknis',
+    pp_r1: 'Bus I2S0 48 kHz 24 Bit. Pin L/R ke GND (kanal kiri), resistor 100k pull down pada GPIO1 ke GND.',
+    pp_r2: 'Bus Aux I2C 400 kHz alamat 0x3C. Sepenuhnya terpisah dari jalur I2S dan PSRAM.',
+    pp_r3: 'Gunakan adaptor 5V minimal 1A via USB C. INMP441 dan OLED mengambil daya dari pin 3V3.',
+    pp_r4: 'Dipakai internal oleh Octal PSRAM 8 MiB dan USB Serial CDC. Jangan disambung ke sensor luar.',
     btn_open_all: 'Buka Semua',
     btn_close_all: 'Tutup Semua',
     acc1_sub: '5 tahapan lengkap dari kapsul MEMS INMP441 hingga cloud dan peta OpenStreetMap',
@@ -1850,11 +1971,11 @@ const I18N = {
     acc6_sub: 'Kepmen LH 48 Tahun 1996 PDF, IEC 61672, IEC 61260, WHO 2018, SNI 8427, dan dokumentasi hardware',
     mt_sram: 'GDMA I2S, FFT 4096 (48 KiB), filter FP64 6 kHz, OLED 1 KiB, tumpukan Wi Fi dan TLS. Tersisa ruang aman di atas 110 KiB.',
     mt_psram: 'Menampung tabel jendela Hann, Welch PSD, dan snapshot 4096 titik agar SRAM utama tetap lega. Bebas sekitar 7.85 MiB.',
-    mt_flash: 'Firmware memakai 1.28 MiB (40% partisi app). Partisi data LittleFS 9.87 MiB menyimpan ring buffer 31 hari (4.29 MiB maksimal).',
+    mt_flash: 'Firmware memakai 1.28 MiB (40% partisi app). Partisi data LittleFS 9.87 MiB menyimpan ring buffer 62 hari (8.17 MiB maksimal, cadangan 1.70 MiB).',
     mt_nvs: 'Menyimpan offset kalibrasi dB (FP32), daftar prioritas Wi Fi termasuk Eduroam, dan endpoint cloud secara permanen saat daya mati.',
     mc_title: 'Rincian Perhitungan Konsumsi Memori per Waktu',
     fc1_t: 'Memori Lokal ESP32 S3 (LittleFS 9.87 MiB)',
-    fc1_p: 'Audit riil setelah 1 hari lebih: 1.888 rekaman hanya memakai 192.5 KiB (1.86% dari 10.35 MB). Kapasitas fisik mencapai 74.9 hari dan dibatasi ring buffer otomatis 31 hari (4.29 MiB) untuk umur pakai Flash jangka panjang.',
+    fc1_p: 'Audit riil setelah 1 hari lebih: 1.888 rekaman hanya memakai 192.5 KiB (1.86% dari 10.35 MB). Kapasitas fisik mencapai 74.9 hari dan diatur menjadi ring buffer otomatis 62 hari (89.280 rekaman = 8.17 MiB, sisa 1.70 MiB cadangan keausan Flash).',
     fc2_t: 'Memori Cloud Neon PostgreSQL (512 MiB Gratis)',
     fc2_p: 'Untuk menekan konsumsi ruang 3.5 kali lipat pada kirim 1 detik, 4 dari 5 baris menyimpan data skalar ringkas (180 B) dan setiap detik kelima melampirkan spektrum lengkap oct31, fft96, dan wave64 (1.400 B). Hasil audit 26 jam: terpakai 13.65 MiB (2.67%).',
     mc_c1: 'Interval Kirim', mc_c2: 'Baris per Hari', mc_c3: 'Rata Rata Ukuran', mc_c4: 'Konsumsi per Hari', mc_c5: 'Konsumsi per 31 Hari', mc_c6: 'Daya Tampung 512 MB',
@@ -1877,14 +1998,14 @@ const I18N = {
     st3_idx: '03 SPEKTRUM MULTI RATE DAN FFT',
     st3_h: 'Oktaf 31 Pita dan FFT 4096 Titik',
     st3_p: 'Pita rendah 20 hingga 63 Hz diproses oleh filterbank IIR FP64 hasil desimasi 6 kHz agar stabil, sementara Core 1 menjalankan FFT 4096 titik dengan tabel LUT, perataan Welch EMA, dan interpolasi parabolik puncak dominan hingga 20 kHz.',
-    st4_idx: '04 PENYIMPANAN LOKAL 31 HARI DAN OLED',
+    st4_idx: '04 PENYIMPANAN LOKAL 62 HARI DAN OLED',
     st4_h: 'Ring Buffer LittleFS dan Layar SH1106',
-    st4_p: 'Layar OLED 1.3 inci menampilkan spektrum, gelombang, dan angka dBA langsung di alat. Setiap menit satu rekaman biner 96 byte berintegritas CRC32 ditulis ke LittleFS sebagai ring buffer otomatis 31 hari sehingga alat tetap merekam meski internet terputus.',
+    st4_p: 'Layar OLED 1.3 inci menampilkan spektrum, gelombang, dan angka dBA langsung di alat. Setiap menit satu rekaman biner 96 byte berintegritas CRC32 ditulis ke LittleFS sebagai ring buffer otomatis 62 hari (89.280 rekaman = 8.17 MiB) sehingga alat tetap merekam meski internet terputus.',
     st5_idx: '05 CLOUD PERMANEN, GEOLOKASI IP, DAN WEB',
     st5_h: 'Failover Wi Fi, Vercel, Neon DB, dan Peta',
     st5_p: 'ESP32 S3 memilih Wi Fi otomatis sesuai prioritas (Wi Fi tersimpan utama lebih dulu, Eduroam ITB di urutan akhir) lalu mengirim HTTPS POST berkala ke Vercel Serverless dan Neon PostgreSQL permanen. Header IP Edge memetakan lokasi jaringan ke OpenStreetMap dan menyajikan CSV serta metrik Grafana.',
     arch_title: 'Diagram Arsitektur End to End',
-    arch_sub: 'Lokal 31 Hari dan Cloud Permanen',
+    arch_sub: 'Lokal 62 Hari dan Cloud Permanen',
     mem_title: 'Alokasi Tipe Data dan Memori ESP32 S3',
     mem_intro: 'ESP32 S3 memiliki arsitektur Xtensa LX7 dual core dengan unit FPU perangkat keras khusus FP32 (float 32 bit), Internal SRAM 512 KiB, Octal PSRAM 8 MiB, dan SPI Flash 16 MiB. Pemilihan tipe data dan lokasi memori dirancang tepat agar akurasi kelas 1 tercapai sekaligus bebas watchdog reset.',
     mem_c1: 'Subsistem', mem_c2: 'Tipe Data', mem_c3: 'Lokasi Memori', mem_c4: 'Alasan Teknis',
@@ -1894,7 +2015,7 @@ const I18N = {
     m4_s: 'FFT 4096 Titik dan Twiddle', m4_l: 'Internal SRAM 48 KiB', m4_r: 'Buffer kerja fft_re, fft_im, dan tabel sin cos ditaruh di SRAM cepat sehingga FFT 4096 selesai dalam sekitar 9.2 ms di Core 1.',
     m5_s: 'Tabel Hann, Welch PSD, Snapshot', m5_l: 'Octal PSRAM 8 MiB', m5_r: 'Menghemat Internal SRAM secara signifikan agar tumpukan Wi Fi dan HTTPS TLS selalu memiliki ruang lega di atas 110 KiB.',
     m6_s: 'Gelombang dan OLED', m6_l: 'Internal SRAM 1 KiB', m6_r: '64 titik gelombang dinormalisasi ke rentang minus 120 hingga 120 serta framebuffer OLED 128x64 hanya memakai 1024 byte.',
-    m7_s: 'Rekaman Lokal 31 Hari LittleFS', m7_l: 'SPI Flash 9.9 MiB', m7_r: 'Ring buffer biner 44.640 rekaman berintegritas CRC32 otomatis membuang data lokal lebih dari 31 hari sementara backend cloud menyimpan permanen.',
+    m7_s: 'Rekaman Lokal 62 Hari LittleFS', m7_l: 'SPI Flash 9.87 MiB', m7_r: 'Ring buffer biner 89.280 rekaman (8.17 MiB) berintegritas CRC32 otomatis membuang data lokal lebih dari 62 hari sementara backend cloud menyimpan permanen.',
     m8_s: 'Web UI, API JSON, dan CSV', m8_l: 'Vercel dan Neon DB', m8_r: 'Antarmuka responsif, telemetri JSON, lokasi IP OpenStreetMap, dan file unduhan CSV RFC 4180 dapat diakses kapan saja dari ponsel maupun komputer.',
     m9_s: 'Kalibrasi dan Prioritas Wi Fi', m9_l: 'Partisi NVS Flash', m9_r: 'Offset kalibrasi dB, daftar prioritas Wi Fi, dan URL cloud tersimpan permanen melewati siklus mati daya dan pembaruan firmware.',
     std_title: 'Standar Acuan dan Daftar Referensi Resmi',
@@ -2017,7 +2138,7 @@ const I18N = {
     cap_days1s: 'Estimate at 1 Second',
     cap_days1s_sub: 'Compact 1 second mode (86,400 rows per day)',
     cap_days60s: 'Estimate at 1 Minute',
-    cap_days60s_sub: 'Local ESP32 LittleFS 31 day rolling ring',
+    cap_days60s_sub: 'Local ESP32 LittleFS 62 day rolling ring',
     k_avg: 'Energy Mean LAeq',
     k_over55: 'Exceeding 55 dBA',
     k_rec: 'Records in Window',
@@ -2032,7 +2153,17 @@ const I18N = {
     about_kicker: '03 End to End Engineering Docs, Memory, Location, and References',
     about_title: 'About the SONOMETRI Noise Monitoring Instrument',
     ah_title: 'Standalone Noise Monitoring Platform Powered by ESP32 S3',
-    ah_desc: 'Engineered to IEC 61672 Class 1 design targets for 24 hour continuous monitoring, dual core real time DSP, 31 day local Flash logging, Wi Fi BSSID positioning, and permanent Neon PostgreSQL cloud telemetry.',
+    ah_desc: 'Select any topic below to explore acoustics, hardware specs and interactive pin planning, memory allocation, 62 day local storage math, and Wi Fi positioning research.',
+    hw_pin_title: 'Core Hardware and ESP32 S3 Pin Planning (Interactive Zoom)',
+    hw_pin_sub: 'Core hardware specs, interactive zoomable pinout diagram, and conflict free wiring table',
+    hw_k1: 'Audio Sensor', hw_k2: 'Processor', hw_k3: 'Local Storage', hw_k4: 'Cloud Database', hw_k5: 'Location Engine',
+    pf_all: 'All Pins', pf_mic: 'Focus INMP441 (40, 41, 1)', pf_oled: 'Focus OLED (47, 21)', pf_pwr: 'Focus Power (3V3, 5V)',
+    pz_out: 'Zoom Out', pz_in: 'Zoom In',
+    pp_c1: 'Component', pp_c2: 'Signal', pp_c3: 'ESP32 S3 Pin', pp_c4: 'Technical Notes',
+    pp_r1: 'I2S0 48 kHz 24 Bit bus. L/R tied to GND (left channel), 100k pull down on GPIO1 to GND.',
+    pp_r2: 'Aux I2C 400 kHz bus at address 0x3C. Fully isolated from I2S and PSRAM lines.',
+    pp_r3: 'Use a 5V 1A minimum USB C supply. INMP441 and OLED are powered from the 3V3 rail.',
+    pp_r4: 'Reserved internally for 8 MiB Octal PSRAM and USB Serial CDC. Do not wire external sensors.',
     btn_open_all: 'Expand All',
     btn_close_all: 'Collapse All',
     acc1_sub: 'Complete 5 stage pipeline from INMP441 MEMS diaphragm to cloud and OpenStreetMap',
@@ -2043,11 +2174,11 @@ const I18N = {
     acc6_sub: 'Kepmen LH 48 1996 PDF, IEC 61672, IEC 61260, WHO 2018, SNI 8427, and hardware manuals',
     mt_sram: 'I2S GDMA, 4096 FFT (48 KiB), 6 kHz FP64 bank, 1 KiB OLED, Wi Fi and TLS stack. Maintains over 110 KiB free headroom.',
     mt_psram: 'Holds Hann window LUT, Welch PSD buffers, and 4096 point snapshots to keep Internal SRAM clear. Around 7.85 MiB free.',
-    mt_flash: 'Firmware occupies 1.28 MiB (40% app partition). 9.87 MiB LittleFS stores the 31 day local ring buffer (4.29 MiB max).',
+    mt_flash: 'Firmware occupies 1.28 MiB (40% app partition). 9.87 MiB LittleFS stores the 62 day local ring buffer (8.17 MiB max, 1.70 MiB reserve).',
     mt_nvs: 'Stores dB calibration offsets (FP32), Wi Fi priority list including Eduroam, and cloud endpoint permanently across power loss.',
     mc_title: 'Detailed Memory Consumption Calculation Over Time',
     fc1_t: 'Local ESP32 S3 Flash (LittleFS 9.87 MiB)',
-    fc1_p: 'Measured after 1 full day: 1,888 records used only 192.5 KiB (1.86% of 10.35 MB). Physical capacity reaches 74.9 days and is capped at a 31 day auto rotating ring (4.29 MiB) for long Flash endurance.',
+    fc1_p: 'Measured after 1 full day: 1,888 records used only 192.5 KiB (1.86% of 10.35 MB). Physical capacity reaches 74.9 days and is configured as a 62 day auto rotating ring (89,280 records = 8.17 MiB, leaving 1.70 MiB wear leveling headroom).',
     fc2_t: 'Neon PostgreSQL Cloud (512 MiB Free Tier)',
     fc2_p: 'To cut storage 3.5x at 1 second streaming, 4 of 5 rows store compact scalars (180 B) while every 5th second attaches full oct31, fft96, and wave64 (1,400 B). Real 26 hour audit: 13.65 MiB used (2.67%).',
     mc_c1: 'Push Interval', mc_c2: 'Rows per Day', mc_c3: 'Avg Row Size', mc_c4: 'Daily Usage', mc_c5: '31 Day Usage', mc_c6: '512 MB Capacity',
@@ -2070,14 +2201,14 @@ const I18N = {
     st3_idx: '03 MULTI RATE SPECTRUM AND FFT',
     st3_h: '31 Band Octave and 4096 Point FFT',
     st3_p: 'Low frequency bands (20 to 63 Hz) run on a 6 kHz decimated FP64 IIR filterbank for numerical stability, while Core 1 executes a 4096 point LUT FFT with Welch EMA smoothing and parabolic peak interpolation up to 20 kHz.',
-    st4_idx: '04 31 DAY LOCAL RING AND OLED',
+    st4_idx: '04 62 DAY LOCAL RING AND OLED',
     st4_h: 'LittleFS Binary Ring and SH1106 Display',
-    st4_p: 'The 1.3 inch OLED renders live spectrum, waveform, and dBA metrics directly on the node. Every minute a 96 byte CRC32 binary record is appended to a 31 day local LittleFS ring buffer so zero data is lost offline.',
+    st4_p: 'The 1.3 inch OLED renders live spectrum, waveform, and dBA metrics directly on the node. Every minute a 96 byte CRC32 binary record is appended to a 62 day local LittleFS ring buffer (89,280 records = 8.17 MiB) so zero data is lost offline.',
     st5_idx: '05 PERMANENT CLOUD, IP GEO, AND WEB',
     st5_h: 'Priority Wi Fi, Vercel, Neon DB, and Map',
     st5_p: 'ESP32 S3 selects Wi Fi by priority (saved primary Wi Fi first, ITB Eduroam last) and posts over HTTPS to Vercel Serverless and permanent Neon PostgreSQL. Edge IP headers map the network location onto OpenStreetMap alongside permanent CSV and Grafana metrics.',
     arch_title: 'End to End Architecture Diagram',
-    arch_sub: '31 Day Local Ring and Permanent Cloud',
+    arch_sub: '62 Day Local Ring and Permanent Cloud',
     mem_title: 'ESP32 S3 Data Type and Memory Allocation',
     mem_intro: 'ESP32 S3 uses a dual core Xtensa LX7 architecture with a dedicated FP32 hardware FPU, 512 KiB Internal SRAM, 8 MiB Octal PSRAM, and 16 MiB SPI Flash. Every data type and memory region is selected for Class 1 accuracy without watchdog resets.',
     mem_c1: 'Subsystem', mem_c2: 'Data Type', mem_c3: 'Memory Region', mem_c4: 'Engineering Rationale',
@@ -2087,7 +2218,7 @@ const I18N = {
     m4_s: '4096 Point FFT and Twiddle', m4_l: 'Internal SRAM 48 KiB', m4_r: 'fft_re, fft_im, and sin cos lookup tables reside in fast SRAM so a 4096 point FFT completes in about 9.2 ms on Core 1.',
     m5_s: 'Hann Table, Welch PSD, Snapshots', m5_l: 'Octal PSRAM 8 MiB', m5_r: 'Saves substantial Internal SRAM so the Wi Fi and HTTPS TLS stack always maintain over 110 KiB of free headroom.',
     m6_s: 'Waveform and OLED Buffer', m6_l: 'Internal SRAM 1 KiB', m6_r: '64 point waveform normalized to minus 120 to 120 and the 128x64 OLED framebuffer require only 1024 bytes.',
-    m7_s: '31 Day LittleFS Local Ring', m7_l: 'SPI Flash 9.9 MiB', m7_r: 'Compact 96 byte binary ring buffer of 44,640 CRC32 records auto discards local data past 31 days while the cloud backend stores forever.',
+    m7_s: '62 Day LittleFS Local Ring', m7_l: 'SPI Flash 9.87 MiB', m7_r: 'Compact 96 byte binary ring buffer of 89,280 CRC32 records (8.17 MiB) auto discards local data past 62 days while the cloud backend stores forever.',
     m8_s: 'Web UI, JSON API, and CSV', m8_l: 'Vercel and Neon DB', m8_r: 'Responsive dashboard, JSON telemetry, OpenStreetMap IP location, and RFC 4180 CSV exports accessible anytime from mobile or desktop.',
     m9_s: 'Calibration and Wi Fi Priority', m9_l: 'NVS Flash Partition', m9_r: 'Calibration dB offsets, Wi Fi priority list, and cloud URL persist across power cycles and firmware updates.',
     std_title: 'Reference Standards and Authoritative Citations',
@@ -2815,6 +2946,76 @@ document.getElementById('btnExpandAll').addEventListener('click', () => {
 document.getElementById('btnCollapseAll').addEventListener('click', () => {
   document.querySelectorAll('#sec-about details.acc').forEach(d => { d.open = false; });
 });
+
+// Interactive Zoom & Pan Pinout Viewer
+(function initPinViewer() {
+  const stage = document.getElementById('pinStage');
+  const img = document.getElementById('pinImg');
+  const lbl = document.getElementById('pinZoomLbl');
+  const hud = document.getElementById('pinHud');
+  if (!stage || !img) return;
+
+  let scale = 1.0, tx = 0, ty = 0;
+  let dragging = false, sx = 0, sy = 0, stx = 0, sty = 0;
+
+  function applyTransform(note) {
+    scale = Math.max(0.85, Math.min(3.5, scale));
+    img.style.transform = 'translate(calc(-50% + ' + tx.toFixed(0) + 'px), calc(-50% + ' + ty.toFixed(0) + 'px)) scale(' + scale.toFixed(2) + ')';
+    if (lbl) lbl.textContent = Math.round(scale * 100) + '%';
+    if (note && hud) hud.textContent = note;
+  }
+
+  const PRESETS = {
+    all:  { s: 1.0, x: 0,    y: 0,    n: 'Tampilan penuh seluruh pin ESP32 S3 WROOM N16R8' },
+    mic:  { s: 2.2, x: -165, y: 120,  n: 'Fokus INMP441 I2S0: SCK GPIO40, WS GPIO41, SD GPIO1 (sisi kanan atas)' },
+    oled: { s: 2.3, x: -160, y: -45,  n: 'Fokus OLED 1.3 Inci I2C: SDA GPIO47, SCL GPIO21 (sisi kanan bawah)' },
+    pwr:  { s: 2.0, x: 150,  y: 125,  n: 'Fokus Daya: 3V3 (kiri atas), 5V (kiri bawah), GND (kanan bawah)' }
+  };
+
+  document.querySelectorAll('[data-pin-focus]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.pinFocus] || PRESETS.all;
+      scale = p.s; tx = p.x; ty = p.y;
+      document.querySelectorAll('[data-pin-focus]').forEach(b => b.classList.toggle('primary', b === btn));
+      applyTransform(p.n);
+    });
+  });
+
+  document.getElementById('pinZoomIn').addEventListener('click', () => { scale *= 1.25; applyTransform(); });
+  document.getElementById('pinZoomOut').addEventListener('click', () => { scale /= 1.25; applyTransform(); });
+  document.getElementById('pinZoomReset').addEventListener('click', () => {
+    scale = 1.0; tx = 0; ty = 0;
+    document.querySelectorAll('[data-pin-focus]').forEach(b => b.classList.toggle('primary', b.dataset.pinFocus === 'all'));
+    applyTransform(PRESETS.all.n);
+  });
+
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    scale *= (e.deltaY < 0) ? 1.15 : 0.87;
+    applyTransform();
+  }, { passive: false });
+
+  function startDrag(x, y) {
+    dragging = true; sx = x; sy = y; stx = tx; sty = ty;
+    stage.classList.add('dragging');
+  }
+  function moveDrag(x, y) {
+    if (!dragging) return;
+    tx = stx + (x - sx);
+    ty = sty + (y - sy);
+    applyTransform();
+  }
+  function endDrag() { dragging = false; stage.classList.remove('dragging'); }
+
+  stage.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+  window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+  window.addEventListener('mouseup', endDrag);
+  stage.addEventListener('touchstart', (e) => { if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  stage.addEventListener('touchmove', (e) => { if (e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  stage.addEventListener('touchend', endDrag);
+
+  applyTransform();
+})();
 
 document.getElementById('btnLockGps').addEventListener('click', () => {
   const btn = document.getElementById('btnLockGps');

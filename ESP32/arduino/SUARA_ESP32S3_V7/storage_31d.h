@@ -7,20 +7,21 @@
 #include <stddef.h>
 
 // ============================================================================
-// SUARA V7 — 31-Day Persistent Local Storage with Deduplicated Sync
+// SUARA V7 — 62-Day Persistent Local Storage with Deduplicated Sync
 // ============================================================================
 // Fixed 96-byte CRC32-protected binary record:
-//   31 days @ 1-minute interval = 44,640 records * 96 B = 4,285,440 B (~4.09 MiB)
-//   Fits comfortably inside 16 MiB Flash (9.9 MiB LittleFS/FATFS or 7 MiB storage)
-//   with zero internet required and monotonic sequence IDs for lossless sync.
+//   62 days @ 1-minute interval = 89,280 records * 96 B = 8,570,880 B (~8.17 MiB)
+//   Fits comfortably inside 16 MiB Flash (9.87 MiB LittleFS partition, leaving 1.70 MiB
+//   wear-leveling headroom) with zero internet required and monotonic sequence IDs.
 // ============================================================================
 
 namespace suara_store {
 
 static constexpr uint32_t kRecordMagic      = 0x53555637u; // "SUV7"
 static constexpr uint16_t kRecordVersion    = 7u;
-static constexpr uint32_t kTarget31DayRecs  = 31u * 24u * 60u; // 44,640 (1-min intervals = exact 31 days)
-static constexpr uint32_t kMaxRingRecords   = kTarget31DayRecs; // Auto-discard local records > 31 days (cloud keeps permanently!)
+static constexpr uint32_t kTarget62DayRecs  = 62u * 24u * 60u; // 89,280 (1-min intervals = exact 62 days)
+static constexpr uint32_t kTarget31DayRecs  = kTarget62DayRecs; // Alias kept for API compatibility
+static constexpr uint32_t kMaxRingRecords   = kTarget62DayRecs; // Auto-discard local records > 62 days (cloud keeps permanently!)
 
 #pragma pack(push, 1)
 struct MeasurementRecord96 {
