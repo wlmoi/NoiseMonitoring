@@ -4,6 +4,8 @@ import { statSync } from 'node:fs';
 const MAX_MEM_ROWS = 50000;
 const NEON_FREE_LIMIT_BYTES = 512 * 1024 * 1024; // 512 MiB Neon Free Tier
 const wpsCache = new Map(); // key -> { ts, loc }
+const nominatimCache = new Map(); // "lat,lon" -> { ts, address, city }
+let lastSeenWifiAps = []; // Latest BSSID scan seen from ESP32 for self-learning GPS calibration
 
 // Campus Wi-Fi Fingerprint Anchors (RSSI-weighted indoor/campus fallback when global crowdsourced DB lacks Wi-Fi 6 APs)
 const CAMPUS_WIFI_ANCHORS = [
@@ -11,10 +13,173 @@ const CAMPUS_WIFI_ANCHORS = [
   { match: /^itb\s*(hotspot|guest|iot)$/i,        lat: -6.89148, lon: 107.61066, acc: 120, city: 'Kampus ITB Ganesha, Bandung',            source: 'Wi-Fi WPS Fingerprint ITB Ganesha' }
 ];
 
-export async function resolveDeviceLocation(wifiAps, headerGeo = {}) {
+export async function reverseGeocodeNominatim(lat, lon) {
+  if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lon))) return null;
+  const key = `${Number(lat).toFixed(4)},${Number(lon).toFixed(4)}`;
+  const cached = nominatimCache.get(key);
+  if (cached && (Date.now() - cached.ts) < 900000) return cached;
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${Number(lat).toFixed(6)}&lon=${Number(lon).toFixed(6)}&zoom=18&addressdetails=1`;
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'SONOMETRI-ITB-STEI/1.0 (https://sonometri.vercel.app)' },
+      signal: AbortSignal.timeout(3000)
+    });
+    if (!res.ok) return null;
+    const j = await res.json();
+    const a = j?.address || {};
+    const parts = [a.building || a.amenity || a.university, a.road, a.suburb || a.village, a.city || a.town || a.county, a.state].filter(Boolean);
+    const out = {
+      ts: Date.now(),
+      address: parts.length ? parts.join(', ') : (j?.display_name || ''),
+      city: [a.building || a.amenity || a.road || a.suburb, a.city || a.town || 'Bandung'].filter(Boolean).slice(0, 2).join(', ')
+    };
+    nominatimCache.set(key, out);
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+async function lookupDbWifiAnchors(aps, deviceId = 'suara-esp32s3-01') {
+  const macs = aps.map(a => String(a.mac).toUpperCase());
+  const pg = await getPg();
+  if (pg) {
+    // Prefer exact BSSID match, or pinned device GPS anchor
+    const res = await pg.query(
+      `SELECT bssid, lat, lon, accuracy_m, address, city, source
+         FROM suara_wifi_anchors
+        WHERE bssid = ANY($1::text[]) OR bssid = $2
+        ORDER BY CASE WHEN bssid = $2 THEN 0 ELSE 1 END, updated_at DESC
+        LIMIT 8`,
+      [macs, `DEVICE:${deviceId}`]
+    );
+    if (res.rows.length > 0) {
+      const top = res.rows[0];
+      return {
+        geo_lat: Number(Number(top.lat).toFixed(5)),
+        geo_lon: Number(Number(top.lon).toFixed(5)),
+        geo_accuracy_m: Number(top.accuracy_m || 10),
+        geo_city: top.city || top.address || 'Lokasi Terkalibrasi GPS',
+        geo_source: top.source || 'GPS Anchor Terkalibrasi'
+      };
+    }
+    return null;
+  }
+  if (sqliteDb) {
+    const row = sqliteDb.prepare(
+      `SELECT bssid, lat, lon, accuracy_m, address, city, source FROM suara_wifi_anchors WHERE bssid = ? ORDER BY updated_at DESC LIMIT 1`
+    ).get(`DEVICE:${deviceId}`);
+    if (row) {
+      return {
+        geo_lat: Number(Number(row.lat).toFixed(5)),
+        geo_lon: Number(Number(row.lon).toFixed(5)),
+        geo_accuracy_m: Number(row.accuracy_m || 10),
+        geo_city: row.city || row.address || 'Lokasi Terkalibrasi GPS',
+        geo_source: row.source || 'GPS Anchor Terkalibrasi'
+      };
+    }
+  }
+  return null;
+}
+
+export async function saveGpsCalibrationAnchor({ device_id = 'suara-esp32s3-01', lat, lon, accuracy_m = 10, label = '' }) {
+  const nLat = Number(lat), nLon = Number(lon);
+  if (!Number.isFinite(nLat) || !Number.isFinite(nLon) || Math.abs(nLat) > 90 || Math.abs(nLon) > 180) {
+    throw new Error('Koordinat lat/lon tidak valid');
+  }
+  const acc = Number.isFinite(Number(accuracy_m)) ? Math.max(1, Number(Number(accuracy_m).toFixed(1))) : 10;
+  const nom = await reverseGeocodeNominatim(nLat, nLon);
+  const address = label || nom?.address || `${nLat.toFixed(5)}, ${nLon.toFixed(5)}`;
+  const city = label || nom?.city || 'Bandung, ID';
+  const source = 'Kalibrasi GPS HP dan BSSID';
+  const nowIso = new Date().toISOString();
+
+  // Bind to both DEVICE:<id> and every currently seen Wi-Fi BSSID for self-learning positioning
+  const keysToBind = [{ mac: `DEVICE:${device_id}`, ssid: 'PINNED_GPS' }];
+  for (const ap of lastSeenWifiAps.slice(0, 8)) {
+    if (ap && ap.mac) keysToBind.push({ mac: String(ap.mac).toUpperCase(), ssid: String(ap.ssid || '') });
+  }
+
+  const pg = await getPg();
+  if (pg) {
+    for (const k of keysToBind) {
+      await pg.query(
+        `INSERT INTO suara_wifi_anchors (bssid, device_id, ssid, lat, lon, accuracy_m, address, city, source, updated_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+         ON CONFLICT (bssid) DO UPDATE SET
+           device_id = EXCLUDED.device_id, ssid = EXCLUDED.ssid, lat = EXCLUDED.lat, lon = EXCLUDED.lon,
+           accuracy_m = EXCLUDED.accuracy_m, address = EXCLUDED.address, city = EXCLUDED.city,
+           source = EXCLUDED.source, updated_at = EXCLUDED.updated_at`,
+        [k.mac, device_id, k.ssid, nLat, nLon, acc, address, city, source, nowIso]
+      );
+    }
+  } else if (sqliteDb) {
+    const stmt = sqliteDb.prepare(
+      `INSERT OR REPLACE INTO suara_wifi_anchors (bssid, device_id, ssid, lat, lon, accuracy_m, address, city, source, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?)`
+    );
+    for (const k of keysToBind) {
+      stmt.run(k.mac, device_id, k.ssid, nLat, nLon, acc, address, city, source, nowIso);
+    }
+  }
+  wpsCache.clear();
+  return {
+    device_id,
+    lat: Number(nLat.toFixed(6)),
+    lon: Number(nLon.toFixed(6)),
+    accuracy_m: acc,
+    address,
+    city,
+    source,
+    bound_bssids: keysToBind.length - 1,
+    updated_at: nowIso
+  };
+}
+
+export async function getLatestLocationFull(deviceId = 'suara-esp32s3-01') {
+  const dbAnchor = await lookupDbWifiAnchors([], deviceId).catch(() => null);
+  const rows = await queryReadings('24h', 60);
+  const { location } = extractLatestEnriched(rows);
+
+  const chosen = dbAnchor
+    ? {
+        lat: dbAnchor.geo_lat,
+        lon: dbAnchor.geo_lon,
+        accuracy_m: dbAnchor.geo_accuracy_m,
+        city: dbAnchor.geo_city,
+        source: dbAnchor.geo_source,
+        client_ip: location?.client_ip || null,
+        updated_at: location?.updated_at || new Date().toISOString()
+      }
+    : location;
+
+  if (!chosen) return null;
+  const nom = await reverseGeocodeNominatim(chosen.lat, chosen.lon);
+  return {
+    device_id: deviceId,
+    lat: chosen.lat,
+    lon: chosen.lon,
+    accuracy_m: chosen.accuracy_m,
+    source: chosen.source,
+    city: chosen.city || nom?.city || 'Bandung, ID',
+    address: nom?.address || chosen.city || '',
+    client_ip: chosen.client_ip || null,
+    osm_url: `https://www.openstreetmap.org/?mlat=${Number(chosen.lat).toFixed(5)}&mlon=${Number(chosen.lon).toFixed(5)}#map=17/${Number(chosen.lat).toFixed(5)}/${Number(chosen.lon).toFixed(5)}`,
+    updated_at: chosen.updated_at || new Date().toISOString()
+  };
+}
+
+export async function resolveDeviceLocation(wifiAps, headerGeo = {}, deviceId = 'suara-esp32s3-01') {
   const aps = Array.isArray(wifiAps)
     ? wifiAps.filter(a => a && typeof a.mac === 'string' && a.mac.length >= 11).slice(0, 10)
     : [];
+  if (aps.length > 0) lastSeenWifiAps = aps;
+
+  // Tier 1: Self-Learning BSSID & GPS-Calibrated Anchor in Neon PostgreSQL (5-10 m accuracy!)
+  try {
+    const dbMatch = await lookupDbWifiAnchors(aps, deviceId);
+    if (dbMatch) return { ...headerGeo, ...dbMatch };
+  } catch {}
 
   if (aps.length > 0) {
     const cacheKey = aps.map(a => `${a.mac}:${a.ssid || ''}`).sort().join('|');
@@ -29,7 +194,7 @@ export async function resolveDeviceLocation(wifiAps, headerGeo = {}) {
       ...(Number.isFinite(Number(a.ch)) ? { channel: Number(a.ch) } : {})
     }));
 
-    // Tier 1: Optional Google Geolocation API (if user sets GOOGLE_GEOLOCATION_API_KEY)
+    // Tier 2: Optional Google Geolocation API (15-35 m worldwide)
     const gKey = process.env.GOOGLE_GEOLOCATION_API_KEY || '';
     if (gKey && wifiAccessPoints.length >= 2) {
       try {
@@ -37,7 +202,7 @@ export async function resolveDeviceLocation(wifiAps, headerGeo = {}) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ considerIp: false, wifiAccessPoints }),
-          signal: AbortSignal.timeout(2500)
+          signal: AbortSignal.timeout(2200)
         });
         if (res.ok) {
           const j = await res.json();
@@ -55,7 +220,7 @@ export async function resolveDeviceLocation(wifiAps, headerGeo = {}) {
       } catch {}
     }
 
-    // Tier 2: Free Open-Source BeaconDB (Mozilla MLS successor, no API key required)
+    // Tier 3A: Free Open-Source BeaconDB (Mozilla MLS successor, no API key)
     if (wifiAccessPoints.length >= 2) {
       try {
         const res = await fetch('https://api.beacondb.net/v1/geolocate', {
@@ -65,7 +230,7 @@ export async function resolveDeviceLocation(wifiAps, headerGeo = {}) {
             'User-Agent': 'SONOMETRI-ITB-STEI/1.0 (https://sonometri.vercel.app)'
           },
           body: JSON.stringify({ considerIp: false, wifiAccessPoints }),
-          signal: AbortSignal.timeout(2500)
+          signal: AbortSignal.timeout(2200)
         });
         if (res.ok) {
           const j = await res.json();
@@ -83,7 +248,30 @@ export async function resolveDeviceLocation(wifiAps, headerGeo = {}) {
       } catch {}
     }
 
-    // Tier 3: RSSI-Weighted Campus Wi-Fi Fingerprint Registry (handles new Wi-Fi 6 APs at ITB Ganesha)
+    // Tier 3B: Free Simple HTTP GET Mylnikov Wi-Fi BSSID API (no API key)
+    for (const ap of wifiAccessPoints.slice(0, 2)) {
+      try {
+        const res = await fetch(`https://api.mylnikov.org/geolocation/wifi?v=1.1&data=open&bssid=${encodeURIComponent(ap.macAddress)}`, {
+          headers: { 'User-Agent': 'SONOMETRI-ITB-STEI/1.0' },
+          signal: AbortSignal.timeout(1800)
+        });
+        if (res.ok) {
+          const j = await res.json();
+          if (j?.result === 200 && Number.isFinite(j?.data?.lat) && Number.isFinite(j?.data?.lon)) {
+            const loc = {
+              geo_lat: Number(Number(j.data.lat).toFixed(5)),
+              geo_lon: Number(Number(j.data.lon).toFixed(5)),
+              geo_accuracy_m: Number((j.data.range || 80).toFixed(0)),
+              geo_source: 'Wi-Fi WPS Mylnikov GET'
+            };
+            wpsCache.set(cacheKey, { ts: Date.now(), loc });
+            return { ...headerGeo, ...loc };
+          }
+        }
+      } catch {}
+    }
+
+    // Tier 4: RSSI-Weighted Campus Wi-Fi Fingerprint Registry (ITB Ganesha)
     let wSum = 0, latSum = 0, lonSum = 0, bestAcc = 9999, bestCity = null, bestSrc = null;
     for (const ap of aps) {
       const ssid = String(ap.ssid || '');
@@ -118,7 +306,7 @@ export async function resolveDeviceLocation(wifiAps, headerGeo = {}) {
     }
   }
 
-  // Tier 4: Fallback to Vercel Edge IP Geolocation
+  // Tier 5: Fallback to Vercel Edge IP Geolocation
   return {
     ...headerGeo,
     geo_accuracy_m: 8000,
@@ -267,6 +455,18 @@ async function getPg() {
       ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS geo_source TEXT;
       ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS geo_accuracy_m REAL;
       CREATE INDEX IF NOT EXISTS idx_suara_device_time ON suara_readings (device_id, recorded_at DESC);
+      CREATE TABLE IF NOT EXISTS suara_wifi_anchors (
+        bssid TEXT PRIMARY KEY,
+        device_id TEXT NOT NULL DEFAULT 'suara-esp32s3-01',
+        ssid TEXT,
+        lat REAL NOT NULL,
+        lon REAL NOT NULL,
+        accuracy_m REAL DEFAULT 10,
+        address TEXT,
+        city TEXT,
+        source TEXT DEFAULT 'Kalibrasi GPS HP dan BSSID',
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
     `);
     pgReady = true;
   }
@@ -296,6 +496,18 @@ export async function initLocalSqlite(dbPath) {
       geo_source TEXT, geo_accuracy_m REAL
     );
     CREATE INDEX IF NOT EXISTS idx_local_ts ON suara_readings (device_id, ts_ms DESC);
+    CREATE TABLE IF NOT EXISTS suara_wifi_anchors (
+      bssid TEXT PRIMARY KEY,
+      device_id TEXT NOT NULL DEFAULT 'suara-esp32s3-01',
+      ssid TEXT,
+      lat REAL NOT NULL,
+      lon REAL NOT NULL,
+      accuracy_m REAL DEFAULT 10,
+      address TEXT,
+      city TEXT,
+      source TEXT DEFAULT 'Kalibrasi GPS HP dan BSSID',
+      updated_at TEXT NOT NULL
+    );
   `);
   for (const col of [
     'fft96 TEXT', 'client_ip TEXT', 'geo_lat REAL', 'geo_lon REAL',

@@ -5,7 +5,8 @@
     { "source": "/api/export.csv", "destination": "/api/export" },
     { "source": "/api/metrics", "destination": "/api/metrics" },
     { "source": "/api/ingest", "destination": "/api/ingest" },
-    { "source": "/api/history", "destination": "/api/history" }
+    { "source": "/api/history", "destination": "/api/history" },
+    { "source": "/api/location", "destination": "/api/location" }
   ],
   "headers": [
     {

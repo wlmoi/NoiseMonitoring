@@ -1,4 +1,4 @@
-import { queryReadings, computeSummary, getStorageBackendName, getStorageStats, extractLatestEnriched } from '../lib/store.js';
+import { queryReadings, computeSummary, getStorageBackendName, getStorageStats, extractLatestEnriched, getLatestLocationFull } from '../lib/store.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -8,11 +8,13 @@ export default async function handler(req, res) {
     const url = new URL(req.url, 'http://localhost');
     const range = url.searchParams.get('range') || '24h';
     const limit = Number(url.searchParams.get('limit') || '1200');
-    const [rows, storage_stats] = await Promise.all([
+    const [rows, storage_stats, fullLoc] = await Promise.all([
       queryReadings(range, limit),
-      getStorageStats().catch(() => null)
+      getStorageStats().catch(() => null),
+      getLatestLocationFull().catch(() => null)
     ]);
-    const { latest, location } = extractLatestEnriched(rows);
+    const { latest, location: rowLoc } = extractLatestEnriched(rows);
+    const location = fullLoc || rowLoc;
     const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
     return res.status(200).json({
       ok: true,

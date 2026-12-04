@@ -113,6 +113,48 @@ Jawabannya **bergantung pada jenis modem 4G/LTE yang digunakan**:
 - Untuk **area kampus ITB / perkotaan yang banyak AP Wi-Fi**: gunakan **Wi-Fi BSSID Positioning (sudah aktif sekarang)** — nol biaya tambahan dan akurat hingga level gedung (`±35 m` di Labtek VIII STEI ITB Ganesha).
 - Untuk **pemasangan pinggir jalan raya / luar kota tanpa Wi-Fi**: gunakan **Modem 4G `SIM7600G-H` (built-in GNSS + Cell-ID fallback)** melalui UART ESP32-S3, sehingga 1 perangkat sekaligus menjadi koneksi internet seluler dan GPS presisi `2–5 meter`.
 
+### 3.4 Riset Metode Geolocation Lebih Akurat dengan Akses `GET` Paling Mudah (Terimplementasi!)
+
+Hasil perbandingan layanan geolocation publik yang mudah dipanggil melalui HTTP **`GET`** tanpa proses autentikasi rumit (diuji langsung 2026-12-04):
+
+| Layanan / Metode | Endpoint & Cara Panggil | Akurasi | API Key? | Hasil Uji Langsung & Peran di SONOMETRI |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Self-Learning GPS Anchor + BSSID (`SONOMETRI /api/location`)** | `GET https://sonometri.vercel.app/api/location`<br>`POST /api/location` (1 klik *Kunci Lokasi GPS HP* via HTML5 GPS) | **`5 – 10 m`** | Tidak | **Aktif (Tier 1).** Saat operator klik tombol *Kunci Lokasi GPS HP* di dekat alat, koordinat satelit HP (`±5–10 m`) + alamat jalan OpenStreetMap disimpan di Neon DB `suara_wifi_anchors` dan otomatis diikat ke seluruh BSSID Wi-Fi yang sedang terbaca ESP32. |
+| **2. OpenStreetMap Nominatim Reverse Geocoding** | `GET https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=...&lon=...` | Level Gedung & Nama Jalan | Tidak *(cukup User-Agent)* | **Aktif.** Mengubah koordinat `(lat, lon)` menjadi nama gedung, jalan, kelurahan, kecamatan, dan kota secara otomatis dan gratis. |
+| **3. Mylnikov Wi-Fi BSSID API** | `GET https://api.mylnikov.org/geolocation/wifi?v=1.1&data=open&bssid=XX:XX:XX:XX:XX:XX` | `50 – 150 m` | Tidak | **Aktif (Tier 3B).** Panggilan `GET` paling sederhana untuk 1 BSSID; diuji live (HTTP 200 bila BSSID terdaftar, 404 untuk AP Wi-Fi 6 baru). |
+| **4. BeaconDB (Penerus Mozilla MLS)** | `POST https://api.beacondb.net/v1/geolocate` (skema Ichnaea multi-BSSID) | `30 – 80 m` | Tidak *(cukup User-Agent)* | **Aktif (Tier 3A).** Triangulasi banyak BSSID + RSSI secara open-source. |
+| **5. WiGLE.net API** | `GET https://api.wigle.net/api/v2/network/search?netid=BSSID` | `20 – 60 m` | Ya (Basic Auth gratis) | Cakupan global sangat besar, namun kuota gratis sangat ketat (hanya ~10–50 query/hari). |
+| **6. Google Geolocation API** | `POST https://www.googleapis.com/geolocation/v1/geolocate?key=...` | **`15 – 35 m`** | Ya (GCP Billing) | **Siap pakai (Tier 2).** Cukup isi `GOOGLE_GEOLOCATION_API_KEY` di Vercel Env tanpa ubah kode. |
+| **7. ESP32-S3 IEEE 802.11mc Wi-Fi RTT (FTM)** | Ranging waktu tempuh sinyal Wi-Fi bawaan hardware ESP32-S3 | **`1 – 2 m`** | Tidak | Memerlukan router AP yang mendukung standar 802.11mc FTM (belum diaktifkan di AP kampus standar). |
+
+### 3.5 Cara Mengambil Lokasi Node dengan 1 Panggilan `GET` Mudah
+Siapa pun (web, script Python, aplikasi HP, atau Grafana) dapat langsung mengambil lokasi akurat + alamat jalan node hanya dengan satu HTTP `GET`:
+
+```bash
+curl https://sonometri.vercel.app/api/location
+```
+
+Contoh respons JSON bersih:
+```json
+{
+  "ok": true,
+  "device_id": "suara-esp32s3-01",
+  "lat": -6.89121,
+  "lon": 107.61071,
+  "accuracy_m": 35,
+  "source": "Wi-Fi WPS Fingerprint STEI ITB",
+  "city": "Labtek VIII STEI ITB Ganesha, Bandung",
+  "address": "Jalan Ganesha, Lebak Siliwangi, Coblong, Bandung, Jawa Barat",
+  "client_ip": "167.205.0.210",
+  "osm_url": "https://www.openstreetmap.org/?mlat=-6.89121&mlon=107.61071#map=17/-6.89121/107.61071"
+}
+```
+
+### 3.6 Inspektor Paket Live (`/api/metrics`)
+Endpoint https://sonometri.vercel.app/api/metrics kini bekerja secara **dual-mode**:
+- **Dibuka di browser (`Accept: text/html`)**: menampilkan halaman visual **Inspektor Paket Live** (paket JSON yang dikirim ESP32-S3 vs data yang diterima dan tersimpan di Neon PostgreSQL + tabel aliran 15 paket terakhir setiap 1 detik).
+- **Dipanggil oleh Grafana / Prometheus (`Accept: text/plain` atau `?format=prometheus`)**: tetap mengembalikan format metrik Prometheus murni (`suara_laeq_db`, `suara_lceq_db`, `suara_lzeq_db`, `suara_dom_hz`, `suara_sram_free_bytes`, `suara_psram_free_bytes`).
+
 ---
 
 ## 4. Referensi Resmi & Standar Acuan
