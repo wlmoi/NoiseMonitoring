@@ -948,6 +948,50 @@ static uint32_t g_cloud_tx_err = 0;
 static int      g_cloud_last_code = 0;
 static uint32_t g_wifi_last_failover_ms = 0;
 
+// Cached nearby Wi-Fi BSSIDs for Wi-Fi Positioning System (WPS) without external GPS
+struct WifiApSample {
+    char bssid[18];
+    char ssid[33];
+    int8_t rssi;
+    uint8_t ch;
+};
+static constexpr size_t kMaxWifiAps = 8;
+static WifiApSample g_wifi_aps[kMaxWifiAps]{};
+static size_t g_wifi_ap_count = 0;
+
+static void cacheScannedAps(int n) {
+    if (n <= 0) return;
+    // Collect indices sorted by strongest RSSI first
+    int idx[32];
+    int count = (n > 32) ? 32 : n;
+    for (int i = 0; i < count; ++i) idx[i] = i;
+    for (int i = 0; i < count; ++i) {
+        for (int j = i + 1; j < count; ++j) {
+            if (WiFi.RSSI(idx[j]) > WiFi.RSSI(idx[i])) {
+                int tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp;
+            }
+        }
+    }
+    size_t out = 0;
+    for (int i = 0; i < count && out < kMaxWifiAps; ++i) {
+        const int k = idx[i];
+        String b = WiFi.BSSIDstr(k);
+        String s = WiFi.SSID(k);
+        if (b.length() < 11) continue;
+        // Strip quotes/backslashes from SSID for safe JSON
+        s.replace("\"", "");
+        s.replace("\\", "");
+        strncpy(g_wifi_aps[out].bssid, b.c_str(), sizeof(g_wifi_aps[out].bssid) - 1);
+        g_wifi_aps[out].bssid[sizeof(g_wifi_aps[out].bssid) - 1] = '\0';
+        strncpy(g_wifi_aps[out].ssid, s.c_str(), sizeof(g_wifi_aps[out].ssid) - 1);
+        g_wifi_aps[out].ssid[sizeof(g_wifi_aps[out].ssid) - 1] = '\0';
+        g_wifi_aps[out].rssi = static_cast<int8_t>(WiFi.RSSI(k));
+        g_wifi_aps[out].ch   = static_cast<uint8_t>(WiFi.channel(k));
+        ++out;
+    }
+    g_wifi_ap_count = out;
+}
+
 static void ensureDnsServers() {
     if (WiFi.dnsIP(0) == IPAddress(0, 0, 0, 0)) {
         ip_addr_t d0{}, d1{};
@@ -961,7 +1005,7 @@ static void ensureDnsServers() {
 
 static bool pushSnapshotToCloudWithClient(WiFiClientSecure* tls, HTTPClient& http, bool& http_open,
                                           float laeq, float lceq, float lzeq, float laf_max, float lcpk,
-                                          const char* src_mode, bool include_spectrum, bool verbose_log) {
+                                          const char* src_mode, bool include_spectrum, bool include_wifi_aps, bool verbose_log) {
     if (g_cloud_url.length() < 10 || WiFi.status() != WL_CONNECTED) return false;
     ensureDnsServers();
 
@@ -1020,6 +1064,18 @@ static bool pushSnapshotToCloudWithClient(WiFiClientSecure* tls, HTTPClient& htt
         for (size_t i = 0; i < suara_dsp::kWavePoints; ++i) {
             if (i > 0) body += ',';
             body += String(static_cast<int>(s_wave64[i]));
+        }
+        body += "]";
+    }
+    if (include_wifi_aps && g_wifi_ap_count > 0) {
+        body += ",\"wifi_aps\":[";
+        for (size_t i = 0; i < g_wifi_ap_count; ++i) {
+            if (i > 0) body += ',';
+            char ab[112];
+            snprintf(ab, sizeof(ab), "{\"mac\":\"%s\",\"rssi\":%d,\"ch\":%u,\"ssid\":\"%s\"}",
+                     g_wifi_aps[i].bssid, static_cast<int>(g_wifi_aps[i].rssi),
+                     static_cast<unsigned>(g_wifi_aps[i].ch), g_wifi_aps[i].ssid);
+            body += ab;
         }
         body += "]";
     }
@@ -1098,6 +1154,7 @@ static void cloudPushTask(void* /*arg*/) {
         if (ac.laeq_1s_db <= -90.0f) continue;
 
         const bool include_spec = (tick_cnt % 5u == 0u) || g_cloud_force_verbose;
+        const bool include_aps  = (tick_cnt % 30u == 0u) || (tick_cnt < 3u) || g_cloud_force_verbose;
         const bool verbose = (tick_cnt % 15u == 0u) || g_cloud_force_verbose;
         g_cloud_force_verbose = false;
         ++tick_cnt;
@@ -1105,7 +1162,7 @@ static void cloudPushTask(void* /*arg*/) {
         pushSnapshotToCloudWithClient(tls, http, http_open,
                                       ac.laeq_1s_db, ac.lceq_1s_db, ac.lzeq_1s_db,
                                       ac.laf_max_db, ac.lc_peak_db,
-                                      "esp32_1s", include_spec, verbose);
+                                      "esp32_1s", include_spec, include_aps, verbose);
     }
 }
 
@@ -1199,6 +1256,7 @@ static void connectBestSavedWifi(bool allow_ap_fallback) {
     WiFi.setTxPower(WIFI_POWER_15dBm);
 
     int n = WiFi.scanNetworks(false, false, false, 180);
+    cacheScannedAps(n);
 
     // 1) Try saved PSK networks FIRST in priority order
     for (int p = 0; p < 3; ++p) {
@@ -1573,19 +1631,20 @@ static void handleSerialCli() {
         }
         if (found == 0) Serial.println("  (no I2C devices found)");
     } else if (cmd == "wifiscan") {
-        Serial.println("=== 2.4 GHz Wi-Fi Scan ===");
+        Serial.println("=== 2.4 GHz Wi-Fi Scan (with BSSID for WPS) ===");
         int n = WiFi.scanNetworks(false, false, false, 200);
+        cacheScannedAps(n);
         for (int i = 0; i < n; ++i) {
             const auto auth = WiFi.encryptionType(i);
             const char* aname = (auth == WIFI_AUTH_OPEN) ? "OPEN" :
                                 (auth == WIFI_AUTH_WPA2_ENTERPRISE) ? "WPA2_ENT" :
                                 (auth == WIFI_AUTH_WPA3_ENT_192) ? "WPA3_ENT" :
                                 (auth == WIFI_AUTH_WPA3_PSK || auth == WIFI_AUTH_WPA2_WPA3_PSK) ? "WPA3" : "WPA2";
-            Serial.printf("  [%2d] %-28s RSSI=%4d ch=%2d auth=%s\n",
-                          i, WiFi.SSID(i).c_str(), WiFi.RSSI(i), WiFi.channel(i), aname);
+            Serial.printf("  [%2d] %-24s BSSID=%s RSSI=%4d ch=%2d auth=%s\n",
+                          i, WiFi.SSID(i).c_str(), WiFi.BSSIDstr(i).c_str(), WiFi.RSSI(i), WiFi.channel(i), aname);
         }
         WiFi.scanDelete();
-        Serial.printf("Total APs: %d\n", n);
+        Serial.printf("Total APs: %d (cached %u for WPS)\n", n, static_cast<unsigned>(g_wifi_ap_count));
     } else if (cmd == "wifi_psk") {
         Preferences prefs;
         String ssid, pass;

@@ -342,7 +342,99 @@ tbody tr:hover td{background:var(--surf2)}
 .prog-track{height:11px;border-radius:999px;background:var(--surf3);overflow:hidden;border:1px solid var(--bdr);margin:8px 0}
 .prog-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--blue));transition:width .4s ease}
 
-/* ABOUT STEP CARDS, REFS & CREATORS */
+/* ABOUT HERO, DROPDOWN ACCORDIONS & VISUAL MEMORY CARDS */
+.about-hero{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 60%,var(--cyan) 100%);
+  color:#fff;border-radius:var(--rad);padding:20px 22px;margin-bottom:14px;
+  box-shadow:0 10px 28px rgba(0,84,166,.22);
+}
+.about-hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.about-hero h3{margin:4px 0 6px;font-size:1.22rem;font-weight:900;letter-spacing:-.01em}
+.about-hero p{margin:0;font-size:.82rem;opacity:.92;max-width:680px;line-height:1.55}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.26);
+  font-family:var(--mono);font-size:.72rem;font-weight:700;color:#fff;
+}
+.hero-act-btn{
+  background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);
+  border-radius:9px;padding:7px 11px;font-size:.74rem;font-weight:700;cursor:pointer;transition:all .15s;
+}
+.hero-act-btn:hover{background:rgba(255,255,255,.28)}
+
+.acc{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:var(--rad);
+  box-shadow:var(--sh);margin-bottom:12px;overflow:hidden;transition:border-color .16s;
+}
+.acc[open]{border-color:#93c5fd}
+.acc-sum{
+  list-style:none;cursor:pointer;padding:15px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--surf);transition:background .15s;user-select:none;
+}
+.acc-sum::-webkit-details-marker{display:none}
+.acc-sum:hover{background:var(--surf2)}
+.acc[open] .acc-sum{background:var(--surf2);border-bottom:1px solid var(--bdr)}
+.acc-left{display:flex;align-items:center;gap:12px;min-width:0}
+.acc-ic{
+  width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  display:grid;place-items:center;background:var(--blue-bg);color:var(--blue);
+}
+.acc[open] .acc-ic{background:var(--blue);color:#fff}
+.acc-ic.amb{background:var(--amber-bg);color:var(--amber)}
+.acc[open] .acc-ic.amb{background:var(--amber);color:#fff}
+.acc-ic.red{background:var(--red-bg);color:var(--red)}
+.acc[open] .acc-ic.red{background:var(--red);color:#fff}
+.acc-ic.cyn{background:var(--cyan-bg);color:var(--cyan)}
+.acc[open] .acc-ic.cyn{background:var(--cyan);color:#fff}
+.acc-ic svg{width:19px;height:19px}
+.acc-t{font-size:.92rem;font-weight:800;color:var(--navy);line-height:1.25}
+.acc-s{font-size:.73rem;color:var(--ink2);margin-top:2px}
+.acc-chev{width:19px;height:19px;color:var(--ink3);flex-shrink:0;transition:transform .2s ease}
+.acc[open] .acc-chev{transform:rotate(180deg);color:var(--blue)}
+.acc-body{padding:16px 18px}
+
+/* VISUAL MEMORY TIER BARS & SUBSYSTEM CARDS */
+.mem-tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.mem-tier{
+  background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rad-sm);padding:13px 14px;
+}
+.mem-tier-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.mem-tier-name{font-size:.8rem;font-weight:800;color:var(--navy)}
+.mem-tier-cap{font-family:var(--mono);font-size:.74rem;font-weight:800;color:var(--blue)}
+.seg-bar{height:11px;border-radius:999px;background:var(--surf3);overflow:hidden;display:flex;border:1px solid var(--bdr)}
+.seg{height:100%}
+.mem-tier-desc{font-size:.71rem;color:var(--ink2);margin-top:6px;line-height:1.45}
+
+.sub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.sub-card{
+  background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rad-sm);padding:13px;
+  display:flex;flex-direction:column;gap:7px;transition:transform .14s,border-color .14s;
+}
+.sub-card:hover{transform:translateY(-2px);border-color:#93c5fd}
+.sub-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sub-title{font-size:.82rem;font-weight:800;color:var(--navy);line-height:1.25}
+.sub-loc{
+  font-family:var(--mono);font-size:.66rem;font-weight:800;padding:2px 7px;border-radius:6px;
+  background:#e6eaf7;color:var(--navy);white-space:nowrap;
+}
+.sub-desc{font-size:.74rem;color:var(--ink2);line-height:1.5;margin:0}
+
+.formula-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.formula-card{
+  background:linear-gradient(155deg,#ffffff 0%,#f2f7ff 100%);
+  border:1px solid #c7daf3;border-radius:var(--rad-sm);padding:14px;
+}
+.formula-card.amb{background:linear-gradient(155deg,#ffffff 0%,#fffbeb 100%);border-color:#fcd34d}
+.formula-title{font-size:.78rem;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.05em}
+.formula-eq{
+  font-family:var(--mono);font-size:.8rem;font-weight:800;color:var(--blue);
+  background:#fff;border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;margin:8px 0;
+}
+.formula-card.amb .formula-eq{color:var(--amber)}
+.formula-p{font-size:.76rem;color:var(--ink2);line-height:1.52;margin:0}
+
 .step-card{
   background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rad-sm);padding:15px;
   border-top:3px solid var(--blue);
@@ -350,6 +442,10 @@ tbody tr:hover td{background:var(--surf2)}
 .step-idx{font-family:var(--mono);font-size:.7rem;font-weight:800;letter-spacing:.08em;color:var(--cyan)}
 .step-h{font-size:.94rem;font-weight:800;margin:5px 0 6px;color:var(--navy)}
 .step-p{font-size:.8rem;color:var(--ink2);line-height:1.58;margin:0}
+
+@media(max-width:940px){
+  .mem-tiers,.sub-grid,.formula-grid{grid-template-columns:1fr}
+}
 
 .ref-link{
   display:inline-flex;align-items:center;gap:5px;
@@ -810,8 +906,8 @@ tbody tr:hover td{background:var(--surf2)}
               <span class="kpi-k" data-i18n="loc_coord">Koordinat Estimasi (Lintang, Bujur)</span>
               <span class="kpi-ic nvy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></span>
             </div>
-            <div class="kpi-v" id="locCoord">-6.8915, 107.6107</div>
-            <div class="kpi-s" data-i18n="loc_note">Lokasi diestimasi dari alamat IP jaringan publik (tingkat kampus atau kota, bukan GPS satelit presisi meter kecuali modul GPS UART1 dipasang).</div>
+            <div class="kpi-v" id="locCoord">-6.8906, 107.6108</div>
+            <div class="kpi-s" id="locAccNote" data-i18n="loc_note">Menggunakan Wi Fi Positioning System (BSSID sekitar via BeaconDB dan Fingerprint Kampus ITB Ganesha) dengan fallback IP Geolocation bila di luar area terdaftar.</div>
           </div>
         </div>
       </div>
@@ -941,209 +1037,485 @@ tbody tr:hover td{background:var(--surf2)}
   <section id="sec-about" class="sec">
     <div class="sec-head">
       <div>
-        <div class="lbl" data-i18n="about_kicker">03 Cara Kerja End to End, Memori, Referensi, dan Tim</div>
+        <div class="lbl" data-i18n="about_kicker">03 Dokumentasi Teknis End to End, Memori, Lokasi, dan Referensi</div>
         <h2 class="sec-title" data-i18n="about_title">Tentang Instrumen Pemantau Kebisingan SONOMETRI</h2>
       </div>
     </div>
 
-    <!-- COMPLETE 5-STAGE END-TO-END EXPLANATION -->
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          <span data-i18n="about_how_title">Cara Kerja Alat Secara Menyeluruh (End to End)</span>
-        </span>
-      </div>
-      <div class="g3" style="margin-bottom:12px">
-        <div class="step-card">
-          <div class="step-idx" data-i18n="st1_idx">01 AKUISISI AUDIO DIGITAL</div>
-          <div class="step-h" data-i18n="st1_h">Mikrofon MEMS INMP441 48 kHz</div>
-          <p class="step-p" data-i18n="st1_p">Gelombang tekanan suara ditangkap kapsul MEMS INMP441 pada laju 48.000 sampel per detik beresolusi 24 bit melalui I2S0 GDMA 16 deskriptor sebesar 85.3 milidetik pada Core 0 agar tidak ada satu pun sampel yang hilang.</p>
+    <!-- ATTRACTIVE ABOUT HERO BANNER -->
+    <div class="about-hero">
+      <div class="about-hero-top">
+        <div>
+          <div style="font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;opacity:.85;text-transform:uppercase">STEI INSTITUT TEKNOLOGI BANDUNG</div>
+          <h3 data-i18n="ah_title">Platform Pemantauan Kebisingan Mandiri Berbasis ESP32 S3</h3>
+          <p data-i18n="ah_desc">Dirancang dengan target desain IEC 61672 Kelas 1 untuk pemantauan kontinu 24 jam, pemrosesan DSP real time dual core, penyimpanan lokal 31 hari, deteksi lokasi berbasis Wi Fi BSSID, serta cloud permanen Neon PostgreSQL.</p>
         </div>
-        <div class="step-card">
-          <div class="step-idx" data-i18n="st2_idx">02 PEMROSESAN DSP KELAS 1</div>
-          <div class="step-h" data-i18n="st2_h">Bobot Frekuensi A C Z dan Waktu</div>
-          <p class="step-p" data-i18n="st2_p">Data mentah dilewatkan HPF Butterworth orde 4 di 14 Hz untuk membuang offset DC, dilanjutkan filter bobot A, C, Z pada FPU FP32, detektor eksponensial Fast 125 ms dan Slow 1000 ms, serta integrasi energi FP64 untuk LAeq dan persentil L10 L50 L90.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-idx" data-i18n="st3_idx">03 SPEKTRUM MULTI RATE DAN FFT</div>
-          <div class="step-h" data-i18n="st3_h">Oktaf 31 Pita dan FFT 4096 Titik</div>
-          <p class="step-p" data-i18n="st3_p">Pita rendah 20 hingga 63 Hz diproses oleh filterbank IIR FP64 hasil desimasi 6 kHz agar stabil, sementara Core 1 menjalankan FFT 4096 titik dengan tabel LUT, perataan Welch EMA, dan interpolasi parabolik puncak dominan hingga 20 kHz.</p>
+        <div class="btn-grp">
+          <button class="hero-act-btn" id="btnExpandAll" type="button" data-i18n="btn_open_all">Buka Semua</button>
+          <button class="hero-act-btn" id="btnCollapseAll" type="button" data-i18n="btn_close_all">Tutup Semua</button>
         </div>
       </div>
-      <div class="g2">
-        <div class="step-card">
-          <div class="step-idx" data-i18n="st4_idx">04 PENYIMPANAN LOKAL 31 HARI DAN OLED</div>
-          <div class="step-h" data-i18n="st4_h">Ring Buffer LittleFS dan Layar SH1106</div>
-          <p class="step-p" data-i18n="st4_p">Layar OLED 1.3 inci menampilkan spektrum, gelombang, dan angka dBA langsung di alat. Setiap menit satu rekaman biner 96 byte berintegritas CRC32 ditulis ke LittleFS sebagai ring buffer otomatis 31 hari sehingga alat tetap merekam meski internet terputus.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-idx" data-i18n="st5_idx">05 CLOUD PERMANEN, GEOLOKASI IP, DAN WEB</div>
-          <div class="step-h" data-i18n="st5_h">Failover Wi Fi, Vercel, Neon DB, dan Peta</div>
-          <p class="step-p" data-i18n="st5_p">ESP32 S3 memilih Wi Fi otomatis sesuai prioritas (Wi Fi tersimpan utama lebih dulu, Eduroam ITB di urutan akhir) lalu mengirim HTTPS POST berkala ke Vercel Serverless dan Neon PostgreSQL permanen. Header IP Edge memetakan lokasi jaringan ke OpenStreetMap dan menyajikan CSV serta metrik Grafana.</p>
-        </div>
+      <div class="hero-chips">
+        <span class="hero-chip">INMP441 48 kHz 24 Bit</span>
+        <span class="hero-chip">Xtensa LX7 Dual Core 240 MHz</span>
+        <span class="hero-chip">Ring Lokal 31 Hari</span>
+        <span class="hero-chip">Cloud Permanen 512 MB</span>
+        <span class="hero-chip">Wi Fi BSSID Positioning</span>
       </div>
     </div>
 
-    <!-- ARCHITECTURE DIAGRAM -->
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="6" height="6" rx="1"/><rect x="16" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M5 9v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M12 14v1"/></svg>
-          <span data-i18n="arch_title">Diagram Arsitektur End to End</span>
+    <!-- DROPDOWN 1: CARA KERJA ALAT END TO END -->
+    <details class="acc" open>
+      <summary class="acc-sum">
+        <span class="acc-left">
+          <span class="acc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+          <span>
+            <span class="acc-t" data-i18n="about_how_title">Cara Kerja Alat Secara Menyeluruh (End to End)</span>
+            <span class="acc-s" data-i18n="acc1_sub">5 tahapan lengkap dari kapsul MEMS INMP441 hingga cloud dan peta OpenStreetMap</span>
+          </span>
         </span>
-        <span class="lbl" data-i18n="arch_sub">Lokal 31 Hari dan Cloud Permanen</span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="acc-body">
+        <div class="g3" style="margin-bottom:12px">
+          <div class="step-card">
+            <div class="step-idx" data-i18n="st1_idx">01 AKUISISI AUDIO DIGITAL</div>
+            <div class="step-h" data-i18n="st1_h">Mikrofon MEMS INMP441 48 kHz</div>
+            <p class="step-p" data-i18n="st1_p">Gelombang tekanan suara ditangkap kapsul MEMS INMP441 pada laju 48.000 sampel per detik beresolusi 24 bit melalui I2S0 GDMA 16 deskriptor sebesar 85.3 milidetik pada Core 0 agar tidak ada satu pun sampel yang hilang.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-idx" data-i18n="st2_idx">02 PEMROSESAN DSP KELAS 1</div>
+            <div class="step-h" data-i18n="st2_h">Bobot Frekuensi A C Z dan Waktu</div>
+            <p class="step-p" data-i18n="st2_p">Data mentah dilewatkan HPF Butterworth orde 4 di 14 Hz untuk membuang offset DC, dilanjutkan filter bobot A, C, Z pada FPU FP32, detektor eksponensial Fast 125 ms dan Slow 1000 ms, serta integrasi energi FP64 untuk LAeq dan persentil L10 L50 L90.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-idx" data-i18n="st3_idx">03 SPEKTRUM MULTI RATE DAN FFT</div>
+            <div class="step-h" data-i18n="st3_h">Oktaf 31 Pita dan FFT 4096 Titik</div>
+            <p class="step-p" data-i18n="st3_p">Pita rendah 20 hingga 63 Hz diproses oleh filterbank IIR FP64 hasil desimasi 6 kHz agar stabil, sementara Core 1 menjalankan FFT 4096 titik dengan tabel LUT, perataan Welch EMA, dan interpolasi parabolik puncak dominan hingga 20 kHz.</p>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="step-card">
+            <div class="step-idx" data-i18n="st4_idx">04 PENYIMPANAN LOKAL 31 HARI DAN OLED</div>
+            <div class="step-h" data-i18n="st4_h">Ring Buffer LittleFS dan Layar SH1106</div>
+            <p class="step-p" data-i18n="st4_p">Layar OLED 1.3 inci menampilkan spektrum, gelombang, dan angka dBA langsung di alat. Setiap menit satu rekaman biner 96 byte berintegritas CRC32 ditulis ke LittleFS sebagai ring buffer otomatis 31 hari sehingga alat tetap merekam meski internet terputus.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-idx" data-i18n="st5_idx">05 CLOUD PERMANEN, WI FI WPS, DAN WEB</div>
+            <div class="step-h" data-i18n="st5_h">Failover Wi Fi, Vercel, Neon DB, dan Peta</div>
+            <p class="step-p" data-i18n="st5_p">ESP32 S3 memilih Wi Fi otomatis sesuai prioritas (Wi Fi utama lebih dulu, Eduroam ITB di urutan akhir), memindai BSSID sekitar untuk deteksi lokasi presisi kampus, lalu mengirim HTTPS POST 1 detik konsisten ke Vercel dan Neon PostgreSQL permanen.</p>
+          </div>
+        </div>
       </div>
-      <div class="arch-wrap">
-        <svg viewBox="0 0 860 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="10" y="25" width="165" height="100" rx="12" fill="#ffffff" stroke="#1b2a6b" stroke-width="2"/>
-          <text x="92" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#1b2a6b">INMP441 DIGITAL</text>
-          <text x="92" y="77" text-anchor="middle" font-size="11" fill="#0f172a">ESP32 S3 Dual Core</text>
-          <text x="92" y="96" text-anchor="middle" font-size="10" fill="#475569">I2S 48 kHz dan OLED</text>
-          <text x="92" y="113" text-anchor="middle" font-size="10" fill="#0054a6">Ring Lokal 31 Hari</text>
+    </details>
 
-          <path d="M175 75H225" stroke="#0054a6" stroke-width="2.2"/>
-          <polygon points="225,75 216,70 216,80" fill="#0054a6"/>
-
-          <rect x="228" y="25" width="165" height="100" rx="12" fill="#ffffff" stroke="#0054a6" stroke-width="2"/>
-          <text x="310" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#0054a6">WI FI PRIORITAS</text>
-          <text x="310" y="77" text-anchor="middle" font-size="11" fill="#0f172a">HTTPS POST 1 Detik</text>
-          <text x="310" y="96" text-anchor="middle" font-size="10" fill="#475569">Eduroam Urutan Akhir</text>
-          <text x="310" y="113" text-anchor="middle" font-size="10" fill="#475569">DNS Fallback Otomatis</text>
-
-          <path d="M393 75H443" stroke="#169bd7" stroke-width="2.2"/>
-          <polygon points="443,75 434,70 434,80" fill="#169bd7"/>
-
-          <rect x="446" y="25" width="175" height="100" rx="12" fill="#ffffff" stroke="#169bd7" stroke-width="2"/>
-          <text x="533" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#0054a6">VERCEL DAN NEON DB</text>
-          <text x="533" y="77" text-anchor="middle" font-size="11" fill="#0f172a">PostgreSQL Serverless</text>
-          <text x="533" y="96" text-anchor="middle" font-size="10" fill="#475569">Geolokasi IP Edge</text>
-          <text x="533" y="113" text-anchor="middle" font-size="10" fill="#169bd7">Retensi Permanen 512 MB</text>
-
-          <path d="M621 75H671" stroke="#1b2a6b" stroke-width="2.2"/>
-          <polygon points="671,75 662,70 662,80" fill="#1b2a6b"/>
-
-          <rect x="674" y="25" width="175" height="100" rx="12" fill="#e6f1fc" stroke="#0054a6" stroke-width="2"/>
-          <text x="761" y="54" text-anchor="middle" font-size="12" font-weight="800" fill="#1b2a6b">SONOMETRI WEB</text>
-          <text x="761" y="77" text-anchor="middle" font-size="11" fill="#0f172a">SLM, FFT, dan Oktaf</text>
-          <text x="761" y="96" text-anchor="middle" font-size="10" fill="#475569">Peta OpenStreetMap</text>
-          <text x="761" y="113" text-anchor="middle" font-size="10" fill="#475569">CSV dan Grafana</text>
-        </svg>
-      </div>
-    </div>
-
-    <!-- DATA TYPE & MEMORY ALLOCATION TABLE -->
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
-          <span data-i18n="mem_title">Alokasi Tipe Data dan Memori ESP32 S3</span>
+    <!-- DROPDOWN 2: DIAGRAM ARSITEKTUR END TO END -->
+    <details class="acc">
+      <summary class="acc-sum">
+        <span class="acc-left">
+          <span class="acc-ic cyn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="6" height="6" rx="1"/><rect x="16" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M5 9v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M12 14v1"/></svg></span>
+          <span>
+            <span class="acc-t" data-i18n="arch_title">Diagram Arsitektur End to End</span>
+            <span class="acc-s" data-i18n="acc2_sub">Aliran data dari sensor akustik, BSSID Wi Fi, backend serverless, hingga OpenStreetMap</span>
+          </span>
         </span>
-      </div>
-      <p style="font-size:.82rem;color:var(--ink2);margin:0 0 12px;line-height:1.58" data-i18n="mem_intro">
-        ESP32 S3 memiliki arsitektur Xtensa LX7 dual core dengan unit FPU perangkat keras khusus FP32 (float 32 bit), Internal SRAM 512 KiB, Octal PSRAM 8 MiB, dan SPI Flash 16 MiB. Pemilihan tipe data dan lokasi memori dirancang tepat agar akurasi kelas 1 tercapai sekaligus bebas watchdog reset.
-      </p>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="mem_c1">Subsistem</th>
-              <th data-i18n="mem_c2">Tipe Data</th>
-              <th data-i18n="mem_c3">Lokasi Memori</th>
-              <th data-i18n="mem_c4">Alasan Teknis</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><b data-i18n="m1_s">Input I2S INMP441</b></td><td><span class="type-badge">int32_t 24 bit signed</span></td><td data-i18n="m1_l">Internal DRAM GDMA</td><td data-i18n="m1_r">Slot stereo 32 bit digeser 8 bit ke kanan. Ukuran 2048 byte per deskriptor selalu di bawah batas keras GDMA 4092 byte.</td></tr>
-            <tr><td><b data-i18n="m2_s">Filter Bobot 48 kHz</b></td><td><span class="type-badge">FP32 float 32 bit</span></td><td data-i18n="m2_l">Register FPU Core 0</td><td data-i18n="m2_r">Dieksekusi langsung oleh FPU perangkat keras dalam 1 siklus FMA, 15 kali lebih cepat dari FP64 emulasi software dengan galat 0.00 hingga 0.11 dB.</td></tr>
-            <tr><td><b data-i18n="m3_s">Filterbank 20 hingga 63 Hz dan Energi Sesi</b></td><td><span class="type-badge">FP64 double 64 bit</span></td><td data-i18n="m3_l">Internal SRAM</td><td data-i18n="m3_r">Berjalan ringan pada 6 kHz hasil desimasi 8 kali. Presisi mantissa 53 bit mencegah ketidakstabilan kutub IIR di 0.996 dan akumulasi energi berjam jam.</td></tr>
-            <tr><td><b data-i18n="m4_s">FFT 4096 Titik dan Twiddle</b></td><td><span class="type-badge">FP32 float 32 bit</span></td><td data-i18n="m4_l">Internal SRAM 48 KiB</td><td data-i18n="m4_r">Buffer kerja fft_re, fft_im, dan tabel sin cos ditaruh di SRAM cepat sehingga FFT 4096 selesai dalam sekitar 9.2 ms di Core 1.</td></tr>
-            <tr><td><b data-i18n="m5_s">Tabel Hann, Welch PSD, Snapshot</b></td><td><span class="type-badge">FP32 float 32 bit</span></td><td data-i18n="m5_l">Octal PSRAM 8 MiB</td><td data-i18n="m5_r">Menghemat Internal SRAM secara signifikan agar tumpukan Wi Fi dan HTTPS TLS selalu memiliki ruang lega di atas 110 KiB.</td></tr>
-            <tr><td><b data-i18n="m6_s">Gelombang dan OLED</b></td><td><span class="type-badge">int8_t dan uint8_t</span></td><td data-i18n="m6_l">Internal SRAM 1 KiB</td><td data-i18n="m6_r">64 titik gelombang dinormalisasi ke rentang minus 120 hingga 120 serta framebuffer OLED 128x64 hanya memakai 1024 byte.</td></tr>
-            <tr><td><b data-i18n="m7_s">Rekaman Lokal 31 Hari LittleFS</b></td><td><span class="type-badge">Struct 96 Byte CRC32</span></td><td data-i18n="m7_l">SPI Flash 9.9 MiB</td><td data-i18n="m7_r">Ring buffer biner 44.640 rekaman berintegritas CRC32 otomatis membuang data lokal lebih dari 31 hari sementara backend cloud menyimpan permanen.</td></tr>
-            <tr><td><b data-i18n="m8_s">Web UI, API JSON, dan CSV</b></td><td><span class="type-badge">UTF 8 Teks Murni</span></td><td data-i18n="m8_l">Vercel dan Neon DB</td><td data-i18n="m8_r">Antarmuka responsif, telemetri JSON, lokasi IP OpenStreetMap, dan file unduhan CSV RFC 4180 dapat diakses kapan saja dari ponsel maupun komputer.</td></tr>
-            <tr><td><b data-i18n="m9_s">Kalibrasi dan Prioritas Wi Fi</b></td><td><span class="type-badge">FP32 dan UTF 8 NVS</span></td><td data-i18n="m9_l">Partisi NVS Flash</td><td data-i18n="m9_r">Offset kalibrasi dB, daftar prioritas Wi Fi, dan URL cloud tersimpan permanen melewati siklus mati daya dan pembaruan firmware.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="acc-body">
+        <div class="arch-wrap">
+          <svg viewBox="0 0 860 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="25" width="165" height="104" rx="12" fill="#ffffff" stroke="#1b2a6b" stroke-width="2"/>
+            <text x="92" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#1b2a6b">INMP441 DIGITAL</text>
+            <text x="92" y="75" text-anchor="middle" font-size="11" fill="#0f172a">ESP32 S3 Dual Core</text>
+            <text x="92" y="94" text-anchor="middle" font-size="10" fill="#475569">I2S 48 kHz dan OLED</text>
+            <text x="92" y="112" text-anchor="middle" font-size="10" fill="#0054a6">Ring Lokal 31 Hari</text>
 
-    <!-- STANDARDS & AUTHORITATIVE REFERENCES -->
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span data-i18n="std_title">Standar Acuan dan Daftar Referensi Resmi</span>
+            <path d="M175 77H225" stroke="#0054a6" stroke-width="2.2"/>
+            <polygon points="225,77 216,72 216,82" fill="#0054a6"/>
+
+            <rect x="228" y="25" width="165" height="104" rx="12" fill="#ffffff" stroke="#0054a6" stroke-width="2"/>
+            <text x="310" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#0054a6">WI FI DAN BSSID</text>
+            <text x="310" y="75" text-anchor="middle" font-size="11" fill="#0f172a">HTTPS POST 1 Detik</text>
+            <text x="310" y="94" text-anchor="middle" font-size="10" fill="#475569">Eduroam Urutan Akhir</text>
+            <text x="310" y="112" text-anchor="middle" font-size="10" fill="#d97706">Pindai BSSID Lokasi</text>
+
+            <path d="M393 77H443" stroke="#169bd7" stroke-width="2.2"/>
+            <polygon points="443,77 434,72 434,82" fill="#169bd7"/>
+
+            <rect x="446" y="25" width="175" height="104" rx="12" fill="#ffffff" stroke="#169bd7" stroke-width="2"/>
+            <text x="533" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#0054a6">VERCEL DAN NEON DB</text>
+            <text x="533" y="75" text-anchor="middle" font-size="11" fill="#0f172a">PostgreSQL Serverless</text>
+            <text x="533" y="94" text-anchor="middle" font-size="10" fill="#475569">Resolver Wi Fi WPS</text>
+            <text x="533" y="112" text-anchor="middle" font-size="10" fill="#169bd7">Retensi Permanen 512 MB</text>
+
+            <path d="M621 77H671" stroke="#1b2a6b" stroke-width="2.2"/>
+            <polygon points="671,77 662,72 662,82" fill="#1b2a6b"/>
+
+            <rect x="674" y="25" width="175" height="104" rx="12" fill="#e6f1fc" stroke="#0054a6" stroke-width="2"/>
+            <text x="761" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#1b2a6b">SONOMETRI WEB</text>
+            <text x="761" y="75" text-anchor="middle" font-size="11" fill="#0f172a">SLM, FFT, dan Oktaf</text>
+            <text x="761" y="94" text-anchor="middle" font-size="10" fill="#475569">Peta ITB Ganesha</text>
+            <text x="761" y="112" text-anchor="middle" font-size="10" fill="#dc2626">Peringatan Bising 70 dBA</text>
+          </svg>
+        </div>
+      </div>
+    </details>
+
+    <!-- DROPDOWN 3: ALOKASI TIPE DATA DAN MEMORI ESP32 S3 (VISUAL & MENARIK) -->
+    <details class="acc">
+      <summary class="acc-sum">
+        <span class="acc-left">
+          <span class="acc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></span>
+          <span>
+            <span class="acc-t" data-i18n="mem_title">Alokasi Tipe Data dan Memori ESP32 S3</span>
+            <span class="acc-s" data-i18n="acc3_sub">Peta visual SRAM 512 KiB, OPI PSRAM 8 MiB, Flash 16 MiB, dan 9 subsistem DSP</span>
+          </span>
         </span>
-      </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th data-i18n="std_c1">Dokumen Standar dan Referensi</th>
-              <th data-i18n="std_c2">Parameter</th>
-              <th data-i18n="std_c3">Batas Acuan</th>
-              <th data-i18n="std_c4">Keterangan dan Tautan</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><b>Kepmen LH No. 48 Tahun 1996</b></td>
-              <td data-i18n="s4_p">Baku Tingkat Kebisingan Indonesia</td>
-              <td data-i18n="s4_l">55 dBA Permukiman, 70 dBA Industri dan Jasa</td>
-              <td>
-                <span data-i18n="s4_d">Keputusan Menteri Negara Lingkungan Hidup Republik Indonesia.</span>
-                <a class="ref-link" href="https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf" target="_blank" rel="noopener">Unduh PDF Resmi</a>
-              </td>
-            </tr>
-            <tr>
-              <td><b>IEC 61672 Bagian 1 (2013)</b></td>
-              <td data-i18n="s1_p">Instrumen Sound Level Meter</td>
-              <td data-i18n="s1_l">Target Desain Kelas 1</td>
-              <td>
-                <span data-i18n="s1_d">Bobot frekuensi A, C, Z serta bobot waktu Fast 125 ms dan Slow 1000 ms.</span>
-                <a class="ref-link" href="https://webstore.iec.ch/publication/5708" target="_blank" rel="noopener">IEC Webstore</a>
-              </td>
-            </tr>
-            <tr>
-              <td><b>IEC 61260 Bagian 1 (2014)</b></td>
-              <td data-i18n="s2_p">Filter Pita Sepertiga Oktaf</td>
-              <td data-i18n="s2_l">31 Pita 20 Hz hingga 20 kHz</td>
-              <td>
-                <span data-i18n="s2_d">Spesifikasi filterbank oktaf dan fraksional oktaf.</span>
-                <a class="ref-link" href="https://webstore.iec.ch/publication/5063" target="_blank" rel="noopener">IEC Webstore</a>
-              </td>
-            </tr>
-            <tr>
-              <td><b>WHO Environmental Noise Guidelines (2018)</b></td>
-              <td data-i18n="s3_p">Kebisingan Lalu Lintas Jalan</td>
-              <td data-i18n="s3_l">53 dB Lden dan 45 dB Lnight</td>
-              <td>
-                <span data-i18n="s3_d">Pedoman kesehatan lingkungan dan perlindungan tidur.</span>
-                <a class="ref-link" href="https://www.who.int/europe/publications/i/item/9789289053563" target="_blank" rel="noopener">Publikasi WHO</a>
-              </td>
-            </tr>
-            <tr>
-              <td><b>SNI 8427 Tahun 2017</b></td>
-              <td data-i18n="s5_p">Pengukuran Kebisingan Lingkungan</td>
-              <td data-i18n="s5_l">Metodologi Lsiang, Lmalam, dan LSM</td>
-              <td data-i18n="s5_d">Standar Nasional Indonesia (BSN) tata cara pengukuran tingkat kebisingan lingkungan dengan Sound Level Meter.</td>
-            </tr>
-            <tr>
-              <td><b>Espressif ESP32 S3 dan TDK INMP441</b></td>
-              <td data-i18n="s6_p">Dokumentasi Perangkat Keras</td>
-              <td data-i18n="s6_l">24 Bit I2S 48 kHz, FPU FP32, SNR 61 dBA</td>
-              <td>
-                <span data-i18n="s6_d">Manual teknis mikrokontroler dual core dan mikrofon MEMS digital.</span>
-                <a class="ref-link" href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf" target="_blank" rel="noopener">ESP32 S3 TRM</a>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="acc-body">
+        <p style="font-size:.82rem;color:var(--ink2);margin:0 0 14px;line-height:1.58" data-i18n="mem_intro">
+          ESP32 S3 memiliki arsitektur Xtensa LX7 dual core dengan unit FPU perangkat keras khusus FP32 (float 32 bit), Internal SRAM 512 KiB, Octal PSRAM 8 MiB, dan SPI Flash 16 MiB. Penempatan tipe data pada tingkat memori yang tepat menjaga akurasi Kelas 1 sekaligus bebas watchdog reset.
+        </p>
 
-    <!-- CREATORS SECTION -->
+        <!-- VISUAL MEMORY TIER BARS -->
+        <div class="mem-tiers">
+          <div class="mem-tier">
+            <div class="mem-tier-top"><span class="mem-tier-name">Internal SRAM (Kecepatan Tertinggi)</span><span class="mem-tier-cap">512 KiB Total</span></div>
+            <div class="seg-bar">
+              <span class="seg" style="width:18%;background:#1b2a6b" title="FFT dan DSP"></span>
+              <span class="seg" style="width:45%;background:#0054a6" title="Wi Fi dan TLS"></span>
+              <span class="seg" style="width:14%;background:#169bd7" title="RTOS Stack"></span>
+              <span class="seg" style="width:23%;background:#cbd5e1" title="Ruang Kosong"></span>
+            </div>
+            <div class="mem-tier-desc" data-i18n="mt_sram">GDMA I2S, FFT 4096 (48 KiB), filter FP64 6 kHz, OLED 1 KiB, tumpukan Wi Fi dan TLS. Tersisa ruang aman di atas 110 KiB.</div>
+          </div>
+          <div class="mem-tier">
+            <div class="mem-tier-top"><span class="mem-tier-name">Octal PSRAM (OPI 80 MHz)</span><span class="mem-tier-cap">8.00 MiB Total</span></div>
+            <div class="seg-bar">
+              <span class="seg" style="width:4%;background:#169bd7" title="Hann dan Snapshot"></span>
+              <span class="seg" style="width:96%;background:#cbd5e1" title="PSRAM Bebas 7.85 MiB"></span>
+            </div>
+            <div class="mem-tier-desc" data-i18n="mt_psram">Menampung tabel jendela Hann, Welch PSD, dan snapshot 4096 titik agar SRAM utama tetap lega. Bebas sekitar 7.85 MiB.</div>
+          </div>
+          <div class="mem-tier">
+            <div class="mem-tier-top"><span class="mem-tier-name">SPI Flash 16 MiB (App dan LittleFS)</span><span class="mem-tier-cap">16.0 MiB Total</span></div>
+            <div class="seg-bar">
+              <span class="seg" style="width:8%;background:#0054a6" title="Firmware 1.28 MiB"></span>
+              <span class="seg" style="width:27%;background:#d97706" title="Ring 31 Hari 4.29 MiB"></span>
+              <span class="seg" style="width:35%;background:#169bd7" title="Cadangan LittleFS 5.58 MiB"></span>
+              <span class="seg" style="width:30%;background:#cbd5e1" title="Partisi OTA dan Sistem"></span>
+            </div>
+            <div class="mem-tier-desc" data-i18n="mt_flash">Firmware memakai 1.28 MiB (40% partisi app). Partisi data LittleFS 9.87 MiB menyimpan ring buffer 31 hari (4.29 MiB maksimal).</div>
+          </div>
+          <div class="mem-tier">
+            <div class="mem-tier-top"><span class="mem-tier-name">Partisi NVS Non Volatile</span><span class="mem-tier-cap">20 KiB Permanen</span></div>
+            <div class="seg-bar">
+              <span class="seg" style="width:22%;background:#1b2a6b" title="Kredensial Wi Fi dan Kalibrasi"></span>
+              <span class="seg" style="width:78%;background:#cbd5e1" title="Kosong"></span>
+            </div>
+            <div class="mem-tier-desc" data-i18n="mt_nvs">Menyimpan offset kalibrasi dB (FP32), daftar prioritas Wi Fi termasuk Eduroam, dan endpoint cloud secara permanen saat daya mati.</div>
+          </div>
+        </div>
+
+        <!-- 9 VISUAL SUBSYSTEM CARDS -->
+        <div class="sub-grid">
+          <div class="sub-card">
+            <div class="sub-top"><span class="sub-title" data-i18n="m1_s">Input I2S INMP441</span><span class="sub-loc">DRAM GDMA</span></div>
+            <div><span class="type-badge">int32_t 24 bit signed</span></div>
+            <p class="sub-desc" data-i18n="m1_r">Slot stereo 32 bit digeser 8 bit ke kanan. Ukuran 2048 byte per deskriptor selalu di bawah batas keras GDMA 4092 byte.</p>
+          </div>
+          <div class="sub-card">
+            <div class="sub-top"><span class="sub-title" data-i18n="m2_s">Filter Bobot 48 kHz</span><span class="sub-loc">FPU Core 0</span></div>
+            <div><span class="type-badge">FP32 float 32 bit</span></div>
+            <p class="sub-desc" data-i18n="m2_r">Dieksekusi langsung FPU perangkat keras dalam 1 siklus FMA, 15 kali lebih cepat dari FP64 software dengan galat 0.00 hingga 0.11 dB.</p>
+          </div>
+          <div class="sub-card">
+            <div class="sub-top"><span class="sub-title" data-i18n="m3_s">Filterbank 20 hingga 63 Hz</span><span class="sub-loc">SRAM</span></div>
+            <div><span class="type-badge">FP64 double 64 bit</span></div>
+            <p class="sub-desc" data-i18n="m3_r">Berjalan ringan pada 6 kHz hasil desimasi 8 kali. Mantissa 53 bit mencegah ketidakstabilan kutub IIR 0.996 dan drift energi sesi.</p>
+          </div>
+          <div class="sub-card">
+            <div class="sub-top"><span class="sub-title" data-i18n="m4_s">FFT 4096 Titik dan Twiddle</span><span class="sub-loc">SRAM 48 KiB</span></div>
+            <div><span class="type-badge">FP32 float 32 bit</span></div>
+            <p class="sub-desc" data-i18n="m4_r">Buffer kerja fft_re, fft_im, dan tabel sin cos ditaruh di SRAM cepat sehingga FFT 4096 selesai sekitar 9.2 ms di Core 1.</p>
+          </div>
+          <div class="sub-card">
+            <div class="sub-top"><span class="sub-title" data-i18n="m5_s">Hann, Welch PSD, Snapshot</span><span class="sub-loc">PSRAM 8 MiB</span></div>
+            <div><span class="type-badge">FP32 float 32 bit</span></div>
+            <p class="sub-desc" data-i18n="m5_r">Dipindahkan ke Octal PSRAM agar tumpukan Wi Fi dan HTTPS TLS selalu memiliki ruang lega di atas 110 KiB pada SRAM utama.</p>
+          </div>
+          <div class="sub-card">
+            <div class="sub-top"><span class="sub-title" data-i18n="m6_s">Gelombang dan OLED</span><span class="sub-loc">SRAM 1 KiB</span></div>
+            <div><span class="type-badge">int8_t dan uint8_t</span></div>
+            <p class="sub-desc" data-i18n="m6_r">64 titik gelombang dinormalisasi ke skala minus 120 hingga 120 dan framebuffer OLED 128x64 hanya memakai 1024 byte.</p>
+          </div>
+          <div class="sub-card">
+            <div class="sub-top"><span class="sub-title" data-i18n="m7_s">Rekaman Lokal 31 Hari</span><span class="sub-loc">Flash 9.9 MiB</span></div>
+            <div><span class="type-badge">Struct 96 Byte CRC32</span></div>
+            <p class="sub-desc" data-i18n="m7_r">Ring buffer biner 44.640 rekaman berintegritas CRC32 otomatis membuang data lokal lebih dari 31 hari sementara cloud menyimpan permanen.</p>
+          </div>
+          <div class="sub-card">
+            <div class="sub-top"><span class="sub-title" data-i18n="m8_s">Web UI, API JSON, dan CSV</span><span class="sub-loc">Vercel Cloud</span></div>
+            <div><span class="type-badge">UTF 8 dan JSONB</span></div>
+            <p class="sub-desc" data-i18n="m8_r">Telemetri 1 detik, peta OpenStreetMap berbasis Wi Fi BSSID, dan ekspor CSV RFC 4180 diakses responsif dari ponsel dan laptop.</p>
+          </div>
+          <div class="sub-card">
+            <div class="sub-top"><span class="sub-title" data-i18n="m9_s">Kalibrasi dan Prioritas Wi Fi</span><span class="sub-loc">NVS Flash</span></div>
+            <div><span class="type-badge">FP32 dan UTF 8 NVS</span></div>
+            <p class="sub-desc" data-i18n="m9_r">Offset kalibrasi dB, daftar prioritas Wi Fi (hotspot utama dan Eduroam), serta URL cloud bertahan melewati siklus mati daya.</p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- DROPDOWN 4: RINCIAN PERHITUNGAN KONSUMSI MEMORI PER WAKTU -->
+    <details class="acc">
+      <summary class="acc-sum">
+        <span class="acc-left">
+          <span class="acc-ic amb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></span>
+          <span>
+            <span class="acc-t" data-i18n="mc_title">Rincian Perhitungan Konsumsi Memori per Waktu</span>
+            <span class="acc-s" data-i18n="acc4_sub">Rumus matematis, hasil audit riil 26 jam, dan perbandingan interval 1 detik hingga 1 menit</span>
+          </span>
+        </span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="acc-body">
+        <div class="formula-grid">
+          <div class="formula-card">
+            <div class="formula-title" data-i18n="fc1_t">Memori Lokal ESP32 S3 (LittleFS 9.87 MiB)</div>
+            <div class="formula-eq">1440 rekaman per hari x 96 Byte = 138.24 KiB per hari</div>
+            <p class="formula-p" data-i18n="fc1_p">Audit riil setelah 1 hari lebih: 1.888 rekaman hanya memakai 192.5 KiB (1.86% dari 10.35 MB). Kapasitas fisik mencapai 74.9 hari dan dibatasi ring buffer otomatis 31 hari (4.29 MiB) untuk umur pakai Flash jangka panjang.</p>
+          </div>
+          <div class="formula-card amb">
+            <div class="formula-title" data-i18n="fc2_t">Memori Cloud Neon PostgreSQL (512 MiB Gratis)</div>
+            <div class="formula-eq">Mode Hibrida 1 Detik: 86.400 baris x 424 B = 36.6 MB per hari</div>
+            <p class="formula-p" data-i18n="fc2_p">Untuk menekan konsumsi ruang 3.5 kali lipat pada kirim 1 detik, 4 dari 5 baris menyimpan data skalar ringkas (180 B) dan setiap detik kelima melampirkan spektrum lengkap oct31, fft96, dan wave64 (1.400 B). Hasil audit 26 jam: terpakai 13.65 MiB (2.67%).</p>
+          </div>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="mc_c1">Interval Kirim</th>
+                <th data-i18n="mc_c2">Baris per Hari</th>
+                <th data-i18n="mc_c3">Rata Rata Ukuran</th>
+                <th data-i18n="mc_c4">Konsumsi per Hari</th>
+                <th data-i18n="mc_c5">Konsumsi per 31 Hari</th>
+                <th data-i18n="mc_c6">Daya Tampung 512 MB</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>1 Detik (Hibrida Aktif)</b></td>
+                <td class="mono">86.400</td>
+                <td class="mono">424 Byte</td>
+                <td class="mono" style="color:var(--amber)">36.6 MB</td>
+                <td class="mono">1.13 GB</td>
+                <td class="mono">14.3 Hari</td>
+              </tr>
+              <tr>
+                <td><b>1 Detik (Spektrum Penuh)</b></td>
+                <td class="mono">86.400</td>
+                <td class="mono">1.970 Byte</td>
+                <td class="mono" style="color:var(--red)">170.2 MB</td>
+                <td class="mono">5.28 GB</td>
+                <td class="mono">3.0 Hari</td>
+              </tr>
+              <tr>
+                <td><b>5 Detik (Hibrida Batch)</b></td>
+                <td class="mono">17.280</td>
+                <td class="mono">630 Byte</td>
+                <td class="mono">10.9 MB</td>
+                <td class="mono">337.9 MB</td>
+                <td class="mono">45.7 Hari</td>
+              </tr>
+              <tr>
+                <td><b>30 Detik (Spektrum Penuh)</b></td>
+                <td class="mono">2.880</td>
+                <td class="mono">1.970 Byte</td>
+                <td class="mono">5.67 MB</td>
+                <td class="mono">175.9 MB</td>
+                <td class="mono">90.2 Hari</td>
+              </tr>
+              <tr>
+                <td><b>60 Detik (Cloud Spektrum)</b></td>
+                <td class="mono">1.440</td>
+                <td class="mono">1.970 Byte</td>
+                <td class="mono">2.84 MB</td>
+                <td class="mono">87.9 MB</td>
+                <td class="mono">180.5 Hari</td>
+              </tr>
+              <tr>
+                <td><b>60 Detik (Lokal LittleFS)</b></td>
+                <td class="mono">1.440</td>
+                <td class="mono">96 Byte Biner</td>
+                <td class="mono" style="color:var(--blue)">0.138 MB</td>
+                <td class="mono" style="color:var(--blue)">4.29 MB</td>
+                <td class="mono">74.9 Hari (9.87 MiB)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- DROPDOWN 5: RISET DETEKSI LOKASI NODE (WI-FI WPS VS IP VS MODEM 4G VS GPS) -->
+    <details class="acc">
+      <summary class="acc-sum">
+        <span class="acc-left">
+          <span class="acc-ic red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <span>
+            <span class="acc-t" data-i18n="loc_res_title">Riset Deteksi Lokasi Node (Wi Fi BSSID, IP, Modem 4G, dan GPS)</span>
+            <span class="acc-s" data-i18n="acc5_sub">Kenapa IP Eduroam menunjuk ke Gedebage, solusi Wi Fi WPS ITB Ganesha, dan analisis modem seluler</span>
+          </span>
+        </span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="acc-body">
+        <p style="font-size:.82rem;color:var(--ink2);margin:0 0 12px;line-height:1.6" data-i18n="loc_res_p">
+          Geolokasi berbasis IP semata membaca titik keluar gateway internet ITB (blok 167.205.0.219 di Bandung Timur dekat Gedebage), sehingga meleset sekitar 10 km dari ITB Ganesha. Untuk mengatasinya tanpa menambah modul GPS eksternal, ESP32 S3 memindai alamat MAC (BSSID) dan kuat sinyal (RSSI) titik akses Wi Fi di sekitarnya lalu menyelesaikannya di backend menggunakan BeaconDB serta registri sidik jari kampus ITB Ganesha (seperti Hotspot LSKK di Labtek VIII STEI).
+        </p>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="lr_c1">Metode Lokasi</th>
+                <th data-i18n="lr_c2">Perangkat Keras</th>
+                <th data-i18n="lr_c3">Estimasi Akurasi</th>
+                <th data-i18n="lr_c4">Analisis Teknis untuk Node Lapangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Wi Fi BSSID Positioning (Aktif)</b></td>
+                <td>ESP32 S3 Bawaan (0 Biaya)</td>
+                <td class="mono" style="color:var(--blue)">15 hingga 120 m</td>
+                <td data-i18n="lr_r1">ESP32 memindai BSSID sekitar lalu dicocokkan ke BeaconDB, Google Geolocation, atau Fingerprint Kampus ITB Ganesha. Bekerja di dalam ruangan.</td>
+              </tr>
+              <tr>
+                <td><b>IP Geolocation (Fallback)</b></td>
+                <td>ESP32 S3 Bawaan</td>
+                <td class="mono" style="color:var(--red)">5 hingga 150 km</td>
+                <td data-i18n="lr_r2">Hanya menunjuk lokasi gateway ISP atau kampus (contoh: Eduroam ke Gedebage, IP CGNAT operator seluler ke Jakarta).</td>
+              </tr>
+              <tr>
+                <td><b>Modem MiFi Biasa (Wi Fi Saja)</b></td>
+                <td>Router MiFi 4G</td>
+                <td class="mono" style="color:var(--red)">10 hingga 150 km</td>
+                <td data-i18n="lr_r3">Tidak dapat menggantikan GPS karena ESP32 hanya melihat IP publik CGNAT operator dan 1 BSSID MiFi yang ikut berpindah.</td>
+              </tr>
+              <tr>
+                <td><b>Modem Seluler AT Cell ID</b></td>
+                <td>SIM7600 atau EC200U</td>
+                <td class="mono" style="color:var(--amber)">100 hingga 500 m</td>
+                <td data-i18n="lr_r4">Bisa membaca MCC, MNC, LAC, dan Cell ID menara BTS via AT command lalu query ke OpenCellID atau BeaconDB tanpa GPS.</td>
+              </tr>
+              <tr>
+                <td><b>Modem 4G Built in GNSS</b></td>
+                <td>SIM7600G H atau GPS UART1</td>
+                <td class="mono" style="color:var(--blue)">2 hingga 5 m</td>
+                <td data-i18n="lr_r5">Paling akurat untuk pemetaan jalan raya luar ruang karena chip modem sudah menyertakan penerima satelit GPS, GLONASS, dan BeiDou.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- DROPDOWN 6: STANDAR ACUAN & REFERENSI RESMI -->
+    <details class="acc">
+      <summary class="acc-sum">
+        <span class="acc-left">
+          <span class="acc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+          <span>
+            <span class="acc-t" data-i18n="std_title">Standar Acuan dan Daftar Referensi Resmi</span>
+            <span class="acc-s" data-i18n="acc6_sub">Kepmen LH 48 Tahun 1996 PDF, IEC 61672, IEC 61260, WHO 2018, SNI 8427, dan dokumentasi hardware</span>
+          </span>
+        </span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="acc-body">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="std_c1">Dokumen Standar dan Referensi</th>
+                <th data-i18n="std_c2">Parameter</th>
+                <th data-i18n="std_c3">Batas Acuan</th>
+                <th data-i18n="std_c4">Keterangan dan Tautan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Kepmen LH No. 48 Tahun 1996</b></td>
+                <td data-i18n="s4_p">Baku Tingkat Kebisingan Indonesia</td>
+                <td data-i18n="s4_l">55 dBA Permukiman, 70 dBA Industri dan Jasa</td>
+                <td>
+                  <span data-i18n="s4_d">Keputusan Menteri Negara Lingkungan Hidup Republik Indonesia.</span>
+                  <a class="ref-link" href="https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf" target="_blank" rel="noopener">Unduh PDF Resmi</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>IEC 61672 Bagian 1 (2013)</b></td>
+                <td data-i18n="s1_p">Instrumen Sound Level Meter</td>
+                <td data-i18n="s1_l">Target Desain Kelas 1</td>
+                <td>
+                  <span data-i18n="s1_d">Bobot frekuensi A, C, Z serta bobot waktu Fast 125 ms dan Slow 1000 ms.</span>
+                  <a class="ref-link" href="https://webstore.iec.ch/publication/5708" target="_blank" rel="noopener">IEC Webstore</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>IEC 61260 Bagian 1 (2014)</b></td>
+                <td data-i18n="s2_p">Filter Pita Sepertiga Oktaf</td>
+                <td data-i18n="s2_l">31 Pita 20 Hz hingga 20 kHz</td>
+                <td>
+                  <span data-i18n="s2_d">Spesifikasi filterbank oktaf dan fraksional oktaf.</span>
+                  <a class="ref-link" href="https://webstore.iec.ch/publication/5063" target="_blank" rel="noopener">IEC Webstore</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>WHO Environmental Noise Guidelines (2018)</b></td>
+                <td data-i18n="s3_p">Kebisingan Lalu Lintas Jalan</td>
+                <td data-i18n="s3_l">53 dB Lden dan 45 dB Lnight</td>
+                <td>
+                  <span data-i18n="s3_d">Pedoman kesehatan lingkungan dan perlindungan tidur.</span>
+                  <a class="ref-link" href="https://www.who.int/europe/publications/i/item/9789289053563" target="_blank" rel="noopener">Publikasi WHO</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>SNI 8427 Tahun 2017</b></td>
+                <td data-i18n="s5_p">Pengukuran Kebisingan Lingkungan</td>
+                <td data-i18n="s5_l">Metodologi Lsiang, Lmalam, dan LSM</td>
+                <td data-i18n="s5_d">Standar Nasional Indonesia (BSN) tata cara pengukuran tingkat kebisingan lingkungan dengan Sound Level Meter.</td>
+              </tr>
+              <tr>
+                <td><b>BeaconDB dan OpenStreetMap</b></td>
+                <td data-i18n="s7_p">Geolokasi Nirkabel dan Peta Terbuka</td>
+                <td data-i18n="s7_l">API Ichnaea Wi Fi BSSID dan Cell Tower</td>
+                <td>
+                  <span data-i18n="s7_d">Layanan geolokasi sumber terbuka penerus Mozilla Location Service.</span>
+                  <a class="ref-link" href="https://beacondb.net/" target="_blank" rel="noopener">BeaconDB</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Espressif ESP32 S3 dan TDK INMP441</b></td>
+                <td data-i18n="s6_p">Dokumentasi Perangkat Keras</td>
+                <td data-i18n="s6_l">24 Bit I2S 48 kHz, FPU FP32, SNR 61 dBA</td>
+                <td>
+                  <span data-i18n="s6_d">Manual teknis mikrokontroler dual core dan mikrofon MEMS digital.</span>
+                  <a class="ref-link" href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf" target="_blank" rel="noopener">ESP32 S3 TRM</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- CREATORS SECTION (ALWAYS VISIBLE, NOT A DROPDOWN) -->
     <div class="card">
       <div class="card-hdr">
         <span class="card-t">
@@ -1306,8 +1678,37 @@ const I18N = {
     th_time: 'Waktu',
     th_dom: 'Dominan',
     th_src: 'Sumber',
-    about_kicker: '03 Cara Kerja End to End, Memori, Referensi, dan Tim',
+    about_kicker: '03 Dokumentasi Teknis End to End, Memori, Lokasi, dan Referensi',
     about_title: 'Tentang Instrumen Pemantau Kebisingan SONOMETRI',
+    ah_title: 'Platform Pemantauan Kebisingan Mandiri Berbasis ESP32 S3',
+    ah_desc: 'Dirancang dengan target desain IEC 61672 Kelas 1 untuk pemantauan kontinu 24 jam, pemrosesan DSP real time dual core, penyimpanan lokal 31 hari, deteksi lokasi berbasis Wi Fi BSSID, serta cloud permanen Neon PostgreSQL.',
+    btn_open_all: 'Buka Semua',
+    btn_close_all: 'Tutup Semua',
+    acc1_sub: '5 tahapan lengkap dari kapsul MEMS INMP441 hingga cloud dan peta OpenStreetMap',
+    acc2_sub: 'Aliran data dari sensor akustik, BSSID Wi Fi, backend serverless, hingga OpenStreetMap',
+    acc3_sub: 'Peta visual SRAM 512 KiB, OPI PSRAM 8 MiB, Flash 16 MiB, dan 9 subsistem DSP',
+    acc4_sub: 'Rumus matematis, hasil audit riil 26 jam, dan perbandingan interval 1 detik hingga 1 menit',
+    acc5_sub: 'Kenapa IP Eduroam menunjuk ke Gedebage, solusi Wi Fi WPS ITB Ganesha, dan analisis modem seluler',
+    acc6_sub: 'Kepmen LH 48 Tahun 1996 PDF, IEC 61672, IEC 61260, WHO 2018, SNI 8427, dan dokumentasi hardware',
+    mt_sram: 'GDMA I2S, FFT 4096 (48 KiB), filter FP64 6 kHz, OLED 1 KiB, tumpukan Wi Fi dan TLS. Tersisa ruang aman di atas 110 KiB.',
+    mt_psram: 'Menampung tabel jendela Hann, Welch PSD, dan snapshot 4096 titik agar SRAM utama tetap lega. Bebas sekitar 7.85 MiB.',
+    mt_flash: 'Firmware memakai 1.28 MiB (40% partisi app). Partisi data LittleFS 9.87 MiB menyimpan ring buffer 31 hari (4.29 MiB maksimal).',
+    mt_nvs: 'Menyimpan offset kalibrasi dB (FP32), daftar prioritas Wi Fi termasuk Eduroam, dan endpoint cloud secara permanen saat daya mati.',
+    mc_title: 'Rincian Perhitungan Konsumsi Memori per Waktu',
+    fc1_t: 'Memori Lokal ESP32 S3 (LittleFS 9.87 MiB)',
+    fc1_p: 'Audit riil setelah 1 hari lebih: 1.888 rekaman hanya memakai 192.5 KiB (1.86% dari 10.35 MB). Kapasitas fisik mencapai 74.9 hari dan dibatasi ring buffer otomatis 31 hari (4.29 MiB) untuk umur pakai Flash jangka panjang.',
+    fc2_t: 'Memori Cloud Neon PostgreSQL (512 MiB Gratis)',
+    fc2_p: 'Untuk menekan konsumsi ruang 3.5 kali lipat pada kirim 1 detik, 4 dari 5 baris menyimpan data skalar ringkas (180 B) dan setiap detik kelima melampirkan spektrum lengkap oct31, fft96, dan wave64 (1.400 B). Hasil audit 26 jam: terpakai 13.65 MiB (2.67%).',
+    mc_c1: 'Interval Kirim', mc_c2: 'Baris per Hari', mc_c3: 'Rata Rata Ukuran', mc_c4: 'Konsumsi per Hari', mc_c5: 'Konsumsi per 31 Hari', mc_c6: 'Daya Tampung 512 MB',
+    loc_res_title: 'Riset Deteksi Lokasi Node (Wi Fi BSSID, IP, Modem 4G, dan GPS)',
+    loc_res_p: 'Geolokasi berbasis IP semata membaca titik keluar gateway internet ITB (blok 167.205.0.219 di Bandung Timur dekat Gedebage), sehingga meleset sekitar 10 km dari ITB Ganesha. Untuk mengatasinya tanpa menambah modul GPS eksternal, ESP32 S3 memindai alamat MAC (BSSID) dan kuat sinyal (RSSI) titik akses Wi Fi di sekitarnya lalu menyelesaikannya di backend menggunakan BeaconDB serta registri sidik jari kampus ITB Ganesha (seperti Hotspot LSKK di Labtek VIII STEI).',
+    lr_c1: 'Metode Lokasi', lr_c2: 'Perangkat Keras', lr_c3: 'Estimasi Akurasi', lr_c4: 'Analisis Teknis untuk Node Lapangan',
+    lr_r1: 'ESP32 memindai BSSID sekitar lalu dicocokkan ke BeaconDB, Google Geolocation, atau Fingerprint Kampus ITB Ganesha. Bekerja di dalam ruangan.',
+    lr_r2: 'Hanya menunjuk lokasi gateway ISP atau kampus (contoh: Eduroam ke Gedebage, IP CGNAT operator seluler ke Jakarta).',
+    lr_r3: 'Tidak dapat menggantikan GPS karena ESP32 hanya melihat IP publik CGNAT operator dan 1 BSSID MiFi yang ikut berpindah.',
+    lr_r4: 'Bisa membaca MCC, MNC, LAC, dan Cell ID menara BTS via AT command lalu query ke OpenCellID atau BeaconDB tanpa GPS.',
+    lr_r5: 'Paling akurat untuk pemetaan jalan raya luar ruang karena chip modem sudah menyertakan penerima satelit GPS, GLONASS, dan BeiDou.',
+    s7_p: 'Geolokasi Nirkabel dan Peta Terbuka', s7_l: 'API Ichnaea Wi Fi BSSID dan Cell Tower', s7_d: 'Layanan geolokasi sumber terbuka penerus Mozilla Location Service.',
     about_how_title: 'Cara Kerja Alat Secara Menyeluruh (End to End)',
     st1_idx: '01 AKUISISI AUDIO DIGITAL',
     st1_h: 'Mikrofon MEMS INMP441 48 kHz',
@@ -1451,8 +1852,37 @@ const I18N = {
     th_time: 'Timestamp',
     th_dom: 'Dominant',
     th_src: 'Source',
-    about_kicker: '03 End to End Working Principle, Memory, References, and Team',
+    about_kicker: '03 End to End Engineering Docs, Memory, Location, and References',
     about_title: 'About the SONOMETRI Noise Monitoring Instrument',
+    ah_title: 'Standalone Noise Monitoring Platform Powered by ESP32 S3',
+    ah_desc: 'Engineered to IEC 61672 Class 1 design targets for 24 hour continuous monitoring, dual core real time DSP, 31 day local Flash logging, Wi Fi BSSID positioning, and permanent Neon PostgreSQL cloud telemetry.',
+    btn_open_all: 'Expand All',
+    btn_close_all: 'Collapse All',
+    acc1_sub: 'Complete 5 stage pipeline from INMP441 MEMS diaphragm to cloud and OpenStreetMap',
+    acc2_sub: 'Data flow from acoustic sensor, Wi Fi BSSIDs, serverless backend, to OpenStreetMap',
+    acc3_sub: 'Visual map of 512 KiB SRAM, 8 MiB OPI PSRAM, 16 MiB Flash, and 9 DSP subsystems',
+    acc4_sub: 'Mathematical formulas, real 26 hour audit numbers, and 1 second to 1 minute comparison',
+    acc5_sub: 'Why Eduroam IP pointed to Gedebage, ITB Ganesha Wi Fi WPS fix, and 4G modem analysis',
+    acc6_sub: 'Kepmen LH 48 1996 PDF, IEC 61672, IEC 61260, WHO 2018, SNI 8427, and hardware manuals',
+    mt_sram: 'I2S GDMA, 4096 FFT (48 KiB), 6 kHz FP64 bank, 1 KiB OLED, Wi Fi and TLS stack. Maintains over 110 KiB free headroom.',
+    mt_psram: 'Holds Hann window LUT, Welch PSD buffers, and 4096 point snapshots to keep Internal SRAM clear. Around 7.85 MiB free.',
+    mt_flash: 'Firmware occupies 1.28 MiB (40% app partition). 9.87 MiB LittleFS stores the 31 day local ring buffer (4.29 MiB max).',
+    mt_nvs: 'Stores dB calibration offsets (FP32), Wi Fi priority list including Eduroam, and cloud endpoint permanently across power loss.',
+    mc_title: 'Detailed Memory Consumption Calculation Over Time',
+    fc1_t: 'Local ESP32 S3 Flash (LittleFS 9.87 MiB)',
+    fc1_p: 'Measured after 1 full day: 1,888 records used only 192.5 KiB (1.86% of 10.35 MB). Physical capacity reaches 74.9 days and is capped at a 31 day auto rotating ring (4.29 MiB) for long Flash endurance.',
+    fc2_t: 'Neon PostgreSQL Cloud (512 MiB Free Tier)',
+    fc2_p: 'To cut storage 3.5x at 1 second streaming, 4 of 5 rows store compact scalars (180 B) while every 5th second attaches full oct31, fft96, and wave64 (1,400 B). Real 26 hour audit: 13.65 MiB used (2.67%).',
+    mc_c1: 'Push Interval', mc_c2: 'Rows per Day', mc_c3: 'Avg Row Size', mc_c4: 'Daily Usage', mc_c5: '31 Day Usage', mc_c6: '512 MB Capacity',
+    loc_res_title: 'Node Location Research (Wi Fi BSSID, IP, 4G Modem, and GPS)',
+    loc_res_p: 'Pure IP geolocation resolves ITB central internet egress (167.205.0.219 in East Bandung near Gedebage), roughly 10 km away from ITB Ganesha. Without adding GPS hardware, ESP32 S3 scans surrounding Wi Fi BSSIDs and RSSI and resolves them on the backend via BeaconDB and ITB Ganesha campus fingerprints (such as Hotspot LSKK at Labtek VIII STEI).',
+    lr_c1: 'Location Method', lr_c2: 'Hardware', lr_c3: 'Est Accuracy', lr_c4: 'Engineering Verdict for Field Nodes',
+    lr_r1: 'ESP32 scans nearby BSSIDs and resolves via BeaconDB, Google Geolocation, or ITB Ganesha Campus Fingerprint. Works indoors.',
+    lr_r2: 'Only locates the ISP or campus gateway (e.g., Eduroam in Gedebage, mobile CGNAT in Jakarta).',
+    lr_r3: 'Cannot replace GPS because ESP32 only sees carrier CGNAT IP and a single moving MiFi BSSID.',
+    lr_r4: 'Reads MCC, MNC, LAC, and Cell ID towers over AT commands and queries OpenCellID or BeaconDB without GPS.',
+    lr_r5: 'Most accurate for outdoor roadside mapping since the modem integrates a satellite GPS, GLONASS, and BeiDou receiver.',
+    s7_p: 'Wireless Geolocation and Open Map', s7_l: 'Ichnaea Wi Fi BSSID and Cell Tower API', s7_d: 'Open source geolocation service succeeding Mozilla Location Service.',
     about_how_title: 'How the Device Works End to End',
     st1_idx: '01 DIGITAL AUDIO ACQUISITION',
     st1_h: 'INMP441 48 kHz MEMS Microphone',
@@ -2159,16 +2589,21 @@ function updateLocationCard(loc) {
   const lon = Number(loc.lon);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
+  const acc = Number(loc.accuracy_m);
+  const accStr = Number.isFinite(acc) ? (acc >= 1000 ? ('Akurasi sekitar ' + (acc / 1000).toFixed(1) + ' km') : ('Akurasi sekitar ' + Math.round(acc) + ' m')) : '';
   document.getElementById('locIp').textContent = loc.client_ip || 'Gateway ITB';
   const cityParts = [loc.city, loc.region, loc.country].filter(Boolean);
-  document.getElementById('locCity').textContent = cityParts.length ? cityParts.join(', ') : 'Bandung, ID';
-  document.getElementById('locSource').textContent = loc.source || 'IP Geolocation Vercel Edge';
-  document.getElementById('locCoord').textContent = lat.toFixed(4) + ', ' + lon.toFixed(4);
+  document.getElementById('locCity').textContent = cityParts.length ? cityParts.join(', ') : 'ITB Ganesha, Bandung';
+  document.getElementById('locSource').textContent = (loc.source || 'Wi Fi WPS') + (accStr ? (' ' + accStr) : '');
+  document.getElementById('locCoord').textContent = lat.toFixed(5) + ', ' + lon.toFixed(5);
 
-  const key = lat.toFixed(4) + ',' + lon.toFixed(4);
+  const tightZoom = Number.isFinite(acc) && acc <= 300;
+  const key = lat.toFixed(4) + ',' + lon.toFixed(4) + (tightZoom ? 'Z' : 'W');
   if (key !== lastMapKey) {
     lastMapKey = key;
-    const dLat = 0.012, dLon = 0.018;
+    const dLat = tightZoom ? 0.0028 : 0.012;
+    const dLon = tightZoom ? 0.0042 : 0.018;
+    const zLvl = tightZoom ? 17 : 14;
     const bbox = [
       (lon - dLon).toFixed(5),
       (lat - dLat).toFixed(5),
@@ -2178,9 +2613,16 @@ function updateLocationCard(loc) {
     document.getElementById('osmFrame').src =
       'https://www.openstreetmap.org/export/embed.html?bbox=' + bbox + '&layer=mapnik&marker=' + lat.toFixed(5) + ',' + lon.toFixed(5);
     document.getElementById('osmExternalLink').href =
-      'https://www.openstreetmap.org/?mlat=' + lat.toFixed(5) + '&mlon=' + lon.toFixed(5) + '#map=15/' + lat.toFixed(5) + '/' + lon.toFixed(5);
+      'https://www.openstreetmap.org/?mlat=' + lat.toFixed(5) + '&mlon=' + lon.toFixed(5) + '#map=' + zLvl + '/' + lat.toFixed(5) + '/' + lon.toFixed(5);
   }
 }
+
+document.getElementById('btnExpandAll').addEventListener('click', () => {
+  document.querySelectorAll('#sec-about details.acc').forEach(d => { d.open = true; });
+});
+document.getElementById('btnCollapseAll').addEventListener('click', () => {
+  document.querySelectorAll('#sec-about details.acc').forEach(d => { d.open = false; });
+});
 
 function updateStorageCard(st) {
   if (!st) return;
