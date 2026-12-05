@@ -377,3 +377,12 @@ Contoh respons JSON terverifikasi live:
 6. **BeaconDB Wireless Geolocation API (Ichnaea / MLS Successor)**: https://beacondb.net/
 7. **OpenStreetMap Nominatim Reverse Geocoding API**: https://nominatim.org/release-docs/latest/api/Reverse/
 8. **Espressif ESP32-S3 Technical Reference Manual**: https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf
+
+## Update William: ESP32 Testing Sonometri (5 Desember 2026)
+
+Saya menyiapkan firmware khusus untuk membandingkan Sonometri berbasis ESP32-S3 dan INMP441 dengan SLM acuan. Kode uji berada di [ESP32 Testing](ESP32/ESP32%20testing/README.md), terpisah dari firmware utama. Dashboard uji berjalan melalui Wi-Fi lokal perangkat tanpa cloud. Firmware uji tidak menulis profil kalibrasi dan tidak mengakses histori LittleFS.
+
+- **Pengukuran.** Setiap sesi mencatat ID uji, bentuk gelombang, setelan frekuensi generator, jarak, target dBZ dan offset. Firmware menghitung LAeq, LCeq dan LZeq dari energi selama 60 detik. Hasil bisa disimpan sebagai CSV per detik dan ringkasan titik uji, termasuk flag clipping dan gangguan I2S.
+- **Prosedur.** Modul memuat lima skenario: latar, titik kontrol 1 kHz, linearitas terhadap level, respons frekuensi, dan pengaruh jarak. [Matriks pengujian](ESP32/ESP32%20testing/Matriks_Uji_Frekuensi.csv) berisi 31 titik rencana dari 20 Hz sampai 20 kHz. Rentang utama proyek adalah 63 Hz sampai 8 kHz. Frekuensi di luar rentang itu bersifat eksplorasi.
+- **Penilaian.** Bandingkan level prototipe dengan acuan pada interval dan pembobotan yang sama. Panel menilai tiap titik dengan batas galat dan ketidakpastian yang dimasukkan. Hasilnya tidak menetapkan kelas instrumen. Modul menjelaskan cara memilih SLM acuan, cek dengan kalibrator, dan menandai titik yang tidak bisa diverifikasi.
+- **Status.** Pemeriksaan sintaks compiler ESP32 dan lima tes logika penilaian lulus. Build penuh, flash ke perangkat, pengukuran fisik, dan evaluasi kelas alat belum terverifikasi. Angka di matriks adalah rencana, bukan hasil pengukuran.
