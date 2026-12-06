@@ -609,9 +609,209 @@ tbody tr:hover td{background:var(--surf2)}
   .hdr-in{padding:8px 12px}
   .wrap{padding:14px 12px 24px}
 }
+
+/* 3-SECOND CINEMATIC INTRO SPLASH */
+.intro-splash{
+  position:fixed;inset:0;z-index:9999;
+  background:radial-gradient(circle at 50% 42%, #0054a6 0%, #1b2a6b 52%, #0a122e 100%);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  color:#fff;overflow:hidden;
+  transition:opacity .55s cubic-bezier(.4,0,.2,1), transform .55s cubic-bezier(.4,0,.2,1);
+}
+.intro-splash.leaving{opacity:0;transform:scale(1.035);pointer-events:none}
+.intro-splash.gone{display:none}
+.intro-rings{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.intro-ring{
+  position:absolute;border-radius:50%;
+  border:1.5px solid rgba(56,189,248,.34);
+  width:140px;height:140px;opacity:0;
+  animation:introRipple 2.4s cubic-bezier(.16,1,.3,1) forwards;
+}
+.intro-ring.r2{animation-delay:.35s;border-color:rgba(22,155,215,.28)}
+.intro-ring.r3{animation-delay:.7s;border-color:rgba(255,255,255,.18)}
+@keyframes introRipple{
+  0%{transform:scale(.5);opacity:.85}
+  100%{transform:scale(4.6);opacity:0}
+}
+.intro-core{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px}
+.intro-logos{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  opacity:0;transform:scale(.84) translateY(10px);
+  animation:introLogoIn .85s cubic-bezier(.16,1,.3,1) .1s forwards;
+}
+.intro-logo-pill{
+  width:68px;height:68px;border-radius:18px;padding:9px;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 12px 34px rgba(0,0,0,.32), 0 0 0 1px rgba(255,255,255,.35);
+  display:grid;place-items:center;
+}
+.intro-logo-pill img{width:100%;height:100%;object-fit:contain;display:block}
+.intro-emblem{
+  width:78px;height:78px;border-radius:22px;
+  background:linear-gradient(135deg,#0ea5e9,#0054a6,#1b2a6b);
+  border:1.5px solid rgba(125,211,252,.65);
+  box-shadow:0 0 36px rgba(22,155,215,.55), 0 14px 34px rgba(0,0,0,.38);
+  display:grid;place-items:center;color:#fff;
+}
+.intro-emblem svg{width:40px;height:40px}
+@keyframes introLogoIn{
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+.intro-eq{
+  display:flex;align-items:flex-end;justify-content:center;gap:5px;
+  height:26px;margin-top:22px;opacity:0;
+  animation:introFadeUp .6s ease .65s forwards;
+}
+.intro-eq i{
+  display:block;width:4px;border-radius:99px;
+  background:linear-gradient(180deg,#7dd3fc,#38bdf8);
+  animation:introEqBar .95s ease-in-out infinite alternate;
+}
+.intro-eq i:nth-child(1){height:10px;animation-delay:.05s}
+.intro-eq i:nth-child(2){height:20px;animation-delay:.18s}
+.intro-eq i:nth-child(3){height:26px;animation-delay:.3s;background:linear-gradient(180deg,#fde68a,#f59e0b)}
+.intro-eq i:nth-child(4){height:16px;animation-delay:.12s}
+.intro-eq i:nth-child(5){height:24px;animation-delay:.25s;background:linear-gradient(180deg,#fca5a5,#ef4444)}
+.intro-eq i:nth-child(6){height:18px;animation-delay:.08s}
+.intro-eq i:nth-child(7){height:11px;animation-delay:.22s}
+@keyframes introEqBar{
+  0%{transform:scaleY(.38)}
+  100%{transform:scaleY(1)}
+}
+.intro-title{
+  margin:14px 0 6px;font-size:2.45rem;font-weight:900;letter-spacing:.16em;
+  text-transform:uppercase;
+  background:linear-gradient(90deg,#ffffff 0%,#bae6fd 50%,#ffffff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  opacity:0;transform:translateY(14px);
+  animation:introFadeUp .75s cubic-bezier(.16,1,.3,1) .75s forwards;
+}
+.intro-sub{
+  font-family:var(--mono);font-size:.76rem;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(224,242,254,.86);
+  opacity:0;transform:translateY(10px);
+  animation:introFadeUp .7s ease 1.05s forwards;
+}
+@keyframes introFadeUp{
+  to{opacity:1;transform:translateY(0)}
+}
+.intro-bar{
+  width:210px;height:4px;border-radius:99px;margin-top:22px;
+  background:rgba(255,255,255,.16);overflow:hidden;
+  opacity:0;animation:introFadeUp .4s ease 1.1s forwards;
+}
+.intro-bar-fill{
+  height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,#38bdf8,#ffffff,#f59e0b);
+  animation:introProg 1.65s cubic-bezier(.22,1,.36,1) 1.05s forwards;
+}
+@keyframes introProg{
+  0%{width:0%}
+  100%{width:100%}
+}
+.intro-skip{
+  position:absolute;right:18px;bottom:18px;z-index:3;
+  border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.38);
+  color:#e0f2fe;font-family:var(--mono);font-size:.72rem;font-weight:700;
+  padding:7px 13px;border-radius:999px;cursor:pointer;backdrop-filter:blur(8px);
+}
+.intro-skip:hover{background:rgba(255,255,255,.18);color:#fff}
+@media(max-width:600px){
+  .intro-title{font-size:1.8rem;letter-spacing:.12em}
+  .intro-logo-pill{width:56px;height:56px}
+  .intro-emblem{width:64px;height:64px}
+}
+
+/* INTERACTIVE 3D HARDWARE STUDIO IN ABOUT */
+.studio3d-card{
+  background:linear-gradient(145deg,#0b1536 0%,#122354 55%,#0a193f 100%);
+  border:1px solid #253d7a;border-radius:16px;padding:18px;margin-bottom:14px;
+  color:#f8fafc;box-shadow:0 12px 34px rgba(15,23,42,.18);
+}
+.studio3d-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.studio3d-t{display:flex;align-items:center;gap:9px;font-size:.96rem;font-weight:900;color:#fff;letter-spacing:.02em}
+.studio3d-t svg{width:19px;height:19px;color:#38bdf8}
+.studio3d-sub{font-size:.74rem;color:#bae6fd;margin-top:2px}
+.studio3d-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:stretch}
+.studio3d-stage{
+  position:relative;height:360px;border-radius:13px;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%, rgba(22,155,215,.22) 0%, rgba(11,21,54,.92) 72%);
+  border:1px solid rgba(125,211,252,.26);cursor:grab;touch-action:none;user-select:none;
+}
+.studio3d-stage:active{cursor:grabbing}
+.studio3d-stage canvas{width:100%;height:100%;display:block}
+.studio3d-hud{
+  position:absolute;left:11px;top:11px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;
+}
+.studio3d-pill{
+  font-family:var(--mono);font-size:.66rem;font-weight:800;letter-spacing:.05em;
+  padding:4px 9px;border-radius:999px;background:rgba(15,23,42,.72);
+  border:1px solid rgba(125,211,252,.35);color:#e0f2fe;backdrop-filter:blur(6px);
+}
+.studio3d-hint{
+  position:absolute;right:11px;bottom:10px;pointer-events:none;
+  font-family:var(--mono);font-size:.65rem;color:rgba(186,230,253,.82);
+  background:rgba(15,23,42,.65);padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
+}
+.studio3d-panel{
+  display:flex;flex-direction:column;justify-content:space-between;gap:11px;
+  background:rgba(15,23,42,.48);border:1px solid rgba(125,211,252,.22);
+  border-radius:13px;padding:14px;backdrop-filter:blur(8px);
+}
+.n3d-btns{display:flex;flex-wrap:wrap;gap:6px}
+.n3d-btn{
+  border:1px solid rgba(125,211,252,.32);background:rgba(30,58,138,.36);
+  color:#e0f2fe;font-family:var(--mono);font-size:.7rem;font-weight:800;
+  padding:6px 10px;border-radius:8px;cursor:pointer;transition:all .15s;
+}
+.n3d-btn:hover{background:rgba(22,155,215,.32);border-color:#7dd3fc;color:#fff}
+.n3d-btn.active{background:linear-gradient(135deg,#0284c7,#0054a6);border-color:#7dd3fc;color:#fff;box-shadow:0 4px 12px rgba(2,132,199,.35)}
+.n3d-info{
+  background:rgba(11,21,54,.68);border:1px solid rgba(125,211,252,.2);
+  border-left:3.5px solid #38bdf8;border-radius:10px;padding:11px 12px;
+}
+.n3d-info-k{font-family:var(--mono);font-size:.66rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:.06em}
+.n3d-info-t{font-size:.92rem;font-weight:900;color:#fff;margin:3px 0 5px}
+.n3d-info-p{font-size:.76rem;line-height:1.5;color:#cbd5e1;margin:0}
+.n3d-slider-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-family:var(--mono);font-size:.7rem;color:#bae6fd;
+}
+.n3d-slider-row input[type=range]{flex:1;accent-color:#38bdf8;cursor:pointer}
+@media(max-width:900px){
+  .studio3d-grid{grid-template-columns:1fr}
+  .studio3d-stage{height:300px}
+}
 </style>
 </head>
 <body>
+
+<!-- 3-SECOND CINEMATIC INTRO SPLASH -->
+<div class="intro-splash" id="introSplash" role="dialog" aria-label="Intro SONOMETRI">
+  <div class="intro-rings" aria-hidden="true">
+    <div class="intro-ring"></div>
+    <div class="intro-ring r2"></div>
+    <div class="intro-ring r3"></div>
+  </div>
+  <div class="intro-core">
+    <div class="intro-logos">
+      <div class="intro-logo-pill"><img src="/assets/itb-logo.png" alt="Logo ITB"></div>
+      <div class="intro-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12h3l2.5-7 4 14 3.5-10 2.5 5H22"/>
+        </svg>
+      </div>
+      <div class="intro-logo-pill"><img src="/assets/stei-itb-logo.jpg" alt="Logo STEI ITB"></div>
+    </div>
+    <div class="intro-eq" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <div class="intro-title">Sonometri</div>
+    <div class="intro-sub">STEI Institut Teknologi Bandung</div>
+    <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+  </div>
+  <button class="intro-skip" id="introSkipBtn" type="button">Lewati</button>
+</div>
 
 <header class="hdr">
   <div class="hdr-in">
@@ -1186,6 +1386,63 @@ tbody tr:hover td{background:var(--surf2)}
         <div class="btn-grp">
           <button class="hero-act-btn" id="btnExpandAll" type="button" data-i18n="btn_open_all">Buka Semua</button>
           <button class="hero-act-btn" id="btnCollapseAll" type="button" data-i18n="btn_close_all">Tutup Semua</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE 3D HARDWARE EXPLORER -->
+    <div class="studio3d-card">
+      <div class="studio3d-hdr">
+        <div>
+          <div class="studio3d-t">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span data-i18n="n3d_title">Model 3D Interaktif Node SONOMETRI ESP32 S3</span>
+          </div>
+          <div class="studio3d-sub" data-i18n="n3d_sub">Putar 360 derajat, aktifkan Mode Bedah 3D, atau pilih modul untuk melihat alur suara hingga cloud secara langsung</div>
+        </div>
+        <div class="n3d-btns">
+          <button class="n3d-btn" id="n3dExplodeBtn" type="button" data-i18n="n3d_explode">Mode Bedah 3D</button>
+          <button class="n3d-btn active" id="n3dSpinBtn" type="button" data-i18n="n3d_spin">Putar Otomatis</button>
+          <button class="n3d-btn" id="n3dResetBtn" type="button" data-i18n="n3d_reset">Reset Sudut</button>
+        </div>
+      </div>
+
+      <div class="studio3d-grid">
+        <div class="studio3d-stage" id="node3dStage">
+          <canvas id="node3dCanvas"></canvas>
+          <div class="studio3d-hud">
+            <span class="studio3d-pill" id="n3dLiveHud">LIVE 0.0 dBA</span>
+            <span class="studio3d-pill" id="n3dModeHud">MODE TERPASANG</span>
+          </div>
+          <div class="studio3d-hint" data-i18n="n3d_hint">Geser untuk putar 3D, scroll untuk zoom</div>
+        </div>
+
+        <div class="studio3d-panel">
+          <div>
+            <div style="font-family:var(--mono);font-size:.66rem;font-weight:800;color:#7dd3fc;letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px" data-i18n="n3d_pick">Pilih Komponen 3D</div>
+            <div class="n3d-btns" id="n3dPartBtns">
+              <button class="n3d-btn active" data-part="all" type="button" data-i18n="n3d_p_all">Semua Modul</button>
+              <button class="n3d-btn" data-part="mic" type="button">INMP441</button>
+              <button class="n3d-btn" data-part="esp" type="button">ESP32 S3</button>
+              <button class="n3d-btn" data-part="oled" type="button">OLED SH1106</button>
+              <button class="n3d-btn" data-part="wifi" type="button" data-i18n="n3d_p_wifi">Wi Fi dan Cloud</button>
+              <button class="n3d-btn" data-part="case" type="button" data-i18n="n3d_p_case">Casing 3D</button>
+            </div>
+          </div>
+
+          <div class="n3d-info">
+            <div class="n3d-info-k" id="n3dInfoPin">ARSITEKTUR STANDALONE 1 BOARD</div>
+            <div class="n3d-info-t" id="n3dInfoTitle">Node Pemantau Kebisingan SONOMETRI V7</div>
+            <p class="n3d-info-p" id="n3dInfoDesc">Geser model 3D untuk memutar seluruh unit. Gelombang suara ditangkap mikrofon INMP441, diproses dual core ESP32 S3 pada 48 kHz 24 bit, ditampilkan pada OLED 1.3 inci, disimpan lokal 62 hari, dan dikirim langsung ke Cloud.</p>
+          </div>
+
+          <div>
+            <div class="n3d-slider-row">
+              <span data-i18n="n3d_sep">Pemisahan Lapisan Bedah</span>
+              <input id="n3dExplodeRange" type="range" min="0" max="100" value="0" aria-label="Pemisahan Lapisan 3D">
+              <span id="n3dExplodePct">0%</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2009,6 +2266,17 @@ const I18N = {
     pp_r4: 'Dipakai internal oleh Octal PSRAM 8 MiB dan USB Serial CDC. Jangan disambung ke sensor luar.',
     btn_open_all: 'Buka Semua',
     btn_close_all: 'Tutup Semua',
+    n3d_title: 'Model 3D Interaktif Node SONOMETRI ESP32 S3',
+    n3d_sub: 'Putar 360 derajat, aktifkan Mode Bedah 3D, atau pilih modul untuk melihat alur suara hingga cloud secara langsung',
+    n3d_explode: 'Mode Bedah 3D',
+    n3d_spin: 'Putar Otomatis',
+    n3d_reset: 'Reset Sudut',
+    n3d_hint: 'Geser untuk putar 3D, scroll untuk zoom',
+    n3d_pick: 'Pilih Komponen 3D',
+    n3d_p_all: 'Semua Modul',
+    n3d_p_wifi: 'Wi Fi dan Cloud',
+    n3d_p_case: 'Casing 3D',
+    n3d_sep: 'Pemisahan Lapisan Bedah',
     acc1_sub: '5 tahapan lengkap dari kapsul MEMS INMP441 hingga cloud dan peta OpenStreetMap',
     acc2_sub: 'Aliran data dari sensor akustik, BSSID Wi Fi, backend serverless, hingga OpenStreetMap',
     acc3_sub: 'Peta visual SRAM 512 KiB, OPI PSRAM 8 MiB, Flash 16 MiB, dan 9 subsistem DSP',
@@ -2212,6 +2480,17 @@ const I18N = {
     pp_r4: 'Reserved internally for 8 MiB Octal PSRAM and USB Serial CDC. Do not wire external sensors.',
     btn_open_all: 'Expand All',
     btn_close_all: 'Collapse All',
+    n3d_title: 'Interactive 3D Model of SONOMETRI ESP32 S3 Node',
+    n3d_sub: 'Drag 360 degrees, toggle 3D Exploded View, or select any hardware module to inspect the live signal path to cloud',
+    n3d_explode: '3D Exploded View',
+    n3d_spin: 'Auto Rotate',
+    n3d_reset: 'Reset View',
+    n3d_hint: 'Drag to orbit 3D, scroll to zoom',
+    n3d_pick: 'Inspect 3D Module',
+    n3d_p_all: 'All Modules',
+    n3d_p_wifi: 'Wi Fi and Cloud',
+    n3d_p_case: '3D Housing',
+    n3d_sep: 'Exploded Layer Separation',
     acc1_sub: 'Complete 5 stage pipeline from INMP441 MEMS diaphragm to cloud and OpenStreetMap',
     acc2_sub: 'Data flow from acoustic sensor, Wi Fi BSSIDs, serverless backend, to OpenStreetMap',
     acc3_sub: 'Visual map of 512 KiB SRAM, 8 MiB OPI PSRAM, 16 MiB Flash, and 9 DSP subsystems',
@@ -2367,6 +2646,7 @@ function setSection(sec) {
   document.getElementById('ddCurLabel').textContent = NAV_META[sec].label;
   document.getElementById('ddCurIcon').innerHTML = NAV_META[sec].icon;
   closeDropdown();
+  if (sec === 'about' && node3dCtl) requestAnimationFrame(() => node3dCtl.start());
   if (lastData) requestAnimationFrame(() => drawVisibleCharts(lastData));
 }
 
@@ -3674,6 +3954,406 @@ async function fetchLiveTick() {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) fetchHistoryOnce();
 });
+
+// 3-SECOND CINEMATIC INTRO SPLASH CONTROLLER
+(function initIntroSplash() {
+  const splash = document.getElementById('introSplash');
+  const skipBtn = document.getElementById('introSkipBtn');
+  if (!splash) return;
+  let closed = false;
+  function dismissSplash() {
+    if (closed) return;
+    closed = true;
+    splash.classList.add('leaving');
+    setTimeout(() => { splash.classList.add('gone'); }, 560);
+  }
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const totalMs = reduceMotion ? 600 : 2550;
+  setTimeout(dismissSplash, totalMs);
+  if (skipBtn) skipBtn.addEventListener('click', (e) => { e.stopPropagation(); dismissSplash(); });
+  splash.addEventListener('click', dismissSplash);
+})();
+
+// INTERACTIVE 3D HARDWARE EXPLORER ENGINE (PURE CANVAS 2D, 60 FPS, ZERO DEPENDENCIES)
+let node3dCtl = null;
+(function initNode3D() {
+  const stage = document.getElementById('node3dStage');
+  const canvas = document.getElementById('node3dCanvas');
+  if (!stage || !canvas) return;
+
+  const PART_INFO = {
+    all: {
+      pin: 'ARSITEKTUR STANDALONE 1 BOARD',
+      title: 'Node Pemantau Kebisingan SONOMETRI V7',
+      desc: 'Geser model 3D untuk memutar seluruh unit. Gelombang suara ditangkap mikrofon INMP441, diproses dual core ESP32 S3 pada 48 kHz 24 bit, ditampilkan pada OLED 1.3 inci, disimpan lokal 62 hari, dan dikirim ke Cloud.',
+      yaw: -0.58, pitch: 0.42, zoom: 1.0, explode: 0
+    },
+    mic: {
+      pin: 'I2S0: SCK GPIO40, WS GPIO41, SD GPIO1 (PULL DOWN 100K)',
+      title: 'Mikrofon Digital MEMS INMP441 (48 kHz 24 Bit)',
+      desc: 'Menangkap tekanan akustik 20 Hz hingga 20 kHz secara digital bebas derau analog. Terhubung langsung ke GDMA Core 0 dengan resistor 100k pull down pada GPIO1 agar sinyal stabil.',
+      yaw: -1.15, pitch: 0.34, zoom: 1.24, explode: 0.55
+    },
+    esp: {
+      pin: 'XTENSA LX7 DUAL CORE 240 MHZ, 16 MIB FLASH, 8 MIB PSRAM',
+      title: 'Board Utama ESP32 S3 WROOM 1 N16R8',
+      desc: 'Core 0 menjalankan DSP IEC 61672 Kelas 1 (A, C, Z, Fast, Slow) sementara Core 1 menjalankan FFT 4096 titik, Ring Buffer LittleFS 62 Hari (89.280 rekaman), dan koneksi HTTPS Keep Alive.',
+      yaw: -0.42, pitch: 0.58, zoom: 1.22, explode: 0.65
+    },
+    oled: {
+      pin: 'AUX I2C 400 KHZ: SDA GPIO47, SCL GPIO21, ALAMAT 0X3C',
+      title: 'Layar OLED 1.3 Inci SH1106 (Live di Alat)',
+      desc: 'Menampilkan angka LAeq dBA, spektrum oktaf, gelombang audio, serta status Wi Fi langsung pada perangkat di lapangan tanpa perlu membuka laptop atau ponsel.',
+      yaw: 0.35, pitch: 0.48, zoom: 1.26, explode: 0.58
+    },
+    wifi: {
+      pin: '2.4 GHZ WI FI WPS BSSID, VERCEL EDGE CDN, TIMESCALEDB 10 TB',
+      title: 'Antena Wi Fi, Failover Eduroam, dan Cloud High Egress',
+      desc: 'Memindai BSSID router sekitar untuk penentuan lokasi presisi tanpa GPS, mengirim paket 1_esp32s3 ke Vercel Edge Cache dan PostgreSQL Permanen (siap Oracle TimescaleDB 10 TB gratis per bulan).',
+      yaw: 0.95, pitch: 0.36, zoom: 1.15, explode: 0.45
+    },
+    case: {
+      pin: 'ENCLOSURE 3D PRINT SONOMETRI STEI ITB',
+      title: 'Casing Pelindung Akustik Tahan Lapangan',
+      desc: 'Melindungi papan ESP32 S3, konektor USB C 5V, dan layar OLED dari debu serta benturan ringan sambil menjaga lubang port akustik mikrofon INMP441 tetap terbuka bebas pantulan.',
+      yaw: -0.78, pitch: 0.28, zoom: 1.0, explode: 0.92
+    }
+  };
+
+  let yaw = -0.58, pitch = 0.42, zoom = 1.0, explode = 0;
+  let tYaw = yaw, tPitch = pitch, tZoom = zoom, tExplode = 0;
+  let autoSpin = true, activePart = 'all', dragging = false, lx = 0, ly = 0;
+  let rafId = 0, animT = 0;
+
+  const explodeBtn = document.getElementById('n3dExplodeBtn');
+  const spinBtn = document.getElementById('n3dSpinBtn');
+  const resetBtn = document.getElementById('n3dResetBtn');
+  const explodeRange = document.getElementById('n3dExplodeRange');
+  const explodePct = document.getElementById('n3dExplodePct');
+  const modeHud = document.getElementById('n3dModeHud');
+  const liveHud = document.getElementById('n3dLiveHud');
+
+  function syncExplodeUi(val01) {
+    const pct = Math.round(val01 * 100);
+    if (explodeRange) explodeRange.value = String(pct);
+    if (explodePct) explodePct.textContent = pct + '%';
+    if (explodeBtn) explodeBtn.classList.toggle('active', pct >= 35);
+    if (modeHud) modeHud.textContent = pct >= 35 ? ('MODE BEDAH ' + pct + '%') : 'MODE TERPASANG';
+  }
+
+  function selectPart(key) {
+    activePart = PART_INFO[key] ? key : 'all';
+    const info = PART_INFO[activePart];
+    document.querySelectorAll('#n3dPartBtns .n3d-btn').forEach(b => b.classList.toggle('active', b.dataset.part === activePart));
+    document.getElementById('n3dInfoPin').textContent = info.pin;
+    document.getElementById('n3dInfoTitle').textContent = info.title;
+    document.getElementById('n3dInfoDesc').textContent = info.desc;
+    tYaw = info.yaw;
+    tPitch = info.pitch;
+    tZoom = info.zoom;
+    tExplode = info.explode;
+    autoSpin = (activePart === 'all');
+    if (spinBtn) spinBtn.classList.toggle('active', autoSpin);
+    syncExplodeUi(tExplode);
+  }
+
+  document.querySelectorAll('#n3dPartBtns .n3d-btn').forEach(b => {
+    b.addEventListener('click', () => selectPart(b.dataset.part));
+  });
+  if (explodeBtn) {
+    explodeBtn.addEventListener('click', () => {
+      tExplode = (tExplode < 0.4) ? 0.85 : 0;
+      syncExplodeUi(tExplode);
+    });
+  }
+  if (explodeRange) {
+    explodeRange.addEventListener('input', () => {
+      tExplode = Number(explodeRange.value) / 100;
+      syncExplodeUi(tExplode);
+    });
+  }
+  if (spinBtn) {
+    spinBtn.addEventListener('click', () => {
+      autoSpin = !autoSpin;
+      spinBtn.classList.toggle('active', autoSpin);
+    });
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => selectPart('all'));
+  }
+
+  stage.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    autoSpin = false;
+    if (spinBtn) spinBtn.classList.remove('active');
+    lx = e.clientX; ly = e.clientY;
+    if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    tYaw += (e.clientX - lx) * 0.011;
+    tPitch = Math.max(-0.55, Math.min(1.18, tPitch + (e.clientY - ly) * 0.009));
+    lx = e.clientX; ly = e.clientY;
+  });
+  const endDrag = () => { dragging = false; };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    tZoom = Math.max(0.72, Math.min(1.55, tZoom + (e.deltaY < 0 ? 0.08 : -0.08)));
+  }, { passive: false });
+
+  function rotPt(p, cy, sy, cp, sp) {
+    const x1 = p[0] * cy - p[2] * sy;
+    const z1 = p[0] * sy + p[2] * cy;
+    const y2 = p[1] * cp - z1 * sp;
+    const z2 = p[1] * sp + z1 * cp;
+    return [x1, y2, z2];
+  }
+
+  function shadeHex(hex, factor) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * factor)));
+    const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * factor)));
+    const b = Math.min(255, Math.max(0, Math.round((n & 255) * factor)));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+
+  function addBox(faces, cx, cy0, cz, sx, sy, sz, col, alpha, partTag, edgeCol) {
+    const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    const v = [
+      [cx - hx, cy0 - hy, cz - hz], [cx + hx, cy0 - hy, cz - hz],
+      [cx + hx, cy0 + hy, cz - hz], [cx - hx, cy0 + hy, cz - hz],
+      [cx - hx, cy0 - hy, cz + hz], [cx + hx, cy0 - hy, cz + hz],
+      [cx + hx, cy0 + hy, cz + hz], [cx - hx, cy0 + hy, cz + hz]
+    ];
+    const quads = [
+      [[0, 1, 2, 3], 0.72], // back
+      [[4, 5, 6, 7], 0.92], // front
+      [[0, 4, 7, 3], 0.78], // left
+      [[1, 5, 6, 2], 0.86], // right
+      [[3, 2, 6, 7], 1.08], // top
+      [[0, 1, 5, 4], 0.56]  // bottom
+    ];
+    const hi = (activePart === 'all' || activePart === partTag);
+    const useAlpha = hi ? alpha : alpha * 0.28;
+    for (let i = 0; i < quads.length; i++) {
+      const idx = quads[i][0];
+      const sh = quads[i][1];
+      faces.push({
+        pts: [v[idx[0]], v[idx[1]], v[idx[2]], v[idx[3]]],
+        fill: shadeHex(col, hi ? sh : sh * 0.78),
+        alpha: useAlpha,
+        edge: edgeCol || (hi ? 'rgba(186,230,253,0.28)' : 'rgba(148,163,184,0.10)')
+      });
+    }
+  }
+
+  function renderFrame() {
+    if (currentSec !== 'about' || document.hidden) {
+      rafId = 0;
+      return;
+    }
+    animT += 0.032;
+    if (autoSpin && !dragging) tYaw += 0.0052;
+    yaw += (tYaw - yaw) * 0.1;
+    pitch += (tPitch - pitch) * 0.1;
+    zoom += (tZoom - zoom) * 0.1;
+    explode += (tExplode - explode) * 0.12;
+
+    const { ctx, w, h } = prepCanvas(canvas);
+    const cx = w * 0.5, cy = h * 0.54;
+    const fov = Math.min(w, h) * 1.48 * zoom;
+    const camDist = 470;
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+    const proj = (p) => {
+      const r = rotPt(p, cosY, sinY, cosP, sinP);
+      const d = camDist - r[2];
+      const s = fov / Math.max(90, d);
+      return [cx + r[0] * s, cy - r[1] * s, r[2], s];
+    };
+
+    // Subtle 3D perspective studio floor grid
+    ctx.strokeStyle = 'rgba(56,189,248,0.11)';
+    ctx.lineWidth = 1;
+    const gy = -56 - explode * 32;
+    for (let g = -160; g <= 160; g += 40) {
+      const a = proj([g, gy, -160]), b = proj([g, gy, 160]);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      const c = proj([-160, gy, g]), d = proj([160, gy, g]);
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+    }
+
+    const faces = [];
+    const e = explode;
+    const la = (lastData && lastData.latest && Number.isFinite(Number(lastData.latest.laeq_db)))
+      ? Number(lastData.latest.laeq_db) : 62.4;
+    if (liveHud) liveHud.textContent = 'LIVE ' + la.toFixed(1) + ' dBA';
+    const alertCol = la >= 70 ? '#ef4444' : (la >= 55 ? '#f59e0b' : '#38bdf8');
+
+    // 1. Bottom Enclosure Tray (Case)
+    addBox(faces, 0, -24 - e * 46, 0, 178, 12, 118, '#1e3a8a', 0.82, 'case', 'rgba(125,211,252,0.45)');
+
+    // 2. ESP32-S3-WROOM-1-N16R8 Main Board
+    const espY = 0;
+    addBox(faces, 0, espY, 0, 136, 6, 72, '#0f2557', 0.98, 'esp', 'rgba(56,189,248,0.45)');
+    // Metallic RF Shield Can (ESP32-S3-WROOM-1)
+    addBox(faces, 14, espY + 7, 0, 48, 8, 42, '#cbd5e1', 0.98, 'esp', 'rgba(255,255,255,0.65)');
+    // Glowing Dual Core Xtensa LX7 Indicator
+    addBox(faces, 14, espY + 12, 0, 14, 2, 14, alertCol, 0.95, 'esp', '#ffffff');
+    // Dual Silver USB-C Ports on left edge
+    addBox(faces, -66, espY + 4, -14, 14, 7, 16, '#94a3b8', 0.98, 'esp');
+    addBox(faces, -66, espY + 4, 14, 14, 7, 16, '#94a3b8', 0.98, 'esp');
+    // Gold GPIO Header Rails (Front & Back)
+    addBox(faces, 0, espY + 5, 31, 112, 5, 5, '#eab308', 0.95, 'esp');
+    addBox(faces, 0, espY + 5, -31, 112, 5, 5, '#eab308', 0.95, 'esp');
+
+    // 3. Wi-Fi 2.4 GHz Antenna Section on right edge of ESP32-S3
+    const wifiX = 56 + e * 22;
+    const wifiY = espY + 6 + e * 20;
+    addBox(faces, wifiX, wifiY, 0, 24, 5, 36, '#1d4ed8', 0.95, 'wifi', 'rgba(125,211,252,0.75)');
+    addBox(faces, wifiX + 2, wifiY + 4, 0, 14, 2, 24, '#facc15', 0.98, 'wifi');
+
+    // 4. INMP441 Digital MEMS Microphone Module (left-front elevated)
+    const micX = -68 - e * 38;
+    const micY = 18 + e * 28;
+    const micZ = 34 + e * 18;
+    addBox(faces, micX, micY, micZ, 28, 5, 28, '#4f46e5', 0.98, 'mic', 'rgba(165,180,252,0.75)');
+    addBox(faces, micX, micY + 4, micZ, 12, 3, 12, '#f59e0b', 0.98, 'mic', '#fef3c7');
+
+    // 5. OLED 1.3" SH1106 Display Module (floating above PCB)
+    const oledX = 12 + e * 18;
+    const oledY = 24 + e * 52;
+    const oledZ = -8 - e * 12;
+    addBox(faces, oledX, oledY, oledZ, 82, 5, 52, '#0b1120', 0.98, 'oled', 'rgba(56,189,248,0.65)');
+    addBox(faces, oledX, oledY + 3, oledZ, 70, 1.5, 38, '#082f49', 0.98, 'oled', '#38bdf8');
+
+    // 6. Translucent ITB Blue Top Acoustic Shell (Case)
+    addBox(faces, 0, 38 + e * 76, 0, 180, 10, 120, '#0054a6', 0.24, 'case', 'rgba(125,211,252,0.58)');
+
+    // Project and Z-sort all faces (Painter's Algorithm)
+    const projectedFaces = faces.map(f => {
+      const pp = f.pts.map(proj);
+      const zAvg = (pp[0][2] + pp[1][2] + pp[2][2] + pp[3][2]) * 0.25;
+      return { pp, zAvg, fill: f.fill, alpha: f.alpha, edge: f.edge };
+    });
+    projectedFaces.sort((a, b) => a.zAvg - b.zAvg);
+
+    for (let i = 0; i < projectedFaces.length; i++) {
+      const f = projectedFaces[i];
+      ctx.save();
+      ctx.globalAlpha = f.alpha;
+      ctx.beginPath();
+      ctx.moveTo(f.pp[0][0], f.pp[0][1]);
+      ctx.lineTo(f.pp[1][0], f.pp[1][1]);
+      ctx.lineTo(f.pp[2][0], f.pp[2][1]);
+      ctx.lineTo(f.pp[3][0], f.pp[3][1]);
+      ctx.closePath();
+      ctx.fillStyle = f.fill;
+      ctx.fill();
+      ctx.strokeStyle = f.edge;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Animated 3D Acoustic Soundwave Rings entering INMP441
+    for (let k = 0; k < 3; k++) {
+      const phase = (animT * 0.7 + k * 0.33) % 1;
+      const rad = 10 + phase * 34;
+      const ringAlpha = (1 - phase) * (activePart === 'all' || activePart === 'mic' ? 0.82 : 0.22);
+      ctx.save();
+      ctx.strokeStyle = alertCol;
+      ctx.globalAlpha = ringAlpha;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let s = 0; s <= 24; s++) {
+        const a = (s / 24) * Math.PI * 2;
+        const p = proj([micX + Math.cos(a) * rad, micY + 12 + phase * 22, micZ + Math.sin(a) * rad]);
+        if (s === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Animated 3D Data Wires & Signal Pulses: INMP441 -> ESP32 -> OLED & Wi-Fi -> Cloud
+    const paths = [
+      { a: [micX, micY, micZ], b: [-12, espY + 5, 22], col: '#a78bfa' },
+      { a: [10, espY + 6, -24], b: [oledX, oledY - 2, oledZ], col: '#38bdf8' },
+      { a: [wifiX + 4, wifiY + 6, 0], b: [wifiX + 26, wifiY + 62 + e * 18, 0], col: '#22d3ee' }
+    ];
+    paths.forEach((pt, idx) => {
+      const pa = proj(pt.a), pb = proj(pt.b);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = pt.col;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
+      ctx.restore();
+
+      const u = (animT * 0.55 + idx * 0.3) % 1;
+      const px3 = [
+        pt.a[0] + (pt.b[0] - pt.a[0]) * u,
+        pt.a[1] + (pt.b[1] - pt.a[1]) * u,
+        pt.a[2] + (pt.b[2] - pt.a[2]) * u
+      ];
+      const pp = proj(px3);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(pp[0], pp[1], 3.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pt.col; ctx.lineWidth = 1.8; ctx.stroke();
+    });
+
+    // Live 3D OLED Screen Text Overlay projected at OLED center
+    const oledCenter = proj([oledX, oledY + 6, oledZ]);
+    ctx.save();
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '900 ' + Math.max(10, Math.round(11 * oledCenter[3])) + 'px ui-monospace,monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(la.toFixed(1) + ' dBA', oledCenter[0], oledCenter[1]);
+    ctx.restore();
+
+    // Floating 3D Callout Tags
+    const tags = [
+      { p: [micX, micY + 14, micZ], txt: 'INMP441', key: 'mic' },
+      { p: [14, espY + 18, 0], txt: 'ESP32 S3', key: 'esp' },
+      { p: [oledX, oledY + 16, oledZ], txt: 'OLED 1.3"', key: 'oled' },
+      { p: [wifiX + 26, wifiY + 68 + e * 18, 0], txt: 'CLOUD 10 TB', key: 'wifi' }
+    ];
+    tags.forEach(tg => {
+      const pp = proj(tg.p);
+      const isFocus = (activePart === tg.key);
+      ctx.save();
+      ctx.font = '800 9.5px ui-monospace,monospace';
+      const tw = ctx.measureText(tg.txt).width + 12;
+      ctx.fillStyle = isFocus ? '#0284c7' : 'rgba(15,23,42,0.82)';
+      ctx.strokeStyle = isFocus ? '#ffffff' : 'rgba(125,211,252,0.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(pp[0] - tw / 2, pp[1] - 9, tw, 18, 99);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tg.txt, pp[0], pp[1]);
+      ctx.restore();
+    });
+
+    rafId = requestAnimationFrame(renderFrame);
+  }
+
+  function startLoop() {
+    if (!rafId && currentSec === 'about' && !document.hidden) {
+      rafId = requestAnimationFrame(renderFrame);
+    }
+  }
+  node3dCtl = { start: startLoop };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) startLoop(); });
+})();
 
 window.addEventListener('resize', () => {
   if (lastData) drawVisibleCharts(lastData);
