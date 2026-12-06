@@ -1403,28 +1403,36 @@ tbody tr:hover td{background:var(--surf2)}
         <div>
           <div class="studio3d-t">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-            <span data-i18n="n3d_title">Model 3D Interaktif SONOMETRI Lengkap (Raspberry Pi 4 IP65)</span>
+            <span data-i18n="n3d_title">Model 3D CAD Interaktif SONOMETRI (WebGL Asli dan Raspberry Pi 4 IP65)</span>
           </div>
-          <div class="studio3d-sub" data-i18n="n3d_sub">Bandingkan Casing Tahan Panas dan Air (IP65) dengan Versi Transparan (X Ray), putar 360 derajat, atau bedah lapisan 3D</div>
+          <div class="studio3d-sub" data-i18n="n3d_sub">Memuat langsung model CAD 3D asli dari folder Hardware (22.044 segitiga) dan Desain 02 Ver 06, lengkap dengan mode IP65, Transparan, dan Bedah 3D</div>
         </div>
         <div class="n3d-btns">
-          <button class="n3d-btn active" id="n3dShellSolidBtn" type="button" data-i18n="n3d_shell_ip65">Casing IP65 Tahan Panas Air</button>
-          <button class="n3d-btn" id="n3dShellClearBtn" type="button" data-i18n="n3d_shell_clear">Versi Transparan</button>
-          <button class="n3d-btn" id="n3dExplodeBtn" type="button" data-i18n="n3d_explode">Mode Bedah 3D</button>
-          <button class="n3d-btn active" id="n3dSpinBtn" type="button" data-i18n="n3d_spin">Putar Otomatis</button>
-          <button class="n3d-btn" id="n3dResetBtn" type="button" data-i18n="n3d_reset">Reset Sudut</button>
+          <button class="n3d-btn active" id="n3dModelPiProBtn" type="button" data-i18n="n3d_m_pipro">Pro RPi4 IP65</button>
+          <button class="n3d-btn" id="n3dModelDualBtn" type="button" data-i18n="n3d_m_dual">Pro Dual Kit (RPi4 dan ESP32 S3)</button>
+          <button class="n3d-btn" id="n3dModelCadBtn" type="button" data-i18n="n3d_m_cad">CAD Assembly Asli</button>
+          <button class="n3d-btn" id="n3dModelHwBtn" type="button" data-i18n="n3d_m_hw">Part Hardware (Desain 02)</button>
         </div>
+      </div>
+
+      <div class="n3d-btns" style="margin-bottom:10px">
+        <button class="n3d-btn active" id="n3dShellSolidBtn" type="button" data-i18n="n3d_shell_ip65">Casing IP65 Tahan Panas Air</button>
+        <button class="n3d-btn" id="n3dShellClearBtn" type="button" data-i18n="n3d_shell_clear">Versi Transparan</button>
+        <button class="n3d-btn" id="n3dExplodeBtn" type="button" data-i18n="n3d_explode">Mode Bedah 3D</button>
+        <button class="n3d-btn active" id="n3dSpinBtn" type="button" data-i18n="n3d_spin">Putar Otomatis</button>
+        <button class="n3d-btn" id="n3dResetBtn" type="button" data-i18n="n3d_reset">Reset Sudut</button>
       </div>
 
       <div class="studio3d-grid">
         <div class="studio3d-stage" id="node3dStage">
-          <canvas id="node3dCanvas"></canvas>
-          <div class="studio3d-hud">
+          <div id="cad3dHost" style="position:absolute;inset:0;z-index:2"></div>
+          <canvas id="node3dCanvas" style="position:relative;z-index:1"></canvas>
+          <div class="studio3d-hud" style="z-index:4">
             <span class="studio3d-pill" id="n3dLiveHud">LIVE 0.0 dBA</span>
             <span class="studio3d-pill" id="n3dShellHud">CASING IP65</span>
             <span class="studio3d-pill" id="n3dModeHud">MODE TERPASANG</span>
           </div>
-          <div class="studio3d-hint" data-i18n="n3d_hint">Geser untuk putar 3D, scroll untuk zoom</div>
+          <div class="studio3d-hint" style="z-index:4" data-i18n="n3d_hint">Geser untuk putar 3D, scroll untuk zoom</div>
         </div>
 
         <div class="studio3d-panel">
@@ -2295,8 +2303,12 @@ const I18N = {
     lr_m3: 'Modem MiFi Biasa (Wi Fi Saja)', lr_a3: '10 hingga 150 km',
     lr_m4: 'Modem Seluler AT Cell ID', lr_h4: 'SIM7600 atau EC200U', lr_a4: '100 hingga 500 m',
     lr_m5: 'Modem 4G Built in GNSS', lr_h5: 'SIM7600G H atau GPS UART', lr_a5: '2 hingga 5 m',
-    n3d_title: 'Model 3D Interaktif SONOMETRI Lengkap (Raspberry Pi 4 IP65)',
-    n3d_sub: 'Bandingkan Casing Tahan Panas dan Air (IP65) dengan Versi Transparan (X Ray), putar 360 derajat, atau bedah lapisan 3D',
+    n3d_title: 'Model 3D CAD Profesional SONOMETRI (RPi4 IP65 dan Dual Kit ESP32 S3)',
+    n3d_sub: 'Casing outdoor profesional siap lapangan (tahan panas matahari dan kedap air IP65) versi Raspberry Pi 4 tunggal, Dual Kit RPi4 dan ESP32 S3, serta CAD asli folder Hardware',
+    n3d_m_pipro: 'Pro RPi4 IP65',
+    n3d_m_dual: 'Pro Dual Kit (RPi4 dan ESP32 S3)',
+    n3d_m_cad: 'CAD Assembly Asli',
+    n3d_m_hw: 'Part Hardware (Desain 02)',
     n3d_shell_ip65: 'Casing IP65 Tahan Panas Air',
     n3d_shell_clear: 'Versi Transparan',
     n3d_explode: 'Mode Bedah 3D',
@@ -2530,8 +2542,12 @@ const I18N = {
     lr_m3: 'Standard MiFi Router (Wi Fi Only)', lr_a3: '10 to 150 km',
     lr_m4: 'Cellular Modem AT Cell ID', lr_h4: 'SIM7600 or EC200U', lr_a4: '100 to 500 m',
     lr_m5: '4G Modem with Built in GNSS', lr_h5: 'SIM7600G H or UART GPS', lr_a5: '2 to 5 m',
-    n3d_title: 'Interactive 3D Fully Built SONOMETRI (Raspberry Pi 4 IP65)',
-    n3d_sub: 'Toggle between the Heatproof Waterproof IP65 Shell and Transparent X Ray View, drag 360 degrees, or explode 3D layers',
+    n3d_title: 'Professional 3D CAD SONOMETRI (RPi4 IP65 and Dual Kit ESP32 S3)',
+    n3d_sub: 'Field ready industrial IP65 heatproof waterproof enclosures in standalone Raspberry Pi 4, unified Dual Kit RPi4 and ESP32 S3, plus original Hardware folder CAD',
+    n3d_m_pipro: 'Pro RPi4 IP65',
+    n3d_m_dual: 'Pro Dual Kit (RPi4 and ESP32 S3)',
+    n3d_m_cad: 'Original CAD Assembly',
+    n3d_m_hw: 'Hardware Parts (Desain 02)',
     n3d_shell_ip65: 'Heatproof Waterproof IP65',
     n3d_shell_clear: 'Transparent Version',
     n3d_explode: '3D Exploded View',
@@ -2687,6 +2703,7 @@ function applyLang(lang) {
     if (k) el.textContent = tr(k);
   });
   if (node3dCtl && node3dCtl.refreshLang) node3dCtl.refreshLang();
+  if (cad3dCtl && cad3dCtl.refreshLang) cad3dCtl.refreshLang();
   if (lastData) renderAll(lastData);
 }
 
@@ -4578,15 +4595,418 @@ let node3dCtl = null;
     if (!rafId && currentSec === 'about' && !document.hidden) {
       rafId = requestAnimationFrame(renderFrame);
     }
+    if (cad3dCtl) cad3dCtl.onVisible();
   }
   function refreshLang() {
     updatePartCard();
     syncShellUi();
     syncExplodeUi(tExplode);
   }
-  node3dCtl = { start: startLoop, refreshLang };
+  node3dCtl = {
+    start: startLoop,
+    refreshLang,
+    getState: () => ({ shellMode, explode: tExplode, autoSpin, activePart })
+  };
   refreshLang();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) startLoop(); });
+})();
+
+// REAL WEBGL THREE.JS 3D CAD VIEWER (LOADS PRODUCTION PRO RPI4, DUAL-KIT RPI4+ESP32, & ORIGINAL HARDWARE CAD GLBs)
+let cad3dCtl = null;
+(function initRealCad3D() {
+  const host = document.getElementById('cad3dHost');
+  const stage = document.getElementById('node3dStage');
+  const fallbackCanvas = document.getElementById('node3dCanvas');
+  if (!host || !stage) return;
+
+  const btnPiPro = document.getElementById('n3dModelPiProBtn');
+  const btnDual = document.getElementById('n3dModelDualBtn');
+  const btnCad = document.getElementById('n3dModelCadBtn');
+  const btnHw = document.getElementById('n3dModelHwBtn');
+  const solidBtn = document.getElementById('n3dShellSolidBtn');
+  const clearBtn = document.getElementById('n3dShellClearBtn');
+  const explodeBtn = document.getElementById('n3dExplodeBtn');
+  const explodeRange = document.getElementById('n3dExplodeRange');
+  const spinBtn = document.getElementById('n3dSpinBtn');
+  const resetBtn = document.getElementById('n3dResetBtn');
+
+  let activeModel = 'pipro'; // 'pipro' | 'dual' | 'cad' | 'hw'
+  let initialized = false, loading = false, webglFailed = false;
+  let THREE = null, renderer = null, scene = null, camera = null, controls = null;
+  let currentGroup = null, glbCache = {}, rafId = 0;
+  let curExplode = 0, tgtExplode = 0, isTransparent = false, isAutoSpin = true;
+  let oledTex = null, oledCanvas = null, oledCtx = null, lastOledTxt = '';
+
+  const MODEL_URLS = {
+    pipro: '/assets/models/sonometri_pro_rpi4.glb',
+    dual: '/assets/models/sonometri_pro_dual.glb',
+    cad: '/assets/models/sonometri_cad_assembly.glb',
+    hw: '/assets/models/hardware_desain_02.glb'
+  };
+
+  const MODEL_DESC = {
+    pipro: {
+      id: {
+        pin: 'SONOMETRI PRO OUTDOOR IP65 (RASPBERRY PI 4 TUNGGAL)',
+        title: 'Stasiun Profesional IP65 Tahan Panas Air (Raspberry Pi 4)',
+        desc: 'Desain casing outdoor siap implementasi lapangan: atap pelindung panas matahari (solar sun shield), segel silikon oranye IP65, tiang mikrofon CAD asli (Mic_atas dan Mic_cap), cable gland IP68, braket tiang belakang, dan Raspberry Pi 4 utuh di dalamnya. Klik Versi Transparan untuk melihat isi PCB.'
+      },
+      en: {
+        pin: 'SONOMETRI PRO OUTDOOR IP65 (STANDALONE RASPBERRY PI 4)',
+        title: 'Production IP65 Heatproof Waterproof Station (Raspberry Pi 4)',
+        desc: 'Field ready industrial enclosure featuring a reflective solar heat shield canopy, orange IP65 silicone gasket, real CAD acoustic mic mast (Mic_atas and Mic_cap), IP68 cable glands, rear pole mount clamp, and full Raspberry Pi 4 inside. Click Transparent Version for X Ray view.'
+      }
+    },
+    dual: {
+      id: {
+        pin: 'SONOMETRI PRO DUAL KIT IP65 (RASPBERRY PI 4 DAN ESP32 S3)',
+        title: 'Stasiun Flagship Dual Kit: Raspberry Pi 4 dan ESP32 S3 dalam 1 Casing',
+        desc: 'Menggabungkan Raspberry Pi 4 Model B (kompartemen kiri untuk Edge AI, SQLite 62 hari, Ethernet) dan ESP32 S3 WROOM 1 N16R8 (kompartemen kanan untuk DSP real time hemat daya dan ring lokal) di dalam 1 casing IP65 tahan panas air yang utuh dan profesional.'
+      },
+      en: {
+        pin: 'SONOMETRI PRO DUAL KIT IP65 (RASPBERRY PI 4 AND ESP32 S3)',
+        title: 'Flagship Dual Kit Station: Raspberry Pi 4 and ESP32 S3 in One Enclosure',
+        desc: 'Combines Raspberry Pi 4 Model B (left bay for Edge AI, 62 day SQLite, Ethernet) and ESP32 S3 WROOM 1 N16R8 (right bay for ultra low power real time DSP and local ring) inside one unified, field ready IP65 heatproof waterproof station.'
+      }
+    },
+    cad: {
+      id: {
+        pin: 'CAD ASSEMBLY ASLI SUARA_3D_Print_Ready_v2 (22.044 SEGITIGA)',
+        title: 'Model CAD 3D Print Asli Repositori (20 Bagian Bernama)',
+        desc: 'Memuat langsung geometri CAD asli hasil konversi SUARA_v2_Complete_Assembly.obj mencakup base enclosure, top lid, mic wand, acoustic cap, modul INMP441, GPS, dan ESP32 S3.'
+      },
+      en: {
+        pin: 'ORIGINAL REPO CAD ASSEMBLY SUARA_3D_Print_Ready_v2 (22,044 TRIANGLES)',
+        title: 'Original 3D Print Production CAD Assembly (20 Named Parts)',
+        desc: 'Directly renders the authentic repository CAD geometry converted from SUARA_v2_Complete_Assembly.obj including base enclosure, top lid, mic wand, acoustic cap, INMP441, GPS, and ESP32 S3.'
+      }
+    },
+    hw: {
+      id: {
+        pin: 'AUTODESK INVENTOR STL ASLI (Hardware/Desain_02_Ver_06)',
+        title: 'Koleksi 10 Part CAD Asli Folder Hardware (Desain 02 Ver 06)',
+        desc: 'Menampilkan seluruh 10 file STL asli dari folder Hardware/Desain_02_Ver_06 (Mic_atas, Mic_cap, Adapter_shield, Battery_holder, Mic_holder, Cable_hook, Electricity_cable_holder, dan PushButton_holder).'
+      },
+      en: {
+        pin: 'ORIGINAL AUTODESK INVENTOR STLs (Hardware/Desain_02_Ver_06)',
+        title: 'All 10 Authentic Hardware Folder CAD Parts (Desain 02 Ver 06)',
+        desc: 'Displays all 10 original STL meshes from Hardware/Desain_02_Ver_06 (Mic_atas, Mic_cap, Adapter_shield, Battery_holder, Mic_holder, Cable_hook, Electricity_cable_holder, and PushButton_holder).'
+      }
+    }
+  };
+
+  const CASING_NAMES = new Set([
+    'Shell_IP65_Base', 'Shell_IP65_Lid', 'Shell_Heatproof_SunShield', 'Shell_SunShield_Stripe',
+    'Shell_ITB_Trim', '01_Base_Enclosure', '02_Top_Lid', 'Casing_Mic_Wand',
+    '04_Mic_Acoustic_Cap', '05_OV5640_Camera_Cradle'
+  ]);
+
+  const EXPLODE_VECS = {
+    'Shell_Heatproof_SunShield': [0, 1.05, 0],
+    'Shell_SunShield_Stripe': [0, 1.05, 0],
+    'Shell_SunShield_Standoffs': [0, 0.72, 0],
+    'CAD_Mic_Cap_Real': [-0.15, 1.38, 0],
+    'CAD_Mic_Wand_Real': [-0.15, 1.08, 0],
+    'HW_INMP441_Module': [-0.15, 1.18, 0],
+    'Mic_Bulkhead_Collar': [-0.15, 0.72, 0],
+    'HW_External_Antenna': [0.22, 0.92, 0],
+    'Shell_IP65_Lid': [0, 0.56, 0],
+    'Shell_ITB_Trim': [0, 0.56, 0],
+    'HW_OLED_Bezel': [0, 0.44, 0.36],
+    'HW_OLED_Screen': [0, 0.44, 0.36],
+    'Shell_IP65_Gasket': [0, 0.18, 0],
+    'Shell_IP65_Base': [0, -0.58, 0],
+    'Shell_IP68_Glands': [0, -0.72, 0],
+    'Shell_Mounting_Metal': [0, -0.45, -0.35],
+    'HW_Power_Regulator': [0, -0.26, 0],
+    '04_Mic_Acoustic_Cap': [0, 1.05, 0],
+    'Casing_Mic_Wand': [0, 0.62, 0],
+    '02_Top_Lid': [0, 0.48, 0],
+    '01_Base_Enclosure': [0, -0.52, 0],
+    '05_OV5640_Camera_Cradle': [0, 0.15, 0.45],
+    'HW_INMP441_PCB': [0.22, 0.72, 0],
+    'HW_INMP441_MEMS_Can': [0.22, 0.78, 0],
+    'HW_GPS_NEO6M_PCB': [-0.35, 0.12, 0],
+    'HW_GPS_Ceramic_Patch': [-0.35, 0.18, 0]
+  };
+
+  function updateModelCard() {
+    const info = (MODEL_DESC[activeModel] || MODEL_DESC.pipro)[currentLang === 'en' ? 'en' : 'id'];
+    const elPin = document.getElementById('n3dInfoPin');
+    const elTitle = document.getElementById('n3dInfoTitle');
+    const elDesc = document.getElementById('n3dInfoDesc');
+    if (elPin) elPin.textContent = info.pin;
+    if (elTitle) elTitle.textContent = info.title;
+    if (elDesc) elDesc.textContent = info.desc;
+  }
+
+  function updateModelBtns() {
+    if (btnPiPro) btnPiPro.classList.toggle('active', activeModel === 'pipro');
+    if (btnDual) btnDual.classList.toggle('active', activeModel === 'dual');
+    if (btnCad) btnCad.classList.toggle('active', activeModel === 'cad');
+    if (btnHw) btnHw.classList.toggle('active', activeModel === 'hw');
+    const showWebgl = !webglFailed;
+    host.style.display = showWebgl ? 'block' : 'none';
+    if (fallbackCanvas) fallbackCanvas.style.opacity = showWebgl ? '0' : '1';
+  }
+
+  function updateOledTexture() {
+    if (!oledCtx || !oledTex) return;
+    const la = (lastData && lastData.latest && Number.isFinite(Number(lastData.latest.laeq_db)))
+      ? Number(lastData.latest.laeq_db) : 62.4;
+    const tag = (activeModel === 'dual' ? 'DUAL KIT' : 'RPI4 PRO') + ' ' + la.toFixed(1);
+    if (tag === lastOledTxt) return;
+    lastOledTxt = tag;
+    oledCtx.fillStyle = '#061529';
+    oledCtx.fillRect(0, 0, 256, 128);
+    oledCtx.strokeStyle = '#38bdf8';
+    oledCtx.lineWidth = 4;
+    oledCtx.strokeRect(4, 4, 248, 120);
+    oledCtx.fillStyle = '#7dd3fc';
+    oledCtx.font = 'bold 18px monospace';
+    oledCtx.textAlign = 'center';
+    oledCtx.fillText('SONOMETRI ' + (activeModel === 'dual' ? 'DUAL' : 'RPI4'), 128, 30);
+    oledCtx.fillStyle = la >= 70 ? '#f87171' : (la >= 55 ? '#fbbf24' : '#38bdf8');
+    oledCtx.font = 'bold 46px monospace';
+    oledCtx.fillText(la.toFixed(1) + ' dBA', 128, 84);
+    oledCtx.fillStyle = '#94a3b8';
+    oledCtx.font = 'bold 15px monospace';
+    oledCtx.fillText('IP65 LIVE CLOUD 10TB', 128, 112);
+    oledTex.needsUpdate = true;
+  }
+
+  function applyShellMaterial() {
+    if (!currentGroup || !THREE) return;
+    currentGroup.traverse(obj => {
+      if (!obj.isMesh || !obj.material) return;
+      if (obj.name === 'HW_OLED_Screen' && oledTex) {
+        obj.material.map = oledTex;
+        obj.material.emissive = new THREE.Color(0x186699);
+        obj.material.emissiveMap = oledTex;
+        obj.material.emissiveIntensity = 0.85;
+        obj.material.needsUpdate = true;
+        return;
+      }
+      const isShell = (activeModel === 'hw') ? true : CASING_NAMES.has(obj.name);
+      if (!obj.userData.origColor) obj.userData.origColor = obj.material.color.clone();
+      if (isShell) {
+        if (isTransparent) {
+          obj.material.transparent = true;
+          obj.material.opacity = (activeModel === 'hw') ? 0.36 : 0.19;
+          obj.material.depthWrite = false;
+          obj.material.roughness = 0.10;
+          obj.material.metalness = 0.08;
+          if (obj.name.includes('Base') || obj.name.includes('Lid') || obj.name.includes('SunShield')) {
+            obj.material.color.setHex(0x38bdf8);
+          }
+        } else {
+          obj.material.transparent = false;
+          obj.material.opacity = 1.0;
+          obj.material.depthWrite = true;
+          obj.material.roughness = 0.30;
+          obj.material.metalness = 0.12;
+          if (obj.name === '01_Base_Enclosure') obj.material.color.setHex(0xdbe5f2);
+          else if (obj.name === '02_Top_Lid') obj.material.color.setHex(0xf1f5f9);
+          else if (obj.name === 'Casing_Mic_Wand' || obj.name === '04_Mic_Acoustic_Cap') obj.material.color.setHex(0x0054a6);
+          else obj.material.color.copy(obj.userData.origColor);
+        }
+        obj.material.needsUpdate = true;
+      }
+    });
+  }
+
+  function applyExplode(val) {
+    if (!currentGroup) return;
+    currentGroup.traverse(obj => {
+      if (!obj.isMesh) return;
+      if (!obj.userData.basePos) obj.userData.basePos = obj.position.clone();
+      const bp = obj.userData.basePos;
+      if (activeModel === 'hw') {
+        const idx = obj.userData.partIdx || 0;
+        const ang = (idx / 10) * Math.PI * 2;
+        obj.position.set(bp.x + Math.cos(ang) * 0.45 * val, bp.y + (idx % 3) * 0.25 * val, bp.z + Math.sin(ang) * 0.45 * val);
+      } else {
+        const vec = EXPLODE_VECS[obj.name] || [0, 0.05, 0];
+        obj.position.set(bp.x + vec[0] * val, bp.y + vec[1] * val, bp.z + vec[2] * val);
+      }
+    });
+  }
+
+  async function loadGlbModel(key) {
+    if (!THREE || !scene || !MODEL_URLS[key]) return;
+    if (currentGroup) {
+      scene.remove(currentGroup);
+      currentGroup = null;
+    }
+    try {
+      let grp = glbCache[key];
+      if (!grp) {
+        const { GLTFLoader } = await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
+        const loader = new GLTFLoader();
+        const gltf = await loader.loadAsync(MODEL_URLS[key]);
+        grp = gltf.scene;
+        let idx = 0;
+        grp.traverse(o => {
+          if (o.isMesh) {
+            o.userData.partIdx = idx++;
+            if (o.material) o.material = o.material.clone();
+          }
+        });
+        glbCache[key] = grp;
+      }
+      currentGroup = grp;
+      scene.add(currentGroup);
+      lastOledTxt = '';
+      updateOledTexture();
+      applyShellMaterial();
+      applyExplode(curExplode);
+      if (camera && controls) {
+        const dist = key === 'dual' ? 4.4 : (key === 'hw' ? 4.1 : 3.7);
+        camera.position.set(dist * 0.82, dist * 0.56, dist * 0.88);
+        controls.target.set(0, 0.25, 0);
+        controls.update();
+      }
+    } catch (err) {
+      webglFailed = true;
+      updateModelBtns();
+    }
+  }
+
+  async function bootWebgl() {
+    if (initialized || loading || webglFailed) return;
+    loading = true;
+    try {
+      THREE = await import('https://esm.sh/three@0.170.0');
+      const { OrbitControls } = await import('https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js');
+      const w = Math.max(260, stage.clientWidth || 500);
+      const h = Math.max(220, stage.clientHeight || 360);
+
+      oledCanvas = document.createElement('canvas');
+      oledCanvas.width = 256; oledCanvas.height = 128;
+      oledCtx = oledCanvas.getContext('2d');
+      oledTex = new THREE.CanvasTexture(oledCanvas);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      host.innerHTML = '';
+      host.appendChild(renderer.domElement);
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
+      camera.position.set(3.2, 2.2, 3.5);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.autoRotate = isAutoSpin;
+      controls.autoRotateSpeed = 1.5;
+      controls.minDistance = 1.6;
+      controls.maxDistance = 10.0;
+
+      // Industrial Product Studio Lighting
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
+      const key = new THREE.DirectionalLight(0xffffff, 1.65);
+      key.position.set(5, 9, 6);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0x38bdf8, 1.2);
+      rim.position.set(-6, 5, -5);
+      scene.add(rim);
+      const warm = new THREE.DirectionalLight(0xf59e0b, 0.5);
+      warm.position.set(2, -4, 4);
+      scene.add(warm);
+
+      const grid = new THREE.GridHelper(7.5, 18, 0x38bdf8, 0x1e3a8a);
+      grid.position.y = -1.05;
+      grid.material.opacity = 0.24;
+      grid.material.transparent = true;
+      scene.add(grid);
+
+      initialized = true;
+      updateModelBtns();
+      updateModelCard();
+      await loadGlbModel(activeModel);
+      startRender();
+    } catch (err) {
+      webglFailed = true;
+      updateModelBtns();
+    } finally {
+      loading = false;
+    }
+  }
+
+  function startRender() {
+    if (rafId || !initialized || webglFailed) return;
+    function tick() {
+      if (currentSec !== 'about' || document.hidden) {
+        rafId = 0;
+        return;
+      }
+      if (Math.abs(tgtExplode - curExplode) > 0.002) {
+        curExplode += (tgtExplode - curExplode) * 0.12;
+        applyExplode(curExplode);
+      }
+      updateOledTexture();
+      controls.autoRotate = isAutoSpin;
+      controls.update();
+      renderer.render(scene, camera);
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function onResize() {
+    if (!renderer || !camera || !stage.clientWidth) return;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  }
+  window.addEventListener('resize', onResize);
+
+  function switchModel(k) {
+    activeModel = k;
+    updateModelBtns();
+    updateModelCard();
+    if (initialized) { loadGlbModel(k); startRender(); }
+    else bootWebgl();
+  }
+  if (btnPiPro) btnPiPro.addEventListener('click', () => switchModel('pipro'));
+  if (btnDual) btnDual.addEventListener('click', () => switchModel('dual'));
+  if (btnCad) btnCad.addEventListener('click', () => switchModel('cad'));
+  if (btnHw) btnHw.addEventListener('click', () => switchModel('hw'));
+
+  if (solidBtn) solidBtn.addEventListener('click', () => { isTransparent = false; applyShellMaterial(); });
+  if (clearBtn) clearBtn.addEventListener('click', () => { isTransparent = true; applyShellMaterial(); });
+  if (explodeBtn) explodeBtn.addEventListener('click', () => { tgtExplode = (tgtExplode < 0.4) ? 0.85 : 0; });
+  if (explodeRange) explodeRange.addEventListener('input', () => { tgtExplode = Number(explodeRange.value) / 100; });
+  if (spinBtn) spinBtn.addEventListener('click', () => { isAutoSpin = !isAutoSpin; });
+  if (resetBtn) resetBtn.addEventListener('click', () => {
+    isTransparent = false; tgtExplode = 0; isAutoSpin = true;
+    applyShellMaterial();
+    updateModelCard();
+    if (camera && controls) { camera.position.set(3.2, 2.2, 3.5); controls.target.set(0, 0.25, 0); controls.update(); }
+  });
+  document.querySelectorAll('#n3dPartBtns .n3d-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const p = b.dataset.part;
+      isTransparent = (p === 'rpi4' || p === 'mic' || p === 'wifi');
+      tgtExplode = (p === 'all') ? 0 : 0.65;
+      applyShellMaterial();
+    });
+  });
+
+  cad3dCtl = {
+    onVisible() {
+      updateModelBtns();
+      if (!initialized) bootWebgl();
+      else { onResize(); startRender(); }
+    },
+    refreshLang() { updateModelCard(); }
+  };
+  updateModelBtns();
 })();
 
 window.addEventListener('resize', () => {
