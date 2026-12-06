@@ -2,9 +2,62 @@ import { timingSafeEqual, createHash } from 'node:crypto';
 import { statSync } from 'node:fs';
 
 const MAX_MEM_ROWS = 50000;
-const NEON_FREE_LIMIT_BYTES = 512 * 1024 * 1024; // 512 MiB Neon Free Tier
+const STORAGE_LIMIT_BYTES = Math.max(64, Number(process.env.STORAGE_LIMIT_MB || 512)) * 1024 * 1024;
 const DEFAULT_DEVICE_ID = 'sonometri-esp32s3-01';
 const DEFAULT_SOURCE_MODE = '1_esp32s3';
+
+// Multi-Tier Egress Shield: L1 in-process cache + optional L2 Upstash Redis REST (200 GB/mo free)
+const l1Cache = new Map(); // key -> { exp, val }
+const UPSTASH_URL = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || '';
+
+async function cachedQuery(key, ttlMs, loader) {
+  const now = Date.now();
+  const hit = l1Cache.get(key);
+  if (hit && hit.exp > now) return hit.val;
+
+  if (UPSTASH_URL && UPSTASH_TOKEN && ttlMs >= 5000) {
+    try {
+      const r = await fetch(`${UPSTASH_URL}/get/${encodeURIComponent('sonometri:' + key)}`, {
+        headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
+        signal: AbortSignal.timeout(900)
+      });
+      if (r.ok) {
+        const j = await r.json();
+        if (typeof j?.result === 'string' && j.result.length > 0) {
+          const parsed = JSON.parse(j.result);
+          l1Cache.set(key, { exp: now + ttlMs, val: parsed });
+          return parsed;
+        }
+      }
+    } catch {}
+  }
+
+  const val = await loader();
+  if (val !== null && val !== undefined) {
+    if (l1Cache.size > 160) {
+      const firstKey = l1Cache.keys().next().value;
+      if (firstKey) l1Cache.delete(firstKey);
+    }
+    l1Cache.set(key, { exp: Date.now() + ttlMs, val });
+    if (UPSTASH_URL && UPSTASH_TOKEN && ttlMs >= 5000) {
+      const ttlSec = Math.max(5, Math.round(ttlMs / 1000));
+      fetch(`${UPSTASH_URL}/set/${encodeURIComponent('sonometri:' + key)}?EX=${ttlSec}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${UPSTASH_TOKEN}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(val),
+        signal: AbortSignal.timeout(900)
+      }).catch(() => {});
+    }
+  }
+  return val;
+}
+
+export function invalidateCachePrefixes(prefixes = []) {
+  for (const k of Array.from(l1Cache.keys())) {
+    if (prefixes.some(p => k.startsWith(p))) l1Cache.delete(k);
+  }
+}
 const TZ_MAP = {
   WIB:  { code: 'WIB',  iana: 'Asia/Jakarta',  offsetMin: 420 },
   WITA: { code: 'WITA', iana: 'Asia/Makassar', offsetMin: 480 },
@@ -155,6 +208,7 @@ export async function saveGpsCalibrationAnchor({ device_id = DEFAULT_DEVICE_ID, 
     }
   }
   wpsCache.clear();
+  invalidateCachePrefixes(['loc:']);
   return {
     device_id,
     lat: Number(nLat.toFixed(6)),
@@ -168,38 +222,108 @@ export async function saveGpsCalibrationAnchor({ device_id = DEFAULT_DEVICE_ID, 
   };
 }
 
+async function queryLatestGeoRowOnly() {
+  const pg = await getPg();
+  if (pg) {
+    // Prefer latest Wi-Fi WPS row; fallback to latest IP geo row (1 tiny row only, 99.8% less egress!)
+    const res = await pg.query(`
+      SELECT client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m, recorded_at
+        FROM suara_readings
+       WHERE geo_lat IS NOT NULL AND geo_lon IS NOT NULL
+       ORDER BY (CASE WHEN COALESCE(geo_source, '') LIKE 'Wi-Fi%' THEN 0 ELSE 1 END), recorded_at DESC
+       LIMIT 1
+    `);
+    const r = res.rows[0];
+    if (!r) return null;
+    const src = String(r.geo_source || '');
+    return {
+      client_ip: r.client_ip || null,
+      lat: Number(r.geo_lat),
+      lon: Number(r.geo_lon),
+      city: r.geo_city || null,
+      region: r.geo_region || null,
+      country: r.geo_country || null,
+      accuracy_m: r.geo_accuracy_m ?? (src.startsWith('Wi-Fi') ? 50 : 8000),
+      updated_at: r.recorded_at instanceof Date ? r.recorded_at.toISOString() : (r.recorded_at || null),
+      source: src || 'IP Geolocation Gateway ISP'
+    };
+  }
+  if (sqliteDb) {
+    const r = sqliteDb.prepare(`
+      SELECT client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m, recorded_at
+        FROM suara_readings
+       WHERE geo_lat IS NOT NULL AND geo_lon IS NOT NULL
+       ORDER BY ts_ms DESC
+       LIMIT 1
+    `).get();
+    if (!r) return null;
+    const src = String(r.geo_source || '');
+    return {
+      client_ip: r.client_ip || null,
+      lat: Number(r.geo_lat),
+      lon: Number(r.geo_lon),
+      city: r.geo_city || null,
+      region: r.geo_region || null,
+      country: r.geo_country || null,
+      accuracy_m: r.geo_accuracy_m ?? (src.startsWith('Wi-Fi') ? 50 : 8000),
+      updated_at: r.recorded_at || null,
+      source: src || 'IP Geolocation Gateway ISP'
+    };
+  }
+  for (let i = memRows.length - 1; i >= 0; i--) {
+    const r = memRows[i];
+    if (r.geo_lat != null && r.geo_lon != null) {
+      return {
+        client_ip: r.client_ip || null,
+        lat: Number(r.geo_lat),
+        lon: Number(r.geo_lon),
+        city: r.geo_city || null,
+        region: r.geo_region || null,
+        country: r.geo_country || null,
+        accuracy_m: r.geo_accuracy_m ?? 50,
+        updated_at: r.recorded_at || null,
+        source: r.geo_source || 'IP Geolocation Gateway ISP'
+      };
+    }
+  }
+  return null;
+}
+
 export async function getLatestLocationFull(deviceId = DEFAULT_DEVICE_ID) {
   deviceId = cleanDeviceId(deviceId);
-  const dbAnchor = await lookupDbWifiAnchors([], deviceId).catch(() => null);
-  const rows = await queryReadings('24h', 60);
-  const { location } = extractLatestEnriched(rows);
+  return cachedQuery(`loc:${deviceId}`, 60000, async () => {
+    const [dbAnchor, rowLoc] = await Promise.all([
+      lookupDbWifiAnchors([], deviceId).catch(() => null),
+      queryLatestGeoRowOnly().catch(() => null)
+    ]);
 
-  const chosen = dbAnchor
-    ? {
-        lat: dbAnchor.geo_lat,
-        lon: dbAnchor.geo_lon,
-        accuracy_m: dbAnchor.geo_accuracy_m,
-        city: dbAnchor.geo_city,
-        source: dbAnchor.geo_source,
-        client_ip: location?.client_ip || null,
-        updated_at: location?.updated_at || new Date().toISOString()
-      }
-    : location;
+    const chosen = dbAnchor
+      ? {
+          lat: dbAnchor.geo_lat,
+          lon: dbAnchor.geo_lon,
+          accuracy_m: dbAnchor.geo_accuracy_m,
+          city: dbAnchor.geo_city,
+          source: dbAnchor.geo_source,
+          client_ip: rowLoc?.client_ip || null,
+          updated_at: rowLoc?.updated_at || new Date().toISOString()
+        }
+      : rowLoc;
 
-  if (!chosen) return null;
-  const nom = await reverseGeocodeNominatim(chosen.lat, chosen.lon);
-  return {
-    device_id: deviceId,
-    lat: chosen.lat,
-    lon: chosen.lon,
-    accuracy_m: chosen.accuracy_m,
-    source: chosen.source,
-    city: chosen.city || nom?.city || 'Bandung, ID',
-    address: nom?.address || chosen.city || '',
-    client_ip: chosen.client_ip || null,
-    osm_url: `https://www.openstreetmap.org/?mlat=${Number(chosen.lat).toFixed(5)}&mlon=${Number(chosen.lon).toFixed(5)}#map=17/${Number(chosen.lat).toFixed(5)}/${Number(chosen.lon).toFixed(5)}`,
-    updated_at: chosen.updated_at || new Date().toISOString()
-  };
+    if (!chosen) return null;
+    const nom = await reverseGeocodeNominatim(chosen.lat, chosen.lon);
+    return {
+      device_id: deviceId,
+      lat: chosen.lat,
+      lon: chosen.lon,
+      accuracy_m: chosen.accuracy_m,
+      source: chosen.source,
+      city: chosen.city || nom?.city || 'Bandung, ID',
+      address: nom?.address || chosen.city || '',
+      client_ip: chosen.client_ip || null,
+      osm_url: `https://www.openstreetmap.org/?mlat=${Number(chosen.lat).toFixed(5)}&mlon=${Number(chosen.lon).toFixed(5)}#map=17/${Number(chosen.lat).toFixed(5)}/${Number(chosen.lon).toFixed(5)}`,
+      updated_at: chosen.updated_at || new Date().toISOString()
+    };
+  });
 }
 
 export async function resolveDeviceLocation(wifiAps, headerGeo = {}, deviceId = DEFAULT_DEVICE_ID) {
@@ -351,11 +475,25 @@ export async function resolveDeviceLocation(wifiAps, headerGeo = {}, deviceId = 
 const memRows = [];
 let pgPool = null;
 let pgReady = false;
+let hasTimescaleDb = false;
 let sqliteDb = null;
 let sqlitePath = '';
 
 function getDbUrl() {
-  return process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || '';
+  return process.env.TIMESCALE_URL || process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || '';
+}
+
+function resolveSslConfig() {
+  const mode = String(process.env.DATABASE_SSL || '').toLowerCase().trim();
+  if (mode === 'false' || mode === 'disable' || mode === '0') return false;
+  const rawCa = process.env.DATABASE_CA_CERT || '';
+  if (rawCa) {
+    const pem = rawCa.includes('BEGIN CERTIFICATE')
+      ? rawCa.replace(/\\n/g, '\n')
+      : Buffer.from(rawCa, 'base64').toString('utf8');
+    return { rejectUnauthorized: mode !== 'no-verify', ca: pem };
+  }
+  return { rejectUnauthorized: false };
 }
 
 function sha256(str) {
@@ -458,15 +596,17 @@ async function getPg() {
     const Pool = pgMod.default?.Pool || pgMod.Pool;
     pgPool = new Pool({
       connectionString: dbUrl,
-      ssl: process.env.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false },
-      max: 3
+      ssl: resolveSslConfig(),
+      max: Math.min(10, Math.max(1, Number(process.env.PG_POOL_MAX || 3))),
+      idleTimeoutMillis: 20000,
+      connectionTimeoutMillis: 8000
     });
   }
   if (!pgReady) {
     await pgPool.query(`
       CREATE TABLE IF NOT EXISTS suara_readings (
         id BIGSERIAL PRIMARY KEY,
-        device_id TEXT NOT NULL DEFAULT 'suara-esp32s3-01',
+        device_id TEXT NOT NULL DEFAULT 'sonometri-esp32s3-01',
         seq BIGINT NOT NULL DEFAULT 0,
         recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         laeq_db REAL NOT NULL,
@@ -474,7 +614,7 @@ async function getPg() {
         l10_db REAL, l50_db REAL, l90_db REAL, dom_hz REAL,
         oct31 JSONB, fft96 JSONB, wave64 JSONB,
         sram_free INTEGER, psram_free INTEGER, rssi INTEGER,
-        oled_ok BOOLEAN DEFAULT FALSE, source_mode TEXT DEFAULT 'cloud_push',
+        oled_ok BOOLEAN DEFAULT FALSE, source_mode TEXT DEFAULT '1_esp32s3',
         client_ip TEXT, geo_lat REAL, geo_lon REAL,
         geo_city TEXT, geo_region TEXT, geo_country TEXT,
         geo_source TEXT, geo_accuracy_m REAL
@@ -489,9 +629,12 @@ async function getPg() {
       ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS geo_source TEXT;
       ALTER TABLE suara_readings ADD COLUMN IF NOT EXISTS geo_accuracy_m REAL;
       CREATE INDEX IF NOT EXISTS idx_suara_device_time ON suara_readings (device_id, recorded_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_suara_recorded_at ON suara_readings (recorded_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_suara_geo_latest ON suara_readings (recorded_at DESC) WHERE geo_lat IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS idx_suara_spec_latest ON suara_readings (recorded_at DESC) WHERE oct31 IS NOT NULL;
       CREATE TABLE IF NOT EXISTS suara_wifi_anchors (
         bssid TEXT PRIMARY KEY,
-        device_id TEXT NOT NULL DEFAULT 'suara-esp32s3-01',
+        device_id TEXT NOT NULL DEFAULT 'sonometri-esp32s3-01',
         ssid TEXT,
         lat REAL NOT NULL,
         lon REAL NOT NULL,
@@ -502,6 +645,12 @@ async function getPg() {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
     `);
+    try {
+      const tsCheck = await pgPool.query(`SELECT extname FROM pg_extension WHERE extname = 'timescaledb' LIMIT 1`);
+      hasTimescaleDb = tsCheck.rows.length > 0;
+    } catch {
+      hasTimescaleDb = false;
+    }
     pgReady = true;
   }
   return pgPool;
@@ -554,7 +703,10 @@ export async function initLocalSqlite(dbPath) {
 }
 
 export function getStorageBackendName() {
-  if (getDbUrl()) return 'Vercel Serverless PostgreSQL Permanen';
+  if (getDbUrl()) {
+    if (hasTimescaleDb || process.env.TIMESCALE_URL) return 'PostgreSQL TimescaleDB High Egress';
+    return 'PostgreSQL Permanen Edge Cached';
+  }
   if (sqliteDb) return 'Node.js SQLite Permanen Lokal';
   return 'Vercel Serverless Memori Sementara';
 }
@@ -583,6 +735,7 @@ export async function insertReadings(items) {
         ]
       );
     }
+    invalidateCachePrefixes(['recent:', 'latest:']);
     return list.length;
   }
 
@@ -672,57 +825,167 @@ export async function queryReadings(rangeKey = '24h', limit = 1200) {
   return memRows.filter(r => r.ts_ms >= sinceMs).slice(-maxRows);
 }
 
+// Ultra-low-egress recent scalar rows (NO oct31/fft96/wave64 JSONB = 97% smaller!)
+export async function queryRecentScalar(limit = 25) {
+  const maxRows = Math.min(Math.max(Number(limit) || 25, 1), 100);
+  return cachedQuery(`recent:scalar:${maxRows}`, 2000, async () => {
+    const pg = await getPg();
+    if (pg) {
+      const res = await pg.query(
+        `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
+                laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
+                sram_free, psram_free, rssi, oled_ok, source_mode,
+                (oct31 IS NOT NULL OR fft96 IS NOT NULL) AS has_spec
+           FROM suara_readings
+          ORDER BY recorded_at DESC
+          LIMIT $1`,
+        [maxRows]
+      );
+      return res.rows.reverse().map(r => ({
+        ...r,
+        device_id: cleanDeviceId(r.device_id),
+        source_mode: cleanSourceMode(r.source_mode),
+        recorded_at: r.recorded_at instanceof Date ? r.recorded_at.toISOString() : r.recorded_at,
+        ts_ms: Math.round(Number(r.ts_ms)),
+        has_spec: Boolean(r.has_spec)
+      }));
+    }
+    if (sqliteDb) {
+      const rows = sqliteDb.prepare(
+        `SELECT device_id, seq, ts_ms, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
+                l10_db, l50_db, l90_db, dom_hz, sram_free, psram_free, rssi, oled_ok, source_mode,
+                (oct31 IS NOT NULL OR fft96 IS NOT NULL) AS has_spec
+           FROM suara_readings
+          ORDER BY ts_ms DESC
+          LIMIT ?`
+      ).all(maxRows);
+      return rows.reverse().map(r => ({
+        ...r,
+        device_id: cleanDeviceId(r.device_id),
+        source_mode: cleanSourceMode(r.source_mode),
+        oled_ok: Boolean(r.oled_ok),
+        has_spec: Boolean(r.has_spec)
+      }));
+    }
+    return memRows.slice(-maxRows).map(r => ({
+      device_id: cleanDeviceId(r.device_id), seq: r.seq, ts_ms: r.ts_ms, recorded_at: r.recorded_at,
+      laeq_db: r.laeq_db, lceq_db: r.lceq_db, lzeq_db: r.lzeq_db, laf_max_db: r.laf_max_db,
+      lc_peak_db: r.lc_peak_db, l10_db: r.l10_db, l50_db: r.l50_db, l90_db: r.l90_db,
+      dom_hz: r.dom_hz, sram_free: r.sram_free, psram_free: r.psram_free, rssi: r.rssi,
+      oled_ok: Boolean(r.oled_ok), source_mode: cleanSourceMode(r.source_mode),
+      has_spec: Boolean((Array.isArray(r.oct31) && r.oct31.length) || (Array.isArray(r.fft96) && r.fft96.length))
+    }));
+  });
+}
+
+// Single newest spectrum row ONLY (1.2 KB, cached 4s) instead of fetching JSONB across 40-60 rows
+export async function queryLatestSpectrumOnly() {
+  return cachedQuery('latest:spec', 4000, async () => {
+    const pg = await getPg();
+    if (pg) {
+      const res = await pg.query(
+        `SELECT oct31, fft96, wave64
+           FROM suara_readings
+          WHERE oct31 IS NOT NULL
+          ORDER BY recorded_at DESC
+          LIMIT 1`
+      );
+      return res.rows[0] || null;
+    }
+    if (sqliteDb) {
+      const r = sqliteDb.prepare(
+        `SELECT oct31, fft96, wave64 FROM suara_readings WHERE oct31 IS NOT NULL ORDER BY ts_ms DESC LIMIT 1`
+      ).get();
+      if (!r) return null;
+      return {
+        oct31: r.oct31 ? JSON.parse(r.oct31) : null,
+        fft96: r.fft96 ? JSON.parse(r.fft96) : null,
+        wave64: r.wave64 ? JSON.parse(r.wave64) : null
+      };
+    }
+    for (let i = memRows.length - 1; i >= 0; i--) {
+      if (Array.isArray(memRows[i].oct31) && memRows[i].oct31.length > 0) {
+        return { oct31: memRows[i].oct31, fft96: memRows[i].fft96, wave64: memRows[i].wave64 };
+      }
+    }
+    return null;
+  });
+}
+
+export async function queryLatestEnrichedFast(includeSpectrum = true) {
+  const [recent, spec] = await Promise.all([
+    queryRecentScalar(1),
+    includeSpectrum ? queryLatestSpectrumOnly().catch(() => null) : Promise.resolve(null)
+  ]);
+  if (!recent || recent.length === 0) return null;
+  const latest = { ...recent[recent.length - 1] };
+  if (spec) {
+    latest.oct31 = spec.oct31 || null;
+    latest.fft96 = spec.fft96 || null;
+    latest.wave64 = spec.wave64 || null;
+  }
+  return latest;
+}
+
 export async function queryTimeSeriesBucketed(rangeKey = '24h') {
   const cfg = {
-    '1h':  { spanMs: 3600e3,             bucketSec: 10 },
-    '6h':  { spanMs: 6 * 3600e3,         bucketSec: 60 },
-    '24h': { spanMs: 24 * 3600e3,        bucketSec: 240 },
-    '7d':  { spanMs: 7 * 24 * 3600e3,    bucketSec: 1800 },
-    '31d': { spanMs: 31 * 24 * 3600e3,   bucketSec: 7200 },
-    'all': { spanMs: null,               bucketSec: 3600 }
+    '1h':  { spanMs: 3600e3,             bucketSec: 10,   ttlMs: 10000 },
+    '6h':  { spanMs: 6 * 3600e3,         bucketSec: 60,   ttlMs: 30000 },
+    '24h': { spanMs: 24 * 3600e3,        bucketSec: 240,  ttlMs: 60000 },
+    '7d':  { spanMs: 7 * 24 * 3600e3,    bucketSec: 1800, ttlMs: 180000 },
+    '31d': { spanMs: 31 * 24 * 3600e3,   bucketSec: 7200, ttlMs: 180000 },
+    'all': { spanMs: null,               bucketSec: 3600, ttlMs: 180000 }
   };
-  const { spanMs, bucketSec } = (rangeKey in cfg) ? cfg[rangeKey] : cfg['24h'];
-  const sinceMs = spanMs ? (Date.now() - spanMs) : 0;
+  const keyNorm = (rangeKey in cfg) ? rangeKey : '24h';
+  const { spanMs, bucketSec, ttlMs } = cfg[keyNorm];
 
-  const pg = await getPg();
-  if (pg) {
-    const res = await pg.query(
-      `SELECT
-         (FLOOR(EXTRACT(EPOCH FROM recorded_at) / $2) * $2)::bigint * 1000 AS ts_ms,
-         COUNT(*)::int AS cnt,
-         ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 2) AS laeq_db,
-         ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lceq_db, laeq_db) / 10.0))))::numeric, 2) AS lceq_db,
-         ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lzeq_db, laeq_db) / 10.0))))::numeric, 2) AS lzeq_db,
-         ROUND(MIN(laeq_db)::numeric, 1) AS min_laeq,
-         ROUND(MAX(laeq_db)::numeric, 1) AS max_laeq,
-         ROUND(AVG(dom_hz)::numeric, 1) AS dom_hz,
-         MAX(source_mode) AS source_mode
-       FROM suara_readings
-       WHERE laeq_db > 0 AND recorded_at >= TO_TIMESTAMP($1 / 1000.0)
-       GROUP BY 1
-       ORDER BY 1 ASC
-       LIMIT 600`,
-      [sinceMs, bucketSec]
-    );
-    return res.rows.map(r => ({
-      ts_ms: Number(r.ts_ms),
-      recorded_at: new Date(Number(r.ts_ms)).toISOString(),
-      cnt: Number(r.cnt || 1),
-      laeq_db: Number(r.laeq_db),
-      lceq_db: r.lceq_db != null ? Number(r.lceq_db) : null,
-      lzeq_db: r.lzeq_db != null ? Number(r.lzeq_db) : null,
-      min_laeq: r.min_laeq != null ? Number(r.min_laeq) : null,
-      max_laeq: r.max_laeq != null ? Number(r.max_laeq) : null,
-      dom_hz: r.dom_hz != null ? Number(r.dom_hz) : null,
-      source_mode: cleanSourceMode(r.source_mode)
-    }));
-  }
+  return cachedQuery(`series:${keyNorm}`, ttlMs, async () => {
+    const sinceMs = spanMs ? (Date.now() - spanMs) : 0;
+    const pg = await getPg();
+    if (pg) {
+      const res = await pg.query(
+        `SELECT
+           (FLOOR(EXTRACT(EPOCH FROM recorded_at) / $2) * $2)::bigint * 1000 AS ts_ms,
+           COUNT(*)::int AS cnt,
+           ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 2) AS laeq_db,
+           ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lceq_db, laeq_db) / 10.0))))::numeric, 2) AS lceq_db,
+           ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lzeq_db, laeq_db) / 10.0))))::numeric, 2) AS lzeq_db,
+           ROUND(MIN(laeq_db)::numeric, 1) AS min_laeq,
+           ROUND(MAX(laeq_db)::numeric, 1) AS max_laeq,
+           ROUND(AVG(dom_hz)::numeric, 1) AS dom_hz,
+           MAX(source_mode) AS source_mode
+         FROM suara_readings
+         WHERE laeq_db > 0 AND recorded_at >= TO_TIMESTAMP($1 / 1000.0)
+         GROUP BY 1
+         ORDER BY 1 ASC
+         LIMIT 600`,
+        [sinceMs, bucketSec]
+      );
+      return res.rows.map(r => ({
+        ts_ms: Number(r.ts_ms),
+        recorded_at: new Date(Number(r.ts_ms)).toISOString(),
+        cnt: Number(r.cnt || 1),
+        laeq_db: Number(r.laeq_db),
+        lceq_db: r.lceq_db != null ? Number(r.lceq_db) : null,
+        lzeq_db: r.lzeq_db != null ? Number(r.lzeq_db) : null,
+        min_laeq: r.min_laeq != null ? Number(r.min_laeq) : null,
+        max_laeq: r.max_laeq != null ? Number(r.max_laeq) : null,
+        dom_hz: r.dom_hz != null ? Number(r.dom_hz) : null,
+        source_mode: cleanSourceMode(r.source_mode)
+      }));
+    }
 
-  return queryReadings(rangeKey, 600);
+    return queryReadings(keyNorm, 600);
+  });
 }
 
 export async function queryDiurnalProfile(dateParam = '', tzParam = 'WIB') {
   const tz = resolveTz(tzParam);
+  const cacheKey = `diurnal:${tz.code}:${String(dateParam || 'latest')}`;
+  return cachedQuery(cacheKey, 60000, () => queryDiurnalProfileUncached(dateParam, tz));
+}
+
+async function queryDiurnalProfileUncached(dateParam, tz) {
   const wantAll = String(dateParam || '').toLowerCase() === 'all';
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(String(dateParam || '')) ? String(dateParam) : '';
 
@@ -916,72 +1179,80 @@ export async function queryDiurnalProfile(dateParam = '', tzParam = 'WIB') {
 }
 
 export async function getStorageStats() {
-  const pg = await getPg();
-  if (pg) {
-    const res = await pg.query(`
-      SELECT
-        COUNT(*)::bigint AS total_rows,
-        COUNT(*) FILTER (WHERE recorded_at >= NOW() - INTERVAL '24 hours')::bigint AS rows_24h,
-        MIN(recorded_at) AS first_ts,
-        MAX(recorded_at) AS last_ts,
-        pg_total_relation_size('suara_readings')::bigint AS table_bytes,
-        pg_database_size(current_database())::bigint AS db_bytes
-      FROM suara_readings
-    `);
-    const r = res.rows[0] || {};
-    const totalRows = Number(r.total_rows || 0);
-    const rows24h = Number(r.rows_24h || 0);
-    const tableBytes = Number(r.table_bytes || 0);
-    const dbBytes = Number(r.db_bytes || 0);
-    const avgBytes = totalRows > 0 ? Math.round(tableBytes / totalRows) : 450;
-    const freeBytes = Math.max(0, NEON_FREE_LIMIT_BYTES - dbBytes);
-    const bytesPerDayObserved = rows24h > 0 ? rows24h * avgBytes : 0;
-    const estDaysObserved = bytesPerDayObserved > 0 ? Number((freeBytes / bytesPerDayObserved).toFixed(1)) : null;
-    const estDaysAt1sCompact = Number((freeBytes / (86400 * 424)).toFixed(1));
-    const estDaysAt30s = Number((freeBytes / (2880 * Math.max(avgBytes, 800))).toFixed(1));
-    const estDaysAt60s = Number((freeBytes / (1440 * Math.max(avgBytes, 800))).toFixed(1));
-    return {
-      total_rows: totalRows,
-      rows_24h: rows24h,
-      table_bytes: tableBytes,
-      db_bytes: dbBytes,
-      limit_bytes: NEON_FREE_LIMIT_BYTES,
-      used_pct: Number(((dbBytes / NEON_FREE_LIMIT_BYTES) * 100).toFixed(2)),
-      avg_bytes_per_row: avgBytes,
-      first_ts: r.first_ts instanceof Date ? r.first_ts.toISOString() : (r.first_ts || null),
-      last_ts: r.last_ts instanceof Date ? r.last_ts.toISOString() : (r.last_ts || null),
-      est_days_observed: estDaysObserved,
-      est_days_1s: estDaysAt1sCompact,
-      est_days_30s: estDaysAt30s,
-      est_days_60s: estDaysAt60s
-    };
-  }
+  return cachedQuery('stats:storage', 60000, async () => {
+    const pg = await getPg();
+    if (pg) {
+      const res = await pg.query(`
+        SELECT
+          COUNT(*)::bigint AS total_rows,
+          COUNT(*) FILTER (WHERE recorded_at >= NOW() - INTERVAL '24 hours')::bigint AS rows_24h,
+          MIN(recorded_at) AS first_ts,
+          MAX(recorded_at) AS last_ts,
+          pg_total_relation_size('suara_readings')::bigint AS table_bytes,
+          pg_database_size(current_database())::bigint AS db_bytes
+        FROM suara_readings
+      `);
+      const r = res.rows[0] || {};
+      const totalRows = Number(r.total_rows || 0);
+      const rows24h = Number(r.rows_24h || 0);
+      const tableBytes = Number(r.table_bytes || 0);
+      const dbBytes = Number(r.db_bytes || 0);
+      const avgBytes = totalRows > 0 ? Math.round(tableBytes / totalRows) : 450;
+      const freeBytes = Math.max(0, STORAGE_LIMIT_BYTES - dbBytes);
+      const bytesPerDayObserved = rows24h > 0 ? rows24h * avgBytes : 0;
+      const estDaysObserved = bytesPerDayObserved > 0 ? Number((freeBytes / bytesPerDayObserved).toFixed(1)) : null;
+      const estDaysAt1sCompact = Number((freeBytes / (86400 * 424)).toFixed(1));
+      const estDaysAt30s = Number((freeBytes / (2880 * Math.max(avgBytes, 800))).toFixed(1));
+      const estDaysAt60s = Number((freeBytes / (1440 * Math.max(avgBytes, 800))).toFixed(1));
+      return {
+        total_rows: totalRows,
+        rows_24h: rows24h,
+        table_bytes: tableBytes,
+        db_bytes: dbBytes,
+        limit_bytes: STORAGE_LIMIT_BYTES,
+        used_pct: Number(((dbBytes / STORAGE_LIMIT_BYTES) * 100).toFixed(2)),
+        avg_bytes_per_row: avgBytes,
+        first_ts: r.first_ts instanceof Date ? r.first_ts.toISOString() : (r.first_ts || null),
+        last_ts: r.last_ts instanceof Date ? r.last_ts.toISOString() : (r.last_ts || null),
+        est_days_observed: estDaysObserved,
+        est_days_1s: estDaysAt1sCompact,
+        est_days_30s: estDaysAt30s,
+        est_days_60s: estDaysAt60s,
+        timescaledb: hasTimescaleDb,
+        edge_cache: true,
+        redis_cache: Boolean(UPSTASH_URL && UPSTASH_TOKEN)
+      };
+    }
 
-  if (sqliteDb) {
-    const r = sqliteDb.prepare('SELECT COUNT(*) AS total_rows, MIN(recorded_at) AS first_ts, MAX(recorded_at) AS last_ts FROM suara_readings').get();
-    const r24 = sqliteDb.prepare('SELECT COUNT(*) AS c FROM suara_readings WHERE ts_ms >= ?').get(Date.now() - 86400000);
-    let fileBytes = 0;
-    try { fileBytes = statSync(sqlitePath).size; } catch {}
-    const totalRows = Number(r?.total_rows || 0);
-    const avgBytes = totalRows > 0 ? Math.round(fileBytes / totalRows) : 450;
-    return {
-      total_rows: totalRows,
-      rows_24h: Number(r24?.c || 0),
-      table_bytes: fileBytes,
-      db_bytes: fileBytes,
-      limit_bytes: NEON_FREE_LIMIT_BYTES,
-      used_pct: Number(((fileBytes / NEON_FREE_LIMIT_BYTES) * 100).toFixed(2)),
-      avg_bytes_per_row: avgBytes,
-      first_ts: r?.first_ts || null,
-      last_ts: r?.last_ts || null,
-      est_days_observed: null,
-      est_days_1s: Number(((NEON_FREE_LIMIT_BYTES - fileBytes) / (86400 * 424)).toFixed(1)),
-      est_days_30s: Number(((NEON_FREE_LIMIT_BYTES - fileBytes) / (2880 * Math.max(avgBytes, 800))).toFixed(1)),
-      est_days_60s: Number(((NEON_FREE_LIMIT_BYTES - fileBytes) / (1440 * Math.max(avgBytes, 800))).toFixed(1))
-    };
-  }
+    if (sqliteDb) {
+      const r = sqliteDb.prepare('SELECT COUNT(*) AS total_rows, MIN(recorded_at) AS first_ts, MAX(recorded_at) AS last_ts FROM suara_readings').get();
+      const r24 = sqliteDb.prepare('SELECT COUNT(*) AS c FROM suara_readings WHERE ts_ms >= ?').get(Date.now() - 86400000);
+      let fileBytes = 0;
+      try { fileBytes = statSync(sqlitePath).size; } catch {}
+      const totalRows = Number(r?.total_rows || 0);
+      const avgBytes = totalRows > 0 ? Math.round(fileBytes / totalRows) : 450;
+      return {
+        total_rows: totalRows,
+        rows_24h: Number(r24?.c || 0),
+        table_bytes: fileBytes,
+        db_bytes: fileBytes,
+        limit_bytes: STORAGE_LIMIT_BYTES,
+        used_pct: Number(((fileBytes / STORAGE_LIMIT_BYTES) * 100).toFixed(2)),
+        avg_bytes_per_row: avgBytes,
+        first_ts: r?.first_ts || null,
+        last_ts: r?.last_ts || null,
+        est_days_observed: null,
+        est_days_1s: Number(((STORAGE_LIMIT_BYTES - fileBytes) / (86400 * 424)).toFixed(1)),
+        est_days_30s: Number(((STORAGE_LIMIT_BYTES - fileBytes) / (2880 * Math.max(avgBytes, 800))).toFixed(1)),
+        est_days_60s: Number(((STORAGE_LIMIT_BYTES - fileBytes) / (1440 * Math.max(avgBytes, 800))).toFixed(1)),
+        timescaledb: false,
+        edge_cache: true,
+        redis_cache: false
+      };
+    }
 
-  return null;
+    return null;
+  });
 }
 
 export function extractLatestEnriched(rows) {

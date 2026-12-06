@@ -10,9 +10,15 @@
   ],
   "headers": [
     {
-      "source": "/api/(.*)",
+      "source": "/api/ingest",
       "headers": [
         { "key": "Cache-Control", "value": "no-store" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
         { "key": "Access-Control-Allow-Origin", "value": "*" }
       ]
     }

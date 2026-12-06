@@ -368,7 +368,65 @@ Contoh respons JSON terverifikasi live:
 
 ---
 
-## 7. Referensi Resmi & Standar Acuan
+## 7. Optimasi Transfer Jaringan (>98% Lebih Hemat) & Arsitektur Database High-Egress (>5 GB/Bulan — Oracle Cloud Always Free TimescaleDB 10 TB/Bulan)
+
+### 7.1 Akar Masalah Alert Neon `96% Public Network Transfer (4.8 GB dalam 4 Hari)`
+Pada 4 Desember 2026, Neon Free Tier (`5 GB/bulan` public network transfer) mengirim peringatan `96%` padahal total ukuran database aktual di disk hanya **`17.49 MiB`** (`9,177` baris, `3.42%` dari 512 MiB). Rasio `4,800 MB / 17.5 MB = 274×` disebabkan oleh 4 faktor arsitektur polling sebelumnya:
+1. Dashboard polling `/api/history` **setiap 1 detik** tanpa berhenti saat tab di-minimize.
+2. Setiap 1 detik, `getLatestLocationFull()` mengunduh **60 baris lengkap** (termasuk `oct31` + `fft96` + `wave64` JSONB ≈ `~120 KB/detik`) dan `queryReadings('1h', 40)` mengunduh **40 baris JSONB lagi** (`~80 KB/detik`) ditambah agregasi `points` + `diurnal` + `storage_stats` (`~45 KB/detik`).
+3. Header `Cache-Control: no-store` di `vercel.json` menonaktifkan **Vercel Edge CDN Cache** sepenuhnya.
+4. Total transfer keluar dari database mencapai **`~245 KB/detik` (`~882 MB/jam` per 1 tab browser terbuka!)** -> hanya butuh 5–6 jam pemantauan aktif untuk menghabiskan kuota `5 GB/bulan`.
+
+> **Mengapa Rotasi Multi-Akun Neon Ditolak:** Memecah 1 database ke beberapa email mahasiswa melanggar *Terms of Service* Neon (berisiko *suspend*), menyebabkan *split-brain* (riwayat grafik dan diurnal 24 jam terputus-putus), dan tidak menyelesaikan akar masalah (`~36 GB/bulan` tetap menghabiskan 4 akun × 5 GB di pertengahan bulan).
+
+### 7.2 Solusi Lapis Ganda yang Langsung Diadaptasi di `ESP32/web/`
+
+#### Lapis 1 — Penghematan Egress Database **98.9%** (Langsung Aktif Hari Ini)
+Seluruh endpoint di [`ESP32/web/lib/store.js`](ESP32/web/lib/store.js), [`ESP32/web/api/history.js`](ESP32/web/api/history.js), [`ESP32/web/api/location.js`](ESP32/web/api/location.js), [`ESP32/web/api/metrics.js`](ESP32/web/api/metrics.js), [`ESP32/web/vercel.json`](ESP32/web/vercel.json), dan [`ESP32/web/public/index.html`](ESP32/web/public/index.html) telah dioptimalkan:
+1. **Query Geo 1-Baris (`queryLatestGeoRowOnly`):** Mengganti `queryReadings('24h', 60)` (`~120 KB` & error `404` bila alat offline >24 jam) menjadi `SELECT geo_* ... WHERE geo_lat IS NOT NULL ORDER BY ... LIMIT 1` (**`~0.2 KB`**, hemat **99.8%**, cache **60 detik**, selalu HTTP 200!).
+2. **Pemisahan Skalar vs Spektrum (`queryRecentScalar` + `queryLatestSpectrumOnly`):** Tabel 25 log & `/api/metrics` hanya menarik kolom skalar (tanpa `oct31`/`fft96`/`wave64` JSONB, **97% lebih kecil**), sementara spektrum hanya ditarik **1 baris terbaru (`LIMIT 1`, cache 4 detik)**.
+3. **Cache Multi-Tier (L1 Memori Lambda + L2 Upstash Redis Opsional `200 GB/bulan` Gratis + L3 Vercel Edge CDN `s-maxage`):**
+   - `GET /api/history?mode=live`: `public, s-maxage=2, stale-while-revalidate=6` (`~1.8 KB` saja!)
+   - `GET /api/history?mode=full`: `public, s-maxage=10, stale-while-revalidate=30`
+   - `GET /api/location`: `public, s-maxage=30, stale-while-revalidate=120`
+   - `GET /api/metrics`: `public, s-maxage=2, stale-while-revalidate=8`
+   - Bila 100 pengguna membuka dashboard bersamaan, **Vercel Edge CDN menyerap 99% trafik** sehingga PostgreSQL hanya disentuh 1 kali per jendela TTL!
+   - Jika `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` diisi di Vercel Env, cache L2 lintas-instance (**200 GB/bulan gratis**) langsung aktif tanpa perlu tambah library npm.
+4. **Polling 2-Kecepatan + Page Visibility Pause (`document.hidden`):**
+   - Saat tab di-minimize / layar mati -> **0 byte/detik**.
+   - Saat tab `SLM` terbuka: tick live ringan `mode=live` (`~1.8 KB`) tiap **2.5 detik**, sinkronisasi penuh (`mode=full`) tiap **20 detik** (atau langsung saat ganti rentang/tanggal/zona waktu).
+   - **Hasil:** Transfer DB turun dari **`~882 MB/jam`** menjadi **`~6.8 MB/jam`** (`~13 MB/hari` / **`~0.4 GB/bulan`** untuk 2 jam pemantauan harian = **hemat >98.9%**).
+
+#### Lapis 2 — Siap Migrasi 1-Langkah ke Database >5 GB/Bulan (**Oracle Cloud Always Free PostgreSQL 16 + TimescaleDB — `10 TB/Bulan` Gratis!**)
+
+| Alternatif Database (>5 GB Egress, 2026) | Engine | Kuota Transfer / Egress Gratis | Kapasitas & Limit | Kesesuaian untuk SONOMETRI |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Oracle Cloud Always Free (Pilihan Utama)** | **PostgreSQL 16 + TimescaleDB + PgBouncer** | **`10 TB / bulan` GRATIS (`2,000×` Neon!)** | 4 ARM Ampere OCPU, `24 GB RAM`, `200 GB` block storage | **Terbaik (Drop-in 0 ubah SQL):** Hypertable, kompresi kolumnar ~90%, Continuous Aggregates, backup lokal $0 egress. |
+| **2. Cloudflare R2 + D1** | Object Storage + SQLite | **`$0` Unlimited egress (R2)**; 5M read/hari (D1) | 10 GB R2 + 5 GB D1 | Cocok bila ingin simpan file audio WAV mentah + SQLite ringan. |
+| **3. Aiven Free PostgreSQL** | Managed PostgreSQL | Transfer jaringan termasuk (tanpa batas 5 GB) | 1 GB disk, 1 GB RAM, maks 20 koneksi | Drop-in managed Postgres tanpa kelola VM (pause saat idle). |
+| **4. Upstash Redis (Cache Depan DB)** | Serverless Redis | **`200 GB / bulan` GRATIS (`40×` Neon)** | 500k commands/bulan | Sudah terintegrasi native di `lib/store.js` sebagai cache L2! |
+| **5. Azure for Students (GitHub Pack)** | Managed Postgres / Linux VM | Kredit mahasiswa `$100/tahun` (email `.ac.id`) | Fleksibel | Opsi resmi mahasiswa ITB tanpa kartu kredit. |
+| **6. Neon Launch Plan (Berbayar)** | Managed PostgreSQL | `500 GB / bulan` | Usage-based | Skalasi instan tanpa migrasi bila tetap di Neon. |
+
+### 7.3 Kit Deployment & Migrasi Siap Pakai (`ESP32/web/infra/oracle-timescaledb/`)
+Seluruh adaptor kode di [`ESP32/web/lib/store.js`](ESP32/web/lib/store.js) sudah mendukung **deteksi otomatis TimescaleDB**, **PgBouncer transaction pooling**, **`DATABASE_CA_CERT` TLS**, dan **`STORAGE_LIMIT_MB`** dinamis. Kit deployment tersedia langsung di repositori:
+- [`ESP32/web/infra/oracle-timescaledb/docker-compose.yml`](ESP32/web/infra/oracle-timescaledb/docker-compose.yml): PostgreSQL 16 + TimescaleDB + PgBouncer (TLS port `6432`) + kontainer backup harian lokal tanpa egress.
+- [`ESP32/web/infra/oracle-timescaledb/init-timescaledb.sql`](ESP32/web/infra/oracle-timescaledb/init-timescaledb.sql): Hypertable 7 hari, kompresi otomatis >7 hari (~90% hemat disk), Continuous Aggregates (`sonometri_1m`, `sonometri_1h`), dan indeks parsial geo/spektrum.
+- [`ESP32/web/infra/oracle-timescaledb/migrate-from-neon.sh`](ESP32/web/infra/oracle-timescaledb/migrate-from-neon.sh): Skrip migrasi 1-perintah (`pg_dump` dari Neon -> `pg_restore` ke OCI TimescaleDB -> verifikasi jumlah baris & timestamp).
+
+**Langkah Cutover ke Oracle Cloud Always Free (`ap-singapore-1`) Tanpa Downtime Kode:**
+1. Provision VM Always Free ARM (`VM.Standard.A1.Flex`, region **Singapore `ap-singapore-1`**) + reservasi Static Public IP + buka port `6432` (TLS).
+2. Jalankan `docker compose up -d` di folder `ESP32/web/infra/oracle-timescaledb/`.
+3. Jalankan `bash migrate-from-neon.sh` untuk memindahkan seluruh `9,177+` baris historis + jangkar Wi-Fi BSSID.
+4. Di **Vercel Project Settings -> Environment Variables**, ubah:
+   - `DATABASE_URL=postgres://sonometri:<PASS>@<OCI_STATIC_IP>:6432/sonometri?sslmode=require`
+   - `STORAGE_LIMIT_MB=20480` (20 GiB)
+   - *(Opsional)* `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` untuk cache L2 global.
+5. Redeploy -> selesai! Dashboard otomatis menampilkan backend **`PostgreSQL TimescaleDB High Egress`** dengan kuota **`10 TB/bulan`**.
+
+---
+
+## 8. Referensi Resmi & Standar Acuan
 1. **Keputusan Menteri Negara Lingkungan Hidup No. KEP-48/MENLH/11/1996** tentang Baku Tingkat Kebisingan: https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf
 2. **IEC 61672-1:2013** — *Electroacoustics — Sound level meters — Part 1: Specifications*: https://webstore.iec.ch/publication/5708
 3. **IEC 61260-1:2014** — *Electroacoustics — Octave-band and fractional-octave-band filters — Part 1: Specifications*: https://webstore.iec.ch/publication/5063

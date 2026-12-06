@@ -1,4 +1,4 @@
-import { queryReadings } from '../lib/store.js';
+import { queryRecentScalar } from '../lib/store.js';
 
 function renderInspectorHtml() {
   return String.raw`<!doctype html>
@@ -226,10 +226,10 @@ function colorJson(obj) {
 
 let busy = false;
 async function poll() {
-  if (busy) return;
+  if (busy || document.hidden) return;
   busy = true;
   try {
-    const res = await fetch('/api/history?range=1h&limit=30&tz=WIB', { cache: 'no-store' });
+    const res = await fetch('/api/history?mode=metrics&limit=20&tz=WIB');
     if (!res.ok) {
       document.getElementById('decodedTbody').innerHTML = '<tr><td colspan="3">Gagal memuat HTTP ' + res.status + '</td></tr>';
       return;
@@ -292,9 +292,9 @@ async function poll() {
         psram_free_mib: Number(psramM),
         rssi_dbm: r.rssi,
         oled_ok: r.oled_ok,
-        oct31_bands: Array.isArray(r.oct31) ? (r.oct31.length + ' pita 20 Hz hingga 20 kHz') : 'ringkas',
-        fft96_bins: Array.isArray(r.fft96) ? (r.fft96.length + ' bin spektrum FFT') : 'ringkas',
-        wave64_points: Array.isArray(r.wave64) ? (r.wave64.length + ' titik gelombang') : 'ringkas',
+        oct31_bands: (r.has_spec || Array.isArray(r.oct31)) ? '31 pita 20 Hz hingga 20 kHz' : 'ringkas 1s',
+        fft96_bins: (r.has_spec || Array.isArray(r.fft96)) ? '96 bin spektrum FFT' : 'ringkas 1s',
+        wave64_points: (r.has_spec || Array.isArray(r.wave64)) ? '64 titik gelombang' : 'ringkas 1s',
         location: loc ? { ip: loc.client_ip, city: loc.city, lat: loc.lat, lon: loc.lon, source: loc.source } : null
       };
       document.getElementById('jsonPre').innerHTML = colorJson(previewPkt);
@@ -324,7 +324,7 @@ async function poll() {
         const prev = recent[idx + 1];
         const dt = prev ? ((p.ts_ms - prev.ts_ms) / 1000).toFixed(2) + ' dtk' : 'awal';
         const cls = Number(p.laeq_db) >= 70 ? 'b-red' : (Number(p.laeq_db) >= 55 ? 'b-warn' : 'b-ok');
-        const hasSpec = Array.isArray(p.fft96) && p.fft96.length > 0;
+        const hasSpec = Boolean(p.has_spec || (Array.isArray(p.fft96) && p.fft96.length > 0));
         return '<tr>' +
           '<td class="mono">' + fmtT(p.ts_ms) + '</td>' +
           '<td class="mono">' + dt + '</td>' +
@@ -344,8 +344,9 @@ async function poll() {
     busy = false;
   }
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 poll();
-setInterval(poll, 1000);
+setInterval(poll, 2000);
 </script>
 </body>
 </html>`;
@@ -362,11 +363,13 @@ export default async function handler(req, res) {
     const accept = String(req.headers.accept || '');
     if (!forceProm && accept.includes('text/html')) {
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
       return res.status(200).send(renderInspectorHtml());
     }
 
-    const rows = await queryReadings('1h', 10);
+    const rows = await queryRecentScalar(1);
     const r = rows.length > 0 ? rows[rows.length - 1] : null;
+    res.setHeader('Cache-Control', 'public, s-maxage=2, stale-while-revalidate=8');
     const lines = [
       '# HELP sonometri_laeq_db Equivalent continuous A-weighted sound level (dBA)',
       '# TYPE sonometri_laeq_db gauge',

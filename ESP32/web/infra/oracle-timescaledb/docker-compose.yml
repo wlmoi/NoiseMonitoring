@@ -1,0 +1,107 @@
+# SONOMETRI High-Egress Stack — Oracle Cloud Always Free (ap-singapore-1)
+# 10 TB/month FREE outbound network transfer (2,000x Neon 5 GB Free Tier)
+# Hardware target: OCI Always Free VM.Standard.A1.Flex (2-4 ARM64 OCPUs, 12-24 GB RAM)
+#
+# Quick start:
+#   1. cp .env.example .env && edit POSTGRES_PASSWORD
+#   2. Generate TLS cert for PgBouncer (or mount Let's Encrypt cert in ./certs)
+#   3. docker compose up -d
+#   4. Set Vercel Env: DATABASE_URL=postgres://sonometri:<PASS>@<OCI_STATIC_IP>:6432/sonometri?sslmode=require
+#      and STORAGE_LIMIT_MB=20480
+
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: sonometri-timescaledb
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sonometri}
+      POSTGRES_USER: ${POSTGRES_USER:-sonometri}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TZ: Asia/Jakarta
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=timescaledb,pg_stat_statements
+      - -c
+      - shared_buffers=2GB
+      - -c
+      - effective_cache_size=6GB
+      - -c
+      - work_mem=16MB
+      - -c
+      - max_connections=100
+      - -c
+      - timescaledb.telemetry_level=off
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-timescaledb.sql:/docker-entrypoint-initdb.d/01-init-timescaledb.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sonometri} -d ${POSTGRES_DB:-sonometri}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sonometri_net
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.23.1-p0
+    container_name: sonometri-pgbouncer
+    restart: unless-stopped
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    environment:
+      DB_HOST: timescaledb
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-sonometri}
+      DB_USER: ${POSTGRES_USER:-sonometri}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 400
+      DEFAULT_POOL_SIZE: 25
+      SERVER_IDLE_TIMEOUT: 60
+      AUTH_TYPE: scram-sha-256
+      CLIENT_TLS_SSLMODE: require
+      CLIENT_TLS_KEY_FILE: /etc/pgbouncer/certs/server.key
+      CLIENT_TLS_CERT_FILE: /etc/pgbouncer/certs/server.crt
+    ports:
+      - "6432:5432"
+    volumes:
+      - ./certs:/etc/pgbouncer/certs:ro
+    networks:
+      - sonometri_net
+
+  # Zero-egress local automated daily backup (kept 14 days on OCI local volume)
+  backup:
+    image: postgres:16-alpine
+    container_name: sonometri-backup
+    restart: unless-stopped
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    environment:
+      PGHOST: timescaledb
+      PGUSER: ${POSTGRES_USER:-sonometri}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-sonometri}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        while true; do
+          TS=$$(date +%Y%m%d_%H%M%S);
+          pg_dump -Fc -f "/backups/sonometri_$${TS}.dump" &&
+          find /backups -name "sonometri_*.dump" -mtime +14 -delete;
+          sleep 86400;
+        done
+    networks:
+      - sonometri_net
+
+volumes:
+  pgdata:
+
+networks:
+  sonometri_net:
+    driver: bridge
