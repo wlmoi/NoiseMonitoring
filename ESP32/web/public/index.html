@@ -810,7 +810,7 @@ tbody tr:hover td{background:var(--surf2)}
     <div class="intro-sub">STEI Institut Teknologi Bandung</div>
     <div class="intro-bar"><div class="intro-bar-fill"></div></div>
   </div>
-  <button class="intro-skip" id="introSkipBtn" type="button">Lewati</button>
+  <button class="intro-skip" id="introSkipBtn" type="button" data-i18n="intro_skip">Lewati</button>
 </div>
 
 <header class="hdr">
@@ -1397,17 +1397,19 @@ tbody tr:hover td{background:var(--surf2)}
       </div>
     </div>
 
-    <!-- INTERACTIVE 3D HARDWARE EXPLORER -->
+    <!-- INTERACTIVE 3D HARDWARE EXPLORER (FULLY DONE SONOMETRI RASPBERRY PI 4 EDITION) -->
     <div class="studio3d-card">
       <div class="studio3d-hdr">
         <div>
           <div class="studio3d-t">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-            <span data-i18n="n3d_title">Model 3D Interaktif Node SONOMETRI ESP32 S3</span>
+            <span data-i18n="n3d_title">Model 3D Interaktif SONOMETRI Lengkap (Raspberry Pi 4 IP65)</span>
           </div>
-          <div class="studio3d-sub" data-i18n="n3d_sub">Putar 360 derajat, aktifkan Mode Bedah 3D, atau pilih modul untuk melihat alur suara hingga cloud secara langsung</div>
+          <div class="studio3d-sub" data-i18n="n3d_sub">Bandingkan Casing Tahan Panas dan Air (IP65) dengan Versi Transparan (X Ray), putar 360 derajat, atau bedah lapisan 3D</div>
         </div>
         <div class="n3d-btns">
+          <button class="n3d-btn active" id="n3dShellSolidBtn" type="button" data-i18n="n3d_shell_ip65">Casing IP65 Tahan Panas Air</button>
+          <button class="n3d-btn" id="n3dShellClearBtn" type="button" data-i18n="n3d_shell_clear">Versi Transparan</button>
           <button class="n3d-btn" id="n3dExplodeBtn" type="button" data-i18n="n3d_explode">Mode Bedah 3D</button>
           <button class="n3d-btn active" id="n3dSpinBtn" type="button" data-i18n="n3d_spin">Putar Otomatis</button>
           <button class="n3d-btn" id="n3dResetBtn" type="button" data-i18n="n3d_reset">Reset Sudut</button>
@@ -1419,6 +1421,7 @@ tbody tr:hover td{background:var(--surf2)}
           <canvas id="node3dCanvas"></canvas>
           <div class="studio3d-hud">
             <span class="studio3d-pill" id="n3dLiveHud">LIVE 0.0 dBA</span>
+            <span class="studio3d-pill" id="n3dShellHud">CASING IP65</span>
             <span class="studio3d-pill" id="n3dModeHud">MODE TERPASANG</span>
           </div>
           <div class="studio3d-hint" data-i18n="n3d_hint">Geser untuk putar 3D, scroll untuk zoom</div>
@@ -1429,18 +1432,18 @@ tbody tr:hover td{background:var(--surf2)}
             <div style="font-family:var(--mono);font-size:.66rem;font-weight:800;color:#7dd3fc;letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px" data-i18n="n3d_pick">Pilih Komponen 3D</div>
             <div class="n3d-btns" id="n3dPartBtns">
               <button class="n3d-btn active" data-part="all" type="button" data-i18n="n3d_p_all">Semua Modul</button>
+              <button class="n3d-btn" data-part="case" type="button" data-i18n="n3d_p_case">Casing IP65 Panas Air</button>
+              <button class="n3d-btn" data-part="rpi4" type="button">Raspberry Pi 4</button>
               <button class="n3d-btn" data-part="mic" type="button">INMP441</button>
-              <button class="n3d-btn" data-part="esp" type="button">ESP32 S3</button>
               <button class="n3d-btn" data-part="oled" type="button">OLED SH1106</button>
               <button class="n3d-btn" data-part="wifi" type="button" data-i18n="n3d_p_wifi">Wi Fi dan Cloud</button>
-              <button class="n3d-btn" data-part="case" type="button" data-i18n="n3d_p_case">Casing 3D</button>
             </div>
           </div>
 
           <div class="n3d-info">
-            <div class="n3d-info-k" id="n3dInfoPin">ARSITEKTUR STANDALONE 1 BOARD</div>
-            <div class="n3d-info-t" id="n3dInfoTitle">Node Pemantau Kebisingan SONOMETRI V7</div>
-            <p class="n3d-info-p" id="n3dInfoDesc">Geser model 3D untuk memutar seluruh unit. Gelombang suara ditangkap mikrofon INMP441, diproses dual core ESP32 S3 pada 48 kHz 24 bit, ditampilkan pada OLED 1.3 inci, disimpan lokal 62 hari, dan dikirim langsung ke Cloud.</p>
+            <div class="n3d-info-k" id="n3dInfoPin">SONOMETRI FULL EDITION RASPBERRY PI 4 IP65</div>
+            <div class="n3d-info-t" id="n3dInfoTitle">Unit Lengkap SONOMETRI Raspberry Pi 4 Tahan Panas dan Air</div>
+            <p class="n3d-info-p" id="n3dInfoDesc">Geser untuk memutar 360 derajat. Klik Versi Transparan untuk menembus casing ASA tahan panas dan segel silikon IP65 agar papan Raspberry Pi 4, heatsink aluminium, mikrofon INMP441, dan layar OLED terlihat jelas di dalamnya.</p>
           </div>
 
           <div>
@@ -1546,11 +1549,11 @@ tbody tr:hover td{background:var(--surf2)}
           </div>
           <div class="hw-card c3">
             <span class="hw-k" data-i18n="hw_k3">Penyimpanan Lokal</span>
-            <span class="hw-v">Ring Lokal 62 Hari</span>
+            <span class="hw-v" data-i18n="hw_v3">Ring Lokal 62 Hari</span>
           </div>
           <div class="hw-card c4">
             <span class="hw-k" data-i18n="hw_k4">Database Cloud</span>
-            <span class="hw-v">Cloud Permanen 512 MB</span>
+            <span class="hw-v" data-i18n="hw_v4">Cloud Permanen 512 MB</span>
           </div>
           <div class="hw-card c5">
             <span class="hw-k" data-i18n="hw_k5">Deteksi Lokasi</span>
@@ -1576,7 +1579,7 @@ tbody tr:hover td{background:var(--surf2)}
 
         <div class="pin-stage" id="pinStage">
           <img id="pinImg" src="/assets/esp32s3-pinout.jpg" alt="Diagram Pinout ESP32 S3 WROOM N16R8">
-          <div class="pin-hud" id="pinHud">Geser untuk pan, scroll atau klik tombol fokus untuk zoom</div>
+          <div class="pin-hud" id="pinHud" data-i18n="pin_hud">Geser untuk pan, scroll atau klik tombol fokus untuk zoom</div>
         </div>
 
         <!-- ACTIVE ZERO-CONFLICT PIN PLANNING TABLE -->
@@ -1591,10 +1594,10 @@ tbody tr:hover td{background:var(--surf2)}
               </tr>
             </thead>
             <tbody>
-              <tr><td><b>Mikrofon INMP441</b></td><td class="mono">SCK, WS, SD</td><td class="mono" style="color:var(--blue)">GPIO40, GPIO41, GPIO1</td><td data-i18n="pp_r1">Bus I2S0 48 kHz 24 Bit. Pin L/R ke GND (kanal kiri), resistor 100k pull down pada GPIO1 ke GND.</td></tr>
-              <tr><td><b>OLED 1.3 Inci SH1106</b></td><td class="mono">SDA, SCL</td><td class="mono" style="color:var(--cyan)">GPIO47, GPIO21</td><td data-i18n="pp_r2">Bus Aux I2C 400 kHz alamat 0x3C. Sepenuhnya terpisah dari jalur I2S dan PSRAM.</td></tr>
-              <tr><td><b>Catu Daya 5V dan 3V3</b></td><td class="mono">5V, 3V3, GND</td><td class="mono" style="color:var(--amber)">USB C 5V, 3V3, GND</td><td data-i18n="pp_r3">Gunakan adaptor 5V minimal 1A via USB C. INMP441 dan OLED mengambil daya dari pin 3V3.</td></tr>
-              <tr><td><b>Pin Sistem Terkunci</b></td><td class="mono">OPI PSRAM, USB</td><td class="mono" style="color:var(--red)">GPIO35, 36, 37, 19, 20</td><td data-i18n="pp_r4">Dipakai internal oleh Octal PSRAM 8 MiB dan USB Serial CDC. Jangan disambung ke sensor luar.</td></tr>
+              <tr><td><b data-i18n="pp_n1">Mikrofon INMP441</b></td><td class="mono">SCK, WS, SD</td><td class="mono" style="color:var(--blue)">GPIO40, GPIO41, GPIO1</td><td data-i18n="pp_r1">Bus I2S0 48 kHz 24 Bit. Pin L/R ke GND (kanal kiri), resistor 100k pull down pada GPIO1 ke GND.</td></tr>
+              <tr><td><b data-i18n="pp_n2">OLED 1.3 Inci SH1106</b></td><td class="mono">SDA, SCL</td><td class="mono" style="color:var(--cyan)">GPIO47, GPIO21</td><td data-i18n="pp_r2">Bus Aux I2C 400 kHz alamat 0x3C. Sepenuhnya terpisah dari jalur I2S dan PSRAM.</td></tr>
+              <tr><td><b data-i18n="pp_n3">Catu Daya 5V dan 3V3</b></td><td class="mono">5V, 3V3, GND</td><td class="mono" style="color:var(--amber)">USB C 5V, 3V3, GND</td><td data-i18n="pp_r3">Gunakan adaptor 5V minimal 1A via USB C. INMP441 dan OLED mengambil daya dari pin 3V3.</td></tr>
+              <tr><td><b data-i18n="pp_n4">Pin Sistem Terkunci</b></td><td class="mono">OPI PSRAM, USB</td><td class="mono" style="color:var(--red)">GPIO35, 36, 37, 19, 20</td><td data-i18n="pp_r4">Dipakai internal oleh Octal PSRAM 8 MiB dan USB Serial CDC. Jangan disambung ke sensor luar.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1837,12 +1840,12 @@ tbody tr:hover td{background:var(--surf2)}
         <div class="formula-grid">
           <div class="formula-card">
             <div class="formula-title" data-i18n="fc1_t">Memori Lokal ESP32 S3 (LittleFS 9.87 MiB)</div>
-            <div class="formula-eq">1440 rekaman per hari x 96 Byte = 138.24 KiB per hari (62 Hari = 8.17 MiB)</div>
+            <div class="formula-eq" data-i18n="fc1_eq">1440 rekaman per hari x 96 Byte = 138.24 KiB per hari (62 Hari = 8.17 MiB)</div>
             <p class="formula-p" data-i18n="fc1_p">Audit riil setelah 1 hari lebih: 1.888 rekaman hanya memakai 192.5 KiB (1.86% dari 10.35 MB). Kapasitas fisik mencapai 74.9 hari dan diatur menjadi ring buffer otomatis 62 hari (89.280 rekaman = 8.17 MiB, sisa 1.70 MiB cadangan keausan Flash).</p>
           </div>
           <div class="formula-card amb">
             <div class="formula-title" data-i18n="fc2_t">Memori Cloud Neon PostgreSQL (512 MiB Gratis)</div>
-            <div class="formula-eq">Mode Hibrida 1 Detik: 86.400 baris x 424 B = 36.6 MB per hari</div>
+            <div class="formula-eq" data-i18n="fc2_eq">Mode Hibrida 1 Detik: 86.400 baris x 424 B = 36.6 MB per hari</div>
             <p class="formula-p" data-i18n="fc2_p">Untuk menekan konsumsi ruang 3.5 kali lipat pada kirim 1 detik, 4 dari 5 baris menyimpan data skalar ringkas (180 B) dan setiap detik kelima melampirkan spektrum lengkap oct31, fft96, dan wave64 (1.400 B). Hasil audit 26 jam: terpakai 13.65 MiB (2.67%).</p>
           </div>
         </div>
@@ -1861,52 +1864,52 @@ tbody tr:hover td{background:var(--surf2)}
             </thead>
             <tbody>
               <tr>
-                <td><b>1 Detik (Hibrida Aktif)</b></td>
+                <td><b data-i18n="mc_i1">1 Detik (Hibrida Aktif)</b></td>
                 <td class="mono">86.400</td>
                 <td class="mono">424 Byte</td>
                 <td class="mono" style="color:var(--amber)">36.6 MB</td>
                 <td class="mono">1.13 GB</td>
-                <td class="mono">14.3 Hari</td>
+                <td class="mono" data-i18n="mc_d1">14.3 Hari</td>
               </tr>
               <tr>
-                <td><b>1 Detik (Spektrum Penuh)</b></td>
+                <td><b data-i18n="mc_i2">1 Detik (Spektrum Penuh)</b></td>
                 <td class="mono">86.400</td>
                 <td class="mono">1.970 Byte</td>
                 <td class="mono" style="color:var(--red)">170.2 MB</td>
                 <td class="mono">5.28 GB</td>
-                <td class="mono">3.0 Hari</td>
+                <td class="mono" data-i18n="mc_d2">3.0 Hari</td>
               </tr>
               <tr>
-                <td><b>5 Detik (Hibrida Batch)</b></td>
+                <td><b data-i18n="mc_i3">5 Detik (Hibrida Batch)</b></td>
                 <td class="mono">17.280</td>
                 <td class="mono">630 Byte</td>
                 <td class="mono">10.9 MB</td>
                 <td class="mono">337.9 MB</td>
-                <td class="mono">45.7 Hari</td>
+                <td class="mono" data-i18n="mc_d3">45.7 Hari</td>
               </tr>
               <tr>
-                <td><b>30 Detik (Spektrum Penuh)</b></td>
+                <td><b data-i18n="mc_i4">30 Detik (Spektrum Penuh)</b></td>
                 <td class="mono">2.880</td>
                 <td class="mono">1.970 Byte</td>
                 <td class="mono">5.67 MB</td>
                 <td class="mono">175.9 MB</td>
-                <td class="mono">90.2 Hari</td>
+                <td class="mono" data-i18n="mc_d4">90.2 Hari</td>
               </tr>
               <tr>
-                <td><b>60 Detik (Cloud Spektrum)</b></td>
+                <td><b data-i18n="mc_i5">60 Detik (Cloud Spektrum)</b></td>
                 <td class="mono">1.440</td>
                 <td class="mono">1.970 Byte</td>
                 <td class="mono">2.84 MB</td>
                 <td class="mono">87.9 MB</td>
-                <td class="mono">180.5 Hari</td>
+                <td class="mono" data-i18n="mc_d5">180.5 Hari</td>
               </tr>
               <tr>
-                <td><b>60 Detik (Lokal LittleFS)</b></td>
+                <td><b data-i18n="mc_i6">60 Detik (Lokal LittleFS)</b></td>
                 <td class="mono">1.440</td>
-                <td class="mono">96 Byte Biner</td>
+                <td class="mono" data-i18n="mc_b6">96 Byte Biner</td>
                 <td class="mono" style="color:var(--blue)">0.138 MB</td>
-                <td class="mono" style="color:var(--blue)">8.17 MB (62 Hari)</td>
-                <td class="mono">Ring 62 Hari (74.9 Hari Fisik)</td>
+                <td class="mono" style="color:var(--blue)" data-i18n="mc_u6">8.17 MB (62 Hari)</td>
+                <td class="mono" data-i18n="mc_d6">Ring 62 Hari (74.9 Hari Fisik)</td>
               </tr>
             </tbody>
           </table>
@@ -1915,8 +1918,8 @@ tbody tr:hover td{background:var(--surf2)}
         <div class="tip-banner" style="margin-top:12px">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           <div>
-            <b>Optimasi Transfer Jaringan (Hemat 98.9%) dan Arsitektur High Egress 10 TB per Bulan:</b>
-            API membaca kolom skalar ringan secara terpisah dari 1 baris spektrum terbaru, dilindungi cache L1 memori, Vercel Edge CDN (s-maxage), dukungan opsional Upstash Redis (200 GB gratis), serta jeda otomatis saat tab tidak aktif sehingga kuota transfer turun drastis dari 882 MB per jam menjadi sekitar 6.8 MB per jam. Untuk kebutuhan transfer di atas 5 GB per bulan, adaptor backend siap pindah 1 langkah (tanpa ubah kode SQL) ke <b>Oracle Cloud Always Free PostgreSQL 16 dan TimescaleDB (10 TB gratis per bulan, kompresi kolumnar 90%)</b> melalui kit di <code>ESP32/web/infra/oracle-timescaledb/</code>.
+            <b data-i18n="egress_tip_t">Optimasi Transfer Jaringan (Hemat 98.9%) dan Arsitektur High Egress 10 TB per Bulan:</b>
+            <span data-i18n="egress_tip_b">API membaca kolom skalar ringan secara terpisah dari 1 baris spektrum terbaru, dilindungi cache L1 memori, Vercel Edge CDN (s-maxage), dukungan opsional Upstash Redis (200 GB gratis), serta jeda otomatis saat tab tidak aktif sehingga kuota transfer turun drastis dari 882 MB per jam menjadi sekitar 6.8 MB per jam. Untuk kebutuhan transfer di atas 5 GB per bulan, adaptor backend siap pindah 1 langkah (tanpa ubah kode SQL) ke Oracle Cloud Always Free PostgreSQL 16 dan TimescaleDB (10 TB gratis per bulan, kompresi kolumnar 90%) melalui kit di ESP32/web/infra/oracle-timescaledb/.</span>
           </div>
         </div>
       </div>
@@ -1950,33 +1953,33 @@ tbody tr:hover td{background:var(--surf2)}
             </thead>
             <tbody>
               <tr>
-                <td><b>Wi Fi BSSID Positioning (Aktif)</b></td>
-                <td>ESP32 S3 Bawaan (0 Biaya)</td>
-                <td class="mono" style="color:var(--blue)">15 hingga 120 m</td>
-                <td data-i18n="lr_r1">ESP32 memindai BSSID sekitar lalu dicocokkan ke BeaconDB, Google Geolocation, atau Fingerprint Kampus ITB Ganesha. Bekerja di dalam ruangan.</td>
+                <td><b data-i18n="lr_m1">Wi Fi BSSID Positioning (Aktif)</b></td>
+                <td data-i18n="lr_h1">ESP32 S3 atau RPi4 (0 Biaya)</td>
+                <td class="mono" style="color:var(--blue)" data-i18n="lr_a1">15 hingga 120 m</td>
+                <td data-i18n="lr_r1">ESP32 dan RPi4 memindai BSSID sekitar lalu dicocokkan ke BeaconDB, Google Geolocation, atau Fingerprint Kampus ITB Ganesha. Bekerja di dalam ruangan.</td>
               </tr>
               <tr>
-                <td><b>IP Geolocation (Fallback)</b></td>
-                <td>ESP32 S3 Bawaan</td>
-                <td class="mono" style="color:var(--red)">5 hingga 150 km</td>
+                <td><b data-i18n="lr_m2">IP Geolocation (Fallback)</b></td>
+                <td data-i18n="lr_h2">Bawaan Jaringan</td>
+                <td class="mono" style="color:var(--red)" data-i18n="lr_a2">5 hingga 150 km</td>
                 <td data-i18n="lr_r2">Hanya menunjuk lokasi gateway ISP atau kampus (contoh: Eduroam ke Gedebage, IP CGNAT operator seluler ke Jakarta).</td>
               </tr>
               <tr>
-                <td><b>Modem MiFi Biasa (Wi Fi Saja)</b></td>
+                <td><b data-i18n="lr_m3">Modem MiFi Biasa (Wi Fi Saja)</b></td>
                 <td>Router MiFi 4G</td>
-                <td class="mono" style="color:var(--red)">10 hingga 150 km</td>
-                <td data-i18n="lr_r3">Tidak dapat menggantikan GPS karena ESP32 hanya melihat IP publik CGNAT operator dan 1 BSSID MiFi yang ikut berpindah.</td>
+                <td class="mono" style="color:var(--red)" data-i18n="lr_a3">10 hingga 150 km</td>
+                <td data-i18n="lr_r3">Tidak dapat menggantikan GPS karena node hanya melihat IP publik CGNAT operator dan 1 BSSID MiFi yang ikut berpindah.</td>
               </tr>
               <tr>
-                <td><b>Modem Seluler AT Cell ID</b></td>
-                <td>SIM7600 atau EC200U</td>
-                <td class="mono" style="color:var(--amber)">100 hingga 500 m</td>
+                <td><b data-i18n="lr_m4">Modem Seluler AT Cell ID</b></td>
+                <td data-i18n="lr_h4">SIM7600 atau EC200U</td>
+                <td class="mono" style="color:var(--amber)" data-i18n="lr_a4">100 hingga 500 m</td>
                 <td data-i18n="lr_r4">Bisa membaca MCC, MNC, LAC, dan Cell ID menara BTS via AT command lalu query ke OpenCellID atau BeaconDB tanpa GPS.</td>
               </tr>
               <tr>
-                <td><b>Modem 4G Built in GNSS</b></td>
-                <td>SIM7600G H atau GPS UART1</td>
-                <td class="mono" style="color:var(--blue)">2 hingga 5 m</td>
+                <td><b data-i18n="lr_m5">Modem 4G Built in GNSS</b></td>
+                <td data-i18n="lr_h5">SIM7600G H atau GPS UART</td>
+                <td class="mono" style="color:var(--blue)" data-i18n="lr_a5">2 hingga 5 m</td>
                 <td data-i18n="lr_r5">Paling akurat untuk pemetaan jalan raya luar ruang karena chip modem sudah menyertakan penerima satelit GPS, GLONASS, dan BeiDou.</td>
               </tr>
             </tbody>
@@ -2273,8 +2276,29 @@ const I18N = {
     pp_r4: 'Dipakai internal oleh Octal PSRAM 8 MiB dan USB Serial CDC. Jangan disambung ke sensor luar.',
     btn_open_all: 'Buka Semua',
     btn_close_all: 'Tutup Semua',
-    n3d_title: 'Model 3D Interaktif Node SONOMETRI ESP32 S3',
-    n3d_sub: 'Putar 360 derajat, aktifkan Mode Bedah 3D, atau pilih modul untuk melihat alur suara hingga cloud secara langsung',
+    intro_skip: 'Lewati',
+    hw_v3: 'Ring Lokal 62 Hari', hw_v4: 'Cloud Permanen 512 MB',
+    pin_hud: 'Geser untuk pan, scroll atau klik tombol fokus untuk zoom',
+    pp_n1: 'Mikrofon INMP441', pp_n2: 'OLED 1.3 Inci SH1106', pp_n3: 'Catu Daya 5V dan 3V3', pp_n4: 'Pin Sistem Terkunci',
+    fc1_eq: '1440 rekaman per hari x 96 Byte = 138.24 KiB per hari (62 Hari = 8.17 MiB)',
+    fc2_eq: 'Mode Hibrida 1 Detik: 86.400 baris x 424 B = 36.6 MB per hari',
+    mc_i1: '1 Detik (Hibrida Aktif)', mc_d1: '14.3 Hari',
+    mc_i2: '1 Detik (Spektrum Penuh)', mc_d2: '3.0 Hari',
+    mc_i3: '5 Detik (Hibrida Batch)', mc_d3: '45.7 Hari',
+    mc_i4: '30 Detik (Spektrum Penuh)', mc_d4: '90.2 Hari',
+    mc_i5: '60 Detik (Cloud Spektrum)', mc_d5: '180.5 Hari',
+    mc_i6: '60 Detik (Lokal LittleFS)', mc_b6: '96 Byte Biner', mc_u6: '8.17 MB (62 Hari)', mc_d6: 'Ring 62 Hari (74.9 Hari Fisik)',
+    egress_tip_t: 'Optimasi Transfer Jaringan (Hemat 98.9%) dan Arsitektur High Egress 10 TB per Bulan:',
+    egress_tip_b: 'API membaca kolom skalar ringan secara terpisah dari 1 baris spektrum terbaru, dilindungi cache L1 memori, Vercel Edge CDN (s-maxage), dukungan opsional Upstash Redis (200 GB gratis), serta jeda otomatis saat tab tidak aktif sehingga kuota transfer turun drastis dari 882 MB per jam menjadi sekitar 6.8 MB per jam. Untuk kebutuhan transfer di atas 5 GB per bulan, adaptor backend siap pindah 1 langkah (tanpa ubah kode SQL) ke Oracle Cloud Always Free PostgreSQL 16 dan TimescaleDB (10 TB gratis per bulan, kompresi kolumnar 90%) melalui kit di ESP32/web/infra/oracle-timescaledb/.',
+    lr_m1: 'Wi Fi BSSID Positioning (Aktif)', lr_h1: 'ESP32 S3 atau RPi4 (0 Biaya)', lr_a1: '15 hingga 120 m',
+    lr_m2: 'IP Geolocation (Fallback)', lr_h2: 'Bawaan Jaringan', lr_a2: '5 hingga 150 km',
+    lr_m3: 'Modem MiFi Biasa (Wi Fi Saja)', lr_a3: '10 hingga 150 km',
+    lr_m4: 'Modem Seluler AT Cell ID', lr_h4: 'SIM7600 atau EC200U', lr_a4: '100 hingga 500 m',
+    lr_m5: 'Modem 4G Built in GNSS', lr_h5: 'SIM7600G H atau GPS UART', lr_a5: '2 hingga 5 m',
+    n3d_title: 'Model 3D Interaktif SONOMETRI Lengkap (Raspberry Pi 4 IP65)',
+    n3d_sub: 'Bandingkan Casing Tahan Panas dan Air (IP65) dengan Versi Transparan (X Ray), putar 360 derajat, atau bedah lapisan 3D',
+    n3d_shell_ip65: 'Casing IP65 Tahan Panas Air',
+    n3d_shell_clear: 'Versi Transparan',
     n3d_explode: 'Mode Bedah 3D',
     n3d_spin: 'Putar Otomatis',
     n3d_reset: 'Reset Sudut',
@@ -2282,7 +2306,7 @@ const I18N = {
     n3d_pick: 'Pilih Komponen 3D',
     n3d_p_all: 'Semua Modul',
     n3d_p_wifi: 'Wi Fi dan Cloud',
-    n3d_p_case: 'Casing 3D',
+    n3d_p_case: 'Casing IP65 Panas Air',
     n3d_sep: 'Pemisahan Lapisan Bedah',
     acc1_sub: '5 tahapan lengkap dari kapsul MEMS INMP441 hingga cloud dan peta OpenStreetMap',
     acc2_sub: 'Aliran data dari sensor akustik, BSSID Wi Fi, backend serverless, hingga OpenStreetMap',
@@ -2487,8 +2511,29 @@ const I18N = {
     pp_r4: 'Reserved internally for 8 MiB Octal PSRAM and USB Serial CDC. Do not wire external sensors.',
     btn_open_all: 'Expand All',
     btn_close_all: 'Collapse All',
-    n3d_title: 'Interactive 3D Model of SONOMETRI ESP32 S3 Node',
-    n3d_sub: 'Drag 360 degrees, toggle 3D Exploded View, or select any hardware module to inspect the live signal path to cloud',
+    intro_skip: 'Skip',
+    hw_v3: '62 Day Local Ring', hw_v4: 'Permanent 512 MB Cloud',
+    pin_hud: 'Drag to pan, scroll or click focus buttons to zoom',
+    pp_n1: 'INMP441 Microphone', pp_n2: '1.3 Inch SH1106 OLED', pp_n3: '5V and 3V3 Power Rail', pp_n4: 'Reserved System Pins',
+    fc1_eq: '1440 records per day x 96 Bytes = 138.24 KiB per day (62 Days = 8.17 MiB)',
+    fc2_eq: '1 Second Hybrid Mode: 86,400 rows x 424 B = 36.6 MB per day',
+    mc_i1: '1 Second (Active Hybrid)', mc_d1: '14.3 Days',
+    mc_i2: '1 Second (Full Spectrum)', mc_d2: '3.0 Days',
+    mc_i3: '5 Second (Hybrid Batch)', mc_d3: '45.7 Days',
+    mc_i4: '30 Second (Full Spectrum)', mc_d4: '90.2 Days',
+    mc_i5: '60 Second (Cloud Spectrum)', mc_d5: '180.5 Days',
+    mc_i6: '60 Second (Local LittleFS)', mc_b6: '96 Byte Binary', mc_u6: '8.17 MB (62 Days)', mc_d6: '62 Day Ring (74.9 Days Physical)',
+    egress_tip_t: 'Network Egress Optimization (98.9% Savings) and 10 TB per Month High Egress Architecture:',
+    egress_tip_b: 'APIs fetch lightweight scalar columns separately from 1 newest spectrum row, shielded by L1 lambda memory cache, Vercel Edge CDN (s-maxage), optional Upstash Redis (200 GB free), and automatic pause when tabs are hidden, reducing transfer from 882 MB per hour down to around 6.8 MB per hour. For workloads exceeding 5 GB per month, the backend adapter switches in one step (zero SQL changes) to Oracle Cloud Always Free PostgreSQL 16 and TimescaleDB (10 TB free per month, 90% columnar compression) via ESP32/web/infra/oracle-timescaledb/.',
+    lr_m1: 'Wi Fi BSSID Positioning (Active)', lr_h1: 'Built in ESP32 S3 or RPi4 (Zero Cost)', lr_a1: '15 to 120 m',
+    lr_m2: 'IP Geolocation (Fallback)', lr_h2: 'Network Default', lr_a2: '5 to 150 km',
+    lr_m3: 'Standard MiFi Router (Wi Fi Only)', lr_a3: '10 to 150 km',
+    lr_m4: 'Cellular Modem AT Cell ID', lr_h4: 'SIM7600 or EC200U', lr_a4: '100 to 500 m',
+    lr_m5: '4G Modem with Built in GNSS', lr_h5: 'SIM7600G H or UART GPS', lr_a5: '2 to 5 m',
+    n3d_title: 'Interactive 3D Fully Built SONOMETRI (Raspberry Pi 4 IP65)',
+    n3d_sub: 'Toggle between the Heatproof Waterproof IP65 Shell and Transparent X Ray View, drag 360 degrees, or explode 3D layers',
+    n3d_shell_ip65: 'Heatproof Waterproof IP65',
+    n3d_shell_clear: 'Transparent Version',
     n3d_explode: '3D Exploded View',
     n3d_spin: 'Auto Rotate',
     n3d_reset: 'Reset View',
@@ -2496,7 +2541,7 @@ const I18N = {
     n3d_pick: 'Inspect 3D Module',
     n3d_p_all: 'All Modules',
     n3d_p_wifi: 'Wi Fi and Cloud',
-    n3d_p_case: '3D Housing',
+    n3d_p_case: 'IP65 Heatproof Shell',
     n3d_sep: 'Exploded Layer Separation',
     acc1_sub: 'Complete 5 stage pipeline from INMP441 MEMS diaphragm to cloud and OpenStreetMap',
     acc2_sub: 'Data flow from acoustic sensor, Wi Fi BSSIDs, serverless backend, to OpenStreetMap',
@@ -2641,6 +2686,7 @@ function applyLang(lang) {
     const k = el.getAttribute('data-i18n');
     if (k) el.textContent = tr(k);
   });
+  if (node3dCtl && node3dCtl.refreshLang) node3dCtl.refreshLang();
   if (lastData) renderAll(lastData);
 }
 
@@ -2873,7 +2919,7 @@ function drawTimeSeries(points) {
     ctx.font = '600 12px system-ui,sans-serif';
     ctx.fillText(tr('waiting_data'), pad.l + pw / 2, pad.t + ph / 2);
     if (winEl) winEl.textContent = tr('waiting_data');
-    if (bndEl) bndEl.textContent = 'LAeq 0.0 hingga 0.0 dBA';
+    if (bndEl) bndEl.textContent = currentLang === 'en' ? 'LAeq 0.0 to 0.0 dBA' : 'LAeq 0.0 hingga 0.0 dBA';
     tsGeom = null;
     return;
   }
@@ -2906,12 +2952,13 @@ function drawTimeSeries(points) {
   }
   if (bndEl && hasRange) {
     bndEl.className = laMax >= 70 ? 'diurnal-badge warn' : 'diurnal-badge';
-    bndEl.textContent = 'Batas LAeq ' + fmtNum(laMin, 1) + ' hingga ' + fmtNum(laMax, 1) + ' dBA';
+    bndEl.textContent = (currentLang === 'en' ? 'LAeq Bounds ' : 'Batas LAeq ') + fmtNum(laMin, 1) + (currentLang === 'en' ? ' to ' : ' hingga ') + fmtNum(laMax, 1) + ' dBA';
   }
 
   // Draw subtle data Min & Max horizontal guide bounds
   if (hasRange) {
-    [[laMax, 'Maks ' + fmtNum(laMax, 1)], [laMin, 'Min ' + fmtNum(laMin, 1)]].forEach(([val, lbl], idx) => {
+    const maxLbl = (currentLang === 'en' ? 'Max ' : 'Maks ') + fmtNum(laMax, 1);
+    [[laMax, maxLbl], [laMin, 'Min ' + fmtNum(laMin, 1)]].forEach(([val, lbl], idx) => {
       const y = yOf(val);
       ctx.save();
       ctx.setLineDash([2, 3]);
@@ -3036,7 +3083,9 @@ function drawFft(latest) {
   const ph = h - pad.t - pad.b;
 
   const { bins, real } = buildFftBins(latest);
-  document.getElementById('fftMetaTxt').textContent = real ? '4096 Titik Core 1 Live' : 'Spektrum 20 Hz hingga 20 kHz';
+  document.getElementById('fftMetaTxt').textContent = real
+    ? (currentLang === 'en' ? '4096 Point Live FFT' : '4096 Titik Live FFT')
+    : (currentLang === 'en' ? 'Spectrum 20 Hz to 20 kHz' : 'Spektrum 20 Hz hingga 20 kHz');
 
   const minDb = 10, maxDb = 95;
   const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
@@ -3432,7 +3481,7 @@ function updateDiurnalControls(diurnal) {
       const opts = dates.map(d => {
         const tag = d.hours_recorded >= 24
           ? (currentLang === 'en' ? '24h Complete' : '24 Jam AMAN')
-          : (d.hours_recorded + ' dari 24 Jam');
+          : (currentLang === 'en' ? (d.hours_recorded + ' of 24 Hours') : (d.hours_recorded + ' dari 24 Jam'));
         return '<option value="' + d.date + '">' + fmtDateLabel(d.date) + ' (' + tag + ')</option>';
       });
       opts.push('<option value="all">' + fmtDateLabel('all') + '</option>');
@@ -3485,7 +3534,8 @@ function updateLocationCard(loc) {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
   const acc = Number(loc.accuracy_m);
-  const accStr = Number.isFinite(acc) ? (acc >= 1000 ? ('Akurasi sekitar ' + (acc / 1000).toFixed(1) + ' km') : ('Akurasi sekitar ' + Math.round(acc) + ' m')) : '';
+  const accPfx = currentLang === 'en' ? 'Accuracy approx ' : 'Akurasi sekitar ';
+  const accStr = Number.isFinite(acc) ? (acc >= 1000 ? (accPfx + (acc / 1000).toFixed(1) + ' km') : (accPfx + Math.round(acc) + ' m')) : '';
   document.getElementById('locIp').textContent = loc.client_ip || 'Gateway ITB';
   const cityParts = [loc.city, loc.region, loc.country].filter(Boolean);
   document.getElementById('locCity').textContent = cityParts.length ? cityParts.join(', ') : 'ITB Ganesha, Bandung';
@@ -3621,7 +3671,7 @@ document.getElementById('btnLockGps').addEventListener('click', () => {
     }
   }, () => {
     btn.disabled = false;
-    alert('Izin akses lokasi GPS ditolak atau tidak tersedia.');
+    alert(currentLang === 'en' ? 'GPS location permission denied or unavailable.' : 'Izin akses lokasi GPS ditolak atau tidak tersedia.');
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
 });
 
@@ -3633,7 +3683,7 @@ function updateStorageCard(st) {
   const pct = Math.max(0.5, Math.min(100, (usedMb / limMb) * 100));
 
   document.getElementById('dbProgFill').style.width = pct.toFixed(1) + '%';
-  document.getElementById('dbUsedBadge').textContent = usedMb.toFixed(2) + ' MB dari ' + Math.round(limMb) + ' MB (' + pct.toFixed(2) + '%)';
+  document.getElementById('dbUsedBadge').textContent = usedMb.toFixed(2) + (currentLang === 'en' ? ' MB of ' : ' MB dari ') + Math.round(limMb) + ' MB (' + pct.toFixed(2) + '%)';
   document.getElementById('dbUsedVal').textContent = usedMb.toFixed(2) + ' MB';
   document.getElementById('dbFreeSub').textContent = tr('free_prefix') + ' ' + freeMb.toFixed(1) + ' MB';
   document.getElementById('dbRowsVal').textContent = String(st.total_rows || 0);
@@ -3729,7 +3779,7 @@ function renderAll(data) {
 
   // Summary KPIs
   document.getElementById('sAvg').textContent = fmtNum(s.laeq_avg, 1) + ' dBA';
-  document.getElementById('sMinMax').textContent = 'Min ' + fmtNum(s.min_laeq, 1) + ' Maks ' + fmtNum(s.max_laeq, 1);
+  document.getElementById('sMinMax').textContent = 'Min ' + fmtNum(s.min_laeq, 1) + (currentLang === 'en' ? ' Max ' : ' Maks ') + fmtNum(s.max_laeq, 1);
   document.getElementById('sOver55').textContent = fmtNum(s.pct_over_55, 1) + '%';
   document.getElementById('sOver70').textContent = tr('over70_prefix') + ' ' + fmtNum(s.pct_over_70, 1) + '%';
   document.getElementById('sCount').textContent = String(s.count || 0);
@@ -3792,7 +3842,7 @@ function onTsMove(e) {
   const best = points[bestIdx];
   if (tsHoverIdx !== bestIdx) { tsHoverIdx = bestIdx; if (lastData) drawTimeSeries(lastData.points || []); }
   const rangeLine = (best.min_laeq !== undefined && best.max_laeq !== undefined && best.cnt > 1)
-    ? ('<div style="opacity:.85">Rentang ' + fmtNum(best.min_laeq, 1) + ' hingga ' + fmtNum(best.max_laeq, 1) + ' dBA (' + best.cnt + ' pkt)</div>')
+    ? ('<div style="opacity:.85">' + (currentLang === 'en' ? 'Range ' : 'Rentang ') + fmtNum(best.min_laeq, 1) + (currentLang === 'en' ? ' to ' : ' hingga ') + fmtNum(best.max_laeq, 1) + ' dBA (' + best.cnt + ' pkt)</div>')
     : '';
   tsTipEl.innerHTML =
     '<div><b>' + fmtTime(best.ts_ms) + '</b></div>' +
@@ -3931,9 +3981,9 @@ function onDiurnalMove(e) {
   const dLbl = curDiurnal ? fmtDateLabel(curDiurnal.selected_date) : '';
   diurnalTipEl.innerHTML =
     '<div><b>' + dLbl + '</b></div>' +
-    '<div>' + tr('hour_lbl') + ' ' + String(hr).padStart(2, '0') + ':00 hingga ' + String(hr).padStart(2, '0') + ':59 ' + currentTz + '</div>' +
+    '<div>' + tr('hour_lbl') + ' ' + String(hr).padStart(2, '0') + ':00' + (currentLang === 'en' ? ' to ' : ' hingga ') + String(hr).padStart(2, '0') + ':59 ' + currentTz + '</div>' +
     '<div>' + (val !== null && Number.isFinite(val) ? ('LAeq ' + fmtNum(val, 1) + ' dBA') : tr('no_hour_data')) + '</div>' +
-    (val !== null && Number.isFinite(val) && mn !== null ? ('<div>Min ' + fmtNum(mn, 1) + ', Maks ' + fmtNum(mxv, 1) + ' dBA (' + cnt + ' sampel)</div>') : '');
+    (val !== null && Number.isFinite(val) && mn !== null ? ('<div>Min ' + fmtNum(mn, 1) + (currentLang === 'en' ? ', Max ' : ', Maks ') + fmtNum(mxv, 1) + ' dBA (' + cnt + (currentLang === 'en' ? ' samples)' : ' sampel)') + '</div>') : '');
   placeTip(diurnalTipEl, rect.width, mx, 190);
 }
 diurnalCanvasEl.addEventListener('mousemove', onDiurnalMove);
@@ -4024,7 +4074,7 @@ document.addEventListener('visibilitychange', () => {
   splash.addEventListener('click', dismissSplash);
 })();
 
-// INTERACTIVE 3D HARDWARE EXPLORER ENGINE (PURE CANVAS 2D, 60 FPS, ZERO DEPENDENCIES)
+// INTERACTIVE 3D HARDWARE EXPLORER — FULLY DONE SONOMETRI RASPBERRY PI 4 (HEATPROOF/WATERPROOF IP65 + TRANSPARENT X-RAY)
 let node3dCtl = null;
 (function initNode3D() {
   const stage = document.getElementById('node3dStage');
@@ -4033,80 +4083,153 @@ let node3dCtl = null;
 
   const PART_INFO = {
     all: {
-      pin: 'ARSITEKTUR STANDALONE 1 BOARD',
-      title: 'Node Pemantau Kebisingan SONOMETRI V7',
-      desc: 'Geser model 3D untuk memutar seluruh unit. Gelombang suara ditangkap mikrofon INMP441, diproses dual core ESP32 S3 pada 48 kHz 24 bit, ditampilkan pada OLED 1.3 inci, disimpan lokal 62 hari, dan dikirim ke Cloud.',
-      yaw: -0.58, pitch: 0.42, zoom: 1.0, explode: 0
-    },
-    mic: {
-      pin: 'I2S0: SCK GPIO40, WS GPIO41, SD GPIO1 (PULL DOWN 100K)',
-      title: 'Mikrofon Digital MEMS INMP441 (48 kHz 24 Bit)',
-      desc: 'Menangkap tekanan akustik 20 Hz hingga 20 kHz secara digital bebas derau analog. Terhubung langsung ke GDMA Core 0 dengan resistor 100k pull down pada GPIO1 agar sinyal stabil.',
-      yaw: -1.15, pitch: 0.34, zoom: 1.24, explode: 0.55
-    },
-    esp: {
-      pin: 'XTENSA LX7 DUAL CORE 240 MHZ, 16 MIB FLASH, 8 MIB PSRAM',
-      title: 'Board Utama ESP32 S3 WROOM 1 N16R8',
-      desc: 'Core 0 menjalankan DSP IEC 61672 Kelas 1 (A, C, Z, Fast, Slow) sementara Core 1 menjalankan FFT 4096 titik, Ring Buffer LittleFS 62 Hari (89.280 rekaman), dan koneksi HTTPS Keep Alive.',
-      yaw: -0.42, pitch: 0.58, zoom: 1.22, explode: 0.65
-    },
-    oled: {
-      pin: 'AUX I2C 400 KHZ: SDA GPIO47, SCL GPIO21, ALAMAT 0X3C',
-      title: 'Layar OLED 1.3 Inci SH1106 (Live di Alat)',
-      desc: 'Menampilkan angka LAeq dBA, spektrum oktaf, gelombang audio, serta status Wi Fi langsung pada perangkat di lapangan tanpa perlu membuka laptop atau ponsel.',
-      yaw: 0.35, pitch: 0.48, zoom: 1.26, explode: 0.58
-    },
-    wifi: {
-      pin: '2.4 GHZ WI FI WPS BSSID, VERCEL EDGE CDN, TIMESCALEDB 10 TB',
-      title: 'Antena Wi Fi, Failover Eduroam, dan Cloud High Egress',
-      desc: 'Memindai BSSID router sekitar untuk penentuan lokasi presisi tanpa GPS, mengirim paket 1_esp32s3 ke Vercel Edge Cache dan PostgreSQL Permanen (siap Oracle TimescaleDB 10 TB gratis per bulan).',
-      yaw: 0.95, pitch: 0.36, zoom: 1.15, explode: 0.45
+      id: {
+        pin: 'SONOMETRI FULL EDITION RASPBERRY PI 4 IP65',
+        title: 'Unit Lengkap SONOMETRI Raspberry Pi 4 Tahan Panas dan Air',
+        desc: 'Geser untuk memutar 360 derajat. Beralih antara Casing IP65 Tahan Panas Air (atap pelindung matahari, segel silikon oranye, pelindung hujan mikrofon) dan Versi Transparan untuk melihat isi penuh papan Raspberry Pi 4 di dalamnya.'
+      },
+      en: {
+        pin: 'SONOMETRI FULL EDITION RASPBERRY PI 4 IP65',
+        title: 'Fully Built SONOMETRI Raspberry Pi 4 Heatproof Waterproof Unit',
+        desc: 'Drag to orbit 360 degrees. Switch between the Heatproof Waterproof IP65 Shell (solar sun shield canopy, orange silicone gasket, rainproof mic windscreen) and the Transparent Version to inspect the complete Raspberry Pi 4 inside.'
+      },
+      yaw: -0.62, pitch: 0.38, zoom: 0.96, explode: 0, wantClear: false
     },
     case: {
-      pin: 'ENCLOSURE 3D PRINT SONOMETRI STEI ITB',
-      title: 'Casing Pelindung Akustik Tahan Lapangan',
-      desc: 'Melindungi papan ESP32 S3, konektor USB C 5V, dan layar OLED dari debu serta benturan ringan sambil menjaga lubang port akustik mikrofon INMP441 tetap terbuka bebas pantulan.',
-      yaw: -0.78, pitch: 0.28, zoom: 1.0, explode: 0.92
+      id: {
+        pin: 'ASA TAHAN UV DAN PANAS, SEGEL IP65, CABLE GLAND IP68',
+        title: 'Casing Outdoor Tahan Panas Matahari dan Kedap Air (IP65)',
+        desc: 'Menggunakan atap pelindung panas (solar sun shield) berwarna putih reflektif agar Raspberry Pi 4 tidak overheating di bawah terik matahari, segel karet silikon oranye kedap hujan IP65, jendela kaca OLED, dan cable gland IP68.'
+      },
+      en: {
+        pin: 'UV HEATPROOF ASA SHELL, IP65 SILICONE SEAL, IP68 GLAND',
+        title: 'Outdoor Solar Heatproof and Waterproof Enclosure (IP65)',
+        desc: 'Features a reflective white solar sun shield canopy to prevent thermal throttling under direct tropical sun, orange IP65 waterproof silicone gasket ring, recessed tempered glass OLED window, and IP68 waterproof power gland.'
+      },
+      yaw: -0.78, pitch: 0.30, zoom: 0.96, explode: 0.65, wantClear: false
+    },
+    rpi4: {
+      id: {
+        pin: 'BROADCOM BCM2711 QUAD CORE, HEATSINK ALUMINIUM, 40 PIN GPIO',
+        title: 'Komputer Utama Raspberry Pi 4 Model B (Node 2: 2_rpi4)',
+        desc: 'Menjalankan mesin DSP IEC 61672 Kelas 1 (48 kHz 24 bit), FFT 4096 titik, filterbank 20 hingga 63 Hz FP64, penyimpanan lokal SQLite 62 hari, dan kirim cloud langsung. Dilengkapi heatsink aluminium, Dual USB 3.0 biru, Gigabit Ethernet, dan USB C 5V 3A.'
+      },
+      en: {
+        pin: 'BROADCOM BCM2711 QUAD CORE, ALUMINUM HEATSINK, 40 PIN GPIO',
+        title: 'Raspberry Pi 4 Model B Core Computer (Node 2: 2_rpi4)',
+        desc: 'Runs the IEC 61672 Class 1 DSP engine (48 kHz 24 bit), 4096 point FFT, continuous FP64 20 to 63 Hz filterbank, 62 day local SQLite archive, and direct cloud push. Equipped with aluminum heatsink, dual blue USB 3.0, Gigabit Ethernet, and 5V 3A USB C.'
+      },
+      yaw: -0.45, pitch: 0.56, zoom: 1.18, explode: 0.72, wantClear: true
+    },
+    mic: {
+      id: {
+        pin: 'I2S0 RPI4: SCK GPIO18, WS GPIO19, SD GPIO20 (PULL DOWN 100K)',
+        title: 'Mikrofon Digital INMP441 dan Pelindung Hujan Akustik',
+        desc: 'Sensor MEMS 24 bit 48 kHz terhubung langsung ke hardware I2S Raspberry Pi 4 lewat overlay kernel Bookworm (tanpa USB bridge). Dilindungi kubah akustik tahan cipratan air agar pengukuran luar ruang tetap akurat.'
+      },
+      en: {
+        pin: 'RPI4 I2S0: SCK GPIO18, WS GPIO19, SD GPIO20 (100K PULL DOWN)',
+        title: 'INMP441 Digital MEMS Mic with Weatherproof Acoustic Cone',
+        desc: '24 bit 48 kHz MEMS capsule wired directly to Raspberry Pi 4 native hardware I2S via Bookworm kernel overlay (zero USB bridge). Protected by an outdoor splash proof acoustic windscreen cone.'
+      },
+      yaw: -1.18, pitch: 0.30, zoom: 1.24, explode: 0.55, wantClear: true
+    },
+    oled: {
+      id: {
+        pin: 'I2C1 400 KHZ: SDA GPIO2 (PIN 3), SCL GPIO3 (PIN 5), 0X3C',
+        title: 'Layar OLED 1.3 Inci SH1106 (Jendela Kaca Kedap Air)',
+        desc: 'Terlihat jelas menembus jendela kaca depan casing IP65 untuk membaca angka LAeq dBA, frekuensi dominan, serta status koneksi cloud secara langsung di lapangan.'
+      },
+      en: {
+        pin: 'I2C1 400 KHZ: SDA GPIO2 (PIN 3), SCL GPIO3 (PIN 5), 0X3C',
+        title: '1.3 Inch SH1106 OLED Display (Waterproof Front Glass)',
+        desc: 'Mounted behind a sealed waterproof front viewing window so field engineers can read live LAeq dBA, dominant frequency, and cloud sync status directly on the enclosure.'
+      },
+      yaw: 0.32, pitch: 0.44, zoom: 1.24, explode: 0.48, wantClear: false
+    },
+    wifi: {
+      id: {
+        pin: 'DUAL BAND WI FI WPS BSSID, EDGE CDN, TIMESCALEDB 10 TB',
+        title: 'Wi Fi Dual Band, Lokasi BSSID, dan Cloud High Egress',
+        desc: 'Memindai BSSID router sekitar untuk penentuan lokasi presisi tanpa GPS dan mengirim paket 2_rpi4 ke Vercel Edge Cache serta PostgreSQL Permanen (siap Oracle TimescaleDB 10 TB gratis per bulan).'
+      },
+      en: {
+        pin: 'DUAL BAND WI FI WPS BSSID, EDGE CDN, 10 TB TIMESCALEDB',
+        title: 'Dual Band Wi Fi, BSSID Location, and High Egress Cloud',
+        desc: 'Scans surrounding router BSSIDs for GPS free positioning and streams 2_rpi4 telemetry to Vercel Edge Cache and Permanent PostgreSQL (ready for 10 TB free per month Oracle TimescaleDB).'
+      },
+      yaw: 0.92, pitch: 0.34, zoom: 1.14, explode: 0.45, wantClear: true
     }
   };
 
-  let yaw = -0.58, pitch = 0.42, zoom = 1.0, explode = 0;
-  let tYaw = yaw, tPitch = pitch, tZoom = zoom, tExplode = 0;
-  let autoSpin = true, activePart = 'all', dragging = false, lx = 0, ly = 0;
+  let yaw = -0.62, pitch = 0.38, zoom = 0.96, explode = 0, glassBlend = 0;
+  let tYaw = yaw, tPitch = pitch, tZoom = zoom, tExplode = 0, tGlass = 0;
+  let autoSpin = true, activePart = 'all', shellMode = 'ip65', dragging = false, lx = 0, ly = 0;
   let rafId = 0, animT = 0;
 
+  const solidBtn = document.getElementById('n3dShellSolidBtn');
+  const clearBtn = document.getElementById('n3dShellClearBtn');
   const explodeBtn = document.getElementById('n3dExplodeBtn');
   const spinBtn = document.getElementById('n3dSpinBtn');
   const resetBtn = document.getElementById('n3dResetBtn');
   const explodeRange = document.getElementById('n3dExplodeRange');
   const explodePct = document.getElementById('n3dExplodePct');
   const modeHud = document.getElementById('n3dModeHud');
+  const shellHud = document.getElementById('n3dShellHud');
   const liveHud = document.getElementById('n3dLiveHud');
+
+  function syncShellUi() {
+    const isClear = (shellMode === 'clear');
+    tGlass = isClear ? 1 : 0;
+    if (solidBtn) solidBtn.classList.toggle('active', !isClear);
+    if (clearBtn) clearBtn.classList.toggle('active', isClear);
+    if (shellHud) {
+      shellHud.textContent = isClear
+        ? (currentLang === 'en' ? 'TRANSPARENT X RAY' : 'TRANSPARAN X RAY')
+        : (currentLang === 'en' ? 'IP65 HEATPROOF SHELL' : 'CASING IP65 PANAS AIR');
+    }
+  }
 
   function syncExplodeUi(val01) {
     const pct = Math.round(val01 * 100);
     if (explodeRange) explodeRange.value = String(pct);
     if (explodePct) explodePct.textContent = pct + '%';
     if (explodeBtn) explodeBtn.classList.toggle('active', pct >= 35);
-    if (modeHud) modeHud.textContent = pct >= 35 ? ('MODE BEDAH ' + pct + '%') : 'MODE TERPASANG';
+    if (modeHud) {
+      if (pct >= 35) {
+        modeHud.textContent = (currentLang === 'en' ? 'EXPLODED ' : 'MODE BEDAH ') + pct + '%';
+      } else {
+        modeHud.textContent = currentLang === 'en' ? 'ASSEMBLED MODE' : 'MODE TERPASANG';
+      }
+    }
+  }
+
+  function updatePartCard() {
+    const entry = PART_INFO[activePart] || PART_INFO.all;
+    const txt = entry[currentLang === 'en' ? 'en' : 'id'];
+    document.getElementById('n3dInfoPin').textContent = txt.pin;
+    document.getElementById('n3dInfoTitle').textContent = txt.title;
+    document.getElementById('n3dInfoDesc').textContent = txt.desc;
   }
 
   function selectPart(key) {
     activePart = PART_INFO[key] ? key : 'all';
     const info = PART_INFO[activePart];
     document.querySelectorAll('#n3dPartBtns .n3d-btn').forEach(b => b.classList.toggle('active', b.dataset.part === activePart));
-    document.getElementById('n3dInfoPin').textContent = info.pin;
-    document.getElementById('n3dInfoTitle').textContent = info.title;
-    document.getElementById('n3dInfoDesc').textContent = info.desc;
+    updatePartCard();
     tYaw = info.yaw;
     tPitch = info.pitch;
     tZoom = info.zoom;
     tExplode = info.explode;
+    shellMode = info.wantClear ? 'clear' : 'ip65';
     autoSpin = (activePart === 'all');
     if (spinBtn) spinBtn.classList.toggle('active', autoSpin);
+    syncShellUi();
     syncExplodeUi(tExplode);
   }
 
+  if (solidBtn) solidBtn.addEventListener('click', () => { shellMode = 'ip65'; syncShellUi(); });
+  if (clearBtn) clearBtn.addEventListener('click', () => { shellMode = 'clear'; syncShellUi(); });
   document.querySelectorAll('#n3dPartBtns .n3d-btn').forEach(b => {
     b.addEventListener('click', () => selectPart(b.dataset.part));
   });
@@ -4150,7 +4273,7 @@ let node3dCtl = null;
   stage.addEventListener('pointercancel', endDrag);
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
-    tZoom = Math.max(0.72, Math.min(1.55, tZoom + (e.deltaY < 0 ? 0.08 : -0.08)));
+    tZoom = Math.max(0.70, Math.min(1.55, tZoom + (e.deltaY < 0 ? 0.08 : -0.08)));
   }, { passive: false });
 
   function rotPt(p, cy, sy, cp, sp) {
@@ -4178,23 +4301,23 @@ let node3dCtl = null;
       [cx + hx, cy0 + hy, cz + hz], [cx - hx, cy0 + hy, cz + hz]
     ];
     const quads = [
-      [[0, 1, 2, 3], 0.72], // back
-      [[4, 5, 6, 7], 0.92], // front
-      [[0, 4, 7, 3], 0.78], // left
-      [[1, 5, 6, 2], 0.86], // right
-      [[3, 2, 6, 7], 1.08], // top
-      [[0, 1, 5, 4], 0.56]  // bottom
+      [[0, 1, 2, 3], 0.74],
+      [[4, 5, 6, 7], 0.94],
+      [[0, 4, 7, 3], 0.80],
+      [[1, 5, 6, 2], 0.86],
+      [[3, 2, 6, 7], 1.06],
+      [[0, 1, 5, 4], 0.58]
     ];
     const hi = (activePart === 'all' || activePart === partTag);
-    const useAlpha = hi ? alpha : alpha * 0.28;
+    const useAlpha = hi ? alpha : alpha * 0.30;
     for (let i = 0; i < quads.length; i++) {
       const idx = quads[i][0];
       const sh = quads[i][1];
       faces.push({
         pts: [v[idx[0]], v[idx[1]], v[idx[2]], v[idx[3]]],
-        fill: shadeHex(col, hi ? sh : sh * 0.78),
+        fill: shadeHex(col, hi ? sh : sh * 0.80),
         alpha: useAlpha,
-        edge: edgeCol || (hi ? 'rgba(186,230,253,0.28)' : 'rgba(148,163,184,0.10)')
+        edge: edgeCol || (hi ? 'rgba(186,230,253,0.32)' : 'rgba(148,163,184,0.12)')
       });
     }
   }
@@ -4205,16 +4328,17 @@ let node3dCtl = null;
       return;
     }
     animT += 0.032;
-    if (autoSpin && !dragging) tYaw += 0.0052;
+    if (autoSpin && !dragging) tYaw += 0.0048;
     yaw += (tYaw - yaw) * 0.1;
     pitch += (tPitch - pitch) * 0.1;
     zoom += (tZoom - zoom) * 0.1;
     explode += (tExplode - explode) * 0.12;
+    glassBlend += (tGlass - glassBlend) * 0.14;
 
     const { ctx, w, h } = prepCanvas(canvas);
-    const cx = w * 0.5, cy = h * 0.54;
-    const fov = Math.min(w, h) * 1.48 * zoom;
-    const camDist = 470;
+    const cx = w * 0.5, cy = h * 0.55;
+    const fov = Math.min(w, h) * 1.46 * zoom;
+    const camDist = 500;
     const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
     const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
 
@@ -4226,62 +4350,115 @@ let node3dCtl = null;
     };
 
     // Subtle 3D perspective studio floor grid
-    ctx.strokeStyle = 'rgba(56,189,248,0.11)';
+    ctx.strokeStyle = 'rgba(56,189,248,0.10)';
     ctx.lineWidth = 1;
-    const gy = -56 - explode * 32;
-    for (let g = -160; g <= 160; g += 40) {
-      const a = proj([g, gy, -160]), b = proj([g, gy, 160]);
+    const gy = -62 - explode * 36;
+    for (let g = -180; g <= 180; g += 45) {
+      const a = proj([g, gy, -180]), b = proj([g, gy, 180]);
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-      const c = proj([-160, gy, g]), d = proj([160, gy, g]);
+      const c = proj([-180, gy, g]), d = proj([180, gy, g]);
       ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
     }
 
     const faces = [];
     const e = explode;
+    const gB = glassBlend; // 0 = solid IP65 heatproof/waterproof, 1 = crystal-clear transparent
+    const shellAlpha = 0.94 * (1 - gB) + 0.16 * gB;
+    const roofAlpha = 0.96 * (1 - gB) + 0.14 * gB;
+    const shellCol = gB > 0.5 ? '#38bdf8' : '#e2e8f0'; // Solar-reflective ASA white vs clear cyan glass
+    const shellEdge = gB > 0.5 ? 'rgba(125,211,252,0.72)' : 'rgba(100,116,139,0.42)';
+
     const la = (lastData && lastData.latest && Number.isFinite(Number(lastData.latest.laeq_db)))
       ? Number(lastData.latest.laeq_db) : 62.4;
     if (liveHud) liveHud.textContent = 'LIVE ' + la.toFixed(1) + ' dBA';
     const alertCol = la >= 70 ? '#ef4444' : (la >= 55 ? '#f59e0b' : '#38bdf8');
 
-    // 1. Bottom Enclosure Tray (Case)
-    addBox(faces, 0, -24 - e * 46, 0, 178, 12, 118, '#1e3a8a', 0.82, 'case', 'rgba(125,211,252,0.45)');
+    // === LAYER 1: IP65 WATERPROOF BASE HOUSING + MOUNTING FLANGES + CABLE GLAND ===
+    const baseY = -28 - e * 44;
+    addBox(faces, 0, baseY, 0, 198, 16, 134, gB > 0.5 ? '#0284c7' : '#1e293b', shellAlpha, 'case', shellEdge);
+    // Mounting ear tabs (left & right)
+    addBox(faces, -108, baseY - 3, 0, 18, 6, 48, '#334155', shellAlpha, 'case', shellEdge);
+    addBox(faces, 108, baseY - 3, 0, 18, 6, 48, '#334155', shellAlpha, 'case', shellEdge);
+    // IP68 Waterproof Cable Gland on front-left for USB-C 5V 3A
+    addBox(faces, -104, baseY + 6, 36, 18, 12, 14, '#0f172a', 0.96, 'case', '#38bdf8');
 
-    // 2. ESP32-S3-WROOM-1-N16R8 Main Board
-    const espY = 0;
-    addBox(faces, 0, espY, 0, 136, 6, 72, '#0f2557', 0.98, 'esp', 'rgba(56,189,248,0.45)');
-    // Metallic RF Shield Can (ESP32-S3-WROOM-1)
-    addBox(faces, 14, espY + 7, 0, 48, 8, 42, '#cbd5e1', 0.98, 'esp', 'rgba(255,255,255,0.65)');
-    // Glowing Dual Core Xtensa LX7 Indicator
-    addBox(faces, 14, espY + 12, 0, 14, 2, 14, alertCol, 0.95, 'esp', '#ffffff');
-    // Dual Silver USB-C Ports on left edge
-    addBox(faces, -66, espY + 4, -14, 14, 7, 16, '#94a3b8', 0.98, 'esp');
-    addBox(faces, -66, espY + 4, 14, 14, 7, 16, '#94a3b8', 0.98, 'esp');
-    // Gold GPIO Header Rails (Front & Back)
-    addBox(faces, 0, espY + 5, 31, 112, 5, 5, '#eab308', 0.95, 'esp');
-    addBox(faces, 0, espY + 5, -31, 112, 5, 5, '#eab308', 0.95, 'esp');
+    // === LAYER 2: BRIGHT ORANGE IP65 WATERPROOF SILICONE GASKET SEAL ===
+    const gasketY = -12 - e * 14;
+    addBox(faces, 0, gasketY, 64, 194, 5, 5, '#f97316', 0.96, 'case', '#fed7aa');
+    addBox(faces, 0, gasketY, -64, 194, 5, 5, '#f97316', 0.96, 'case', '#fed7aa');
+    addBox(faces, -95, gasketY, 0, 5, 5, 130, '#f97316', 0.96, 'case', '#fed7aa');
+    addBox(faces, 95, gasketY, 0, 5, 5, 130, '#f97316', 0.96, 'case', '#fed7aa');
 
-    // 3. Wi-Fi 2.4 GHz Antenna Section on right edge of ESP32-S3
-    const wifiX = 56 + e * 22;
-    const wifiY = espY + 6 + e * 20;
-    addBox(faces, wifiX, wifiY, 0, 24, 5, 36, '#1d4ed8', 0.95, 'wifi', 'rgba(125,211,252,0.75)');
-    addBox(faces, wifiX + 2, wifiY + 4, 0, 14, 2, 24, '#facc15', 0.98, 'wifi');
+    // === LAYER 3: FULL EMERALD-GREEN RASPBERRY PI 4 MODEL B PCB ===
+    const piY = 0;
+    addBox(faces, 0, piY, 0, 152, 5, 96, '#15803d', 0.99, 'rpi4', 'rgba(134,239,172,0.55)');
+    // Broadcom BCM2711 Quad-Core SoC + Finned Silver Aluminum Heatsink
+    addBox(faces, -14, piY + 7, 2, 34, 9, 34, '#cbd5e1', 0.99, 'rpi4', '#ffffff');
+    addBox(faces, -14, piY + 13, -10, 34, 4, 4, '#e2e8f0', 0.99, 'rpi4');
+    addBox(faces, -14, piY + 13, 0, 34, 4, 4, '#e2e8f0', 0.99, 'rpi4');
+    addBox(faces, -14, piY + 13, 10, 34, 4, 4, '#e2e8f0', 0.99, 'rpi4');
+    // LPDDR4 RAM chip
+    addBox(faces, 18, piY + 5, 8, 20, 4, 24, '#1e293b', 0.99, 'rpi4', '#64748b');
+    // 40-Pin Dual-Row Gold GPIO Header along back edge (GPIO18/19/20 I2S + GPIO2/3 I2C1)
+    addBox(faces, -8, piY + 7, -40, 104, 9, 9, '#0f172a', 0.99, 'rpi4');
+    addBox(faces, -8, piY + 12, -40, 100, 3, 6, '#eab308', 0.99, 'rpi4', '#fef08a');
+    // Right-Edge Iconic Raspberry Pi 4 Port Stack: Gigabit Ethernet + Dual Blue USB 3.0 + Dual USB 2.0
+    addBox(faces, 68, piY + 11, -28, 22, 17, 22, '#cbd5e1', 0.99, 'rpi4', '#ffffff'); // Gigabit Ethernet RJ45
+    addBox(faces, 68, piY + 11, 2, 20, 17, 18, '#2563eb', 0.99, 'rpi4', '#93c5fd');   // Dual USB 3.0 (Blue!)
+    addBox(faces, 68, piY + 11, 28, 20, 17, 18, '#334155', 0.99, 'rpi4', '#94a3b8');  // Dual USB 2.0
+    // Front-Edge USB-C 5V 3A Power + Dual Micro-HDMI
+    addBox(faces, -54, piY + 5, 44, 16, 6, 10, '#94a3b8', 0.99, 'rpi4');
+    addBox(faces, -28, piY + 4, 44, 12, 5, 9, '#94a3b8', 0.99, 'rpi4');
+    addBox(faces, -8, piY + 4, 44, 12, 5, 9, '#94a3b8', 0.99, 'rpi4');
 
-    // 4. INMP441 Digital MEMS Microphone Module (left-front elevated)
-    const micX = -68 - e * 38;
-    const micY = 18 + e * 28;
-    const micZ = 34 + e * 18;
-    addBox(faces, micX, micY, micZ, 28, 5, 28, '#4f46e5', 0.98, 'mic', 'rgba(165,180,252,0.75)');
-    addBox(faces, micX, micY + 4, micZ, 12, 3, 12, '#f59e0b', 0.98, 'mic', '#fef3c7');
+    // Wi-Fi/BT Dual-Band RF Shield Can on Raspberry Pi 4 (back-left)
+    const wifiX = -56 - e * 8;
+    const wifiY = piY + 6 + e * 14;
+    const wifiZ = -18;
+    addBox(faces, wifiX, wifiY, wifiZ, 26, 6, 22, '#e2e8f0', 0.99, 'wifi', '#38bdf8');
+    addBox(faces, wifiX, wifiY + 4, wifiZ, 12, 2, 10, '#38bdf8', 0.98, 'wifi', '#ffffff');
 
-    // 5. OLED 1.3" SH1106 Display Module (floating above PCB)
-    const oledX = 12 + e * 18;
-    const oledY = 24 + e * 52;
-    const oledZ = -8 - e * 12;
-    addBox(faces, oledX, oledY, oledZ, 82, 5, 52, '#0b1120', 0.98, 'oled', 'rgba(56,189,248,0.65)');
-    addBox(faces, oledX, oledY + 3, oledZ, 70, 1.5, 38, '#082f49', 0.98, 'oled', '#38bdf8');
+    // === LAYER 4: INMP441 DIGITAL MEMS MIC + WEATHERPROOF ACOUSTIC WINDSCREEN CONE ===
+    const micX = -86 - e * 38;
+    const micY = 14 + e * 22;
+    const micZ = 24 + e * 14;
+    // INMP441 PCB + Gold Acoustic Port
+    addBox(faces, micX, micY, micZ, 26, 5, 26, '#4f46e5', 0.99, 'mic', '#a5b4fc');
+    addBox(faces, micX, micY + 4, micZ, 11, 3, 11, '#f59e0b', 0.99, 'mic', '#fef3c7');
+    // Weatherproof Splash-Proof Acoustic Windscreen Dome surrounding mic port
+    addBox(faces, micX - 6, micY + 8, micZ, 22, 16, 22, gB > 0.5 ? '#38bdf8' : '#334155', gB > 0.5 ? 0.25 : 0.85, 'mic', '#7dd3fc');
 
-    // 6. Translucent ITB Blue Top Acoustic Shell (Case)
-    addBox(faces, 0, 38 + e * 76, 0, 180, 10, 120, '#0054a6', 0.24, 'case', 'rgba(125,211,252,0.58)');
+    // === LAYER 5: OLED 1.3" SH1106 LIVE DISPLAY ===
+    const oledX = 8 + e * 14;
+    const oledY = 26 + e * 44;
+    const oledZ = 28 + e * 12;
+    addBox(faces, oledX, oledY, oledZ, 78, 5, 48, '#0b1120', 0.99, 'oled', '#38bdf8');
+    addBox(faces, oledX, oledY + 3, oledZ, 66, 2, 34, '#082f49', 0.99, 'oled', '#7dd3fc');
+
+    // === LAYER 6: IP65 UPPER WATERPROOF SHELL + ITB BLUE ACCENT TRIM + SIDE THERMAL LOUVERS ===
+    const topShellY = 24 + e * 68;
+    // Upper enclosure walls (hollow frame style when viewed from top so OLED window & PCB shine cleanly!)
+    addBox(faces, 0, topShellY, -62, 196, 36, 8, shellCol, shellAlpha, 'case', shellEdge);
+    addBox(faces, -94, topShellY, 0, 8, 36, 120, shellCol, shellAlpha, 'case', shellEdge);
+    addBox(faces, 94, topShellY, 0, 8, 36, 120, shellCol, shellAlpha, 'case', shellEdge);
+    addBox(faces, 0, topShellY, 62, 196, 36, 8, shellCol, gB > 0.5 ? 0.14 : 0.72, 'case', shellEdge);
+    // ITB Blue side accent stripes (heatproof industrial branding)
+    addBox(faces, -99, topShellY + 6, 0, 3, 7, 92, '#0054a6', 0.95, 'case', '#38bdf8');
+    addBox(faces, 99, topShellY + 6, 0, 3, 7, 92, '#0054a6', 0.95, 'case', '#38bdf8');
+    // Recessed waterproof tempered-glass OLED window on top/front lid
+    addBox(faces, 0, topShellY + 18, 0, 196, 6, 132, shellCol, gB > 0.5 ? 0.14 : 0.88, 'case', shellEdge);
+    addBox(faces, oledX, topShellY + 22, oledZ - 8, 76, 2, 42, '#0ea5e9', 0.24, 'oled', '#7dd3fc');
+
+    // === LAYER 7: SOLAR-REFLECTIVE HEATPROOF SUN-SHIELD ROOF CANOPY (4 STANDOFFS) ===
+    const roofY = 54 + e * 96;
+    // 4 Aluminum thermal standoffs creating air-gap heat shield above IP65 shell
+    [[-82, -52], [82, -52], [-82, 52], [82, 52]].forEach(([sx, sz]) => {
+      addBox(faces, sx, (topShellY + 20 + roofY) * 0.5, sz, 6, Math.max(8, roofY - (topShellY + 20)), 6, '#94a3b8', 0.92, 'case');
+    });
+    // Wide overhang heat-deflecting white ASA sun-shield canopy
+    addBox(faces, 0, roofY, 0, 218, 7, 152, gB > 0.5 ? '#7dd3fc' : '#f8fafc', roofAlpha, 'case', gB > 0.5 ? 'rgba(125,211,252,0.75)' : '#0054a6');
+    // Subtle ITB Blue crest stripe on sun-shield roof
+    addBox(faces, 0, roofY + 4, 0, 190, 2, 16, '#0054a6', gB > 0.5 ? 0.35 : 0.96, 'case', '#38bdf8');
 
     // Project and Z-sort all faces (Painter's Algorithm)
     const projectedFaces = faces.map(f => {
@@ -4304,42 +4481,42 @@ let node3dCtl = null;
       ctx.fillStyle = f.fill;
       ctx.fill();
       ctx.strokeStyle = f.edge;
-      ctx.lineWidth = 0.9;
+      ctx.lineWidth = 0.85;
       ctx.stroke();
       ctx.restore();
     }
 
-    // Animated 3D Acoustic Soundwave Rings entering INMP441
+    // Animated 3D Acoustic Soundwave Rings entering Weatherproof INMP441 Cone
     for (let k = 0; k < 3; k++) {
       const phase = (animT * 0.7 + k * 0.33) % 1;
-      const rad = 10 + phase * 34;
-      const ringAlpha = (1 - phase) * (activePart === 'all' || activePart === 'mic' ? 0.82 : 0.22);
+      const rad = 12 + phase * 36;
+      const ringAlpha = (1 - phase) * (activePart === 'all' || activePart === 'mic' ? 0.85 : 0.25);
       ctx.save();
       ctx.strokeStyle = alertCol;
       ctx.globalAlpha = ringAlpha;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.7;
       ctx.beginPath();
       for (let s = 0; s <= 24; s++) {
         const a = (s / 24) * Math.PI * 2;
-        const p = proj([micX + Math.cos(a) * rad, micY + 12 + phase * 22, micZ + Math.sin(a) * rad]);
+        const p = proj([micX - 18 - phase * 24, micY + 10 + Math.cos(a) * rad, micZ + Math.sin(a) * rad]);
         if (s === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
       }
       ctx.stroke();
       ctx.restore();
     }
 
-    // Animated 3D Data Wires & Signal Pulses: INMP441 -> ESP32 -> OLED & Wi-Fi -> Cloud
+    // Animated 3D Signal Pulses: INMP441 -> RPi4 GPIO18/19/20 -> OLED GPIO2/3 & Wi-Fi -> Cloud 10 TB
     const paths = [
-      { a: [micX, micY, micZ], b: [-12, espY + 5, 22], col: '#a78bfa' },
-      { a: [10, espY + 6, -24], b: [oledX, oledY - 2, oledZ], col: '#38bdf8' },
-      { a: [wifiX + 4, wifiY + 6, 0], b: [wifiX + 26, wifiY + 62 + e * 18, 0], col: '#22d3ee' }
+      { a: [micX, micY, micZ], b: [-28, piY + 10, -36], col: '#a78bfa' },
+      { a: [14, piY + 10, -36], b: [oledX, oledY - 2, oledZ], col: '#38bdf8' },
+      { a: [wifiX, wifiY + 6, wifiZ], b: [wifiX - 14, roofY + 38, wifiZ], col: '#22d3ee' }
     ];
     paths.forEach((pt, idx) => {
       const pa = proj(pt.a), pb = proj(pt.b);
       ctx.save();
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = pt.col;
-      ctx.globalAlpha = 0.65;
+      ctx.globalAlpha = gB > 0.3 || e > 0.25 ? 0.72 : 0.32;
       ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pb[0], pb[1]); ctx.stroke();
       ctx.restore();
@@ -4352,12 +4529,13 @@ let node3dCtl = null;
       ];
       const pp = proj(px3);
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath(); ctx.arc(pp[0], pp[1], 3.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(pp[0], pp[1], 3.2, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = pt.col; ctx.lineWidth = 1.8; ctx.stroke();
     });
 
-    // Live 3D OLED Screen Text Overlay projected at OLED center
-    const oledCenter = proj([oledX, oledY + 6, oledZ]);
+    // Live 3D OLED Screen Text Overlay projected at OLED window
+    const oledProjY = (gB < 0.3 && e < 0.15) ? (topShellY + 23) : (oledY + 6);
+    const oledCenter = proj([oledX, oledProjY, oledZ - (gB < 0.3 && e < 0.15 ? 8 : 0)]);
     ctx.save();
     ctx.fillStyle = '#38bdf8';
     ctx.font = '900 ' + Math.max(10, Math.round(11 * oledCenter[3])) + 'px ui-monospace,monospace';
@@ -4368,19 +4546,19 @@ let node3dCtl = null;
 
     // Floating 3D Callout Tags
     const tags = [
-      { p: [micX, micY + 14, micZ], txt: 'INMP441', key: 'mic' },
-      { p: [14, espY + 18, 0], txt: 'ESP32 S3', key: 'esp' },
-      { p: [oledX, oledY + 16, oledZ], txt: 'OLED 1.3"', key: 'oled' },
-      { p: [wifiX + 26, wifiY + 68 + e * 18, 0], txt: 'CLOUD 10 TB', key: 'wifi' }
+      { p: [0, roofY + 14, 0], txt: currentLang === 'en' ? 'SOLAR SUN SHIELD IP65' : 'ATAP TAHAN PANAS IP65', key: 'case' },
+      { p: [micX - 10, micY + 24, micZ], txt: 'INMP441', key: 'mic' },
+      { p: [-10, piY + 20, 0], txt: 'RASPBERRY PI 4', key: 'rpi4' },
+      { p: [wifiX - 14, roofY + 46, wifiZ], txt: 'CLOUD 10 TB', key: 'wifi' }
     ];
     tags.forEach(tg => {
       const pp = proj(tg.p);
       const isFocus = (activePart === tg.key);
       ctx.save();
-      ctx.font = '800 9.5px ui-monospace,monospace';
+      ctx.font = '800 9px ui-monospace,monospace';
       const tw = ctx.measureText(tg.txt).width + 12;
-      ctx.fillStyle = isFocus ? '#0284c7' : 'rgba(15,23,42,0.82)';
-      ctx.strokeStyle = isFocus ? '#ffffff' : 'rgba(125,211,252,0.55)';
+      ctx.fillStyle = isFocus ? '#0284c7' : 'rgba(15,23,42,0.84)';
+      ctx.strokeStyle = isFocus ? '#ffffff' : 'rgba(125,211,252,0.58)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.roundRect(pp[0] - tw / 2, pp[1] - 9, tw, 18, 99);
@@ -4401,7 +4579,13 @@ let node3dCtl = null;
       rafId = requestAnimationFrame(renderFrame);
     }
   }
-  node3dCtl = { start: startLoop };
+  function refreshLang() {
+    updatePartCard();
+    syncShellUi();
+    syncExplodeUi(tExplode);
+  }
+  node3dCtl = { start: startLoop, refreshLang };
+  refreshLang();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) startLoop(); });
 })();
 
