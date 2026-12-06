@@ -20,8 +20,9 @@ export default async function handler(req, res) {
 
     // Resolve precise Wi-Fi Positioning (BeaconDB / Google WPS / ITB Campus Fingerprint) when wifi_aps are provided
     const firstAps = payload?.wifi_aps || rawItems.find(x => Array.isArray(x?.wifi_aps))?.wifi_aps || null;
+    const firstDevId = payload?.device_id || rawItems[0]?.device_id || 'sonometri-esp32s3-01';
     const resolvedGeo = firstAps
-      ? await resolveDeviceLocation(firstAps, headerGeo)
+      ? await resolveDeviceLocation(firstAps, headerGeo, firstDevId)
       : { ...headerGeo, geo_source: 'IP Geolocation Gateway ISP', geo_accuracy_m: 8000 };
 
     const enriched = rawItems.map(item => ({

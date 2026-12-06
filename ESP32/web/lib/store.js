@@ -80,6 +80,14 @@ function cleanDeviceId(id) {
   return s.replace(/^suara-/i, 'sonometri-').slice(0, 48);
 }
 
+function deviceFilterList(deviceId) {
+  const raw = String(deviceId || '').trim();
+  if (!raw || raw.toLowerCase() === 'all') return null;
+  const norm = cleanDeviceId(raw);
+  if (norm === DEFAULT_DEVICE_ID) return [DEFAULT_DEVICE_ID, 'suara-esp32s3-01'];
+  return [norm];
+}
+
 function cleanSourceMode(src) {
   const s = String(src || DEFAULT_SOURCE_MODE).trim();
   if (!s || s === 'esp32_1s' || s === 'cloud_push') return DEFAULT_SOURCE_MODE;
@@ -222,17 +230,26 @@ export async function saveGpsCalibrationAnchor({ device_id = DEFAULT_DEVICE_ID, 
   };
 }
 
-async function queryLatestGeoRowOnly() {
+async function queryLatestGeoRowOnly(deviceId = '') {
+  const devList = deviceFilterList(deviceId);
   const pg = await getPg();
   if (pg) {
     // Prefer latest Wi-Fi WPS row; fallback to latest IP geo row (1 tiny row only, 99.8% less egress!)
-    const res = await pg.query(`
-      SELECT client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m, recorded_at
-        FROM suara_readings
-       WHERE geo_lat IS NOT NULL AND geo_lon IS NOT NULL
-       ORDER BY (CASE WHEN COALESCE(geo_source, '') LIKE 'Wi-Fi%' THEN 0 ELSE 1 END), recorded_at DESC
-       LIMIT 1
-    `);
+    const res = devList
+      ? await pg.query(`
+          SELECT client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m, recorded_at
+            FROM suara_readings
+           WHERE geo_lat IS NOT NULL AND geo_lon IS NOT NULL AND device_id = ANY($1::text[])
+           ORDER BY (CASE WHEN COALESCE(geo_source, '') LIKE 'Wi-Fi%' THEN 0 ELSE 1 END), recorded_at DESC
+           LIMIT 1
+        `, [devList])
+      : await pg.query(`
+          SELECT client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m, recorded_at
+            FROM suara_readings
+           WHERE geo_lat IS NOT NULL AND geo_lon IS NOT NULL
+           ORDER BY (CASE WHEN COALESCE(geo_source, '') LIKE 'Wi-Fi%' THEN 0 ELSE 1 END), recorded_at DESC
+           LIMIT 1
+        `);
     const r = res.rows[0];
     if (!r) return null;
     const src = String(r.geo_source || '');
@@ -272,6 +289,7 @@ async function queryLatestGeoRowOnly() {
   }
   for (let i = memRows.length - 1; i >= 0; i--) {
     const r = memRows[i];
+    if (devList && !devList.includes(r.device_id)) continue;
     if (r.geo_lat != null && r.geo_lon != null) {
       return {
         client_ip: r.client_ip || null,
@@ -290,11 +308,12 @@ async function queryLatestGeoRowOnly() {
 }
 
 export async function getLatestLocationFull(deviceId = DEFAULT_DEVICE_ID) {
-  deviceId = cleanDeviceId(deviceId);
-  return cachedQuery(`loc:${deviceId}`, 60000, async () => {
+  const isAll = !deviceId || String(deviceId).toLowerCase() === 'all';
+  const normId = isAll ? 'all' : cleanDeviceId(deviceId);
+  return cachedQuery(`loc:${normId}`, 60000, async () => {
     const [dbAnchor, rowLoc] = await Promise.all([
-      lookupDbWifiAnchors([], deviceId).catch(() => null),
-      queryLatestGeoRowOnly().catch(() => null)
+      lookupDbWifiAnchors([], isAll ? DEFAULT_DEVICE_ID : normId).catch(() => null),
+      queryLatestGeoRowOnly(isAll ? '' : normId).catch(() => null)
     ]);
 
     const chosen = dbAnchor
@@ -312,7 +331,7 @@ export async function getLatestLocationFull(deviceId = DEFAULT_DEVICE_ID) {
     if (!chosen) return null;
     const nom = await reverseGeocodeNominatim(chosen.lat, chosen.lon);
     return {
-      device_id: deviceId,
+      device_id: isAll ? DEFAULT_DEVICE_ID : normId,
       lat: chosen.lat,
       lon: chosen.lon,
       accuracy_m: chosen.accuracy_m,
@@ -735,7 +754,7 @@ export async function insertReadings(items) {
         ]
       );
     }
-    invalidateCachePrefixes(['recent:', 'latest:']);
+    invalidateCachePrefixes(['recent:', 'latest:', 'devices:']);
     return list.length;
   }
 
@@ -766,7 +785,52 @@ export async function insertReadings(items) {
   return list.length;
 }
 
-export async function queryReadings(rangeKey = '24h', limit = 1200) {
+export async function queryDevices() {
+  return cachedQuery('devices:list', 15000, async () => {
+    const defaults = new Map([
+      ['sonometri-esp32s3-01', { device_id: 'sonometri-esp32s3-01', label: 'Node 1: ESP32 S3 (1_esp32s3)', source_mode: '1_esp32s3', online: false, laeq_db: null, ts_ms: null, geo_city: null }],
+      ['sonometri-rpi4-01',    { device_id: 'sonometri-rpi4-01',    label: 'Node 2: Raspberry Pi 4 (2_rpi4)', source_mode: '2_rpi4', online: false, laeq_db: null, ts_ms: null, geo_city: null }]
+    ]);
+    const pg = await getPg();
+    if (pg) {
+      const res = await pg.query(`
+        SELECT DISTINCT ON (device_id)
+          device_id, source_mode, laeq_db, lceq_db, lzeq_db, dom_hz, sram_free, psram_free, geo_city,
+          EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms
+        FROM suara_readings
+        ORDER BY device_id, recorded_at DESC
+      `);
+      for (const r of res.rows) {
+        const id = cleanDeviceId(r.device_id);
+        const tsMs = Math.round(Number(r.ts_ms));
+        const prev = defaults.get(id);
+        if (!prev || !prev.ts_ms || tsMs > prev.ts_ms) {
+          const src = cleanSourceMode(r.source_mode);
+          const lbl = id.includes('rpi4')
+            ? `Node 2: Raspberry Pi 4 (${src})`
+            : (id === 'sonometri-esp32s3-01' ? `Node 1: ESP32 S3 (${src})` : `${id} (${src})`);
+          defaults.set(id, {
+            device_id: id,
+            label: lbl,
+            source_mode: src,
+            online: (Date.now() - tsMs) < 180000,
+            laeq_db: r.laeq_db != null ? Number(r.laeq_db) : null,
+            lceq_db: r.lceq_db != null ? Number(r.lceq_db) : null,
+            lzeq_db: r.lzeq_db != null ? Number(r.lzeq_db) : null,
+            dom_hz: r.dom_hz != null ? Number(r.dom_hz) : null,
+            sram_free: r.sram_free != null ? Number(r.sram_free) : null,
+            psram_free: r.psram_free != null ? Number(r.psram_free) : null,
+            ts_ms: tsMs,
+            geo_city: r.geo_city || null
+          });
+        }
+      }
+    }
+    return Array.from(defaults.values());
+  });
+}
+
+export async function queryReadings(rangeKey = '24h', limit = 1200, deviceId = '') {
   const ranges = {
     '1h': 3600e3,
     '6h': 6 * 3600e3,
@@ -778,20 +842,33 @@ export async function queryReadings(rangeKey = '24h', limit = 1200) {
   const spanMs = (rangeKey in ranges) ? ranges[rangeKey] : ranges['24h'];
   const sinceMs = spanMs ? (Date.now() - spanMs) : 0;
   const maxRows = Math.min(Math.max(Number(limit) || 1200, 10), 250000);
+  const devList = deviceFilterList(deviceId);
 
   const pg = await getPg();
   if (pg) {
-    const res = await pg.query(
-      `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
-              laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
-              oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
-              client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m
-         FROM suara_readings
-        WHERE recorded_at >= TO_TIMESTAMP($1 / 1000.0)
-        ORDER BY recorded_at DESC
-        LIMIT $2`,
-      [sinceMs, maxRows]
-    );
+    const res = devList
+      ? await pg.query(
+          `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
+                  laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
+                  oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
+                  client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m
+             FROM suara_readings
+            WHERE recorded_at >= TO_TIMESTAMP($1 / 1000.0) AND device_id = ANY($3::text[])
+            ORDER BY recorded_at DESC
+            LIMIT $2`,
+          [sinceMs, maxRows, devList]
+        )
+      : await pg.query(
+          `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
+                  laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
+                  oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
+                  client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m
+             FROM suara_readings
+            WHERE recorded_at >= TO_TIMESTAMP($1 / 1000.0)
+            ORDER BY recorded_at DESC
+            LIMIT $2`,
+          [sinceMs, maxRows]
+        );
     return res.rows.reverse().map(r => ({
       ...r,
       device_id: cleanDeviceId(r.device_id),
@@ -811,7 +888,7 @@ export async function queryReadings(rangeKey = '24h', limit = 1200) {
         ORDER BY ts_ms DESC
         LIMIT ?`
     ).all(sinceMs, maxRows);
-    return rows.reverse().map(r => ({
+    return rows.reverse().filter(r => !devList || devList.includes(cleanDeviceId(r.device_id))).map(r => ({
       ...r,
       device_id: cleanDeviceId(r.device_id),
       source_mode: cleanSourceMode(r.source_mode),
@@ -822,25 +899,39 @@ export async function queryReadings(rangeKey = '24h', limit = 1200) {
     }));
   }
 
-  return memRows.filter(r => r.ts_ms >= sinceMs).slice(-maxRows);
+  return memRows.filter(r => r.ts_ms >= sinceMs && (!devList || devList.includes(cleanDeviceId(r.device_id)))).slice(-maxRows);
 }
 
 // Ultra-low-egress recent scalar rows (NO oct31/fft96/wave64 JSONB = 97% smaller!)
-export async function queryRecentScalar(limit = 25) {
+export async function queryRecentScalar(limit = 25, deviceId = '') {
   const maxRows = Math.min(Math.max(Number(limit) || 25, 1), 100);
-  return cachedQuery(`recent:scalar:${maxRows}`, 2000, async () => {
+  const devList = deviceFilterList(deviceId);
+  const cacheKey = `recent:scalar:${devList ? devList[0] : 'all'}:${maxRows}`;
+  return cachedQuery(cacheKey, 2000, async () => {
     const pg = await getPg();
     if (pg) {
-      const res = await pg.query(
-        `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
-                laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
-                sram_free, psram_free, rssi, oled_ok, source_mode,
-                (oct31 IS NOT NULL OR fft96 IS NOT NULL) AS has_spec
-           FROM suara_readings
-          ORDER BY recorded_at DESC
-          LIMIT $1`,
-        [maxRows]
-      );
+      const res = devList
+        ? await pg.query(
+            `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
+                    laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
+                    sram_free, psram_free, rssi, oled_ok, source_mode,
+                    (oct31 IS NOT NULL OR fft96 IS NOT NULL) AS has_spec
+               FROM suara_readings
+              WHERE device_id = ANY($2::text[])
+              ORDER BY recorded_at DESC
+              LIMIT $1`,
+            [maxRows, devList]
+          )
+        : await pg.query(
+            `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
+                    laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
+                    sram_free, psram_free, rssi, oled_ok, source_mode,
+                    (oct31 IS NOT NULL OR fft96 IS NOT NULL) AS has_spec
+               FROM suara_readings
+              ORDER BY recorded_at DESC
+              LIMIT $1`,
+            [maxRows]
+          );
       return res.rows.reverse().map(r => ({
         ...r,
         device_id: cleanDeviceId(r.device_id),
@@ -858,8 +949,8 @@ export async function queryRecentScalar(limit = 25) {
            FROM suara_readings
           ORDER BY ts_ms DESC
           LIMIT ?`
-      ).all(maxRows);
-      return rows.reverse().map(r => ({
+      ).all(maxRows * 3);
+      return rows.filter(r => !devList || devList.includes(cleanDeviceId(r.device_id))).slice(0, maxRows).reverse().map(r => ({
         ...r,
         device_id: cleanDeviceId(r.device_id),
         source_mode: cleanSourceMode(r.source_mode),
@@ -867,7 +958,7 @@ export async function queryRecentScalar(limit = 25) {
         has_spec: Boolean(r.has_spec)
       }));
     }
-    return memRows.slice(-maxRows).map(r => ({
+    return memRows.filter(r => !devList || devList.includes(cleanDeviceId(r.device_id))).slice(-maxRows).map(r => ({
       device_id: cleanDeviceId(r.device_id), seq: r.seq, ts_ms: r.ts_ms, recorded_at: r.recorded_at,
       laeq_db: r.laeq_db, lceq_db: r.lceq_db, lzeq_db: r.lzeq_db, laf_max_db: r.laf_max_db,
       lc_peak_db: r.lc_peak_db, l10_db: r.l10_db, l50_db: r.l50_db, l90_db: r.l90_db,
@@ -879,17 +970,28 @@ export async function queryRecentScalar(limit = 25) {
 }
 
 // Single newest spectrum row ONLY (1.2 KB, cached 4s) instead of fetching JSONB across 40-60 rows
-export async function queryLatestSpectrumOnly() {
-  return cachedQuery('latest:spec', 4000, async () => {
+export async function queryLatestSpectrumOnly(deviceId = '') {
+  const devList = deviceFilterList(deviceId);
+  const cacheKey = `latest:spec:${devList ? devList[0] : 'all'}`;
+  return cachedQuery(cacheKey, 4000, async () => {
     const pg = await getPg();
     if (pg) {
-      const res = await pg.query(
-        `SELECT oct31, fft96, wave64
-           FROM suara_readings
-          WHERE oct31 IS NOT NULL
-          ORDER BY recorded_at DESC
-          LIMIT 1`
-      );
+      const res = devList
+        ? await pg.query(
+            `SELECT oct31, fft96, wave64
+               FROM suara_readings
+              WHERE oct31 IS NOT NULL AND device_id = ANY($1::text[])
+              ORDER BY recorded_at DESC
+              LIMIT 1`,
+            [devList]
+          )
+        : await pg.query(
+            `SELECT oct31, fft96, wave64
+               FROM suara_readings
+              WHERE oct31 IS NOT NULL
+              ORDER BY recorded_at DESC
+              LIMIT 1`
+          );
       return res.rows[0] || null;
     }
     if (sqliteDb) {
@@ -904,6 +1006,7 @@ export async function queryLatestSpectrumOnly() {
       };
     }
     for (let i = memRows.length - 1; i >= 0; i--) {
+      if (devList && !devList.includes(cleanDeviceId(memRows[i].device_id))) continue;
       if (Array.isArray(memRows[i].oct31) && memRows[i].oct31.length > 0) {
         return { oct31: memRows[i].oct31, fft96: memRows[i].fft96, wave64: memRows[i].wave64 };
       }
@@ -912,10 +1015,10 @@ export async function queryLatestSpectrumOnly() {
   });
 }
 
-export async function queryLatestEnrichedFast(includeSpectrum = true) {
+export async function queryLatestEnrichedFast(includeSpectrum = true, deviceId = '') {
   const [recent, spec] = await Promise.all([
-    queryRecentScalar(1),
-    includeSpectrum ? queryLatestSpectrumOnly().catch(() => null) : Promise.resolve(null)
+    queryRecentScalar(1, deviceId),
+    includeSpectrum ? queryLatestSpectrumOnly(deviceId).catch(() => null) : Promise.resolve(null)
   ]);
   if (!recent || recent.length === 0) return null;
   const latest = { ...recent[recent.length - 1] };
@@ -927,7 +1030,7 @@ export async function queryLatestEnrichedFast(includeSpectrum = true) {
   return latest;
 }
 
-export async function queryTimeSeriesBucketed(rangeKey = '24h') {
+export async function queryTimeSeriesBucketed(rangeKey = '24h', deviceId = '') {
   const cfg = {
     '1h':  { spanMs: 3600e3,             bucketSec: 10,   ttlMs: 10000 },
     '6h':  { spanMs: 6 * 3600e3,         bucketSec: 60,   ttlMs: 30000 },
@@ -938,29 +1041,50 @@ export async function queryTimeSeriesBucketed(rangeKey = '24h') {
   };
   const keyNorm = (rangeKey in cfg) ? rangeKey : '24h';
   const { spanMs, bucketSec, ttlMs } = cfg[keyNorm];
+  const devList = deviceFilterList(deviceId);
+  const cacheKey = `series:${devList ? devList[0] : 'all'}:${keyNorm}`;
 
-  return cachedQuery(`series:${keyNorm}`, ttlMs, async () => {
+  return cachedQuery(cacheKey, ttlMs, async () => {
     const sinceMs = spanMs ? (Date.now() - spanMs) : 0;
     const pg = await getPg();
     if (pg) {
-      const res = await pg.query(
-        `SELECT
-           (FLOOR(EXTRACT(EPOCH FROM recorded_at) / $2) * $2)::bigint * 1000 AS ts_ms,
-           COUNT(*)::int AS cnt,
-           ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 2) AS laeq_db,
-           ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lceq_db, laeq_db) / 10.0))))::numeric, 2) AS lceq_db,
-           ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lzeq_db, laeq_db) / 10.0))))::numeric, 2) AS lzeq_db,
-           ROUND(MIN(laeq_db)::numeric, 1) AS min_laeq,
-           ROUND(MAX(laeq_db)::numeric, 1) AS max_laeq,
-           ROUND(AVG(dom_hz)::numeric, 1) AS dom_hz,
-           MAX(source_mode) AS source_mode
-         FROM suara_readings
-         WHERE laeq_db > 0 AND recorded_at >= TO_TIMESTAMP($1 / 1000.0)
-         GROUP BY 1
-         ORDER BY 1 ASC
-         LIMIT 600`,
-        [sinceMs, bucketSec]
-      );
+      const res = devList
+        ? await pg.query(
+            `SELECT
+               (FLOOR(EXTRACT(EPOCH FROM recorded_at) / $2) * $2)::bigint * 1000 AS ts_ms,
+               COUNT(*)::int AS cnt,
+               ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 2) AS laeq_db,
+               ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lceq_db, laeq_db) / 10.0))))::numeric, 2) AS lceq_db,
+               ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lzeq_db, laeq_db) / 10.0))))::numeric, 2) AS lzeq_db,
+               ROUND(MIN(laeq_db)::numeric, 1) AS min_laeq,
+               ROUND(MAX(laeq_db)::numeric, 1) AS max_laeq,
+               ROUND(AVG(dom_hz)::numeric, 1) AS dom_hz,
+               MAX(source_mode) AS source_mode
+             FROM suara_readings
+             WHERE laeq_db > 0 AND recorded_at >= TO_TIMESTAMP($1 / 1000.0) AND device_id = ANY($3::text[])
+             GROUP BY 1
+             ORDER BY 1 ASC
+             LIMIT 600`,
+            [sinceMs, bucketSec, devList]
+          )
+        : await pg.query(
+            `SELECT
+               (FLOOR(EXTRACT(EPOCH FROM recorded_at) / $2) * $2)::bigint * 1000 AS ts_ms,
+               COUNT(*)::int AS cnt,
+               ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 2) AS laeq_db,
+               ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lceq_db, laeq_db) / 10.0))))::numeric, 2) AS lceq_db,
+               ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lzeq_db, laeq_db) / 10.0))))::numeric, 2) AS lzeq_db,
+               ROUND(MIN(laeq_db)::numeric, 1) AS min_laeq,
+               ROUND(MAX(laeq_db)::numeric, 1) AS max_laeq,
+               ROUND(AVG(dom_hz)::numeric, 1) AS dom_hz,
+               MAX(source_mode) AS source_mode
+             FROM suara_readings
+             WHERE laeq_db > 0 AND recorded_at >= TO_TIMESTAMP($1 / 1000.0)
+             GROUP BY 1
+             ORDER BY 1 ASC
+             LIMIT 600`,
+            [sinceMs, bucketSec]
+          );
       return res.rows.map(r => ({
         ts_ms: Number(r.ts_ms),
         recorded_at: new Date(Number(r.ts_ms)).toISOString(),
@@ -975,17 +1099,18 @@ export async function queryTimeSeriesBucketed(rangeKey = '24h') {
       }));
     }
 
-    return queryReadings(keyNorm, 600);
+    return queryReadings(keyNorm, 600, deviceId);
   });
 }
 
-export async function queryDiurnalProfile(dateParam = '', tzParam = 'WIB') {
+export async function queryDiurnalProfile(dateParam = '', tzParam = 'WIB', deviceId = '') {
   const tz = resolveTz(tzParam);
-  const cacheKey = `diurnal:${tz.code}:${String(dateParam || 'latest')}`;
-  return cachedQuery(cacheKey, 60000, () => queryDiurnalProfileUncached(dateParam, tz));
+  const devList = deviceFilterList(deviceId);
+  const cacheKey = `diurnal:${devList ? devList[0] : 'all'}:${tz.code}:${String(dateParam || 'latest')}`;
+  return cachedQuery(cacheKey, 60000, () => queryDiurnalProfileUncached(dateParam, tz, devList));
 }
 
-async function queryDiurnalProfileUncached(dateParam, tz) {
+async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
   const wantAll = String(dateParam || '').toLowerCase() === 'all';
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(String(dateParam || '')) ? String(dateParam) : '';
 
@@ -1007,19 +1132,33 @@ async function queryDiurnalProfileUncached(dateParam, tz) {
 
   const pg = await getPg();
   if (pg) {
-    const datesRes = await pg.query(
-      `SELECT
-         TO_CHAR(recorded_at AT TIME ZONE $1, 'YYYY-MM-DD') AS day,
-         COUNT(*)::bigint AS total_rows,
-         COUNT(DISTINCT EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1))::int AS hours_recorded,
-         ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg
-       FROM suara_readings
-       WHERE laeq_db > 0
-       GROUP BY 1
-       ORDER BY 1 DESC
-       LIMIT 62`,
-      [tz.iana]
-    );
+    const datesRes = devList
+      ? await pg.query(
+          `SELECT
+             TO_CHAR(recorded_at AT TIME ZONE $1, 'YYYY-MM-DD') AS day,
+             COUNT(*)::bigint AS total_rows,
+             COUNT(DISTINCT EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1))::int AS hours_recorded,
+             ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg
+           FROM suara_readings
+           WHERE laeq_db > 0 AND device_id = ANY($2::text[])
+           GROUP BY 1
+           ORDER BY 1 DESC
+           LIMIT 62`,
+          [tz.iana, devList]
+        )
+      : await pg.query(
+          `SELECT
+             TO_CHAR(recorded_at AT TIME ZONE $1, 'YYYY-MM-DD') AS day,
+             COUNT(*)::bigint AS total_rows,
+             COUNT(DISTINCT EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1))::int AS hours_recorded,
+             ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg
+           FROM suara_readings
+           WHERE laeq_db > 0
+           GROUP BY 1
+           ORDER BY 1 DESC
+           LIMIT 62`,
+          [tz.iana]
+        );
     const available_dates = datesRes.rows.map(r => ({
       date: String(r.day),
       total_rows: Number(r.total_rows || 0),
@@ -1032,34 +1171,67 @@ async function queryDiurnalProfileUncached(dateParam, tz) {
       ? 'all'
       : (validDate && available_dates.some(d => d.date === validDate) ? validDate : available_dates[0].date);
 
-    const hrRes = selectedDate === 'all'
-      ? await pg.query(
-          `SELECT
-             EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
-             COUNT(*)::bigint AS cnt,
-             ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
-             ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
-             ROUND(MAX(laeq_db)::numeric, 1) AS max_db
-           FROM suara_readings
-           WHERE laeq_db > 0
-           GROUP BY 1
-           ORDER BY 1`,
-          [tz.iana]
-        )
-      : await pg.query(
-          `SELECT
-             EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
-             COUNT(*)::bigint AS cnt,
-             ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
-             ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
-             ROUND(MAX(laeq_db)::numeric, 1) AS max_db
-           FROM suara_readings
-           WHERE laeq_db > 0
-             AND TO_CHAR(recorded_at AT TIME ZONE $1, 'YYYY-MM-DD') = $2
-           GROUP BY 1
-           ORDER BY 1`,
-          [tz.iana, selectedDate]
-        );
+    let hrRes;
+    if (selectedDate === 'all') {
+      hrRes = devList
+        ? await pg.query(
+            `SELECT
+               EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
+               COUNT(*)::bigint AS cnt,
+               ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+               ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
+               ROUND(MAX(laeq_db)::numeric, 1) AS max_db
+             FROM suara_readings
+             WHERE laeq_db > 0 AND device_id = ANY($2::text[])
+             GROUP BY 1
+             ORDER BY 1`,
+            [tz.iana, devList]
+          )
+        : await pg.query(
+            `SELECT
+               EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
+               COUNT(*)::bigint AS cnt,
+               ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+               ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
+               ROUND(MAX(laeq_db)::numeric, 1) AS max_db
+             FROM suara_readings
+             WHERE laeq_db > 0
+             GROUP BY 1
+             ORDER BY 1`,
+            [tz.iana]
+          );
+    } else {
+      hrRes = devList
+        ? await pg.query(
+            `SELECT
+               EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
+               COUNT(*)::bigint AS cnt,
+               ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+               ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
+               ROUND(MAX(laeq_db)::numeric, 1) AS max_db
+             FROM suara_readings
+             WHERE laeq_db > 0
+               AND TO_CHAR(recorded_at AT TIME ZONE $1, 'YYYY-MM-DD') = $2
+               AND device_id = ANY($3::text[])
+             GROUP BY 1
+             ORDER BY 1`,
+            [tz.iana, selectedDate, devList]
+          )
+        : await pg.query(
+            `SELECT
+               EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
+               COUNT(*)::bigint AS cnt,
+               ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+               ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
+               ROUND(MAX(laeq_db)::numeric, 1) AS max_db
+             FROM suara_readings
+             WHERE laeq_db > 0
+               AND TO_CHAR(recorded_at AT TIME ZONE $1, 'YYYY-MM-DD') = $2
+             GROUP BY 1
+             ORDER BY 1`,
+            [tz.iana, selectedDate]
+          );
+    }
 
     const hourly = Array(24).fill(null);
     const hourly_counts = Array(24).fill(0);

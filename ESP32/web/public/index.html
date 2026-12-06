@@ -889,6 +889,13 @@ tbody tr:hover td{background:var(--surf2)}
         <button class="lang-btn" id="langEn" type="button" data-lang="en">EN</button>
       </div>
 
+      <!-- MULTI-NODE SOURCE SELECTOR (ESP32-S3 / RPI4) -->
+      <select id="nodeSel" class="sel-pill" aria-label="Pilih Sumber Node Sensor" style="max-width:210px">
+        <option value="sonometri-esp32s3-01">Node 1: ESP32 S3 (1_esp32s3)</option>
+        <option value="sonometri-rpi4-01">Node 2: Raspberry Pi 4 (2_rpi4)</option>
+        <option value="all">Semua Node</option>
+      </select>
+
       <!-- LIVE STATUS PILL -->
       <div class="pill warn" id="livePill">
         <span class="dot"></span>
@@ -2697,6 +2704,31 @@ function detectDefaultTz() {
 }
 let currentTz = detectDefaultTz();
 let selectedDiurnalDate = localStorage.getItem('sonometri_diurnal_date') || '';
+let currentNode = localStorage.getItem('sonometri_node') || 'sonometri-esp32s3-01';
+const nodeSelEl = document.getElementById('nodeSel');
+if (nodeSelEl) {
+  if ([...nodeSelEl.options].some(o => o.value === currentNode)) nodeSelEl.value = currentNode;
+  nodeSelEl.addEventListener('change', () => {
+    currentNode = nodeSelEl.value || 'sonometri-esp32s3-01';
+    localStorage.setItem('sonometri_node', currentNode);
+    selectedDiurnalDate = '';
+    lastMapKey = '';
+    updateCsvLinks();
+    fetchHistoryOnce();
+  });
+}
+function updateCsvLinks() {
+  document.querySelectorAll('a[href^="/api/export.csv"]').forEach(a => {
+    const baseHref = a.getAttribute('data-base-href') || a.getAttribute('href');
+    a.setAttribute('data-base-href', baseHref);
+    if (currentNode && currentNode !== 'all') {
+      a.setAttribute('href', baseHref + '&device_id=' + encodeURIComponent(currentNode));
+    } else {
+      a.setAttribute('href', baseHref);
+    }
+  });
+}
+updateCsvLinks();
 const tzSelEl = document.getElementById('tzSel');
 const diurnalDateSelEl = document.getElementById('diurnalDateSel');
 if (tzSelEl) {
@@ -3572,7 +3604,7 @@ document.getElementById('btnLockGps').addEventListener('click', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          device_id: 'sonometri-esp32s3-01',
+          device_id: (currentNode && currentNode !== 'all') ? currentNode : 'sonometri-esp32s3-01',
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
           accuracy_m: pos.coords.accuracy
@@ -3674,6 +3706,21 @@ function renderAll(data) {
   document.getElementById('barL50').style.width = Math.max(4, Math.min(100, (((Number(l50) || 30) - 30) / 70) * 100)).toFixed(0) + '%';
   document.getElementById('barL90').style.width = Math.max(4, Math.min(100, (((Number(l90) || 30) - 30) / 70) * 100)).toFixed(0) + '%';
   document.getElementById('pctRangeBadge').textContent = tr('range_prefix') + ' ' + currentRange.toUpperCase();
+
+  // Update Multi-Node dropdown labels with live status
+  if (Array.isArray(data.devices) && nodeSelEl) {
+    const sig = data.devices.map(d => d.device_id + ':' + (d.online ? '1' : '0')).join(',');
+    if (nodeSelEl.dataset.sig !== sig) {
+      nodeSelEl.dataset.sig = sig;
+      const opts = data.devices.map(d => {
+        const st = d.online ? 'LIVE' : 'Standby';
+        return '<option value="' + d.device_id + '">' + d.label + ' (' + st + ')</option>';
+      });
+      opts.push('<option value="all">' + (currentLang === 'en' ? 'All Nodes' : 'Semua Node') + '</option>');
+      nodeSelEl.innerHTML = opts.join('');
+      if ([...nodeSelEl.options].some(o => o.value === currentNode)) nodeSelEl.value = currentNode;
+    }
+  }
 
   // Location, Storage & Diurnal Cards
   if (data.location) updateLocationCard(data.location);
@@ -3910,6 +3957,7 @@ async function fetchHistoryOnce() {
   pollingBusy = true;
   try {
     let url = '/api/history?mode=full&range=' + encodeURIComponent(currentRange) + '&tz=' + encodeURIComponent(currentTz);
+    if (currentNode && currentNode !== 'all') url += '&device_id=' + encodeURIComponent(currentNode);
     if (selectedDiurnalDate) url += '&date=' + encodeURIComponent(selectedDiurnalDate);
     const res = await fetch(url);
     if (res.ok) {
@@ -3929,7 +3977,9 @@ async function fetchLiveTick() {
   if (currentSec === 'about') return;
   liveBusy = true;
   try {
-    const res = await fetch('/api/history?mode=live');
+    let liveUrl = '/api/history?mode=live';
+    if (currentNode && currentNode !== 'all') liveUrl += '&device_id=' + encodeURIComponent(currentNode);
+    const res = await fetch(liveUrl);
     if (res.ok) {
       const d = await res.json();
       if (d && d.ok && d.latest) {

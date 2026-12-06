@@ -7,11 +7,13 @@ export default async function handler(req, res) {
   try {
     const url = new URL(req.url, 'http://localhost');
     const range = url.searchParams.get('range') || 'all';
-    const rows = await queryReadings(range, 250000);
+    const deviceId = url.searchParams.get('device_id') || '';
+    const rows = await queryReadings(range, 250000, deviceId);
     const csv = toCsv(rows);
+    const suffix = deviceId && deviceId !== 'all' ? `_${deviceId.replace(/[^a-zA-Z0-9_-]/g, '')}` : '';
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     if (!url.searchParams.has('inline')) {
-      res.setHeader('Content-Disposition', `attachment; filename="sonometri_${range}.csv"`);
+      res.setHeader('Content-Disposition', `attachment; filename="sonometri${suffix}_${range}.csv"`);
     }
     return res.status(200).send(csv);
   } catch (err) {

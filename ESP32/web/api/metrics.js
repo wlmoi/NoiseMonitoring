@@ -1,4 +1,4 @@
-import { queryRecentScalar } from '../lib/store.js';
+import { queryDevices, queryRecentScalar } from '../lib/store.js';
 
 function renderInspectorHtml() {
   return String.raw`<!doctype html>
@@ -367,8 +367,10 @@ export default async function handler(req, res) {
       return res.status(200).send(renderInspectorHtml());
     }
 
-    const rows = await queryRecentScalar(1);
-    const r = rows.length > 0 ? rows[rows.length - 1] : null;
+    const devs = await queryDevices().catch(() => []);
+    const activeDevs = devs.filter(d => d && d.laeq_db != null);
+    const fallbackRows = activeDevs.length === 0 ? await queryRecentScalar(1) : [];
+    const targets = activeDevs.length > 0 ? activeDevs : fallbackRows;
     res.setHeader('Cache-Control', 'public, s-maxage=2, stale-while-revalidate=8');
     const lines = [
       '# HELP sonometri_laeq_db Equivalent continuous A-weighted sound level (dBA)',
@@ -379,12 +381,12 @@ export default async function handler(req, res) {
       '# TYPE sonometri_lzeq_db gauge',
       '# HELP sonometri_dom_hz Dominant spectral frequency (Hz)',
       '# TYPE sonometri_dom_hz gauge',
-      '# HELP sonometri_sram_free_bytes Free ESP32-S3 internal SRAM (bytes)',
+      '# HELP sonometri_sram_free_bytes Free node RAM / SRAM (bytes)',
       '# TYPE sonometri_sram_free_bytes gauge',
-      '# HELP sonometri_psram_free_bytes Free ESP32-S3 Octal PSRAM (bytes)',
+      '# HELP sonometri_psram_free_bytes Free node PSRAM / total RAM (bytes)',
       '# TYPE sonometri_psram_free_bytes gauge'
     ];
-    if (r) {
+    for (const r of targets) {
       const dev = String(r.device_id || 'sonometri-esp32s3-01').replace(/"/g, '');
       const src = String(r.source_mode || '1_esp32s3').replace(/"/g, '');
       const lbl = `{device="${dev}",source="${src}"}`;

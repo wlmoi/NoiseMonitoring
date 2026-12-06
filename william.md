@@ -426,7 +426,18 @@ Seluruh adaptor kode di [`ESP32/web/lib/store.js`](ESP32/web/lib/store.js) sudah
 
 ---
 
-## 8. Referensi Resmi & Standar Acuan
+## 8. Node 2 Raspberry Pi 4 (`sonometri-rpi4-01` / `2_rpi4`) & Arsitektur Multi-Node End-to-End
+
+Untuk mendukung pemantauan kebisingan di beberapa titik sekaligus, ditambahkan **Node 2 mandiri berbasis Raspberry Pi 4** di folder [`Rpi4/`](Rpi4/) yang memiliki **100% paritas fitur & DSP IEC 61672-1 Kelas 1** dengan Node 1 ESP32-S3 dan langsung terhubung ke dashboard cloud yang sama (`https://sonometri.vercel.app/`):
+
+- **Pin Planning Lengkap:** [`Rpi4/pinplanning.md`](Rpi4/pinplanning.md) — Hardware I2S native BCM2711 via overlay kernel bawaan Bookworm (`dtparam=i2s=on`, `dtoverlay=googlevoicehat-soundcard`, tanpa kompilasi DKMS!): `SCK=GPIO18 (Pin 12)`, `WS=GPIO19 (Pin 35)`, `SD=GPIO20 (Pin 38)` + **wajib resistor pull-down `100 kΩ` ke `GND` (Pin 39)**, `VDD=3.3V (Pin 1)`, plus OLED 1.3" SH1106 opsional pada `I2C1 SDA=GPIO2 (Pin 3) / SCL=GPIO3 (Pin 5)` dan fallback otomatis ke USB mic (`--input auto`).
+- **Paritas DSP 1:1 (`Rpi4/sonometri_dsp.py`):** Menggunakan koefisien SOS Biquad 48 kHz & filterbank 6 kHz FP64 stateful kontinu yang identik dengan `acoustic_dsp.h`. Uji mandiri 1 kHz `94.0 dB SPL` terverifikasi: **`LAeq = 93.98 dBA`, `LCeq = 93.98 dBC`, `LZeq = 93.98 dBZ`, `dom = 1000.2 Hz`, `oct1k = 94.0 dB`** (galat `-0.02 dB`).
+- **Offline 62 Hari, WPS BSSID, OLED & Systemd:** [`Rpi4/storage_local.py`](Rpi4/storage_local.py) (SQLite WAL 62 hari + backfill otomatis), [`Rpi4/wifi_wps.py`](Rpi4/wifi_wps.py) (scan `nmcli`/`iw` -> `wifi_aps`), [`Rpi4/oled_sh1106.py`](Rpi4/oled_sh1106.py), [`Rpi4/sonometri_node.py`](Rpi4/sonometri_node.py), dan installer 1-perintah [`Rpi4/setup_rpi4.sh`](Rpi4/setup_rpi4.sh).
+- **Dukungan Multi-Node di Web Cloud (`ESP32/web/`):** Backend (`lib/store.js`, `api/history.js`, `api/export.js`, `api/metrics.js`) dan header web (`#nodeSel`) kini mendukung pemisahan data per node (**`Node 1: ESP32 S3 (1_esp32s3)`**, **`Node 2: Raspberry Pi 4 (2_rpi4)`**, maupun **`Semua Node`**) lengkap dengan grafik, diurnal 24 jam WIB, peta lokasi, ekspor CSV, dan metrik Prometheus multi-node.
+
+---
+
+## 9. Referensi Resmi & Standar Acuan
 1. **Keputusan Menteri Negara Lingkungan Hidup No. KEP-48/MENLH/11/1996** tentang Baku Tingkat Kebisingan: https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf
 2. **IEC 61672-1:2013** — *Electroacoustics — Sound level meters — Part 1: Specifications*: https://webstore.iec.ch/publication/5708
 3. **IEC 61260-1:2014** — *Electroacoustics — Octave-band and fractional-octave-band filters — Part 1: Specifications*: https://webstore.iec.ch/publication/5063

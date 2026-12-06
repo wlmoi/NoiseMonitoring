@@ -1,4 +1,5 @@
 import {
+  queryDevices,
   queryRecentScalar,
   queryLatestEnrichedFast,
   queryTimeSeriesBucketed,
@@ -20,27 +21,30 @@ export default async function handler(req, res) {
     const limit = Math.min(100, Math.max(10, Number(url.searchParams.get('limit') || '25')));
     const dateParam = url.searchParams.get('date') || '';
     const tzParam = url.searchParams.get('tz') || 'WIB';
+    const deviceId = url.searchParams.get('device_id') || '';
 
-    // Mode 1: Ultra-lightweight live tick (~1.8 KB, 2s Edge CDN cache -> cuts DB egress by 98%+)
+    // Mode 1: Ultra-lightweight live tick (~1.8 KB, 2s Edge CDN cache)
     if (mode === 'live') {
-      const latest = await queryLatestEnrichedFast(true);
+      const latest = await queryLatestEnrichedFast(true, deviceId);
       const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
       res.setHeader('Cache-Control', 'public, s-maxage=2, stale-while-revalidate=6');
       return res.status(200).json({
         ok: true,
         mode: 'live',
+        device_id: deviceId || 'all',
         backend: getStorageBackendName(),
         online,
         latest
       });
     }
 
-    // Mode 2: Lightweight metrics stream for /api/metrics inspector (scalar-only 15 rows, no JSONB arrays)
+    // Mode 2: Lightweight metrics stream for /api/metrics inspector (scalar-only, no JSONB arrays)
     if (mode === 'metrics') {
-      const [recent, storage_stats, location] = await Promise.all([
-        queryRecentScalar(Math.min(limit, 30)),
+      const [devices, recent, storage_stats, location] = await Promise.all([
+        queryDevices().catch(() => []),
+        queryRecentScalar(Math.min(limit, 30), deviceId),
         getStorageStats().catch(() => null),
-        getLatestLocationFull().catch(() => null)
+        getLatestLocationFull(deviceId || 'all').catch(() => null)
       ]);
       const latest = recent.length > 0 ? recent[recent.length - 1] : null;
       const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
@@ -48,9 +52,11 @@ export default async function handler(req, res) {
       return res.status(200).json({
         ok: true,
         mode: 'metrics',
+        device_id: deviceId || 'all',
         tz: tzParam,
         backend: getStorageBackendName(),
         online,
+        devices,
         latest,
         location,
         storage_stats,
@@ -59,13 +65,14 @@ export default async function handler(req, res) {
     }
 
     // Mode 3: Full dashboard view (bucketed end-to-end series + cached diurnal + 1-row geo + 1-row spectrum)
-    const [recentScalar, latestFull, seriesPts, storage_stats, location, diurnal] = await Promise.all([
-      queryRecentScalar(25),
-      queryLatestEnrichedFast(true),
-      queryTimeSeriesBucketed(range).catch(() => []),
+    const [devices, recentScalar, latestFull, seriesPts, storage_stats, location, diurnal] = await Promise.all([
+      queryDevices().catch(() => []),
+      queryRecentScalar(25, deviceId),
+      queryLatestEnrichedFast(true, deviceId),
+      queryTimeSeriesBucketed(range, deviceId).catch(() => []),
       getStorageStats().catch(() => null),
-      getLatestLocationFull().catch(() => null),
-      queryDiurnalProfile(dateParam, tzParam).catch(() => null)
+      getLatestLocationFull(deviceId || 'all').catch(() => null),
+      queryDiurnalProfile(dateParam, tzParam, deviceId).catch(() => null)
     ]);
 
     const points = (Array.isArray(seriesPts) && seriesPts.length > 0) ? seriesPts : recentScalar;
@@ -79,10 +86,12 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       mode: 'full',
+      device_id: deviceId || 'all',
       range,
       tz: diurnal?.tz_code || tzParam,
       backend: getStorageBackendName(),
       online,
+      devices,
       latest: latestFull,
       location,
       storage_stats,
