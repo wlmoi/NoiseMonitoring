@@ -1252,11 +1252,15 @@ static void connectBestSavedWifi(bool allow_ap_fallback) {
     }
 
     WiFi.mode(WIFI_STA);
+    WiFi.disconnect(true, false);
+    delay(180);
     WiFi.setSleep(false);
     WiFi.setTxPower(WIFI_POWER_15dBm);
+    WiFi.scanDelete();
 
-    int n = WiFi.scanNetworks(false, false, false, 180);
-    cacheScannedAps(n);
+    int n = WiFi.scanNetworks(false, false, false, 250);
+    Serial.printf("[NET] Wi-Fi scan found %d APs (2.4 GHz)\n", n);
+    if (n > 0) cacheScannedAps(n);
 
     // 1) Try saved PSK networks FIRST in priority order
     for (int p = 0; p < 3; ++p) {
@@ -1284,10 +1288,11 @@ static void connectBestSavedWifi(bool allow_ap_fallback) {
             slo.toLowerCase();
             if (slo == target_lo) {
                 int rssi = WiFi.RSSI(i);
+                String exact_eap = WiFi.SSID(i);
                 WiFi.scanDelete();
                 Serial.printf("[NET] Fallback LAST priority EAP '%s' visible (RSSI=%d) -> connecting...\n",
-                              eap_ssid.c_str(), rssi);
-                connectEnterpriseWifi(eap_ssid, eap_user, eap_pass, eap_method);
+                              exact_eap.c_str(), rssi);
+                connectEnterpriseWifi(exact_eap, eap_user, eap_pass, eap_method);
                 return;
             }
         }
@@ -1295,12 +1300,16 @@ static void connectBestSavedWifi(bool allow_ap_fallback) {
 
     WiFi.scanDelete();
 
-    // None visible in scan yet: keep trying Priority #1 PSK first (or EAP if no PSK exists)
-    if (psk_ssids[0].length() > 0) {
+    // None visible in scan yet: alternate between Priority #1 PSK and Enterprise EAP so we never deadlock
+    static uint32_t s_blind_try = 0;
+    bool try_eap_now = has_eap && ((psk_ssids[0].length() == 0) || ((s_blind_try & 1u) == 1u));
+    ++s_blind_try;
+    if (try_eap_now) {
+        Serial.printf("[NET] Saved APs not in scan yet; trying EAP fallback '%s'...\n", eap_ssid.c_str());
+        connectEnterpriseWifi(eap_ssid, eap_user, eap_pass, eap_method);
+    } else if (psk_ssids[0].length() > 0) {
         WiFi.begin(psk_ssids[0].c_str(), psk_passes[0].c_str());
         Serial.printf("[NET] Saved APs not in scan yet; trying Priority #1 '%s'...\n", psk_ssids[0].c_str());
-    } else if (has_eap) {
-        connectEnterpriseWifi(eap_ssid, eap_user, eap_pass, eap_method);
     }
 }
 

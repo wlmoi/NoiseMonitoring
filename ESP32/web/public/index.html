@@ -5720,7 +5720,7 @@ window.addEventListener('resize', () => {
 window.renderKpiLatex();
 applyLang(currentLang);
 fetchHistoryOnce();
-setInterval(fetchLiveTick, 2500);
+setInterval(fetchLiveTick, 1000);
 setInterval(() => { if (!document.hidden) fetchHistoryOnce(); }, 20000);
 </script>
 </body>
