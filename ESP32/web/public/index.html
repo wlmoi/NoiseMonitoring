@@ -264,6 +264,158 @@ button{font-family:inherit}
 .be-bar{margin-top:12px;padding-top:12px;border-top:1px dashed var(--bdr2);display:flex;flex-direction:column;gap:8px}
 .be-bar-h{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--navy)}
 
+/* HIGHLIGHTED BACKEND LIVE BUTTON (HEADER) */
+.btn-backend-glow{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
+  font-size:.74rem;font-weight:900;letter-spacing:.04em;color:#ffffff !important;
+  background:linear-gradient(135deg,#1b2a6b 0%,#0054a6 52%,#169bd7 100%);
+  border:1px solid #38bdf8;
+  box-shadow:0 0 0 3px rgba(22,155,215,.22),0 6px 16px rgba(0,84,166,.26);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+.btn-backend-glow:hover{
+  transform:translateY(-1px);filter:brightness(1.07);
+  box-shadow:0 0 0 4px rgba(56,189,248,.34),0 10px 22px rgba(0,84,166,.34);
+}
+.btn-backend-glow .be-dot{
+  width:8px;height:8px;border-radius:50%;background:#7dd3fc;
+  box-shadow:0 0 0 0 rgba(125,211,252,.8);animation:bePulse 1.6s infinite;flex-shrink:0;
+}
+@keyframes bePulse{
+  0%{box-shadow:0 0 0 0 rgba(125,211,252,.85)}
+  70%{box-shadow:0 0 0 7px rgba(125,211,252,0)}
+  100%{box-shadow:0 0 0 0 rgba(125,211,252,0)}
+}
+
+/* ABOUT BACKEND SPOTLIGHT CARD */
+.be-spot{
+  background:linear-gradient(135deg,#0f1d4d 0%,#1b2a6b 48%,#0054a6 100%);
+  color:#ffffff;border-radius:16px;padding:20px 22px;margin-bottom:16px;
+  border:1px solid rgba(125,211,252,.35);
+  box-shadow:0 14px 32px rgba(27,42,107,.22);
+}
+.be-spot-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.be-spot-k{
+  display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);
+  font-size:.69rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:#7dd3fc;margin-bottom:6px;
+}
+.be-spot h3{margin:0 0 6px;font-size:1.15rem;font-weight:900;color:#ffffff}
+.be-spot p{margin:0;font-size:.82rem;line-height:1.58;color:rgba(240,249,255,.9);max-width:74ch}
+.be-url-pill{
+  display:inline-flex;align-items:center;gap:8px;margin-top:11px;padding:7px 12px;
+  border-radius:10px;background:rgba(15,23,42,.38);border:1px solid rgba(125,211,252,.4);
+  font-family:var(--mono);font-size:.77rem;font-weight:800;color:#e0f2fe;
+}
+.be-spot-cta{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;
+  background:#ffffff;color:var(--navy) !important;font-size:.82rem;font-weight:900;
+  border:2px solid #7dd3fc;box-shadow:0 8px 20px rgba(15,23,42,.25);
+  transition:transform .16s ease,background .16s ease;
+}
+.be-spot-cta:hover{transform:translateY(-2px);background:#e0f2fe}
+.be-spot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.be-mini{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  border-radius:11px;padding:10px 12px;
+}
+.be-mini-k{font-family:var(--mono);font-size:.64rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:.06em}
+.be-mini-v{font-size:.82rem;font-weight:800;color:#ffffff;margin-top:3px}
+.be-mini-s{font-size:.7rem;color:rgba(226,232,240,.88);margin-top:2px;line-height:1.4}
+.be-spot-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.be-ghost-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);
+  color:#ffffff !important;font-size:.73rem;font-weight:700;transition:background .15s;
+}
+.be-ghost-btn:hover{background:rgba(255,255,255,.24)}
+
+/* SCROLL-DRIVEN HORIZONTAL SLIDING CARDS (ABOUT) */
+.hscroll-runway{position:relative;height:235vh;margin-bottom:18px}
+.hscroll-sticky{
+  position:sticky;top:74px;background:var(--surf);border:1px solid var(--bdr);
+  border-radius:18px;padding:18px 20px 16px;box-shadow:var(--sh-lg);
+  overflow:hidden;
+}
+.hscroll-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.hscroll-kicker{font-family:var(--mono);font-size:.69rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.hscroll-title{margin:3px 0 2px;font-size:1.12rem;font-weight:900;color:var(--navy)}
+.hscroll-sub{margin:0;font-size:.78rem;color:var(--ink2)}
+.hscroll-ctrls{display:flex;align-items:center;gap:8px}
+.hscroll-cnt{font-family:var(--mono);font-size:.74rem;font-weight:800;color:var(--blue);background:var(--blue-bg);padding:5px 10px;border-radius:999px;border:1px solid #bfdbfe}
+.hscroll-nav{
+  width:34px;height:34px;border-radius:10px;border:1px solid var(--bdr2);
+  background:var(--surf2);color:var(--navy);display:grid;place-items:center;cursor:pointer;
+  transition:all .15s;
+}
+.hscroll-nav:hover{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.hscroll-nav svg{width:16px;height:16px}
+.hscroll-viewport{overflow:hidden;padding:6px 2px 10px}
+.hscroll-track{
+  display:flex;gap:16px;will-change:transform;
+  transition:transform .08s linear;
+}
+.hcard{
+  flex:0 0 360px;min-height:278px;border-radius:15px;padding:18px 18px 16px;
+  background:var(--surf2);border:1px solid var(--bdr);border-top:4px solid var(--blue);
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  box-shadow:0 4px 16px rgba(15,23,42,.05);transition:border-color .2s,box-shadow .2s,transform .2s;
+}
+.hcard.c2{border-top-color:var(--cyan)}
+.hcard.c3{border-top-color:var(--amber)}
+.hcard.c4{border-top-color:#0284c7}
+.hcard.c5{border-top-color:var(--navy)}
+.hcard.hl{
+  flex:0 0 390px;
+  background:linear-gradient(145deg,#1b2a6b 0%,#0054a6 55%,#169bd7 100%);
+  color:#ffffff;border:1px solid #38bdf8;border-top:4px solid #7dd3fc;
+  box-shadow:0 12px 28px rgba(0,84,166,.28);
+}
+.hcard-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hcard-step{
+  font-family:var(--mono);font-size:.66rem;font-weight:800;letter-spacing:.07em;
+  text-transform:uppercase;padding:4px 9px;border-radius:999px;
+  background:var(--blue-bg);color:var(--blue);
+}
+.hcard.hl .hcard-step{background:rgba(255,255,255,.18);color:#e0f2fe}
+.hcard-ic{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:#ffffff;border:1px solid var(--bdr);color:var(--blue);flex-shrink:0;
+}
+.hcard.hl .hcard-ic{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#ffffff}
+.hcard-ic svg{width:17px;height:17px}
+.hcard-h{font-size:.98rem;font-weight:900;color:var(--navy);line-height:1.28;margin:4px 0 6px}
+.hcard.hl .hcard-h{color:#ffffff}
+.hcard-p{margin:0;font-size:.79rem;line-height:1.58;color:var(--ink2)}
+.hcard.hl .hcard-p{color:rgba(240,249,255,.92)}
+.hcard-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hcard-tag{
+  font-family:var(--mono);font-size:.66rem;font-weight:700;padding:4px 8px;
+  border-radius:7px;background:#ffffff;border:1px solid var(--bdr2);color:var(--navy);
+}
+.hcard.hl .hcard-tag{background:rgba(15,23,42,.3);border-color:rgba(125,211,252,.4);color:#e0f2fe}
+.hscroll-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;flex-wrap:wrap}
+.hscroll-prog{flex:1;min-width:140px;height:7px;border-radius:999px;background:var(--surf3);overflow:hidden}
+.hscroll-prog-fill{height:100%;width:16%;border-radius:999px;background:linear-gradient(90deg,var(--navy),var(--blue),var(--cyan));transition:width .08s linear}
+.hscroll-dots{display:flex;align-items:center;gap:6px}
+.hscroll-dot{
+  width:9px;height:9px;border-radius:999px;border:none;padding:0;cursor:pointer;
+  background:var(--bdr2);transition:all .18s ease;
+}
+.hscroll-dot.active{width:24px;background:var(--blue)}
+.hscroll-hint{font-size:.71rem;color:var(--ink3);font-weight:700}
+@media (max-width:900px){
+  .be-spot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:768px){
+  .hscroll-runway{height:auto !important}
+  .hscroll-sticky{position:relative;top:auto;padding:14px}
+  .hscroll-viewport{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+  .hscroll-track{transform:none !important}
+  .hcard,.hcard.hl{flex:0 0 84vw;scroll-snap-align:start}
+  .be-spot-grid{grid-template-columns:1fr}
+}
+
 /* BUTTONS & RANGE PILLS */
 .btn-grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .btn{
@@ -909,10 +1061,10 @@ tbody tr:hover td{background:var(--surf2)}
         <span id="livePillTxt">STANDBY</span>
       </div>
 
-      <!-- DIRECT BACKEND LIVE LINK -->
-      <a class="btn cyan" id="hdrBackendLink" href="/api/metrics" target="_blank" rel="noopener" style="padding:6px 11px;font-size:.73rem">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
-        <span data-i18n="hdr_backend">Backend Live</span>
+      <!-- DIRECT BACKEND LIVE LINK (HIGHLIGHTED) -->
+      <a class="btn-backend-glow" id="hdrBackendLink" href="/api/metrics" target="_blank" rel="noopener" title="Buka Website Backend Live SONOMETRI (/api/metrics)">
+        <span class="be-dot" aria-hidden="true"></span>
+        <span data-i18n="hdr_backend">BACKEND LIVE</span>
       </a>
 
       <!-- ITB & STEI ITB LOGOS (TOP RIGHT WITH OFFICIAL LINKS) -->
@@ -1507,6 +1659,199 @@ tbody tr:hover td{background:var(--surf2)}
               <span id="n3dExplodePct">0%</span>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HIGHLIGHTED BACKEND WEBSITE SPOTLIGHT (ABOUT) -->
+    <div class="be-spot">
+      <div class="be-spot-top">
+        <div>
+          <div class="be-spot-k">
+            <span class="be-dot" style="width:8px;height:8px;border-radius:50%;background:#7dd3fc;display:inline-block"></span>
+            <span data-i18n="bes_kicker">LETAK WEBSITE BACKEND LIVE SONOMETRI</span>
+          </div>
+          <h3 data-i18n="bes_title">SONOMETRI Inspektor Paket dan Server Cloud Backend</h3>
+          <p data-i18n="bes_desc">Untuk memantau langsung apakah paket dari ESP32 S3 atau Raspberry Pi 4 benar benar masuk ke server cloud tiap 1 detik, buka halaman Backend Inspektor Paket. Di sana tampil JSON terakhir, total baris Neon PostgreSQL, lokasi Wi Fi WPS Labtek VIII STEI ITB, sisa SRAM PSRAM, hingga tabel 15 paket masuk terbaru.</p>
+          <div class="be-url-pill">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>https://sonometri.vercel.app/api/metrics</span>
+          </div>
+        </div>
+        <a class="be-spot-cta" href="/api/metrics" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span data-i18n="bes_cta">Buka Website Backend Live</span>
+        </a>
+      </div>
+
+      <div class="be-spot-grid">
+        <div class="be-mini">
+          <div class="be-mini-k">01 PENGIRIM</div>
+          <div class="be-mini-v">sonometri-esp32s3-01</div>
+          <div class="be-mini-s" data-i18n="bes_m1">Node 1 ESP32 S3 dan Node 2 Raspberry Pi 4 (48 kHz 24 Bit)</div>
+        </div>
+        <div class="be-mini">
+          <div class="be-mini-k">02 PENGIRIMAN HTTPS</div>
+          <div class="be-mini-v" data-i18n="bes_m2_v">POST Tiap 1.0 Detik</div>
+          <div class="be-mini-s" data-i18n="bes_m2">TLS Keep Alive langsung ke endpoint /api/ingest Vercel</div>
+        </div>
+        <div class="be-mini">
+          <div class="be-mini-k">03 RESOLVER LOKASI</div>
+          <div class="be-mini-v">Wi Fi WPS STEI ITB</div>
+          <div class="be-mini-s" data-i18n="bes_m3">Fingerprint BSSID Labtek VIII ITB Ganesha tanpa GPS</div>
+        </div>
+        <div class="be-mini">
+          <div class="be-mini-k">04 PENYIMPANAN CLOUD</div>
+          <div class="be-mini-v">Neon PostgreSQL</div>
+          <div class="be-mini-s" data-i18n="bes_m4">Database permanen 512 MB gratis siap skala 10 TB Oracle</div>
+        </div>
+      </div>
+
+      <div class="be-spot-links">
+        <a class="be-ghost-btn" href="/api/metrics?format=prometheus" target="_blank" rel="noopener" data-i18n="bes_l1">Format Mentah Grafana</a>
+        <a class="be-ghost-btn" href="/api/history?mode=live" target="_blank" rel="noopener" data-i18n="bes_l2">API JSON Paket Live</a>
+        <a class="be-ghost-btn" href="/api/export.csv?range=24h&amp;inline=1" target="_blank" rel="noopener" data-i18n="bes_l3">Tabel CSV 24 Jam Inline</a>
+        <a class="be-ghost-btn" href="/api/location" target="_blank" rel="noopener" data-i18n="bes_l4">API JSON Lokasi</a>
+        <a class="be-ghost-btn" href="https://console.neon.tech" target="_blank" rel="noopener" data-i18n="bes_l5">Neon DB Console</a>
+      </div>
+    </div>
+
+    <!-- SCROLL-DRIVEN HORIZONTAL SLIDING ARCHITECTURE & BACKEND CARDS -->
+    <div class="hscroll-runway" id="hscrollRunway">
+      <div class="hscroll-sticky">
+        <div class="hscroll-top">
+          <div>
+            <div class="hscroll-kicker" data-i18n="hs_kicker">PERJALANAN DATA INTERAKTIF (GESER OTOMATIS SAAT SCROLL)</div>
+            <h3 class="hscroll-title" data-i18n="hs_title">Arsitektur Lengkap Sensor, Backend Cloud, dan Inspektor Live</h3>
+            <p class="hscroll-sub" data-i18n="hs_sub">Scroll ke bawah untuk menggeser kartu secara horizontal dari mikrofon hingga website backend live</p>
+          </div>
+          <div class="hscroll-ctrls">
+            <span class="hscroll-cnt" id="hscrollCounter">01 dari 06</span>
+            <button class="hscroll-nav" id="hscrollPrev" type="button" aria-label="Kartu Sebelumnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="hscroll-nav" id="hscrollNext" type="button" aria-label="Kartu Berikutnya">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hscroll-viewport" id="hscrollViewport">
+          <div class="hscroll-track" id="hscrollTrack">
+            <article class="hcard">
+              <div>
+                <div class="hcard-top">
+                  <span class="hcard-step" data-i18n="hc1_s">01 NODE SENSOR</span>
+                  <span class="hcard-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></span>
+                </div>
+                <h4 class="hcard-h" data-i18n="hc1_h">Akuisisi MEMS INMP441 dan DSP Kelas 1</h4>
+                <p class="hcard-p" data-i18n="hc1_p">ESP32 S3 dan Raspberry Pi 4 menangkap audio digital 48 kHz 24 bit secara kontinu, menghitung LAeq, LCeq, LZeq, LCpeak, 31 pita sepertiga oktaf, serta FFT 4096 titik dengan interpolasi parabolik presisi sub Hz.</p>
+              </div>
+              <div class="hcard-tags">
+                <span class="hcard-tag">48 kHz 24 Bit</span>
+                <span class="hcard-tag">IEC 61672</span>
+                <span class="hcard-tag">OLED 1.3 Inci</span>
+              </div>
+            </article>
+
+            <article class="hcard c2">
+              <div>
+                <div class="hcard-top">
+                  <span class="hcard-step" data-i18n="hc2_s">02 PENGIRIMAN HTTPS</span>
+                  <span class="hcard-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></span>
+                </div>
+                <h4 class="hcard-h" data-i18n="hc2_h">Streaming 1.0 Detik dan Ring Lokal 62 Hari</h4>
+                <p class="hcard-p" data-i18n="hc2_p">Setiap 1 detik node mengirim paket JSON terenkripsi HTTPS POST TLS Keep Alive ke /api/ingest dengan failover Wi Fi prioritas (Hotspot utama lalu Eduroam ITB). Bila internet putus, ring buffer LittleFS 62 hari tetap merekam aman.</p>
+              </div>
+              <div class="hcard-tags">
+                <span class="hcard-tag">POST /api/ingest</span>
+                <span class="hcard-tag">TLS Keep Alive</span>
+                <span class="hcard-tag">Ring 62 Hari</span>
+              </div>
+            </article>
+
+            <article class="hcard c3">
+              <div>
+                <div class="hcard-top">
+                  <span class="hcard-step" data-i18n="hc3_s">03 RESOLVER LOKASI</span>
+                  <span class="hcard-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                </div>
+                <h4 class="hcard-h" data-i18n="hc3_h">Wi Fi BSSID Positioning Tanpa GPS</h4>
+                <p class="hcard-p" data-i18n="hc3_p">Node memindai daftar BSSID router Wi Fi sekitar lalu backend mencocokkannya dengan BeaconDB dan Fingerprint STEI ITB Ganesha sehingga posisi Labtek VIII terdeteksi akurat di OpenStreetMap tanpa modul GPS tambahan.</p>
+              </div>
+              <div class="hcard-tags">
+                <span class="hcard-tag">Wi Fi WPS</span>
+                <span class="hcard-tag">Labtek VIII ITB</span>
+                <span class="hcard-tag">GET /api/location</span>
+              </div>
+            </article>
+
+            <article class="hcard c4">
+              <div>
+                <div class="hcard-top">
+                  <span class="hcard-step" data-i18n="hc4_s">04 BACKEND SERVERLESS</span>
+                  <span class="hcard-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg></span>
+                </div>
+                <h4 class="hcard-h" data-i18n="hc4_h">Vercel Edge API dan Hemat Egress 98.9%</h4>
+                <p class="hcard-p" data-i18n="hc4_p">Backend Vercel menjalankan 5 endpoint API (/api/ingest, /api/history, /api/metrics, /api/location, /api/export.csv). Query skalar ringan dipisah dari 1 baris spektrum terbaru ditambah Edge CDN cache s-maxage sehingga hemat transfer hingga 98.9%.</p>
+              </div>
+              <div class="hcard-tags">
+                <span class="hcard-tag">Vercel Serverless</span>
+                <span class="hcard-tag">Edge Cache CDN</span>
+                <span class="hcard-tag">Hemat 98.9%</span>
+              </div>
+            </article>
+
+            <article class="hcard c5">
+              <div>
+                <div class="hcard-top">
+                  <span class="hcard-step" data-i18n="hc5_s">05 DATABASE CLOUD</span>
+                  <span class="hcard-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+                </div>
+                <h4 class="hcard-h" data-i18n="hc5_h">Neon PostgreSQL Permanen dan Skala 10 TB</h4>
+                <p class="hcard-p" data-i18n="hc5_p">Semua rekaman disimpan permanen di Neon PostgreSQL 512 MB dengan agregasi diurnal 24 jam WIB langsung di SQL dan ekspor CSV kapan saja. Skema juga siap migrasi 1 langkah ke Oracle Always Free TimescaleDB 10 TB per bulan.</p>
+              </div>
+              <div class="hcard-tags">
+                <span class="hcard-tag">Neon 512 MB</span>
+                <span class="hcard-tag">SQL Diurnal WIB</span>
+                <span class="hcard-tag">Siap 10 TB Oracle</span>
+              </div>
+            </article>
+
+            <article class="hcard hl">
+              <div>
+                <div class="hcard-top">
+                  <span class="hcard-step" data-i18n="hc6_s">06 WEBSITE BACKEND LIVE</span>
+                  <span class="hcard-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+                </div>
+                <h4 class="hcard-h" data-i18n="hc6_h">Inspektor Paket Live dan Metrik Grafana</h4>
+                <p class="hcard-p" data-i18n="hc6_p">Pantau langsung detak paket masuk tiap 1 detik, JSON mentah yang dikirim ESP32 S3, sisa SRAM dan PSRAM, sinyal Wi Fi, hingga tabel 15 paket terakhir langsung di halaman backend khusus SONOMETRI.</p>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div class="hcard-tags">
+                  <span class="hcard-tag">/api/metrics</span>
+                  <span class="hcard-tag">JSON 1 Detik</span>
+                  <span class="hcard-tag">Prometheus</span>
+                </div>
+                <a class="be-spot-cta" href="/api/metrics" target="_blank" rel="noopener" style="justify-content:center;padding:9px 14px;font-size:.78rem">
+                  <span data-i18n="hc6_btn">Buka Website Backend (/api/metrics)</span>
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="hscroll-foot">
+          <div class="hscroll-prog"><div class="hscroll-prog-fill" id="hscrollProgFill"></div></div>
+          <div class="hscroll-dots" id="hscrollDots" aria-label="Navigasi Kartu">
+            <button class="hscroll-dot active" type="button" data-hidx="0" aria-label="Kartu 1"></button>
+            <button class="hscroll-dot" type="button" data-hidx="1" aria-label="Kartu 2"></button>
+            <button class="hscroll-dot" type="button" data-hidx="2" aria-label="Kartu 3"></button>
+            <button class="hscroll-dot" type="button" data-hidx="3" aria-label="Kartu 4"></button>
+            <button class="hscroll-dot" type="button" data-hidx="4" aria-label="Kartu 5"></button>
+            <button class="hscroll-dot" type="button" data-hidx="5" aria-label="Kartu 6"></button>
+          </div>
+          <span class="hscroll-hint" data-i18n="hs_hint">Scroll ke bawah untuk menggeser kartu</span>
         </div>
       </div>
     </div>
@@ -2243,7 +2588,44 @@ const I18N = {
     dom_note: 'Interpolasi log parabolik 3 titik sekitar bin puncak FFT 4096',
     lcpk_sub: 'Puncak Impuls Sesaat',
     lcpk_note: 'Amplitudo maksimum sesaat sinyal berbobot C terhadap p0 20 uPa',
-    hdr_backend: 'Backend Live',
+    hdr_backend: 'BACKEND LIVE',
+    bes_kicker: 'LETAK WEBSITE BACKEND LIVE SONOMETRI',
+    bes_title: 'SONOMETRI Inspektor Paket dan Server Cloud Backend',
+    bes_desc: 'Untuk memantau langsung apakah paket dari ESP32 S3 atau Raspberry Pi 4 benar benar masuk ke server cloud tiap 1 detik, buka halaman Backend Inspektor Paket. Di sana tampil JSON terakhir, total baris Neon PostgreSQL, lokasi Wi Fi WPS Labtek VIII STEI ITB, sisa SRAM PSRAM, hingga tabel 15 paket masuk terbaru.',
+    bes_cta: 'Buka Website Backend Live',
+    bes_m1: 'Node 1 ESP32 S3 dan Node 2 Raspberry Pi 4 (48 kHz 24 Bit)',
+    bes_m2_v: 'POST Tiap 1.0 Detik',
+    bes_m2: 'TLS Keep Alive langsung ke endpoint /api/ingest Vercel',
+    bes_m3: 'Fingerprint BSSID Labtek VIII ITB Ganesha tanpa GPS',
+    bes_m4: 'Database permanen 512 MB gratis siap skala 10 TB Oracle',
+    bes_l1: 'Format Mentah Grafana',
+    bes_l2: 'API JSON Paket Live',
+    bes_l3: 'Tabel CSV 24 Jam Inline',
+    bes_l4: 'API JSON Lokasi',
+    bes_l5: 'Neon DB Console',
+    hs_kicker: 'PERJALANAN DATA INTERAKTIF (GESER OTOMATIS SAAT SCROLL)',
+    hs_title: 'Arsitektur Lengkap Sensor, Backend Cloud, dan Inspektor Live',
+    hs_sub: 'Scroll ke bawah untuk menggeser kartu secara horizontal dari mikrofon hingga website backend live',
+    hs_hint: 'Scroll ke bawah untuk menggeser kartu',
+    hc1_s: '01 NODE SENSOR',
+    hc1_h: 'Akuisisi MEMS INMP441 dan DSP Kelas 1',
+    hc1_p: 'ESP32 S3 dan Raspberry Pi 4 menangkap audio digital 48 kHz 24 bit secara kontinu, menghitung LAeq, LCeq, LZeq, LCpeak, 31 pita sepertiga oktaf, serta FFT 4096 titik dengan interpolasi parabolik presisi sub Hz.',
+    hc2_s: '02 PENGIRIMAN HTTPS',
+    hc2_h: 'Streaming 1.0 Detik dan Ring Lokal 62 Hari',
+    hc2_p: 'Setiap 1 detik node mengirim paket JSON terenkripsi HTTPS POST TLS Keep Alive ke /api/ingest dengan failover Wi Fi prioritas (Hotspot utama lalu Eduroam ITB). Bila internet putus, ring buffer LittleFS 62 hari tetap merekam aman.',
+    hc3_s: '03 RESOLVER LOKASI',
+    hc3_h: 'Wi Fi BSSID Positioning Tanpa GPS',
+    hc3_p: 'Node memindai daftar BSSID router Wi Fi sekitar lalu backend mencocokkannya dengan BeaconDB dan Fingerprint STEI ITB Ganesha sehingga posisi Labtek VIII terdeteksi akurat di OpenStreetMap tanpa modul GPS tambahan.',
+    hc4_s: '04 BACKEND SERVERLESS',
+    hc4_h: 'Vercel Edge API dan Hemat Egress 98.9%',
+    hc4_p: 'Backend Vercel menjalankan 5 endpoint API (/api/ingest, /api/history, /api/metrics, /api/location, /api/export.csv). Query skalar ringan dipisah dari 1 baris spektrum terbaru ditambah Edge CDN cache s-maxage sehingga hemat transfer hingga 98.9%.',
+    hc5_s: '05 DATABASE CLOUD',
+    hc5_h: 'Neon PostgreSQL Permanen dan Skala 10 TB',
+    hc5_p: 'Semua rekaman disimpan permanen di Neon PostgreSQL 512 MB dengan agregasi diurnal 24 jam WIB langsung di SQL dan ekspor CSV kapan saja. Skema juga siap migrasi 1 langkah ke Oracle Always Free TimescaleDB 10 TB per bulan.',
+    hc6_s: '06 WEBSITE BACKEND LIVE',
+    hc6_h: 'Inspektor Paket Live dan Metrik Grafana',
+    hc6_p: 'Pantau langsung detak paket masuk tiap 1 detik, JSON mentah yang dikirim ESP32 S3, sisa SRAM dan PSRAM, sinyal Wi Fi, hingga tabel 15 paket terakhir langsung di halaman backend khusus SONOMETRI.',
+    hc6_btn: 'Buka Website Backend (/api/metrics)',
     be_bar_title: 'Tautan Langsung Website Backend dan Tabel Database',
     be_btn_metrics: 'Inspektor Paket Live (Tabel 1 Detik)',
     be_btn_live: 'API JSON Live',
@@ -2493,7 +2875,44 @@ const I18N = {
     dom_note: 'Three point log parabolic interpolation around the 4096 FFT peak bin',
     lcpk_sub: 'Instantaneous Impulse Peak',
     lcpk_note: 'Instantaneous maximum absolute C weighted pressure relative to p0 20 uPa',
-    hdr_backend: 'Live Backend',
+    hdr_backend: 'LIVE BACKEND',
+    bes_kicker: 'WHERE TO FIND THE SONOMETRI LIVE BACKEND WEBSITE',
+    bes_title: 'SONOMETRI Packet Inspector and Cloud Backend Server',
+    bes_desc: 'To inspect directly whether packets from ESP32 S3 or Raspberry Pi 4 are arriving at the cloud server every second, open the Live Backend Packet Inspector. It displays the latest JSON payload, Neon PostgreSQL row count, STEI ITB Labtek VIII Wi Fi WPS location, free SRAM PSRAM, and a live 15 packet stream table.',
+    bes_cta: 'Open Live Backend Website',
+    bes_m1: 'Node 1 ESP32 S3 and Node 2 Raspberry Pi 4 (48 kHz 24 Bit)',
+    bes_m2_v: 'POST Every 1.0 Second',
+    bes_m2: 'TLS Keep Alive straight to Vercel /api/ingest endpoint',
+    bes_m3: 'STEI ITB Ganesha Labtek VIII BSSID fingerprint without GPS',
+    bes_m4: '512 MB permanent free database ready for 10 TB Oracle scale',
+    bes_l1: 'Raw Grafana Prometheus',
+    bes_l2: 'Live JSON Packet API',
+    bes_l3: '24h CSV Table Inline',
+    bes_l4: 'Location JSON API',
+    bes_l5: 'Neon DB Console',
+    hs_kicker: 'INTERACTIVE DATA JOURNEY (AUTO SLIDES ON SCROLL)',
+    hs_title: 'Complete Sensor, Cloud Backend, and Live Inspector Architecture',
+    hs_sub: 'Scroll down to slide the cards horizontally from microphone acquisition to the live backend website',
+    hs_hint: 'Scroll down to slide cards horizontally',
+    hc1_s: '01 SENSOR NODE',
+    hc1_h: 'INMP441 MEMS Acquisition and Class 1 DSP',
+    hc1_p: 'ESP32 S3 and Raspberry Pi 4 capture continuous 48 kHz 24 bit digital audio, computing LAeq, LCeq, LZeq, LCpeak, 31 one third octave bands, and 4096 point FFT with sub Hz parabolic peak accuracy.',
+    hc2_s: '02 HTTPS DELIVERY',
+    hc2_h: '1.0 Second Streaming and 62 Day Local Ring',
+    hc2_p: 'Every second the node sends encrypted HTTPS POST TLS Keep Alive JSON packets to /api/ingest with priority Wi Fi failover (primary hotspot then ITB Eduroam). When offline, the 62 day LittleFS ring buffer keeps recording safely.',
+    hc3_s: '03 LOCATION RESOLVER',
+    hc3_h: 'GPS Free Wi Fi BSSID Positioning',
+    hc3_p: 'The node scans surrounding Wi Fi router BSSIDs and the backend matches them against BeaconDB and the STEI ITB Ganesha fingerprint so Labtek VIII appears accurately on OpenStreetMap without an external GPS.',
+    hc4_s: '04 SERVERLESS BACKEND',
+    hc4_h: 'Vercel Edge API and 98.9% Egress Reduction',
+    hc4_p: 'The Vercel backend runs 5 serverless API endpoints (/api/ingest, /api/history, /api/metrics, /api/location, /api/export.csv). Splitting scalar history from 1 newest spectrum row with Edge CDN s-maxage cuts transfer by 98.9%.',
+    hc5_s: '05 CLOUD DATABASE',
+    hc5_h: 'Permanent Neon PostgreSQL and 10 TB Scale',
+    hc5_p: 'Every packet is persisted permanently in 512 MB Neon PostgreSQL with native SQL 24 hour diurnal WIB aggregation and instant CSV export. The schema is also 1 step ready for Oracle Always Free TimescaleDB 10 TB per month.',
+    hc6_s: '06 LIVE BACKEND WEBSITE',
+    hc6_h: 'Live Packet Inspector and Grafana Metrics',
+    hc6_p: 'Watch live 1 second incoming packet beats, raw JSON sent by ESP32 S3, free SRAM and PSRAM, Wi Fi signal strength, and the latest 15 packet table directly on the dedicated SONOMETRI backend website.',
+    hc6_btn: 'Open Backend Website (/api/metrics)',
     be_bar_title: 'Direct Links to Backend Website and Database Tables',
     be_btn_metrics: 'Live Packet Inspector (1s Table)',
     be_btn_live: 'Live JSON API',
@@ -2772,6 +3191,7 @@ function applyLang(lang) {
   });
   if (node3dCtl && node3dCtl.refreshLang) node3dCtl.refreshLang();
   if (cad3dCtl && cad3dCtl.refreshLang) cad3dCtl.refreshLang();
+  if (window.syncHScrollDeck) window.syncHScrollDeck();
   if (lastData) renderAll(lastData);
 }
 
@@ -2785,6 +3205,7 @@ function setSection(sec) {
   document.getElementById('ddCurIcon').innerHTML = NAV_META[sec].icon;
   closeDropdown();
   if (sec === 'about' && node3dCtl) requestAnimationFrame(() => node3dCtl.start());
+  if (sec === 'about' && window.syncHScrollDeck) requestAnimationFrame(() => window.syncHScrollDeck());
   if (lastData) requestAnimationFrame(() => drawVisibleCharts(lastData));
 }
 
@@ -5105,6 +5526,83 @@ window.renderKpiLatex = function renderKpiLatex() {
     el.textContent = formulas[id].fallback;
   });
 };
+
+// SCROLL-DRIVEN HORIZONTAL SLIDING CARDS IN ABOUT TAB
+(function initAboutHScrollDeck() {
+  const runway = document.getElementById('hscrollRunway');
+  const viewport = document.getElementById('hscrollViewport');
+  const track = document.getElementById('hscrollTrack');
+  const progFill = document.getElementById('hscrollProgFill');
+  const counter = document.getElementById('hscrollCounter');
+  const dots = Array.from(document.querySelectorAll('#hscrollDots .hscroll-dot'));
+  const prevBtn = document.getElementById('hscrollPrev');
+  const nextBtn = document.getElementById('hscrollNext');
+  if (!runway || !viewport || !track) return;
+
+  const totalCards = track.children.length || 6;
+  let activeIdx = 0;
+  let rafPending = false;
+
+  function isDesktopSticky() {
+    return window.innerWidth > 768;
+  }
+
+  function updateUi(p) {
+    const clamped = Math.max(0, Math.min(1, p));
+    const idx = Math.min(totalCards - 1, Math.round(clamped * (totalCards - 1)));
+    activeIdx = idx;
+    if (progFill) progFill.style.width = Math.max(12, Math.round(clamped * 100)) + '%';
+    if (counter) counter.textContent = String(idx + 1).padStart(2, '0') + ' dari ' + String(totalCards).padStart(2, '0');
+    if (counter && currentLang === 'en') counter.textContent = String(idx + 1).padStart(2, '0') + ' of ' + String(totalCards).padStart(2, '0');
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  }
+
+  function syncDeck() {
+    rafPending = false;
+    if (currentSec !== 'about') return;
+    if (!isDesktopSticky()) {
+      track.style.transform = '';
+      const maxScroll = Math.max(1, viewport.scrollWidth - viewport.clientWidth);
+      updateUi(viewport.scrollLeft / maxScroll);
+      return;
+    }
+    const maxShift = Math.max(0, track.scrollWidth - viewport.clientWidth);
+    const rect = runway.getBoundingClientRect();
+    const scrollSpan = Math.max(1, runway.offsetHeight - window.innerHeight + 90);
+    const progress = Math.max(0, Math.min(1, (74 - rect.top) / scrollSpan));
+    track.style.transform = 'translate3d(' + (-progress * maxShift).toFixed(1) + 'px, 0, 0)';
+    updateUi(progress);
+  }
+
+  function onScrollOrResize() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(syncDeck);
+  }
+
+  function jumpToCard(idx) {
+    const target = Math.max(0, Math.min(totalCards - 1, idx));
+    const frac = totalCards > 1 ? target / (totalCards - 1) : 0;
+    if (!isDesktopSticky()) {
+      const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      viewport.scrollTo({ left: frac * maxScroll, behavior: 'smooth' });
+      return;
+    }
+    const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+    const scrollSpan = Math.max(1, runway.offsetHeight - window.innerHeight + 90);
+    window.scrollTo({ top: runwayTop - 74 + frac * scrollSpan, behavior: 'smooth' });
+  }
+
+  window.addEventListener('scroll', onScrollOrResize, { passive: true });
+  window.addEventListener('resize', onScrollOrResize);
+  viewport.addEventListener('scroll', onScrollOrResize, { passive: true });
+  dots.forEach((d, i) => d.addEventListener('click', () => jumpToCard(i)));
+  if (prevBtn) prevBtn.addEventListener('click', () => jumpToCard(activeIdx - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => jumpToCard(activeIdx + 1));
+
+  window.syncHScrollDeck = syncDeck;
+  syncDeck();
+})();
 
 window.addEventListener('resize', () => {
   if (lastData) drawVisibleCharts(lastData);
