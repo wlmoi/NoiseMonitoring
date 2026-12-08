@@ -306,7 +306,7 @@ async function poll() {
   if (busy || document.hidden) return;
   busy = true;
   try {
-    const res = await fetch('/api/history?mode=metrics&limit=20&tz=WIB');
+    const res = await fetch('/api/history?mode=metrics&limit=20&tz=WIB', { cache: 'no-store' });
     if (!res.ok) {
       document.getElementById('decodedTbody').innerHTML = '<tr><td colspan="3">Gagal memuat HTTP ' + res.status + '</td></tr>';
       return;

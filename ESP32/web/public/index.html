@@ -1063,8 +1063,8 @@ tbody tr:hover td{background:var(--surf2)}
   letter-spacing:.05em;text-transform:uppercase;
 }
 .kpi.eq-active .kpi-active-pill{display:inline-flex;align-items:center}
+.kpi.is-in-hero{display:none}
 .kpi.dom-always{
-  grid-column:1 / -1;
   background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 100%);
   border:1.5px solid #38bdf8;
 }
@@ -1365,11 +1365,6 @@ tbody tr:hover td{background:var(--surf2)}
             </div>
             <div class="hero-badge" id="splClassBadge">Menunggu pembacaan</div>
 
-            <div class="hero-dom-strip">
-              <span class="hero-dom-k" data-i18n="hero_dom_always">Frekuensi Dominan</span>
-              <span class="hero-dom-v" id="heroDomVal">0 Hz</span>
-            </div>
-
             <div class="hero-eq-box" id="heroEqBox">
               <div class="hero-eq-hdr">
                 <span class="hero-eq-tag" data-i18n="eq_active_tag">RUMUS AKTIF</span>
@@ -1387,9 +1382,9 @@ tbody tr:hover td{background:var(--surf2)}
         </div>
 
         <div class="g2" style="gap:10px">
-          <div class="kpi clickable eq-active" id="kpiCardLaeq" data-slm-card="laeq">
+          <div class="kpi clickable is-in-hero" id="kpiCardLaeq" data-slm-card="laeq">
             <div class="kpi-top">
-              <span class="kpi-k">LAeq <span class="kpi-active-pill" data-i18n="eq_active_short">AKTIF</span></span>
+              <span class="kpi-k">LAeq</span>
               <span class="kpi-ic">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
               </span>
@@ -1402,7 +1397,7 @@ tbody tr:hover td{background:var(--surf2)}
 
           <div class="kpi clickable" id="kpiCardLceq" data-slm-card="lceq">
             <div class="kpi-top">
-              <span class="kpi-k">LCeq <span class="kpi-active-pill" data-i18n="eq_active_short">AKTIF</span></span>
+              <span class="kpi-k">LCeq</span>
               <span class="kpi-ic cyn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               </span>
@@ -1415,7 +1410,7 @@ tbody tr:hover td{background:var(--surf2)}
 
           <div class="kpi clickable" id="kpiCardLzeq" data-slm-card="lzeq">
             <div class="kpi-top">
-              <span class="kpi-k">LZeq <span class="kpi-active-pill" data-i18n="eq_active_short">AKTIF</span></span>
+              <span class="kpi-k">LZeq</span>
               <span class="kpi-ic nvy">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/></svg>
               </span>
@@ -1424,19 +1419,6 @@ tbody tr:hover td{background:var(--surf2)}
             <div class="kpi-s" data-i18n="lzeq_sub">Respons Datar Z</div>
             <div class="kpi-tex" id="texLzeq" aria-label="Rumus Matematis LZeq"></div>
             <div class="kpi-note" data-i18n="lzeq_note">Rata energi kuadrat tekanan datar 20 Hz hingga 20 kHz tanpa bobot</div>
-          </div>
-
-          <div class="kpi">
-            <div class="kpi-top">
-              <span class="kpi-k">LCpeak</span>
-              <span class="kpi-ic red">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              </span>
-            </div>
-            <div class="kpi-v" id="vLcpk">0.0 dBC</div>
-            <div class="kpi-s" data-i18n="lcpk_sub">Puncak Impuls Sesaat</div>
-            <div class="kpi-tex" id="texLcpk" aria-label="Rumus Matematis LCpeak"></div>
-            <div class="kpi-note" data-i18n="lcpk_note">Amplitudo maksimum sesaat sinyal berbobot C terhadap p0 20 uPa</div>
           </div>
 
           <div class="kpi dom-always">
@@ -1450,6 +1432,19 @@ tbody tr:hover td{background:var(--surf2)}
             <div class="kpi-s" data-i18n="dom_sub">Puncak Parabolik FFT</div>
             <div class="kpi-tex" id="texDom" aria-label="Rumus Matematis Frekuensi Dominan"></div>
             <div class="kpi-note" data-i18n="dom_note">Interpolasi log parabolik 3 titik sekitar bin puncak FFT 4096</div>
+          </div>
+
+          <div class="kpi">
+            <div class="kpi-top">
+              <span class="kpi-k">LCpeak</span>
+              <span class="kpi-ic red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
+            </div>
+            <div class="kpi-v" id="vLcpk">0.0 dBC</div>
+            <div class="kpi-s" data-i18n="lcpk_sub">Puncak Impuls Sesaat</div>
+            <div class="kpi-tex" id="texLcpk" aria-label="Rumus Matematis LCpeak"></div>
+            <div class="kpi-note" data-i18n="lcpk_note">Amplitudo maksimum sesaat sinyal berbobot C terhadap p0 20 uPa</div>
           </div>
         </div>
       </div>
@@ -5492,7 +5487,7 @@ async function fetchLiveTick() {
   try {
     let liveUrl = '/api/history?mode=live';
     if (currentNode && currentNode !== 'all') liveUrl += '&device_id=' + encodeURIComponent(currentNode);
-    const res = await fetch(liveUrl);
+    const res = await fetch(liveUrl, { cache: 'no-store' });
     if (res.ok) {
       const d = await res.json();
       if (d && d.ok && d.latest) {
@@ -6498,7 +6493,10 @@ window.setSlmMode = function setSlmMode(mode) {
   });
   ['laeq', 'lceq', 'lzeq'].forEach(k => {
     const c = document.getElementById('kpiCard' + k.charAt(0).toUpperCase() + k.slice(1));
-    if (c) c.classList.toggle('eq-active', k === m);
+    if (c) {
+      c.classList.toggle('is-in-hero', k === m);
+      c.classList.toggle('eq-active', k === m);
+    }
   });
   const subEl = document.getElementById('heroEqSub');
   if (subEl) subEl.textContent = tr('eq_sub_' + m);

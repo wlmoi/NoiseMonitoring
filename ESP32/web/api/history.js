@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     if (mode === 'live') {
       const latest = await queryLatestEnrichedFast(true, deviceId);
       const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
-      res.setHeader('Cache-Control', 'public, s-maxage=1, stale-while-revalidate=3');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=1, stale-while-revalidate=2');
       return res.status(200).json({
         ok: true,
         mode: 'live',
@@ -48,7 +48,7 @@ export default async function handler(req, res) {
       ]);
       const latest = recent.length > 0 ? recent[recent.length - 1] : null;
       const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
-      res.setHeader('Cache-Control', 'public, s-maxage=1, stale-while-revalidate=3');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=1, stale-while-revalidate=2');
       return res.status(200).json({
         ok: true,
         mode: 'metrics',

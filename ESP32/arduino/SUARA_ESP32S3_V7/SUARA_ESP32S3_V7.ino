@@ -1191,10 +1191,12 @@ static String findExactSsidCaseInsensitive(const String& target) {
 
 static void connectEnterpriseWifi(const String& ssid, const String& user, const String& pass, uint8_t method) {
     WiFi.disconnect(true, true);
-    delay(150);
+    delay(200);
     WiFi.mode(WIFI_STA);
     WiFi.setSleep(false);
-    WiFi.setTxPower(WIFI_POWER_15dBm);
+    WiFi.setTxPower(WIFI_POWER_19_5dBm);
+    WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
+    WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
     String exact_ssid = findExactSsidCaseInsensitive(ssid);
     g_wifi_last_err = "";
     const char* mname = (method == 1) ? "TTLS-PAP" : ((method == 2) ? "TTLS-MSCHAPV2" : "PEAP");
@@ -1255,7 +1257,9 @@ static void connectBestSavedWifi(bool allow_ap_fallback) {
     WiFi.disconnect(true, false);
     delay(180);
     WiFi.setSleep(false);
-    WiFi.setTxPower(WIFI_POWER_15dBm);
+    WiFi.setTxPower(WIFI_POWER_19_5dBm);
+    WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
+    WiFi.setSortMethod(WIFI_CONNECT_AP_BY_SIGNAL);
     WiFi.scanDelete();
 
     int n = WiFi.scanNetworks(false, false, false, 250);
@@ -1918,8 +1922,8 @@ void loop() {
             g_storage.append(rec);
         }
 
-        // Automatic Wi-Fi Priority Failover every 25s when disconnected (Saved PSK first, Eduroam LAST)
-        if (WiFi.status() != WL_CONNECTED && (now_ms - g_wifi_last_failover_ms >= 25000u)) {
+        // Automatic Wi-Fi Priority Failover every 45s when disconnected (gives PEAP + DHCP time to finish)
+        if (WiFi.status() != WL_CONNECTED && (now_ms - g_wifi_last_failover_ms >= 45000u)) {
             g_wifi_last_failover_ms = now_ms;
             connectBestSavedWifi(false);
         }
