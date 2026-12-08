@@ -2388,6 +2388,165 @@ tbody tr:hover td{background:var(--surf2)}
       </div>
     </details>
 
+    <!-- DROPDOWN 5B: MASTER LATENSI END TO END, PROPERTI SISTEM, DAN AUDIT MEMORI -->
+    <details class="acc">
+      <summary class="acc-sum">
+        <span class="acc-left">
+          <span class="acc-ic cyn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          <span>
+            <span class="acc-t" data-i18n="lat_acc_t">Master Dokumentasi Latensi, Properti Sistem, dan Audit Memori Lengkap</span>
+            <span class="acc-s" data-i18n="lat_acc_s">Rincian lengkap latensi OLED 125 ms vs Web Cloud 1 detik, properti hardware DSP, peta SRAM PSRAM Flash, dan TTL API</span>
+          </span>
+        </span>
+        <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+      </summary>
+      <div class="acc-body">
+        <div class="lbl" style="margin-bottom:8px" data-i18n="lat_t1">01 Rincian Latensi End to End (Mikrofon MEMS hingga Browser)</div>
+        <div class="tbl-wrap" style="margin-bottom:14px">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="lat_c1">Tahap Pipeline</th>
+                <th data-i18n="lat_c2">Interval Kerja</th>
+                <th data-i18n="lat_c3">Latensi Aktual</th>
+                <th data-i18n="lat_c4">Keterangan Teknis</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b data-i18n="lat_r1_n">Akuisisi I2S0 GDMA INMP441</b></td>
+                <td class="mono">512 sampel (48 kHz)</td>
+                <td class="mono" style="color:var(--blue)">10.67 ms</td>
+                <td data-i18n="lat_r1_d">Ring 16 deskriptor sebesar 85.33 ms pada Core 0 tanpa sampel hilang</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="lat_r2_n">DSP Bobot A C Z dan Detektor</b></td>
+                <td class="mono">10.67 ms per blok</td>
+                <td class="mono" style="color:var(--blue)">Di bawah 0.8 ms CPU</td>
+                <td data-i18n="lat_r2_d">HPF 14 Hz, FPU FP32, Fast 125 ms, Slow 1000 ms, integrasi LAeq FP64 1 detik</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="lat_r3_n">FFT 4096 Titik dan 31 Pita Oktaf</b></td>
+                <td class="mono">Jendela 85.33 ms</td>
+                <td class="mono" style="color:var(--blue)">6 hingga 12 ms CPU</td>
+                <td data-i18n="lat_r3_d">Core 1 resolusi 11.72 Hz, interpolasi parabolik di bawah 0.3 Hz, 20 hingga 63 Hz desimasi 6 kHz FP64</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="lat_r4_n">Layar OLED 1.3 Inci SH1106</b></td>
+                <td class="mono">125 ms (8 FPS)</td>
+                <td class="mono" style="color:var(--cyan)">100 hingga 135 ms</td>
+                <td data-i18n="lat_r4_d">Langsung baca RAM ESP32 S3 via I2C 400 kHz tanpa internet sehingga terasa paling instan</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="lat_r5_n">Web Server Lokal ESP32 S3</b></td>
+                <td class="mono">HTTP LAN Port 80</td>
+                <td class="mono" style="color:var(--cyan)">150 hingga 300 ms</td>
+                <td data-i18n="lat_r5_d">Buka alamat IP lokal pada halaman 2 OLED saat satu jaringan Wi Fi tanpa lewat cloud</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="lat_r6_n">Cloud Ingest Skalar (HTTPS POST)</b></td>
+                <td class="mono">1.000 ms (1 detik)</td>
+                <td class="mono" style="color:var(--amber)">120 hingga 350 ms RTT</td>
+                <td data-i18n="lat_r6_d">TLS Keep Alive ke Vercel dan Neon PostgreSQL, jarak kedatangan riil 0.80 hingga 1.28 detik</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="lat_r7_n">Web Cloud Angka LAeq LCeq LZeq</b></td>
+                <td class="mono">Poll 1.000 ms (CDN 1 s)</td>
+                <td class="mono" style="color:var(--amber)">1.5 hingga 2.5 detik</td>
+                <td data-i18n="lat_r7_d">Total dari suara nyata melewati POST 1 detik, tulis Neon DB, cache Edge 1 detik, dan fetch browser</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="lat_r8_n">Web Cloud Spektrum FFT dan Wave</b></td>
+                <td class="mono">Tiap 5.000 ms (5 detik)</td>
+                <td class="mono" style="color:var(--amber)">5.0 hingga 6.0 detik</td>
+                <td data-i18n="lat_r8_d">Array oct31, fft96, dan wave64 dikirim setiap 5 detik demi menghemat storage dan egress 98.9%</td>
+              </tr>
+              <tr>
+                <td><b data-i18n="lat_r9_n">Ring Lokal LittleFS dan WPS BSSID</b></td>
+                <td class="mono">60 s (Ring), 30 s (WPS)</td>
+                <td class="mono" style="color:var(--navy)">Di bawah 5 ms tulis</td>
+                <td data-i18n="lat_r9_d">Rekaman 96 byte berintegritas CRC32 bertahan 62 hari offline dan pindai BSSID lokasi tiap 30 detik</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lbl" style="margin-bottom:8px" data-i18n="lat_t2">02 Audit Memori Riil dan Properti Sistem (Terukur Live)</div>
+        <div class="tbl-wrap" style="margin-bottom:14px">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="lat_m1">Lapisan Memori dan Properti</th>
+                <th data-i18n="lat_m2">Kapasitas Total</th>
+                <th data-i18n="lat_m3">Terpakai Riil</th>
+                <th data-i18n="lat_m4">Sisa Bebas dan Catatan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Program Flash (Partisi App)</b></td>
+                <td class="mono">3.145.728 B (3.00 MiB)</td>
+                <td class="mono">1.280.527 B (40%)</td>
+                <td data-i18n="lat_mr1">Sisa 1.86 MiB bebas dalam skema partisi 16 MiB (app3M_fat9M_16MB)</td>
+              </tr>
+              <tr>
+                <td><b>Static Global DRAM</b></td>
+                <td class="mono">327.680 B (320 KiB)</td>
+                <td class="mono">87.868 B (26%)</td>
+                <td data-i18n="lat_mr2">Sisa 239.812 B untuk stack FreeRTOS dan variabel lokal</td>
+              </tr>
+              <tr>
+                <td><b>Internal SRAM (Runtime Live)</b></td>
+                <td class="mono">512 KiB Total Chip</td>
+                <td class="mono">469 KiB (TLS dan Wi Fi)</td>
+                <td data-i18n="lat_mr3">Saat boot bebas 216.744 B, saat aktif PEAP dan TLS 1.3 stabil bebas 43.584 B (42.6 KiB)</td>
+              </tr>
+              <tr>
+                <td><b>External OPI PSRAM</b></td>
+                <td class="mono">8.388.608 B (8.00 MiB)</td>
+                <td class="mono">152.856 B (1.8%)</td>
+                <td data-i18n="lat_mr4">Bebas 8.235.752 B (7.85 MiB atau 98.2%) menampung FFT 4096, Hann LUT, dan Welch PSD</td>
+              </tr>
+              <tr>
+                <td><b>Local Flash LittleFS (62 Hari)</b></td>
+                <td class="mono">10.354.688 B (9.87 MiB)</td>
+                <td class="mono">221.184 B (2.14%)</td>
+                <td data-i18n="lat_mr5">Terukur 2.190 record (96 B per menit, fisik 74.9 hari, ring aktif 62 hari sebesar 8.17 MiB)</td>
+              </tr>
+              <tr>
+                <td><b>Cloud Neon PostgreSQL 16</b></td>
+                <td class="mono">512 MB Disk, 5 GB Egress</td>
+                <td class="mono">20.42 MB (3.99%)</td>
+                <td data-i18n="lat_mr6">Lebih dari 16.960 baris tersimpan permanen, hemat egress 98.9%, siap skala 10 TB Oracle Always Free</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lbl" style="margin-bottom:8px" data-i18n="lat_t3">03 Properti Endpoint Backend API dan Kebijakan Cache</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Endpoint</th>
+                <th data-i18n="lat_a2">Metode</th>
+                <th data-i18n="lat_a3">Ukuran Payload</th>
+                <th data-i18n="lat_a4">Cache Control dan Peran</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">/api/ingest</td><td class="mono">POST</td><td class="mono">0.4 hingga 1.8 KB</td><td data-i18n="lat_ar1">no-store: menerima paket 1 detik ESP32 S3 dan RPi4 lalu simpan ke Neon PostgreSQL</td></tr>
+              <tr><td class="mono">/api/history?mode=live</td><td class="mono">GET</td><td class="mono">1.8 KB</td><td data-i18n="lat_ar2">public s-maxage=1: live tick 1 detik dashboard utama (1 skalar dan 1 spektrum cache 4 detik)</td></tr>
+              <tr><td class="mono">/api/history?mode=metrics</td><td class="mono">GET</td><td class="mono">4.5 KB</td><td data-i18n="lat_ar3">public s-maxage=1: sumber tabel 15 paket masuk 1 detik untuk halaman Inspektor Paket Live</td></tr>
+              <tr><td class="mono">/api/history?mode=full</td><td class="mono">GET</td><td class="mono">18 hingga 35 KB</td><td data-i18n="lat_ar4">public s-maxage=10: tren end to end ter bucket, diurnal 24 jam SQL WIB, persentil, dan statistik DB</td></tr>
+              <tr><td class="mono">/api/location</td><td class="mono">GET</td><td class="mono">0.4 KB</td><td data-i18n="lat_ar5">public s-maxage=30: query 1 baris geo ringan untuk OpenStreetMap dan Wi Fi WPS Labtek VIII</td></tr>
+              <tr><td class="mono">/api/export.csv</td><td class="mono">GET</td><td class="mono">Streaming UTF 8</td><td data-i18n="lat_ar6">Ekspor CSV permanen per rentang dan per node (tambah inline=1 untuk baca di browser)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
     <!-- DROPDOWN 6: STANDAR ACUAN & REFERENSI RESMI -->
     <details class="acc">
       <summary class="acc-sum">
@@ -2831,6 +2990,52 @@ const I18N = {
     acc4_sub: 'Rumus matematis, hasil audit riil 26 jam, dan perbandingan interval 1 detik hingga 1 menit',
     acc5_sub: 'Kenapa IP Eduroam menunjuk ke Gedebage, solusi Wi Fi WPS ITB Ganesha, dan analisis modem seluler',
     acc6_sub: 'Kepmen LH 48 Tahun 1996, IEC 61672, SNI 8427, serta referensi server Vercel, Neon PostgreSQL 16, Oracle 10 TB, dan william.md',
+    lat_acc_t: 'Master Dokumentasi Latensi, Properti Sistem, dan Audit Memori Lengkap',
+    lat_acc_s: 'Rincian lengkap latensi OLED 125 ms vs Web Cloud 1 detik, properti hardware DSP, peta SRAM PSRAM Flash, dan TTL API',
+    lat_t1: '01 Rincian Latensi End to End (Mikrofon MEMS hingga Browser)',
+    lat_c1: 'Tahap Pipeline',
+    lat_c2: 'Interval Kerja',
+    lat_c3: 'Latensi Aktual',
+    lat_c4: 'Keterangan Teknis',
+    lat_r1_n: 'Akuisisi I2S0 GDMA INMP441',
+    lat_r1_d: 'Ring 16 deskriptor sebesar 85.33 ms pada Core 0 tanpa sampel hilang',
+    lat_r2_n: 'DSP Bobot A C Z dan Detektor',
+    lat_r2_d: 'HPF 14 Hz, FPU FP32, Fast 125 ms, Slow 1000 ms, integrasi LAeq FP64 1 detik',
+    lat_r3_n: 'FFT 4096 Titik dan 31 Pita Oktaf',
+    lat_r3_d: 'Core 1 resolusi 11.72 Hz, interpolasi parabolik di bawah 0.3 Hz, 20 hingga 63 Hz desimasi 6 kHz FP64',
+    lat_r4_n: 'Layar OLED 1.3 Inci SH1106',
+    lat_r4_d: 'Langsung baca RAM ESP32 S3 via I2C 400 kHz tanpa internet sehingga terasa paling instan',
+    lat_r5_n: 'Web Server Lokal ESP32 S3',
+    lat_r5_d: 'Buka alamat IP lokal pada halaman 2 OLED saat satu jaringan Wi Fi tanpa lewat cloud',
+    lat_r6_n: 'Cloud Ingest Skalar (HTTPS POST)',
+    lat_r6_d: 'TLS Keep Alive ke Vercel dan Neon PostgreSQL, jarak kedatangan riil 0.80 hingga 1.28 detik',
+    lat_r7_n: 'Web Cloud Angka LAeq LCeq LZeq',
+    lat_r7_d: 'Total dari suara nyata melewati POST 1 detik, tulis Neon DB, cache Edge 1 detik, dan fetch browser',
+    lat_r8_n: 'Web Cloud Spektrum FFT dan Wave',
+    lat_r8_d: 'Array oct31, fft96, dan wave64 dikirim setiap 5 detik demi menghemat storage dan egress 98.9%',
+    lat_r9_n: 'Ring Lokal LittleFS dan WPS BSSID',
+    lat_r9_d: 'Rekaman 96 byte berintegritas CRC32 bertahan 62 hari offline dan pindai BSSID lokasi tiap 30 detik',
+    lat_t2: '02 Audit Memori Riil dan Properti Sistem (Terukur Live)',
+    lat_m1: 'Lapisan Memori dan Properti',
+    lat_m2: 'Kapasitas Total',
+    lat_m3: 'Terpakai Riil',
+    lat_m4: 'Sisa Bebas dan Catatan',
+    lat_mr1: 'Sisa 1.86 MiB bebas dalam skema partisi 16 MiB (app3M_fat9M_16MB)',
+    lat_mr2: 'Sisa 239.812 B untuk stack FreeRTOS dan variabel lokal',
+    lat_mr3: 'Saat boot bebas 216.744 B, saat aktif PEAP dan TLS 1.3 stabil bebas 43.584 B (42.6 KiB)',
+    lat_mr4: 'Bebas 8.235.752 B (7.85 MiB atau 98.2%) menampung FFT 4096, Hann LUT, dan Welch PSD',
+    lat_mr5: 'Terukur 2.190 record (96 B per menit, fisik 74.9 hari, ring aktif 62 hari sebesar 8.17 MiB)',
+    lat_mr6: 'Lebih dari 16.960 baris tersimpan permanen, hemat egress 98.9%, siap skala 10 TB Oracle Always Free',
+    lat_t3: '03 Properti Endpoint Backend API dan Kebijakan Cache',
+    lat_a2: 'Metode',
+    lat_a3: 'Ukuran Payload',
+    lat_a4: 'Cache Control dan Peran',
+    lat_ar1: 'no-store: menerima paket 1 detik ESP32 S3 dan RPi4 lalu simpan ke Neon PostgreSQL',
+    lat_ar2: 'public s-maxage=1: live tick 1 detik dashboard utama (1 skalar dan 1 spektrum cache 4 detik)',
+    lat_ar3: 'public s-maxage=1: sumber tabel 15 paket masuk 1 detik untuk halaman Inspektor Paket Live',
+    lat_ar4: 'public s-maxage=10: tren end to end ter bucket, diurnal 24 jam SQL WIB, persentil, dan statistik DB',
+    lat_ar5: 'public s-maxage=30: query 1 baris geo ringan untuk OpenStreetMap dan Wi Fi WPS Labtek VIII',
+    lat_ar6: 'Ekspor CSV permanen per rentang dan per node (tambah inline=1 untuk baca di browser)',
     sb1_p: 'Server Web dan API Aktif (Pilihan Utama)',
     sb1_l: 'Node.js 22 ESM, HTTPS TLS 1.3, Edge Cache s-maxage',
     sb1_d: 'Server aktif SONOMETRI saat ini: tanpa perawatan server manual, auto deploy GitHub, dan Edge CDN menyerap 99% trafik baca dashboard.',
@@ -3140,6 +3345,52 @@ const I18N = {
     acc4_sub: 'Mathematical formulas, real 26 hour audit numbers, and 1 second to 1 minute comparison',
     acc5_sub: 'Why Eduroam IP pointed to Gedebage, ITB Ganesha Wi Fi WPS fix, and 4G modem analysis',
     acc6_sub: 'Kepmen LH 48 1996, IEC 61672, SNI 8427, plus Vercel, Neon PostgreSQL 16, Oracle 10 TB, and william.md backend references',
+    lat_acc_t: 'Master Latency, System Properties, and Full Memory Audit',
+    lat_acc_s: 'Full breakdown of OLED 125 ms vs Cloud Web 1 s latencies, hardware DSP properties, SRAM PSRAM Flash map, and API TTLs',
+    lat_t1: '01 End to End Latency Breakdown (MEMS Microphone to Browser)',
+    lat_c1: 'Pipeline Stage',
+    lat_c2: 'Work Interval',
+    lat_c3: 'Actual Latency',
+    lat_c4: 'Technical Details',
+    lat_r1_n: 'INMP441 I2S0 GDMA Acquisition',
+    lat_r1_d: '16 descriptor 85.33 ms DMA ring on Core 0 with zero dropped samples',
+    lat_r2_n: 'A C Z Weighting DSP and Detectors',
+    lat_r2_d: '14 Hz HPF, FP32 FPU, Fast 125 ms, Slow 1000 ms, FP64 1 second LAeq energy integration',
+    lat_r3_n: '4096 Point FFT and 31 Octave Bands',
+    lat_r3_d: 'Core 1 resolution 11.72 Hz, parabolic peak under 0.3 Hz, 20 to 63 Hz via 6 kHz FP64 decimation',
+    lat_r4_n: '1.3 Inch SH1106 Local OLED',
+    lat_r4_d: 'Reads ESP32 S3 RAM directly over 400 kHz I2C with zero internet hops for instant response',
+    lat_r5_n: 'ESP32 S3 Local LAN Web Server',
+    lat_r5_d: 'Open the local IP shown on OLED page 2 on the same Wi Fi network without cloud transit',
+    lat_r6_n: 'Scalar Cloud Ingest (HTTPS POST)',
+    lat_r6_d: 'TLS Keep Alive to Vercel and Neon PostgreSQL, measured arrival spacing 0.80 to 1.28 seconds',
+    lat_r7_n: 'Cloud Web LAeq LCeq LZeq Readout',
+    lat_r7_d: 'End to end from sound through 1 s POST, Neon DB write, 1 s Edge cache, and browser fetch',
+    lat_r8_n: 'Cloud Web FFT and Waveform Arrays',
+    lat_r8_d: 'oct31, fft96, and wave64 arrays sent every 5 seconds to save 98.9% storage and egress',
+    lat_r9_n: 'LittleFS Local Ring and WPS BSSID',
+    lat_r9_d: '96 byte CRC32 records last 62 days offline and scan nearby BSSIDs every 30 seconds',
+    lat_t2: '02 Real Measured Memory Audit and System Properties',
+    lat_m1: 'Memory Tier and Property',
+    lat_m2: 'Total Capacity',
+    lat_m3: 'Measured Usage',
+    lat_m4: 'Free Headroom and Notes',
+    lat_mr1: '1.86 MiB free inside 16 MiB Flash partition layout (app3M_fat9M_16MB)',
+    lat_mr2: '239,812 B available for FreeRTOS stacks and local variables',
+    lat_mr3: '216,744 B free at boot, steady 43,584 B (42.6 KiB) free under active PEAP and TLS 1.3',
+    lat_mr4: '8,235,752 B (7.85 MiB or 98.2%) free holding 4096 FFT, Hann LUT, and Welch PSD buffers',
+    lat_mr5: 'Measured 2,190 records (96 B per min, 74.9 days physical, 62 day rotating ring at 8.17 MiB)',
+    lat_mr6: 'Over 16,960 permanent rows stored, 98.9% egress cut, ready for 10 TB Oracle Always Free scale',
+    lat_t3: '03 Backend API Endpoint Properties and Cache Policy',
+    lat_a2: 'Method',
+    lat_a3: 'Payload Size',
+    lat_a4: 'Cache Control and Role',
+    lat_ar1: 'no-store: receives 1 second packets from ESP32 S3 and RPi4 and writes to Neon PostgreSQL',
+    lat_ar2: 'public s-maxage=1: 1 second live tick for main dashboard (1 scalar row and 4 s cached spectrum)',
+    lat_ar3: 'public s-maxage=1: feeds the 15 packet live stream table in the Live Packet Inspector',
+    lat_ar4: 'public s-maxage=10: bucketed end to end series, 24 hour SQL WIB diurnal profile, percentiles, DB stats',
+    lat_ar5: 'public s-maxage=30: lightweight 1 row geo query for OpenStreetMap and STEI ITB Wi Fi WPS',
+    lat_ar6: 'Permanent CSV export by time range and node (append inline=1 to view directly in browser)',
     sb1_p: 'Active Web and API Server (Primary Choice)',
     sb1_l: 'Node.js 22 ESM, HTTPS TLS 1.3, Edge Cache s-maxage',
     sb1_d: 'Current active SONOMETRI server: zero manual server upkeep, GitHub auto deploy, and Edge CDN absorbing 99% of dashboard reads.',

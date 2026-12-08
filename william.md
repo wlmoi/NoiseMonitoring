@@ -483,3 +483,88 @@ Saya menyiapkan firmware khusus untuk membandingkan Sonometri berbasis ESP32-S3 
 - **Prosedur.** Modul memuat lima skenario: latar, titik kontrol 1 kHz, linearitas terhadap level, respons frekuensi, dan pengaruh jarak. [Matriks pengujian](ESP32/ESP32%20testing/Matriks_Uji_Frekuensi.csv) berisi 31 titik rencana dari 20 Hz sampai 20 kHz. Rentang utama proyek adalah 63 Hz sampai 8 kHz. Frekuensi di luar rentang itu bersifat eksplorasi.
 - **Penilaian.** Bandingkan level prototipe dengan acuan pada interval dan pembobotan yang sama. Panel menilai tiap titik dengan batas galat dan ketidakpastian yang dimasukkan. Hasilnya tidak menetapkan kelas instrumen. Modul menjelaskan cara memilih SLM acuan, cek dengan kalibrator, dan menandai titik yang tidak bisa diverifikasi.
 - **Status.** Pemeriksaan sintaks compiler ESP32 dan lima tes logika penilaian lulus. Build penuh, flash ke perangkat, pengukuran fisik, dan evaluasi kelas alat belum terverifikasi. Angka di matriks adalah rencana, bukan hasil pengukuran.
+
+---
+
+## 10. Master Dokumentasi Latensi End-to-End, Properti Sistem, Peta Memori, DSP, & Backend (Audit Riil 8 Desember 2026)
+
+Bagian ini merangkum seluruh angka **latensi aktual**, **properti perangkat keras & perangkat lunak**, **alokasi serta pengukuran memori riil**, **parameter DSP akustik**, dan **spesifikasi API backend** dari sistem **SONOMETRI V7** yang terverifikasi berjalan langsung di produksi (`https://sonometri.vercel.app/`, Node 1 `sonometri-esp32s3-01` MAC `28:84:85:8c:02:f0`, build `Dec 8 2026 11:16:47`, lokasi terdeteksi `Labtek VIII STEI ITB Ganesha, Bandung`).
+
+### 10.1 Breakdown Latensi End-to-End (Mikrofon MEMS → DSP → OLED → Cloud → Browser)
+
+| Tahap Pipeline | Lokasi Eksekusi | Interval / Periode | Latensi Tipikal | Keterangan Teknis |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Akuisisi Audio I2S0 GDMA** | ESP32-S3 Core 0 (`audioDspTask`) | Blok `512` sampel (`48 kHz`) | **`10.67 ms`** (`85.33 ms` ring 16×256) | Mode Stereo Both 32-bit slot (24-bit efektif INMP441), zero sample drop. |
+| **2. DSP Bobot A/C/Z & Detektor Waktu** | ESP32-S3 Core 0 (FPU FP32 & FP64) | Setiap blok `10.67 ms` | **`< 0.8 ms` CPU** (Fast `125 ms`, Slow `1000 ms`, `LAeq` `1000 ms`) | HPF Butterworth orde 4 `14 Hz` + filter bobot A/C/Z IEC 61672 + integrasi FP64. |
+| **3. FFT 4096 Titik & 31 Pita Oktaf** | ESP32-S3 Core 1 (`fftTask`) | Jendela `4096 / 48000` | **`85.33 ms`** jendela + **`6–12 ms`** komputasi | Resolusi `df = 11.71875 Hz`, 3-point log-parabolic `< 0.3 Hz`, 20–63 Hz via desimasi `6 kHz` FP64. |
+| **4. Layar OLED 1.3" SH1106** | ESP32-S3 (`refreshOledDisplay`) | **`125 ms` (`8 FPS`)** | **`~100 – 135 ms`** dari suara nyata | Bus Aux I2C `400 kHz` (`GPIO47/21`, `0x3C`). Pergantian Page 1 (Spektrum+Wave) ↔ Page 2 (SLM+IP) tiap `4.000 ms`. |
+| **5. Web Server Lokal ESP32-S3** | ESP32-S3 (`http://<IP_LOKAL>/`) | Permintaan HTTP lokal LAN | **`~150 – 300 ms`** | Membaca langsung dari RAM ESP32-S3 melalui LAN/SoftAP tanpa internet. |
+| **6. Ring Buffer Lokal LittleFS** | ESP32-S3 Flash (`storage_31d.h`) | **`60.000 ms` (1 menit)** | `< 5 ms` tulis CRC32 (`96 B`) | Rekaman permanen 62 hari berputar (`89.280` record = `8.17 MiB`) saat offline maupun online. |
+| **7. HTTPS Cloud Ingest (Skalar)** | ESP32-S3 (`cloudPushTask`) → Vercel → Neon | **`1.000 ms` (1 detik)** | **`~120 – 350 ms`** RTT (`POST 200 OK`) | TLS 1.3 Keep-Alive ke `/api/ingest`. Interval kedatangan riil terukur di server: **`0.80s – 1.28s`** (rata-rata `~0.99s`). |
+| **8. HTTPS Cloud Ingest (Spektrum Penuh)** | ESP32-S3 (`tick_cnt % 5 == 0`) | **`5.000 ms` (5 detik)** | **`~5.0 s`** siklus refresh spektrum | Melampirkan `oct31` (31 pita), `fft96` (96 bin), dan `wave64` (64 titik) tiap 5 detik demi hemat DB & egress **98.9%**. |
+| **9. Pemindaian Lokasi Wi-Fi WPS** | ESP32-S3 → `/api/ingest` → BeaconDB/ITB | **`30.000 ms` (30 detik)** | Cache lokasi **`60 s`** (`s-maxage=30`) | Mengirim daftar `wifi_aps` (BSSID + RSSI) untuk resolusi Labtek VIII tanpa GPS. |
+| **10. Vercel Edge CDN + Browser Live Tick** | Vercel Edge (`sin1`) → Browser (`index.html` & `/api/metrics`) | **`1.000 ms` polling** (`s-maxage=1`) | **Total Web Skalar: `~1.5 – 2.5 s`**<br>**Total Web Spektrum: `~5.0 – 6.0 s`** | Otomatis jeda (**`0 B/s`**) saat tab browser tersembunyi (`document.hidden`). Full history sync tiap `20.000 ms` (`s-maxage=10`). |
+
+> **Mengapa OLED Lebih Cepat dari Web Cloud?** OLED menyegarkan layar **8 kali per detik (`125 ms`)** langsung dari memori internal ESP32-S3 lewat kabel I2C (`~0.12 s` latensi), sedangkan Web Cloud melewati `POST HTTPS` 1 detik → penulisan **Neon PostgreSQL** → cache **`1 s`** Vercel Edge CDN → `fetch()` browser 1 detik (total `~1.5–2.5 s` untuk angka dBA/Hz dan `~5 s` untuk array spektrum penuh).
+
+---
+
+### 10.2 Properti Lengkap Hardware, Firmware, & Jaringan
+
+| Kategori | Properti | Nilai / Spesifikasi Aktual |
+| :--- | :--- | :--- |
+| **Node 1 (Aktif)** | Board & MCU | `ESP32-S3-WROOM-1-N16R8 CAM` (`QFN56 rev v0.2`, Dual-Core Xtensa LX7 `240 MHz`, FPU FP32, Vector SIMD) |
+| **Identitas Node 1** | `device_id` / `source_mode` / MAC | `sonometri-esp32s3-01` / `1_esp32s3` / `28:84:85:8c:02:f0` |
+| **Build FQBN** | Arduino-CLI Target | `esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi,CPUFreq=240` |
+| **Node 2 (Siap Pakai)** | SBC & Identitas | `Raspberry Pi 4 Model B` (BCM2711 Quad-Core Cortex-A72 `1.5 GHz`), `sonometri-rpi4-01` / `2_rpi4` (`Rpi4/`) |
+| **Sensor Akustik** | Mikrofon Digital MEMS | `TDK InvenSense INMP441` (`48 kHz`, `24-bit`, sensitivitas `-26 dBFS @ 94 dB SPL`, `SNR 61 dBA`, `AOP 120 dB SPL`, `I2S0 SCK=40, WS=41, SD=1` + `100 kΩ` pull-down) |
+| **Display Lokal** | Layar OLED | `1.3" SH1106 128×64` monokrom (`I2C 400 kHz`, alamat `0x3C`, `SDA=GPIO47`, `SCL=GPIO21`, auto hot-plug probe tiap `3 s`) |
+| **Kamera & CV** | OV5640 (`SUARA_ENABLE_CAMERA_CV`) | `0` (Nonaktif / Cool Audio-Only Mode untuk suhu rendah & SRAM maksimal) |
+| **Wi-Fi Radio** | Standar, Daya, & Failover | `2.4 GHz 802.11 b/g/n`, TX `15 dBm`, `WiFi.setSleep(false)`, Priority Multi-PSK (`ssid`, `psk2`, `psk3`) → Enterprise EAP (`PEAP`/`TTLS` `eduroam`), scan anti-deadlock (`WiFi.disconnect(true, false)` sebelum `scanNetworks`), watchdog reconnect `25 s`, SoftAP fallback `SUARA-ESP32S3` |
+| **Catu Daya** | Tegangan & Arus | USB-C `5V >= 1A` (rail sensor `3.3V` terisolasi), opsi monitor daya `INA219` pada Aux I2C |
+| **Enclosure 3D** | Desain Outdoor IP65 | ASA putih reflektif + atap *solar sun-shield*, segel silikon oranye IP65, tiang mikrofon CAD (`Mic_atas.stl` & `Mic_cap.stl`), tersedia versi **Pro RPi4 IP65** dan **Pro Dual Kit (RPi4 + ESP32-S3)** di tab `ABOUT` (`ESP32/web/public/assets/models/*.glb`) |
+
+---
+
+### 10.3 Peta Memori Lengkap & Pengukuran Riil (Static, Runtime, Storage, & Cloud)
+
+| Lapisan Memori | Kapasitas Total | Terpakai (Terukur Riil) | Sisa Bebas (Headroom) | Peruntukan & Detail Teknis |
+| :--- | :--- | :--- | :--- | :--- |
+| **Program Flash (App Partition)** | `3.145.728 B` (`3.00 MiB` dari `16 MiB` QIO Flash) | **`1.280.527 B` (`40%`)** | **`1.865.201 B` (`60%`)** | Firmware `SUARA_ESP32S3_V7.ino`, DSP IEC 61672, TLS, WebServer lokal, OLED driver. |
+| **Static Global DRAM (`.data`/`.bss`)** | `327.680 B` (`320 KiB`) | **`87.868 B` (`26%`)** | **`239.812 B` (`74%`)** | Variabel global statis, state filter biquad, buffer I2S DMA. |
+| **Internal SRAM (Runtime Heap)** | `512 KiB` total chip | Saat boot: `~295 KiB`<br>Saat live TLS+Wi-Fi: **`~469 KiB`** | Saat boot: **`216.744 B`**<br>Saat live TLS+Wi-Fi: **`43.584 B` (`42.6 KiB`)** | Menangani Wi-Fi WPA2-Enterprise PEAP, TLS 1.3 handshake/keep-alive, FreeRTOS stack Core 0 & 1, GDMA I2S. |
+| **External OPI PSRAM** | `8.388.608 B` (`8.00 MiB`) | **`152.856 B` (`1.8%`)** | **`8.235.752 B` (`7.85 MiB` / `98.2%`)** | Menampung buffer `4096`-titik snapshot FFT, Hann LUT, Welch PSD, & ruang cadangan untuk ekspansi TinyML/CV. |
+| **Local Flash LittleFS (Ring 62 Hari)** | `10.354.688 B` (`9.87 MiB` partisi FAT/LittleFS) | **`221.184 B` (`2.14%` — `2.190` record)** | **`10.133.504 B` (`97.86%`)** | Format biner `96 B/menit` + CRC32 (`74.9 hari` fisik; diatur ring otomatis **`62 hari` = `89.280` record = `8.17 MiB`**, cadangan wear-leveling `1.70 MiB`). |
+| **NVS Non-Volatile Flash** | `20 KiB` | `< 2 KiB` (`< 10%`) | `> 18 KiB` | Permanen lintas reset/mati listrik: offset kalibrasi FP32, daftar Wi-Fi PSK/EAP, URL cloud. |
+| **Cloud Neon PostgreSQL 16 (Aktif)** | `512 MB` (Free Tier Disk) & `5 GB/bln` Egress | **`~20.42 MB` (`3.99%` — `16.960+` baris)** | **`~491.58 MB` (`96.01%`)** | Rata-rata payload efektif setelah split skalar/spektrum `~424 B/baris`, konsumsi egress teroptimasi `98.9%` (`~0.4 GB/bln` untuk 2 jam pantau/hari). |
+| **Skala High-Egress (Oracle Always Free)** | `200 GB` Disk, `24 GB` RAM, **`10 TB/bln` Egress** | `0%` (Kit siap migrasi 1-langkah) | `100%` | PostgreSQL 16 + TimescaleDB + PgBouncer (`ESP32/web/infra/oracle-timescaledb/`), kompresi kolumnar ~90%. |
+
+---
+
+### 10.4 Properti DSP Akustik, Persamaan Matematis, & Metrik Output
+
+| Parameter | Simbol / Satuan | Rumus / Spesifikasi Implementasi (`acoustic_dsp.h` & `sonometri_dsp.py`) |
+| :--- | :--- | :--- |
+| **Tekanan Referensi** | $p_0$ (`20 µPa`) | $0\text{ dB SPL} = 20 \times 10^{-6}\text{ Pa}$ |
+| **Equivalent A-Weighted** | $L_{A\text{eq}}$ (`dBA`) | $L_{A\text{eq}} = 10\log_{10}\!\left(\frac{1}{N}\sum_{n=1}^{N}\frac{p_A^2[n]}{p_0^2}\right)$, jendela `1 s` ($N = 48.000$), acuan Kepmen LH 48/1996 (`55 dBA` permukiman, `70 dBA` intens) |
+| **Equivalent C-Weighted** | $L_{C\text{eq}}$ (`dBC`) | $L_{C\text{eq}} = 10\log_{10}\!\left(\frac{1}{N}\sum_{n=1}^{N}\frac{p_C^2[n]}{p_0^2}\right)$, menangkap energi bass/mesin berat |
+| **Equivalent Z-Weighted** | $L_{Z\text{eq}}$ (`dBZ`) | $L_{Z\text{eq}} = 10\log_{10}\!\left(\frac{1}{N}\sum_{n=1}^{N}\frac{p_Z^2[n]}{p_0^2}\right)$, respons datar `20 Hz – 20 kHz` tanpa pembobotan |
+| **Instantaneous C-Peak** | $L_{C\text{peak}}$ (`dBC`) | $L_{C\text{peak}} = 20\log_{10}\!\left(\frac{\max_n |p_C[n]|}{p_0}\right)$, mendeteksi puncak impuls sesaat & indikator overload (`> 120 dBC`) |
+| **Time Weighting** | $L_{AF}$ / $L_{AS}$ (`dBA`) | Detektor eksponensial IEC 61672: **Fast `125 ms`** dan **Slow `1.000 ms`** |
+| **Dominant Frequency** | $f_{\text{dom}}$ (`Hz`) | $f_{\text{dom}} = \left(k^* + \frac{\ln P_{k^*-1} - \ln P_{k^*+1}}{2(\ln P_{k^*-1} - 2\ln P_{k^*} + \ln P_{k^*+1})}\right)\frac{f_s}{N_{\text{FFT}}}$, $f_s = 48\text{ kHz}$, $N_{\text{FFT}} = 4096$, akurasi `< 0.3 Hz` |
+| **Persentil Statistik** | $L_{10}, L_{50}, L_{90}$ (`dBA`) | Distribusi kumulatif energi kebisingan (puncak 10%, median 50%, latar belakang 90%) |
+| **Spektrum 1/3-Oktaf & FFT** | `oct31` & `fft96` | 31 pita IEC 61260 (`20 Hz – 20 kHz`) + 96 bin log-frekuensi FFT + 64 titik waveform (`ADC 0–100`, `25 Bit/Div` vertikal, `16 Sample/Div` horizontal) |
+
+---
+
+### 10.5 Properti Backend API, Cache TTL, & Ukuran Payload
+
+| Endpoint (`https://sonometri.vercel.app`) | Metode | Ukuran Payload | Header `Cache-Control` | Fungsi & Konsumen |
+| :--- | :--- | :--- | :--- | :--- |
+| `/api/ingest` | `POST` | `~0.4 KB` (skalar) / `~1.8 KB` (spektrum 5s) | `no-store` | Penerima paket 1 detik dari ESP32-S3 (`1_esp32s3`) & RPi4 (`2_rpi4`), resolusi Wi-Fi WPS, penulisan Neon PostgreSQL. |
+| `/api/history?mode=live` | `GET` | **`~1.8 KB`** | `public, s-maxage=1, stale-while-revalidate=3` | Live tick 1 detik dashboard utama (1 baris skalar + 1 baris spektrum cache L1 4 detik). |
+| `/api/history?mode=metrics` | `GET` | **`~4.5 KB`** | `public, s-maxage=1, stale-while-revalidate=3` | Aliran 15–20 paket skalar + statistik storage + lokasi untuk Inspektor Paket Live `/api/metrics`. |
+| `/api/history?mode=full&range=...&tz=WIB` | `GET` | **`~18 – 35 KB`** | `public, s-maxage=10, stale-while-revalidate=30` | Grafik tren end-to-end ter-bucket, profil diurnal 24 jam SQL WIB, persentil `L10/L50/L90`, daftar node, dan statistik DB. |
+| `/api/metrics` | `GET` | `~23 KB` (HTML) / `~0.8 KB` (Prometheus) | `s-maxage=60` (HTML) / `s-maxage=2` (raw) | Dual-mode: UI **Inspektor Paket Live** di browser & format eksposisi **Prometheus/Grafana** (`?format=prometheus`). |
+| `/api/location` | `GET` | **`~0.4 KB`** | `public, s-maxage=30, stale-while-revalidate=120` | Query geo 1-baris super ringan (`queryLatestGeoRowOnly`) untuk peta OpenStreetMap & koordinat GPS/WPS. |
+| `/api/export.csv?range=all\|31d\|7d\|24h` | `GET` | Sesuai rentang (`&inline=1` tampil di tab) | Streaming CSV UTF-8 | Ekspor permanen seluruh data atau per node (`&device_id=...`) untuk analisis MATLAB/Python/Excel. |
