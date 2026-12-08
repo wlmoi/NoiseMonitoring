@@ -562,9 +562,44 @@ Bagian ini merangkum seluruh angka **latensi aktual**, **properti perangkat kera
 | Endpoint (`https://sonometri.vercel.app`) | Metode | Ukuran Payload | Header `Cache-Control` | Fungsi & Konsumen |
 | :--- | :--- | :--- | :--- | :--- |
 | `/api/ingest` | `POST` | `~0.4 KB` (skalar) / `~1.8 KB` (spektrum 5s) | `no-store` | Penerima paket 1 detik dari ESP32-S3 (`1_esp32s3`) & RPi4 (`2_rpi4`), resolusi Wi-Fi WPS, penulisan Neon PostgreSQL. |
-| `/api/history?mode=live` | `GET` | **`~1.8 KB`** | `public, s-maxage=1, stale-while-revalidate=3` | Live tick 1 detik dashboard utama (1 baris skalar + 1 baris spektrum cache L1 4 detik). |
-| `/api/history?mode=metrics` | `GET` | **`~4.5 KB`** | `public, s-maxage=1, stale-while-revalidate=3` | Aliran 15–20 paket skalar + statistik storage + lokasi untuk Inspektor Paket Live `/api/metrics`. |
+| `/api/history?mode=live` | `GET` | **`~1.8 KB`** | `public, max-age=0, s-maxage=1, stale-while-revalidate=2` | Live tick 1 detik dashboard utama (1 baris skalar + 1 baris spektrum cache L1 4 detik, `{ cache: 'no-store' }` di browser). |
+| `/api/history?mode=metrics` | `GET` | **`~4.5 KB`** | `public, max-age=0, s-maxage=1, stale-while-revalidate=2` | Aliran 15–20 paket skalar + statistik storage + lokasi untuk Inspektor Paket Live `/api/metrics`. |
 | `/api/history?mode=full&range=...&tz=WIB` | `GET` | **`~18 – 35 KB`** | `public, s-maxage=10, stale-while-revalidate=30` | Grafik tren end-to-end ter-bucket, profil diurnal 24 jam SQL WIB, persentil `L10/L50/L90`, daftar node, dan statistik DB. |
 | `/api/metrics` | `GET` | `~23 KB` (HTML) / `~0.8 KB` (Prometheus) | `s-maxage=60` (HTML) / `s-maxage=2` (raw) | Dual-mode: UI **Inspektor Paket Live** di browser & format eksposisi **Prometheus/Grafana** (`?format=prometheus`). |
 | `/api/location` | `GET` | **`~0.4 KB`** | `public, s-maxage=30, stale-while-revalidate=120` | Query geo 1-baris super ringan (`queryLatestGeoRowOnly`) untuk peta OpenStreetMap & koordinat GPS/WPS. |
 | `/api/export.csv?range=all\|31d\|7d\|24h` | `GET` | Sesuai rentang (`&inline=1` tampil di tab) | Streaming CSV UTF-8 | Ekspor permanen seluruh data atau per node (`&device_id=...`) untuk analisis MATLAB/Python/Excel. |
+
+---
+
+## 11. Log Aktivitas, Flashing, & Verifikasi Produksi — 8 Desember 2026 (07:35 – 12:29 WIB)
+
+Ringkasan lengkap pekerjaan lapangan, perbaikan firmware ESP32-S3, peningkatan UI/UX website, serta snapshot kondisi akhir sebelum perangkat ESP32-S3 dicabut dari `COM10`.
+
+### 11.1 Pembaruan & Flashing Firmware ESP32-S3 (`COM10`, MAC `28:84:85:8c:02:f0`)
+- **Build & Flash Produksi (`SUARA_ESP32S3_V7.ino`, `1.280.663 B` = `40%` app flash, `87.868 B` DRAM = `26%`, PSRAM OPI `8 MiB` OK, NVS & LittleFS aman terjaga):**
+  1. **Perbaikan Deadlock Scan Reconnect Wi-Fi (`commit 9f3d1d2`)**: Memperbaiki bug `E (39205) wifi:sta is connecting, cannot set config` dengan menambahkan `WiFi.disconnect(true, false)` sebelum `WiFi.scanNetworks()` dan fallback bergantian antara PSK utama & `eduroam`.
+  2. **Peningkatan Stabilitas `eduroam` PEAP (`commit 204bb04`)**: Menaikkan TX power dari `15 dBm` → **`19.5 dBm`**, mengaktifkan pemilihan AP terkuat (`WIFI_ALL_CHANNEL_SCAN` + `WIFI_CONNECT_AP_BY_SIGNAL`), dan memperpanjang interval failover `25 s` → **`45 s`** agar autentikasi WPA2-Enterprise PEAP + DHCP tidak terpotong di tengah jalan (mengatasi pemutusan `reason=36` setelah ~1 jam uptime).
+- **Verifikasi Hardware & OLED (`125 ms` / `8 FPS`):**
+  - Mikrofon `INMP441` OK (`mic_ok=true`, `mic_signal=true`), OLED `SH1106 1.3"` OK (`0x3C`, bar spektrum `22` pita inti `63 Hz – 8 kHz` sementara DSP internal & Web penuh `20 Hz – 20 kHz`).
+
+### 11.2 Peningkatan Website, Backend Live, & Simulator DSP (`https://sonometri.vercel.app/`)
+- **`76cfa5a`**: Menghapus kolom *Relative Bar* di tabel persentil `L10/L50/L90`, menambahkan rumus matematis **KaTeX `0.16.11`** pada kartu KPI SLM (`LCeq`, `LZeq`, `Dominant Frequency`, `LCpeak`), serta menambahkan tautan backend langsung.
+- **`ffc2e54`**: Menambahkan tombol glowing **`BACKEND LIVE`** di header atas (tampil di semua tab), kartu sorotan **Letak Website Backend Live** di tab `ABOUT`, dan **6 Kartu Slide Horizontal Otomatis Saat Scroll** (*Scroll-Driven Horizontal Cards*) di tab `ABOUT`.
+- **`62eb4b8`**: Menambahkan penjelasan **Server Aktif & Referensi Resmi Backend** (Vercel Serverless Node.js 22 + Edge CDN, Neon Serverless PostgreSQL 16, Prometheus OpenMetrics, Oracle Always Free `10 TB/bln`, Azure for Students `$100/thn`, dan `william.md`) di `ABOUT`, `/api/metrics`, dan `william.md`.
+- **`9f3d1d2` & `204bb04`**: Meng-upgrade sinkronisasi live web & `/api/metrics` menjadi **1.0 detik** dengan header `Cache-Control: public, max-age=0, s-maxage=1, stale-while-revalidate=2` + `{ cache: 'no-store' }` agar browser tidak pernah menampilkan cache basi.
+- **`0b027ca`**: Menambahkan dokumentasi lengkap Bab 10 (latensi end-to-end, properti hardware/DSP, audit memori riil, dan kebijakan cache API) di `william.md` serta panel tabelnya di tab `ABOUT`.
+- **`fc9581f`**: Menambahkan pilihan **`LAeq` (Default) / `LCeq` / `LZeq`** pada Hero Meter SLM dengan **highlight persamaan matematis aktif (`RUMUS AKTIF`)**, serta membangun **Simulator Interaktif Alur Sinyal DSP** (*ADC 24-Bit → FFT Domain Frekuensi → Kurva Bobot IEC 61672 A/C/Z → Integrasi LAeq*) lengkap dengan preset (*Kalibrator 1 kHz 94 dB*, *Truk Bass 63 Hz*, *Lalu Lintas*, *Klakson 2.8 kHz*, *Sinkron Sensor Live*) di tab `ABOUT`.
+- **`cbe57e4`, `817cf7a`, `7a2e1fe`, `204bb04`**: Poles UI/UX *App vibes* (frosted glass header, hapus subtitle `PostgreSQL Permanen Edge Cached` dan `(Always Active)`, *tabular numerals* anti-goyang, floating glass mobile dock, switcher **22 Bands OLED Default `63 Hz–8 kHz` vs 31 Bands**, label **Live** pada spektrum FFT, hapus jargon `IEC` dari SLM ke `ABOUT`, dropdown simpel 6 tautan backend di `DATA`, toggle garis **`LAeq` (Default) / `LCeq` / `LZeq`** pada Grafik Tren Time Series, dan **0 duplikasi metrik** di tab `SLM`).
+
+### 11.3 Snapshot Kondisi Terakhir Sebelum ESP32-S3 Dicabut (`12:26 WIB`)
+- **Status Koneksi**: `online = true`, streaming kontinu 1 detik ke `https://sonometri.vercel.app/api/ingest` (`12:23:50 → 12:23:54 → 12:23:56 WIB`, jarak paket riil `0.80s – 1.28s`).
+- **Lokasi Terdeteksi (Wi-Fi WPS)**: `Labtek VIII STEI ITB Ganesha, Bandung`.
+- **Database Cloud (Neon PostgreSQL 16)**:
+  - **Terpakai**: **`25.70 MiB` (`26.95 MB` / `5.02%` dari `512 MiB`)**, sisa **`~486.3 MiB`** (`94.98%` bebas).
+  - **Total Baris**: **`19.992` baris** (`10.815` baris dalam 24 jam terakhir, rata-rata `942 B/baris`, estimasi daya tampung `~50.1 hari` pada laju observasi).
+- **Memori ESP32-S3 Live**: `SRAM Bebas = 44.132 B (43.1 KiB)`, `PSRAM Bebas = 8.233.720 B (7.85 MiB)`, `LittleFS Ring 62 Hari = 2.248 record (225.280 B / 2.18%)`.
+- **Klarifikasi Opsi Ekspansi Memori/Transfer Backend**:
+  - **Neon Free (Aktif Sekarang)**: `512 MB` disk + `5 GB/bulan` transfer (tanpa kartu, $0, sudah hemat egress 98.9%).
+  - **Azure for Students (GitHub Student Pack ITB)**: kredit `$100/tahun` tanpa kartu kredit + `100 GB/bulan` transfer gratis (cocok untuk mahasiswa ITB tanpa kartu, terbatas durasi kredit tahunan).
+  - **Oracle Cloud Always Free**: `200 GB` disk + `24 GB` RAM + **`10 TB/bulan` transfer gratis selamanya** (bukan `20 TB`; memerlukan verifikasi kartu dan VM Docker dari `ESP32/web/infra/oracle-timescaledb/`).
+- **Status Cabut Perangkat**: Seluruh riwayat lokal (`2.248` record LittleFS) dan cloud (`19.992` baris Neon PostgreSQL) sudah tersimpan permanen. **Aman untuk langsung mencabut kabel USB ESP32-S3 sekarang.**
