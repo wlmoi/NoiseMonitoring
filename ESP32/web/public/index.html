@@ -312,6 +312,19 @@ button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.
   background:var(--cyan-bg);color:var(--blue);border:1px solid #7dd3fc;
 }
 .live-chip i{width:7px;height:7px;border-radius:50%;background:var(--cyan);display:inline-block;animation:bePulse 1.6s infinite}
+.ts-series-sw{
+  display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:10px;
+  background:var(--surf2);border:1px solid var(--bdr2);
+}
+.ts-sbtn{
+  display:inline-flex;align-items:center;gap:5px;border:none;background:transparent;
+  color:var(--ink3);font-family:var(--mono);font-size:.7rem;font-weight:800;
+  padding:5px 9px;border-radius:7px;cursor:pointer;transition:all .15s ease;
+}
+.ts-sbtn .sdot{width:7px;height:7px;border-radius:50%;opacity:.45;transition:opacity .15s}
+.ts-sbtn:hover{color:var(--navy);background:var(--blue-bg)}
+.ts-sbtn.active{background:#ffffff;color:var(--navy);box-shadow:0 1px 4px rgba(15,23,42,.1);border:1px solid var(--bdr2)}
+.ts-sbtn.active .sdot{opacity:1}
 @media(max-width:560px){
   .oct-btn{font-size:.65rem;padding:5px 7px}
   .be-dd-sum{padding:10px 11px;font-size:.75rem}
@@ -1447,15 +1460,22 @@ tbody tr:hover td{background:var(--surf2)}
       <div class="card-hdr">
         <span class="card-t">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
-          <span data-i18n="ts_title">Grafik Tren Time Series LAeq LCeq LZeq</span>
+          <span data-i18n="ts_title">Grafik Tren Time Series</span>
         </span>
-        <div class="rng-grp" id="rangeGroup">
-          <button class="rng-btn active" data-range="1h" type="button">1H</button>
-          <button class="rng-btn" data-range="6h" type="button">6H</button>
-          <button class="rng-btn" data-range="24h" type="button">24H</button>
-          <button class="rng-btn" data-range="7d" type="button">7D</button>
-          <button class="rng-btn" data-range="31d" type="button">31D</button>
-          <button class="rng-btn" data-range="all" type="button">ALL</button>
+        <div class="oct-ctrl-row">
+          <div class="ts-series-sw" id="tsSeriesSw" role="group" aria-label="Pilih Garis Time Series">
+            <button class="ts-sbtn active" type="button" data-ts-s="laeq"><span class="sdot" style="background:#0054a6"></span>LAeq</button>
+            <button class="ts-sbtn" type="button" data-ts-s="lceq"><span class="sdot" style="background:#169bd7"></span>LCeq</button>
+            <button class="ts-sbtn" type="button" data-ts-s="lzeq"><span class="sdot" style="background:#1b2a6b"></span>LZeq</button>
+          </div>
+          <div class="rng-grp" id="rangeGroup">
+            <button class="rng-btn active" data-range="1h" type="button">1H</button>
+            <button class="rng-btn" data-range="6h" type="button">6H</button>
+            <button class="rng-btn" data-range="24h" type="button">24H</button>
+            <button class="rng-btn" data-range="7d" type="button">7D</button>
+            <button class="rng-btn" data-range="31d" type="button">31D</button>
+            <button class="rng-btn" data-range="all" type="button">ALL</button>
+          </div>
         </div>
       </div>
       <div class="diurnal-meta" id="tsRangeBar" style="margin-bottom:9px">
@@ -1467,9 +1487,9 @@ tbody tr:hover td{background:var(--surf2)}
         <div class="chart-tip" id="tsTip"></div>
       </div>
       <div class="legend-row">
-        <span class="leg-item"><span class="leg-dot" style="background:#0054a6"></span>LAeq (dBA)</span>
-        <span class="leg-item"><span class="leg-dot" style="background:#169bd7"></span>LCeq (dBC)</span>
-        <span class="leg-item"><span class="leg-dot" style="background:#1b2a6b"></span>LZeq (dBZ)</span>
+        <span class="leg-item" id="legTsLaeq"><span class="leg-dot" style="background:#0054a6"></span>LAeq (dBA)</span>
+        <span class="leg-item" id="legTsLceq" style="display:none"><span class="leg-dot" style="background:#169bd7"></span>LCeq (dBC)</span>
+        <span class="leg-item" id="legTsLzeq" style="display:none"><span class="leg-dot" style="background:#1b2a6b"></span>LZeq (dBZ)</span>
         <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="ref_55">Batas Permukiman 55 dBA</span></span>
         <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span><span data-i18n="ref_70">Batas Bising Intens 70 dBA</span></span>
       </div>
@@ -3315,7 +3335,7 @@ const I18N = {
     be_btn_csv: 'Lihat Tabel CSV Langsung',
     be_btn_neon: 'Console Neon DB',
     be_btn_vercel: 'Dashboard Vercel Logs',
-    ts_title: 'Grafik Tren Time Series LAeq LCeq LZeq',
+    ts_title: 'Grafik Tren Time Series',
     ref_55: 'Batas Permukiman 55 dBA',
     ref_70: 'Batas Bising Intens 70 dBA',
     fft_title: 'Spektrum FFT Log Frekuensi Live (20 Hz hingga 20 kHz)',
@@ -3712,7 +3732,7 @@ const I18N = {
     be_btn_csv: 'View Raw CSV Table Inline',
     be_btn_neon: 'Neon DB Console',
     be_btn_vercel: 'Vercel Backend Logs',
-    ts_title: 'Time Series Trend Chart LAeq LCeq LZeq',
+    ts_title: 'Time Series Trend Chart',
     ref_55: 'Residential Limit 55 dBA',
     ref_70: 'Intense Noise Threshold 70 dBA',
     fft_title: 'Live Log Frequency FFT Spectrum (20 Hz to 20 kHz)',
@@ -4362,11 +4382,13 @@ function drawTimeSeries(points) {
     ctx.fillText(fmtShortTs(ts), x, h - pad.b + 5);
   }
 
-  const series = [
-    { key: 'lzeq_db', col: '#1b2a6b', lw: 1.4, fill: false },
-    { key: 'lceq_db', col: '#169bd7', lw: 1.7, fill: false },
-    { key: 'laeq_db', col: '#0054a6', lw: 2.3, fill: true }
+  const vis = window.tsVisible || { laeq: true, lceq: false, lzeq: false };
+  const allSeries = [
+    { id: 'lzeq', key: 'lzeq_db', col: '#1b2a6b', lw: 1.6, fill: !vis.laeq && !vis.lceq },
+    { id: 'lceq', key: 'lceq_db', col: '#169bd7', lw: 1.9, fill: !vis.laeq },
+    { id: 'laeq', key: 'laeq_db', col: '#0054a6', lw: 2.3, fill: true }
   ];
+  const series = allSeries.filter(s => vis[s.id]);
   series.forEach(s => {
     const pts = points.filter(p => Number.isFinite(p[s.key]));
     if (pts.length === 0) return;
@@ -4391,21 +4413,24 @@ function drawTimeSeries(points) {
     }
   });
 
-  // Highlight intense red points >= 70 dBA on LAeq
-  ctx.fillStyle = '#dc2626';
-  points.forEach(p => {
-    if (Number.isFinite(p.laeq_db) && p.laeq_db >= 70) {
-      ctx.beginPath();
-      ctx.arc(xOf(p.ts_ms), yOf(p.laeq_db), 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  });
+  // Highlight intense red points >= 70 dBA when LAeq is active
+  if (vis.laeq) {
+    ctx.fillStyle = '#dc2626';
+    points.forEach(p => {
+      if (Number.isFinite(p.laeq_db) && p.laeq_db >= 70) {
+        ctx.beginPath();
+        ctx.arc(xOf(p.ts_ms), yOf(p.laeq_db), 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+  }
 
   // Interactive vertical & horizontal crosshair on hover
   if (tsHoverIdx >= 0 && tsHoverIdx < points.length) {
     const hp = points[tsHoverIdx];
     const hx = xOf(hp.ts_ms);
-    const hy = yOf(hp.laeq_db);
+    const hyVal = vis.laeq ? hp.laeq_db : (vis.lceq ? hp.lceq_db : hp.lzeq_db);
+    const hy = yOf(hyVal);
     ctx.save();
     ctx.setLineDash([3, 3]);
     ctx.strokeStyle = '#1b2a6b';
@@ -4413,8 +4438,8 @@ function drawTimeSeries(points) {
     ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ph); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(pad.l, hy); ctx.lineTo(w - pad.r, hy); ctx.stroke();
     ctx.restore();
-    [['lzeq_db', '#1b2a6b'], ['lceq_db', '#169bd7'], ['laeq_db', '#dc2626']].forEach(([k, c]) => {
-      if (Number.isFinite(hp[k])) {
+    [['lzeq', 'lzeq_db', '#1b2a6b'], ['lceq', 'lceq_db', '#169bd7'], ['laeq', 'laeq_db', '#dc2626']].forEach(([id, k, c]) => {
+      if (vis[id] && Number.isFinite(hp[k])) {
         ctx.fillStyle = c;
         ctx.beginPath(); ctx.arc(hx, yOf(hp[k]), 3.8, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.stroke();
@@ -5217,6 +5242,32 @@ function pointerX(canvasEl, e) {
 }
 
 // 1. Time Series hover
+window.tsVisible = { laeq: true, lceq: false, lzeq: false };
+function syncTsSeriesUi() {
+  const vis = window.tsVisible;
+  document.querySelectorAll('#tsSeriesSw .ts-sbtn').forEach(b => {
+    b.classList.toggle('active', Boolean(vis[b.dataset.tsS]));
+  });
+  const laL = document.getElementById('legTsLaeq');
+  const lcL = document.getElementById('legTsLceq');
+  const lzL = document.getElementById('legTsLzeq');
+  if (laL) laL.style.display = vis.laeq ? '' : 'none';
+  if (lcL) lcL.style.display = vis.lceq ? '' : 'none';
+  if (lzL) lzL.style.display = vis.lzeq ? '' : 'none';
+  if (lastData) drawTimeSeries(lastData.points || []);
+}
+document.querySelectorAll('#tsSeriesSw .ts-sbtn').forEach(b => {
+  b.addEventListener('click', () => {
+    const k = b.dataset.tsS;
+    if (!k) return;
+    const next = !window.tsVisible[k];
+    const activeCnt = Object.values(window.tsVisible).filter(Boolean).length;
+    if (!next && activeCnt <= 1) return; // keep at least 1 series visible
+    window.tsVisible[k] = next;
+    syncTsSeriesUi();
+  });
+});
+
 const tsCanvasEl = document.getElementById('tsCanvas');
 const tsTipEl = document.getElementById('tsTip');
 function onTsMove(e) {
@@ -5236,15 +5287,15 @@ function onTsMove(e) {
   }
   const best = points[bestIdx];
   if (tsHoverIdx !== bestIdx) { tsHoverIdx = bestIdx; if (lastData) drawTimeSeries(lastData.points || []); }
-  const rangeLine = (best.min_laeq !== undefined && best.max_laeq !== undefined && best.cnt > 1)
+  const vis = window.tsVisible || { laeq: true, lceq: false, lzeq: false };
+  const rangeLine = (vis.laeq && best.min_laeq !== undefined && best.max_laeq !== undefined && best.cnt > 1)
     ? ('<div style="opacity:.85">' + (currentLang === 'en' ? 'Range ' : 'Rentang ') + fmtNum(best.min_laeq, 1) + (currentLang === 'en' ? ' to ' : ' hingga ') + fmtNum(best.max_laeq, 1) + ' dBA (' + best.cnt + ' pkt)</div>')
     : '';
   tsTipEl.innerHTML =
     '<div><b>' + fmtTime(best.ts_ms) + '</b></div>' +
-    '<div>LAeq <b>' + fmtNum(best.laeq_db, 1) + ' dBA</b></div>' +
-    rangeLine +
-    '<div>LCeq ' + fmtNum(best.lceq_db, 1) + ' dBC</div>' +
-    '<div>LZeq ' + fmtNum(best.lzeq_db, 1) + ' dBZ</div>' +
+    (vis.laeq ? ('<div>LAeq <b>' + fmtNum(best.laeq_db, 1) + ' dBA</b></div>' + rangeLine) : '') +
+    (vis.lceq ? ('<div>LCeq <b>' + fmtNum(best.lceq_db, 1) + ' dBC</b></div>') : '') +
+    (vis.lzeq ? ('<div>LZeq <b>' + fmtNum(best.lzeq_db, 1) + ' dBZ</b></div>') : '') +
     '<div>' + tr('th_dom') + ' ' + Math.round(Number(best.dom_hz) || 0) + ' Hz</div>';
   placeTip(tsTipEl, rect.width, mx, 180);
 }
