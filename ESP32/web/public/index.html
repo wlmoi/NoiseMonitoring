@@ -1005,6 +1005,15 @@ tbody tr:hover td{background:var(--surf2)}
   font-family:var(--mono);font-size:.7rem;color:#bae6fd;
 }
 .n3d-slider-row input[type=range]{flex:1;accent-color:#38bdf8;cursor:pointer}
+.n3d-fit-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:2px;
+}
+.n3d-fit-item{
+  background:rgba(15,23,42,.52);border:1px solid rgba(125,211,252,.26);
+  border-radius:9px;padding:6px 8px;
+}
+.n3d-fit-k{font-family:var(--mono);font-size:.6rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:.04em}
+.n3d-fit-v{font-family:var(--mono);font-size:.71rem;font-weight:900;color:#f8fafc;margin-top:2px}
 @media(max-width:900px){
   .studio3d-grid{grid-template-columns:1fr}
   .studio3d-stage{height:300px}
@@ -1891,26 +1900,29 @@ tbody tr:hover td{background:var(--surf2)}
       </div>
     </div>
 
-    <!-- INTERACTIVE 3D HARDWARE EXPLORER (FULLY DONE SONOMETRI RASPBERRY PI 4 EDITION) -->
+    <!-- INTERACTIVE 3D HARDWARE EXPLORER (MINIMALIST END-TO-END 3D PRINT READY EDITION) -->
     <div class="studio3d-card">
       <div class="studio3d-hdr">
         <div>
           <div class="studio3d-t">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-            <span data-i18n="n3d_title">Model 3D CAD Interaktif SONOMETRI (WebGL Asli dan Raspberry Pi 4 IP65)</span>
+            <span data-i18n="n3d_title">Model 3D Minimalis SONOMETRI End to End (Siap 3D Print dengan Powerbank dan Kabel)</span>
           </div>
-          <div class="studio3d-sub" data-i18n="n3d_sub">Memuat langsung model CAD 3D asli dari folder Hardware (22.044 segitiga) dan Desain 02 Ver 06, lengkap dengan mode IP65, Transparan, dan Bedah 3D</div>
+          <div class="studio3d-sub" data-i18n="n3d_sub">Casing berongga presisi 1 banding 1 milimeter (dinding 3.0 mm, celah slip fit 0.50 hingga 0.60 mm pas disisipkan saat 3D print) lengkap dengan Powerbank USB C, jalur kabel rapi, OLED flush, dan embos 3D SONOMETRI</div>
         </div>
         <div class="n3d-btns">
-          <button class="n3d-btn active" id="n3dModelPiProBtn" type="button" data-i18n="n3d_m_pipro">Pro RPi4 IP65</button>
-          <button class="n3d-btn" id="n3dModelDualBtn" type="button" data-i18n="n3d_m_dual">Pro Dual Kit (RPi4 dan ESP32 S3)</button>
+          <button class="n3d-btn active" id="n3dModelEspBtn" type="button" data-i18n="n3d_m_esp">Sonometri ESP32 S3</button>
+          <button class="n3d-btn" id="n3dModelPiProBtn" type="button" data-i18n="n3d_m_pipro">Sonometri RPi4</button>
+          <button class="n3d-btn" id="n3dModelDualBtn" type="button" data-i18n="n3d_m_dual">Sonometri Dual Kit</button>
           <button class="n3d-btn" id="n3dModelCadBtn" type="button" data-i18n="n3d_m_cad">CAD Assembly Asli</button>
           <button class="n3d-btn" id="n3dModelHwBtn" type="button" data-i18n="n3d_m_hw">Part Hardware (Desain 02)</button>
         </div>
       </div>
 
       <div class="n3d-btns" style="margin-bottom:10px">
-        <button class="n3d-btn active" id="n3dShellSolidBtn" type="button" data-i18n="n3d_shell_ip65">Casing IP65 Tahan Panas Air</button>
+        <button class="n3d-btn active" id="n3dShellSolidBtn" type="button" data-i18n="n3d_shell_ip65">Casing Utuh Minimalis</button>
+        <button class="n3d-btn" id="n3dOpenLidBtn" type="button" data-i18n="n3d_open_lid">Buka Tutup (Cek Isi dan Celah)</button>
+        <button class="n3d-btn" id="n3dTopFitBtn" type="button" data-i18n="n3d_top_fit">Tampak Atas Ujung ke Ujung</button>
         <button class="n3d-btn" id="n3dShellClearBtn" type="button" data-i18n="n3d_shell_clear">Versi Transparan</button>
         <button class="n3d-btn" id="n3dExplodeBtn" type="button" data-i18n="n3d_explode">Mode Bedah 3D</button>
         <button class="n3d-btn active" id="n3dSpinBtn" type="button" data-i18n="n3d_spin">Putar Otomatis</button>
@@ -1923,29 +1935,48 @@ tbody tr:hover td{background:var(--surf2)}
           <canvas id="node3dCanvas" style="position:relative;z-index:1"></canvas>
           <div class="studio3d-hud" style="z-index:4">
             <span class="studio3d-pill" id="n3dLiveHud">LIVE 0.0 dBA</span>
-            <span class="studio3d-pill" id="n3dShellHud">CASING IP65</span>
-            <span class="studio3d-pill" id="n3dModeHud">MODE TERPASANG</span>
+            <span class="studio3d-pill" id="n3dShellHud">MINIMALIS UTUH</span>
+            <span class="studio3d-pill" id="n3dModeHud">FIT 0.50 MM</span>
           </div>
-          <div class="studio3d-hint" style="z-index:4" data-i18n="n3d_hint">Geser untuk putar 3D, scroll untuk zoom</div>
+          <div class="studio3d-hint" style="z-index:4" data-i18n="n3d_hint">Geser untuk putar 3D, scroll untuk zoom detail celah</div>
         </div>
 
         <div class="studio3d-panel">
           <div>
-            <div style="font-family:var(--mono);font-size:.66rem;font-weight:800;color:#7dd3fc;letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px" data-i18n="n3d_pick">Pilih Komponen 3D</div>
+            <div style="font-family:var(--mono);font-size:.66rem;font-weight:800;color:#7dd3fc;letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px" data-i18n="n3d_pick">Inspeksi Ujung ke Ujung</div>
             <div class="n3d-btns" id="n3dPartBtns">
-              <button class="n3d-btn active" data-part="all" type="button" data-i18n="n3d_p_all">Semua Modul</button>
-              <button class="n3d-btn" data-part="case" type="button" data-i18n="n3d_p_case">Casing IP65 Panas Air</button>
-              <button class="n3d-btn" data-part="rpi4" type="button">Raspberry Pi 4</button>
-              <button class="n3d-btn" data-part="mic" type="button">INMP441</button>
-              <button class="n3d-btn" data-part="oled" type="button">OLED SH1106</button>
-              <button class="n3d-btn" data-part="wifi" type="button" data-i18n="n3d_p_wifi">Wi Fi dan Cloud</button>
+              <button class="n3d-btn active" data-part="all" type="button" data-i18n="n3d_p_all">Semua Utuh</button>
+              <button class="n3d-btn" data-part="fit" type="button" data-i18n="n3d_p_fit">Isi Dalam dan Celah</button>
+              <button class="n3d-btn" data-part="pwr" type="button" data-i18n="n3d_p_pwr">Powerbank dan USB C</button>
+              <button class="n3d-btn" data-part="board" type="button" data-i18n="n3d_p_board">Slot Board 0.5 mm</button>
+              <button class="n3d-btn" data-part="mic" type="button" data-i18n="n3d_p_mic">Mikrofon dan Kabel I2S</button>
+              <button class="n3d-btn" data-part="oled" type="button" data-i18n="n3d_p_oled">OLED dan Logo Sonometri</button>
             </div>
           </div>
 
           <div class="n3d-info">
-            <div class="n3d-info-k" id="n3dInfoPin">SONOMETRI FULL EDITION RASPBERRY PI 4 IP65</div>
-            <div class="n3d-info-t" id="n3dInfoTitle">Unit Lengkap SONOMETRI Raspberry Pi 4 Tahan Panas dan Air</div>
-            <p class="n3d-info-p" id="n3dInfoDesc">Geser untuk memutar 360 derajat. Klik Versi Transparan untuk menembus casing ASA tahan panas dan segel silikon IP65 agar papan Raspberry Pi 4, heatsink aluminium, mikrofon INMP441, dan layar OLED terlihat jelas di dalamnya.</p>
+            <div class="n3d-info-k" id="n3dInfoPin">SONOMETRI MINIMALIST ESP32 S3 END TO END KIT</div>
+            <div class="n3d-info-t" id="n3dInfoTitle">Stasiun Minimalis ESP32 S3 dengan Powerbank 10.000 mAh dan Kabel Rapi</div>
+            <p class="n3d-info-p" id="n3dInfoDesc">Klik Buka Tutup atau Tampak Atas untuk mengecek tata letak ujung ke ujung: Powerbank USB C, kabel daya USB C berklip, kabel I2C OLED, kabel I2S mikrofon, serta dudukan slip fit 0.50 hingga 0.60 mm agar pas disisipkan setelah 3D print.</p>
+          </div>
+
+          <div class="n3d-fit-grid">
+            <div class="n3d-fit-item">
+              <div class="n3d-fit-k" data-i18n="n3d_fk1">Tebal Dinding</div>
+              <div class="n3d-fit-v">3.00 mm ASA</div>
+            </div>
+            <div class="n3d-fit-item">
+              <div class="n3d-fit-k" data-i18n="n3d_fk2">Celah Slot PCB</div>
+              <div class="n3d-fit-v" data-i18n="n3d_fv2">0.50 mm per sisi</div>
+            </div>
+            <div class="n3d-fit-item">
+              <div class="n3d-fit-k" data-i18n="n3d_fk3">Celah Powerbank</div>
+              <div class="n3d-fit-v" data-i18n="n3d_fv3">0.60 mm per sisi</div>
+            </div>
+            <div class="n3d-fit-item">
+              <div class="n3d-fit-k" data-i18n="n3d_fk4">Bibir Tutup</div>
+              <div class="n3d-fit-v" data-i18n="n3d_fv4">0.35 mm per sisi</div>
+            </div>
           </div>
 
           <div>
@@ -3443,22 +3474,35 @@ const I18N = {
     lr_m3: 'Modem MiFi Biasa (Wi Fi Saja)', lr_a3: '10 hingga 150 km',
     lr_m4: 'Modem Seluler AT Cell ID', lr_h4: 'SIM7600 atau EC200U', lr_a4: '100 hingga 500 m',
     lr_m5: 'Modem 4G Built in GNSS', lr_h5: 'SIM7600G H atau GPS UART', lr_a5: '2 hingga 5 m',
-    n3d_title: 'Model 3D CAD Profesional SONOMETRI (RPi4 IP65 dan Dual Kit ESP32 S3)',
-    n3d_sub: 'Casing outdoor profesional siap lapangan (tahan panas matahari dan kedap air IP65) versi Raspberry Pi 4 tunggal, Dual Kit RPi4 dan ESP32 S3, serta CAD asli folder Hardware',
-    n3d_m_pipro: 'Pro RPi4 IP65',
-    n3d_m_dual: 'Pro Dual Kit (RPi4 dan ESP32 S3)',
+    n3d_title: 'Model 3D Minimalis SONOMETRI End to End (Siap 3D Print dengan Powerbank dan Kabel)',
+    n3d_sub: 'Casing berongga presisi 1 banding 1 milimeter (dinding 3.0 mm, celah slip fit 0.50 hingga 0.60 mm pas disisipkan saat 3D print) lengkap dengan Powerbank USB C, jalur kabel rapi, OLED flush, dan embos 3D SONOMETRI',
+    n3d_m_esp: 'Sonometri ESP32 S3',
+    n3d_m_pipro: 'Sonometri RPi4',
+    n3d_m_dual: 'Sonometri Dual Kit',
     n3d_m_cad: 'CAD Assembly Asli',
     n3d_m_hw: 'Part Hardware (Desain 02)',
-    n3d_shell_ip65: 'Casing IP65 Tahan Panas Air',
+    n3d_shell_ip65: 'Casing Utuh Minimalis',
+    n3d_open_lid: 'Buka Tutup (Cek Isi dan Celah)',
+    n3d_top_fit: 'Tampak Atas Ujung ke Ujung',
     n3d_shell_clear: 'Versi Transparan',
     n3d_explode: 'Mode Bedah 3D',
     n3d_spin: 'Putar Otomatis',
     n3d_reset: 'Reset Sudut',
-    n3d_hint: 'Geser untuk putar 3D, scroll untuk zoom',
-    n3d_pick: 'Pilih Komponen 3D',
-    n3d_p_all: 'Semua Modul',
-    n3d_p_wifi: 'Wi Fi dan Cloud',
-    n3d_p_case: 'Casing IP65 Panas Air',
+    n3d_hint: 'Geser untuk putar 3D, scroll untuk zoom detail celah',
+    n3d_pick: 'Inspeksi Ujung ke Ujung',
+    n3d_p_all: 'Semua Utuh',
+    n3d_p_fit: 'Isi Dalam dan Celah',
+    n3d_p_pwr: 'Powerbank dan USB C',
+    n3d_p_board: 'Slot Board 0.5 mm',
+    n3d_p_mic: 'Mikrofon dan Kabel I2S',
+    n3d_p_oled: 'OLED dan Logo Sonometri',
+    n3d_fk1: 'Tebal Dinding',
+    n3d_fk2: 'Celah Slot PCB',
+    n3d_fv2: '0.50 mm per sisi',
+    n3d_fk3: 'Celah Powerbank',
+    n3d_fv3: '0.60 mm per sisi',
+    n3d_fk4: 'Bibir Tutup',
+    n3d_fv4: '0.35 mm per sisi',
     n3d_sep: 'Pemisahan Lapisan Bedah',
     acc1_sub: '5 tahapan lengkap dari kapsul MEMS INMP441 hingga cloud dan peta OpenStreetMap',
     acc2_sub: 'Aliran data dari sensor akustik, BSSID Wi Fi, backend serverless, hingga OpenStreetMap',
@@ -3840,22 +3884,35 @@ const I18N = {
     lr_m3: 'Standard MiFi Router (Wi Fi Only)', lr_a3: '10 to 150 km',
     lr_m4: 'Cellular Modem AT Cell ID', lr_h4: 'SIM7600 or EC200U', lr_a4: '100 to 500 m',
     lr_m5: '4G Modem with Built in GNSS', lr_h5: 'SIM7600G H or UART GPS', lr_a5: '2 to 5 m',
-    n3d_title: 'Professional 3D CAD SONOMETRI (RPi4 IP65 and Dual Kit ESP32 S3)',
-    n3d_sub: 'Field ready industrial IP65 heatproof waterproof enclosures in standalone Raspberry Pi 4, unified Dual Kit RPi4 and ESP32 S3, plus original Hardware folder CAD',
-    n3d_m_pipro: 'Pro RPi4 IP65',
-    n3d_m_dual: 'Pro Dual Kit (RPi4 and ESP32 S3)',
+    n3d_title: 'Minimalist End to End SONOMETRI 3D Models (3D Print Ready with Powerbank and Cables)',
+    n3d_sub: 'True 1 to 1 millimeter hollow enclosure (3.0 mm walls, 0.50 to 0.60 mm slip fit clearances for easy 3D printed assembly) complete with USB C Powerbank, routed cables, flush OLED, and 3D SONOMETRI wordmark',
+    n3d_m_esp: 'Sonometri ESP32 S3',
+    n3d_m_pipro: 'Sonometri RPi4',
+    n3d_m_dual: 'Sonometri Dual Kit',
     n3d_m_cad: 'Original CAD Assembly',
     n3d_m_hw: 'Hardware Parts (Desain 02)',
-    n3d_shell_ip65: 'Heatproof Waterproof IP65',
+    n3d_shell_ip65: 'Closed Minimalist Shell',
+    n3d_open_lid: 'Open Lid (Inspect Fit and Wires)',
+    n3d_top_fit: 'Top Down End to End View',
     n3d_shell_clear: 'Transparent Version',
     n3d_explode: '3D Exploded View',
     n3d_spin: 'Auto Rotate',
     n3d_reset: 'Reset View',
-    n3d_hint: 'Drag to orbit 3D, scroll to zoom',
-    n3d_pick: 'Inspect 3D Module',
-    n3d_p_all: 'All Modules',
-    n3d_p_wifi: 'Wi Fi and Cloud',
-    n3d_p_case: 'IP65 Heatproof Shell',
+    n3d_hint: 'Drag to orbit 3D, scroll to zoom into clearances',
+    n3d_pick: 'End to End Inspection',
+    n3d_p_all: 'Complete Unit',
+    n3d_p_fit: 'Interior and Fit Gaps',
+    n3d_p_pwr: 'Powerbank and USB C',
+    n3d_p_board: '0.5 mm Board Cradle',
+    n3d_p_mic: 'Mic Mast and I2S Wire',
+    n3d_p_oled: 'OLED and Sonometri Logo',
+    n3d_fk1: 'Wall Thickness',
+    n3d_fk2: 'PCB Cradle Gap',
+    n3d_fv2: '0.50 mm per side',
+    n3d_fk3: 'Powerbank Gap',
+    n3d_fv3: '0.60 mm per side',
+    n3d_fk4: 'Lid Tongue Lip',
+    n3d_fv4: '0.35 mm per side',
     n3d_sep: 'Exploded Layer Separation',
     acc1_sub: 'Complete 5 stage pipeline from INMP441 MEMS diaphragm to cloud and OpenStreetMap',
     acc2_sub: 'Data flow from acoustic sensor, Wi Fi BSSIDs, serverless backend, to OpenStreetMap',
@@ -5637,6 +5694,7 @@ let node3dCtl = null;
   const liveHud = document.getElementById('n3dLiveHud');
 
   function syncShellUi() {
+    if (cad3dCtl) return;
     const isClear = (shellMode === 'clear');
     tGlass = isClear ? 1 : 0;
     if (solidBtn) solidBtn.classList.toggle('active', !isClear);
@@ -5649,6 +5707,7 @@ let node3dCtl = null;
   }
 
   function syncExplodeUi(val01) {
+    if (cad3dCtl) return;
     const pct = Math.round(val01 * 100);
     if (explodeRange) explodeRange.value = String(pct);
     if (explodePct) explodePct.textContent = pct + '%';
@@ -5663,6 +5722,7 @@ let node3dCtl = null;
   }
 
   function updatePartCard() {
+    if (cad3dCtl) return;
     const entry = PART_INFO[activePart] || PART_INFO.all;
     const txt = entry[currentLang === 'en' ? 'en' : 'id'];
     document.getElementById('n3dInfoPin').textContent = txt.pin;
@@ -5671,6 +5731,7 @@ let node3dCtl = null;
   }
 
   function selectPart(key) {
+    if (cad3dCtl) return;
     activePart = PART_INFO[key] ? key : 'all';
     const info = PART_INFO[activePart];
     document.querySelectorAll('#n3dPartBtns .n3d-btn').forEach(b => b.classList.toggle('active', b.dataset.part === activePart));
@@ -6060,25 +6121,29 @@ let cad3dCtl = null;
   const fallbackCanvas = document.getElementById('node3dCanvas');
   if (!host || !stage) return;
 
+  const btnEsp = document.getElementById('n3dModelEspBtn');
   const btnPiPro = document.getElementById('n3dModelPiProBtn');
   const btnDual = document.getElementById('n3dModelDualBtn');
   const btnCad = document.getElementById('n3dModelCadBtn');
   const btnHw = document.getElementById('n3dModelHwBtn');
   const solidBtn = document.getElementById('n3dShellSolidBtn');
+  const openLidBtn = document.getElementById('n3dOpenLidBtn');
+  const topFitBtn = document.getElementById('n3dTopFitBtn');
   const clearBtn = document.getElementById('n3dShellClearBtn');
   const explodeBtn = document.getElementById('n3dExplodeBtn');
   const explodeRange = document.getElementById('n3dExplodeRange');
   const spinBtn = document.getElementById('n3dSpinBtn');
   const resetBtn = document.getElementById('n3dResetBtn');
 
-  let activeModel = 'pipro'; // 'pipro' | 'dual' | 'cad' | 'hw'
+  let activeModel = 'esp32s3'; // 'esp32s3' | 'pipro' | 'dual' | 'cad' | 'hw'
   let initialized = false, loading = false, webglFailed = false;
   let THREE = null, renderer = null, scene = null, camera = null, controls = null;
   let currentGroup = null, glbCache = {}, rafId = 0;
-  let curExplode = 0, tgtExplode = 0, isTransparent = false, isAutoSpin = true;
+  let curExplode = 0, tgtExplode = 0, isTransparent = false, isLidOpen = false, isAutoSpin = true;
   let oledTex = null, oledCanvas = null, oledCtx = null, lastOledTxt = '';
 
   const MODEL_URLS = {
+    esp32s3: '/assets/models/sonometri_pro_esp32s3.glb',
     pipro: '/assets/models/sonometri_pro_rpi4.glb',
     dual: '/assets/models/sonometri_pro_dual.glb',
     cad: '/assets/models/sonometri_cad_assembly.glb',
@@ -6086,28 +6151,40 @@ let cad3dCtl = null;
   };
 
   const MODEL_DESC = {
-    pipro: {
+    esp32s3: {
       id: {
-        pin: 'SONOMETRI PRO OUTDOOR IP65 (RASPBERRY PI 4 TUNGGAL)',
-        title: 'Stasiun Profesional IP65 Tahan Panas Air (Raspberry Pi 4)',
-        desc: 'Desain casing outdoor siap implementasi lapangan: atap pelindung panas matahari (solar sun shield), segel silikon oranye IP65, tiang mikrofon CAD asli (Mic_atas dan Mic_cap), cable gland IP68, braket tiang belakang, dan Raspberry Pi 4 utuh di dalamnya. Klik Versi Transparan untuk melihat isi PCB.'
+        pin: 'SONOMETRI MINIMALIS ESP32 S3 (172 x 152 x 54 MM, SIAP 3D PRINT)',
+        title: 'Stasiun Minimalis ESP32 S3, Powerbank 10.000 mAh, dan Jalur Kabel Utuh',
+        desc: 'Casing berongga dinding 3.0 mm dengan kompartemen rapi ujung ke ujung: Powerbank USB C 10.000 mAh (celah slip fit 0.60 mm per sisi), ESP32 S3 WROOM 1 N16R8 di atas 4 standoff (celah 0.50 mm per sisi), kabel daya USB C berklip, kabel I2C ke OLED depan, kabel I2S ke tiang mikrofon INMP441, dan embos minimalis SONOMETRI.'
       },
       en: {
-        pin: 'SONOMETRI PRO OUTDOOR IP65 (STANDALONE RASPBERRY PI 4)',
-        title: 'Production IP65 Heatproof Waterproof Station (Raspberry Pi 4)',
-        desc: 'Field ready industrial enclosure featuring a reflective solar heat shield canopy, orange IP65 silicone gasket, real CAD acoustic mic mast (Mic_atas and Mic_cap), IP68 cable glands, rear pole mount clamp, and full Raspberry Pi 4 inside. Click Transparent Version for X Ray view.'
+        pin: 'SONOMETRI MINIMALIST ESP32 S3 (172 x 152 x 54 MM, 3D PRINT READY)',
+        title: 'Minimalist ESP32 S3 Station with 10,000 mAh Powerbank and Full Cable Routing',
+        desc: 'True 3.0 mm hollow shell with clean end to end bays: 10,000 mAh USB C Powerbank (0.60 mm per side slip fit gap), ESP32 S3 WROOM 1 N16R8 on 4 standoffs (0.50 mm per side gap), clipped USB C power cable, I2C harness to flush front OLED, I2S wire up the acoustic mast to INMP441, and embossed SONOMETRI wordmark.'
+      }
+    },
+    pipro: {
+      id: {
+        pin: 'SONOMETRI MINIMALIS RASPBERRY PI 4 (194 x 158 x 58 MM, SIAP 3D PRINT)',
+        title: 'Stasiun Minimalis Raspberry Pi 4, Powerbank 10.000 mAh, dan Kabel Rapi',
+        desc: 'Tata letak planar sejajar di dalam bak berongga 3.0 mm: Powerbank USB C 10.000 mAh di kompartemen belakang (celah 0.60 mm), Raspberry Pi 4 Model B utuh dengan heatsink di kompartemen depan (celah 0.50 mm di atas 4 standoff M2.5), lengkap dengan kabel daya USB C, kabel I2C OLED, kabel I2S mikrofon, dan logo 3D SONOMETRI.'
+      },
+      en: {
+        pin: 'SONOMETRI MINIMALIST RASPBERRY PI 4 (194 x 158 x 58 MM, 3D PRINT READY)',
+        title: 'Minimalist Raspberry Pi 4 Station with 10,000 mAh Powerbank and Clean Wiring',
+        desc: 'Side by side planar layout inside a 3.0 mm hollow tub: 10,000 mAh USB C Powerbank in the rear cradle (0.60 mm gap), full Raspberry Pi 4 Model B with heatsink in the front cradle (0.50 mm gap on 4 M2.5 standoffs), complete with routed USB C power cable, I2C OLED wire, I2S mic wire, and 3D SONOMETRI logo.'
       }
     },
     dual: {
       id: {
-        pin: 'SONOMETRI PRO DUAL KIT IP65 (RASPBERRY PI 4 DAN ESP32 S3)',
-        title: 'Stasiun Flagship Dual Kit: Raspberry Pi 4 dan ESP32 S3 dalam 1 Casing',
-        desc: 'Menggabungkan Raspberry Pi 4 Model B (kompartemen kiri untuk Edge AI, SQLite 62 hari, Ethernet) dan ESP32 S3 WROOM 1 N16R8 (kompartemen kanan untuk DSP real time hemat daya dan ring lokal) di dalam 1 casing IP65 tahan panas air yang utuh dan profesional.'
+        pin: 'SONOMETRI MINIMALIS DUAL KIT (232 x 174 x 60 MM, RPI4 DAN ESP32 S3)',
+        title: 'Stasiun Terpadu Dual Kit: RPi4, ESP32 S3, dan Powerbank Dual USB C 20.000 mAh',
+        desc: 'Menggabungkan 3 kompartemen presisi dalam 1 casing minimalis berongga: Powerbank Dual Port 20.000 mAh menyuplai 2 jalur kabel USB C terpisah ke Raspberry Pi 4 (kiri depan) dan ESP32 S3 (kanan depan), lengkap dengan klip kabel cetak 3D, OLED depan, tiang mikrofon CAD asli, dan celah slip fit teraudit 0.00 mm tabrakan.'
       },
       en: {
-        pin: 'SONOMETRI PRO DUAL KIT IP65 (RASPBERRY PI 4 AND ESP32 S3)',
-        title: 'Flagship Dual Kit Station: Raspberry Pi 4 and ESP32 S3 in One Enclosure',
-        desc: 'Combines Raspberry Pi 4 Model B (left bay for Edge AI, 62 day SQLite, Ethernet) and ESP32 S3 WROOM 1 N16R8 (right bay for ultra low power real time DSP and local ring) inside one unified, field ready IP65 heatproof waterproof station.'
+        pin: 'SONOMETRI MINIMALIST DUAL KIT (232 x 174 x 60 MM, RPI4 AND ESP32 S3)',
+        title: 'Unified Dual Kit Station: RPi4, ESP32 S3, and 20,000 mAh Dual USB C Powerbank',
+        desc: 'Unites 3 precision cradles inside one minimalist hollow enclosure: a 20,000 mAh dual port Powerbank feeding two separate routed USB C power cables to Raspberry Pi 4 (front left) and ESP32 S3 (front right), complete with printed cable clips, flush OLED, real CAD mic mast, and zero collision slip fit tolerances.'
       }
     },
     cad: {
@@ -6138,28 +6215,49 @@ let cad3dCtl = null;
 
   const CASING_NAMES = new Set([
     'Shell_IP65_Base', 'Shell_IP65_Lid', 'Shell_Heatproof_SunShield', 'Shell_SunShield_Stripe',
-    'Shell_ITB_Trim', '01_Base_Enclosure', '02_Top_Lid', 'Casing_Mic_Wand',
+    'Shell_ITB_Trim', 'Shell_Sonometri_Logo', '01_Base_Enclosure', '02_Top_Lid', 'Casing_Mic_Wand',
     '04_Mic_Acoustic_Cap', '05_OV5640_Camera_Cradle'
   ]);
 
+  const LID_CUTAWAY_NAMES = new Set([
+    'Shell_IP65_Lid', 'Shell_IP65_Gasket', 'Shell_Heatproof_SunShield', 'Shell_SunShield_Stripe',
+    'Shell_SunShield_Standoffs', '02_Top_Lid', 'CAD_Mic_Cap_Real', 'CAD_Mic_Wand_Real',
+    'Mic_Bulkhead_Collar', 'Casing_Mic_Wand', '04_Mic_Acoustic_Cap'
+  ]);
+
   const EXPLODE_VECS = {
-    'Shell_Heatproof_SunShield': [0, 1.05, 0],
-    'Shell_SunShield_Stripe': [0, 1.05, 0],
-    'Shell_SunShield_Standoffs': [0, 0.72, 0],
-    'CAD_Mic_Cap_Real': [-0.15, 1.38, 0],
-    'CAD_Mic_Wand_Real': [-0.15, 1.08, 0],
-    'HW_INMP441_Module': [-0.15, 1.18, 0],
-    'Mic_Bulkhead_Collar': [-0.15, 0.72, 0],
-    'HW_External_Antenna': [0.22, 0.92, 0],
-    'Shell_IP65_Lid': [0, 0.56, 0],
-    'Shell_ITB_Trim': [0, 0.56, 0],
-    'HW_OLED_Bezel': [0, 0.44, 0.36],
-    'HW_OLED_Screen': [0, 0.44, 0.36],
-    'Shell_IP65_Gasket': [0, 0.18, 0],
-    'Shell_IP65_Base': [0, -0.58, 0],
-    'Shell_IP68_Glands': [0, -0.72, 0],
-    'Shell_Mounting_Metal': [0, -0.45, -0.35],
-    'HW_Power_Regulator': [0, -0.26, 0],
+    'CAD_Mic_Cap_Real': [0, 1.45, 0],
+    'HW_INMP441_Module': [0, 1.24, 0],
+    'CAD_Mic_Wand_Real': [0, 1.04, 0],
+    'Mic_Bulkhead_Collar': [0, 0.78, 0],
+    'Shell_IP65_Lid': [0, 0.64, 0],
+    'Shell_Sonometri_Logo': [0, 0.66, 0.14],
+    'Shell_IP65_Gasket': [0, 0.36, 0],
+    'HW_Cable_I2S_Mic': [-0.14, 0.42, 0],
+    'HW_Cable_I2C_OLED': [0.14, 0.28, 0.12],
+    'HW_Cable_Power_USBC': [0.16, 0.24, 0],
+    'HW_USBC_Plugs': [0.12, 0.22, 0],
+    'HW_Powerbank_LEDs': [0, 0.20, -0.18],
+    'HW_Powerbank_Plate': [0, 0.18, -0.18],
+    'HW_Powerbank_Body': [0, 0.14, -0.18],
+    'HW_Powerbank_Ports': [0, 0.14, -0.18],
+    'HW_RPi4_Heatsink': [-0.10, 0.26, 0.12],
+    'HW_RPi4_GPIO_Pins': [-0.10, 0.18, 0.12],
+    'HW_RPi4_GPIO_Base': [-0.10, 0.15, 0.12],
+    'HW_RPi4_Ports_Metal': [-0.10, 0.15, 0.12],
+    'HW_RPi4_USB3_Blue': [-0.10, 0.15, 0.12],
+    'HW_RPi4_ICs': [-0.10, 0.14, 0.12],
+    'HW_RPi4_PCB': [-0.10, 0.12, 0.12],
+    'HW_ESP32S3_Shield': [0.10, 0.22, 0.12],
+    'HW_ESP32S3_Headers': [0.10, 0.17, 0.12],
+    'HW_ESP32S3_USBC': [0.10, 0.16, 0.12],
+    'HW_ESP32S3_PCB': [0.10, 0.12, 0.12],
+    'HW_OLED_Screen': [0, 0.08, 0.38],
+    'HW_OLED_Bezel': [0, 0.08, 0.32],
+    'HW_Cable_Clips': [0, -0.10, 0],
+    'HW_SlipFit_Pads': [0, -0.18, 0],
+    'Shell_IP65_Base': [0, -0.46, 0],
+    'Shell_Mounting_Metal': [0, -0.54, -0.28],
     '04_Mic_Acoustic_Cap': [0, 1.05, 0],
     'Casing_Mic_Wand': [0, 0.62, 0],
     '02_Top_Lid': [0, 0.48, 0],
@@ -6181,11 +6279,32 @@ let cad3dCtl = null;
     if (elDesc) elDesc.textContent = info.desc;
   }
 
+  function updateViewModeButtons() {
+    if (solidBtn) solidBtn.classList.toggle('active', !isTransparent && !isLidOpen);
+    if (openLidBtn) openLidBtn.classList.toggle('active', isLidOpen);
+    if (clearBtn) clearBtn.classList.toggle('active', isTransparent && !isLidOpen);
+    if (spinBtn) spinBtn.classList.toggle('active', isAutoSpin);
+    const shHud = document.getElementById('n3dShellHud');
+    if (shHud) {
+      if (isLidOpen) shHud.textContent = currentLang === 'en' ? 'OPEN LID FIT CHECK' : 'TUTUP DIBUKA (CEK CELAH)';
+      else if (isTransparent) shHud.textContent = currentLang === 'en' ? 'X RAY CLEAR' : 'TRANSPARAN';
+      else shHud.textContent = currentLang === 'en' ? 'MINIMALIST SHELL' : 'MINIMALIS UTUH';
+    }
+    const mdHud = document.getElementById('n3dModeHud');
+    if (mdHud) {
+      mdHud.textContent = tgtExplode > 0.05
+        ? ((currentLang === 'en' ? 'EXPLODED ' : 'BEDAH ') + Math.round(tgtExplode * 100) + '%')
+        : 'SLIP FIT 0.50 MM';
+    }
+  }
+
   function updateModelBtns() {
+    if (btnEsp) btnEsp.classList.toggle('active', activeModel === 'esp32s3');
     if (btnPiPro) btnPiPro.classList.toggle('active', activeModel === 'pipro');
     if (btnDual) btnDual.classList.toggle('active', activeModel === 'dual');
     if (btnCad) btnCad.classList.toggle('active', activeModel === 'cad');
     if (btnHw) btnHw.classList.toggle('active', activeModel === 'hw');
+    updateViewModeButtons();
     const showWebgl = !webglFailed;
     host.style.display = showWebgl ? 'block' : 'none';
     if (fallbackCanvas) fallbackCanvas.style.opacity = showWebgl ? '0' : '1';
@@ -6195,7 +6314,8 @@ let cad3dCtl = null;
     if (!oledCtx || !oledTex) return;
     const la = (lastData && lastData.latest && Number.isFinite(Number(lastData.latest.laeq_db)))
       ? Number(lastData.latest.laeq_db) : 62.4;
-    const tag = (activeModel === 'dual' ? 'DUAL KIT' : 'RPI4 PRO') + ' ' + la.toFixed(1);
+    const mLbl = activeModel === 'dual' ? 'DUAL' : (activeModel === 'esp32s3' ? 'ESP32' : 'RPI4');
+    const tag = mLbl + ' ' + la.toFixed(1);
     if (tag === lastOledTxt) return;
     lastOledTxt = tag;
     oledCtx.fillStyle = '#061529';
@@ -6206,21 +6326,23 @@ let cad3dCtl = null;
     oledCtx.fillStyle = '#7dd3fc';
     oledCtx.font = 'bold 18px monospace';
     oledCtx.textAlign = 'center';
-    oledCtx.fillText('SONOMETRI ' + (activeModel === 'dual' ? 'DUAL' : 'RPI4'), 128, 30);
+    oledCtx.fillText('SONOMETRI ' + mLbl, 128, 30);
     oledCtx.fillStyle = la >= 70 ? '#f87171' : (la >= 55 ? '#fbbf24' : '#38bdf8');
     oledCtx.font = 'bold 46px monospace';
     oledCtx.fillText(la.toFixed(1) + ' dBA', 128, 84);
     oledCtx.fillStyle = '#94a3b8';
     oledCtx.font = 'bold 15px monospace';
-    oledCtx.fillText('IP65 LIVE CLOUD 10TB', 128, 112);
+    oledCtx.fillText('LIVE 1S USB C POWER', 128, 112);
     oledTex.needsUpdate = true;
   }
 
   function applyShellMaterial() {
+    updateViewModeButtons();
     if (!currentGroup || !THREE) return;
     currentGroup.traverse(obj => {
       if (!obj.isMesh || !obj.material) return;
       if (obj.name === 'HW_OLED_Screen' && oledTex) {
+        obj.visible = true;
         obj.material.map = oledTex;
         obj.material.emissive = new THREE.Color(0x186699);
         obj.material.emissiveMap = oledTex;
@@ -6228,24 +6350,29 @@ let cad3dCtl = null;
         obj.material.needsUpdate = true;
         return;
       }
+      if (isLidOpen && activeModel !== 'hw' && LID_CUTAWAY_NAMES.has(obj.name)) {
+        obj.visible = false;
+        return;
+      }
+      obj.visible = true;
       const isShell = (activeModel === 'hw') ? true : CASING_NAMES.has(obj.name);
       if (!obj.userData.origColor) obj.userData.origColor = obj.material.color.clone();
       if (isShell) {
-        if (isTransparent) {
+        if (isTransparent && !isLidOpen) {
           obj.material.transparent = true;
           obj.material.opacity = (activeModel === 'hw') ? 0.36 : 0.19;
           obj.material.depthWrite = false;
           obj.material.roughness = 0.10;
           obj.material.metalness = 0.08;
-          if (obj.name.includes('Base') || obj.name.includes('Lid') || obj.name.includes('SunShield')) {
+          if (obj.name.includes('Base') || obj.name.includes('Lid')) {
             obj.material.color.setHex(0x38bdf8);
           }
         } else {
           obj.material.transparent = false;
           obj.material.opacity = 1.0;
           obj.material.depthWrite = true;
-          obj.material.roughness = 0.30;
-          obj.material.metalness = 0.12;
+          obj.material.roughness = 0.28;
+          obj.material.metalness = 0.08;
           if (obj.name === '01_Base_Enclosure') obj.material.color.setHex(0xdbe5f2);
           else if (obj.name === '02_Top_Lid') obj.material.color.setHex(0xf1f5f9);
           else if (obj.name === 'Casing_Mic_Wand' || obj.name === '04_Mic_Acoustic_Cap') obj.material.color.setHex(0x0054a6);
@@ -6302,9 +6429,9 @@ let cad3dCtl = null;
       applyShellMaterial();
       applyExplode(curExplode);
       if (camera && controls) {
-        const dist = key === 'dual' ? 4.4 : (key === 'hw' ? 4.1 : 3.7);
-        camera.position.set(dist * 0.82, dist * 0.56, dist * 0.88);
-        controls.target.set(0, 0.25, 0);
+        const dist = key === 'dual' ? 4.8 : (key === 'pipro' ? 4.2 : (key === 'hw' ? 4.1 : 3.9));
+        camera.position.set(dist * 0.78, dist * 0.62, dist * 0.86);
+        controls.target.set(0, 0.10, 0);
         controls.update();
       }
     } catch (err) {
@@ -6414,27 +6541,138 @@ let cad3dCtl = null;
     if (initialized) { loadGlbModel(k); startRender(); }
     else bootWebgl();
   }
+  function setCamView(px, py, pz, tx, ty, tz, stopSpin) {
+    if (stopSpin) isAutoSpin = false;
+    updateViewModeButtons();
+    if (camera && controls) {
+      camera.position.set(px, py, pz);
+      controls.target.set(tx, ty, tz);
+      controls.update();
+    }
+  }
+
+  function syncExplodeSlider(v) {
+    tgtExplode = v;
+    const pct = Math.round(v * 100);
+    if (explodeRange) explodeRange.value = String(pct);
+    const pctEl = document.getElementById('n3dExplodePct');
+    if (pctEl) pctEl.textContent = pct + '%';
+    updateViewModeButtons();
+  }
+
+  if (btnEsp) btnEsp.addEventListener('click', () => switchModel('esp32s3'));
   if (btnPiPro) btnPiPro.addEventListener('click', () => switchModel('pipro'));
   if (btnDual) btnDual.addEventListener('click', () => switchModel('dual'));
   if (btnCad) btnCad.addEventListener('click', () => switchModel('cad'));
   if (btnHw) btnHw.addEventListener('click', () => switchModel('hw'));
 
-  if (solidBtn) solidBtn.addEventListener('click', () => { isTransparent = false; applyShellMaterial(); });
-  if (clearBtn) clearBtn.addEventListener('click', () => { isTransparent = true; applyShellMaterial(); });
-  if (explodeBtn) explodeBtn.addEventListener('click', () => { tgtExplode = (tgtExplode < 0.4) ? 0.85 : 0; });
-  if (explodeRange) explodeRange.addEventListener('input', () => { tgtExplode = Number(explodeRange.value) / 100; });
-  if (spinBtn) spinBtn.addEventListener('click', () => { isAutoSpin = !isAutoSpin; });
+  if (solidBtn) solidBtn.addEventListener('click', () => {
+    isTransparent = false; isLidOpen = false;
+    applyShellMaterial();
+  });
+  if (openLidBtn) openLidBtn.addEventListener('click', () => {
+    isLidOpen = !isLidOpen;
+    if (isLidOpen) {
+      isTransparent = false;
+      syncExplodeSlider(0);
+      setCamView(1.85, 3.35, 2.35, 0, -0.10, 0, false);
+    }
+    applyShellMaterial();
+  });
+  if (topFitBtn) topFitBtn.addEventListener('click', () => {
+    isLidOpen = true;
+    isTransparent = false;
+    syncExplodeSlider(0);
+    applyShellMaterial();
+    const topH = activeModel === 'dual' ? 4.85 : 4.25;
+    setCamView(0.0, topH, 0.22, 0, -0.15, 0, true);
+  });
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    isLidOpen = false; isTransparent = true;
+    applyShellMaterial();
+  });
+  if (explodeBtn) explodeBtn.addEventListener('click', () => {
+    isLidOpen = false;
+    syncExplodeSlider((tgtExplode < 0.4) ? 0.85 : 0);
+    applyShellMaterial();
+  });
+  if (explodeRange) explodeRange.addEventListener('input', () => {
+    if (Number(explodeRange.value) > 4 && isLidOpen) { isLidOpen = false; applyShellMaterial(); }
+    syncExplodeSlider(Number(explodeRange.value) / 100);
+  });
+  if (spinBtn) spinBtn.addEventListener('click', () => {
+    isAutoSpin = !isAutoSpin;
+    updateViewModeButtons();
+  });
   if (resetBtn) resetBtn.addEventListener('click', () => {
-    isTransparent = false; tgtExplode = 0; isAutoSpin = true;
+    isTransparent = false; isLidOpen = false; isAutoSpin = true;
+    syncExplodeSlider(0);
     applyShellMaterial();
     updateModelCard();
-    if (camera && controls) { camera.position.set(3.2, 2.2, 3.5); controls.target.set(0, 0.25, 0); controls.update(); }
+    setCamView(3.1, 2.35, 3.4, 0, 0.10, 0, false);
   });
+  const PART_FOCUS_DESC = {
+    fit: {
+      id: { pin: 'INSPEKSI UJUNG KE UJUNG DAN TOLERANSI 3D PRINT', title: 'Tata Letak Planar Berongga 0.00 mm Tabrakan', desc: 'Tutup atas dibuka untuk memperlihatkan seluruh isi dari ujung ke ujung: dinding luar 3.00 mm, sekat dudukan cetak 3D, klip kabel, celah PCB 0.50 mm per sisi, dan celah Powerbank 0.60 mm per sisi.' },
+      en: { pin: 'END TO END LAYOUT AND 3D PRINT TOLERANCES', title: 'Zero Collision Hollow Planar Interior', desc: 'Top lid opened to reveal the full layout end to end: 3.00 mm outer walls, 3D printed slip fit cradles, cable clips, 0.50 mm per side PCB clearance, and 0.60 mm per side Powerbank clearance.' }
+    },
+    pwr: {
+      id: { pin: 'SUMBER LISTRIK MANDIRI DAN KABEL DAYA USB C', title: 'Powerbank Slim USB C dengan 4 LED Indikator dan Klip Kabel', desc: 'Powerbank 10.000 mAh (atau Dual Port 20.000 mAh pada Dual Kit) duduk aman di slot slip fit 0.60 mm dengan takik jari, menyuplai daya 5V lewat kabel USB C berklip langsung ke port USB C board utama.' },
+      en: { pin: 'AUTONOMOUS POWER SOURCE AND USB C CABLE', title: 'Slim USB C Powerbank with 4 LEDs and Routed Cable Clips', desc: 'The 10,000 mAh Powerbank (20,000 mAh dual port on Dual Kit) sits securely in a 0.60 mm slip fit cradle with finger lift cutouts, feeding 5V over a clipped USB C cable straight into the MCU.' }
+    },
+    board: {
+      id: { pin: 'DUDUKAN SLIP FIT BOARD UTAMA (0.50 MM PER SISI)', title: 'Standoff M2.5 Empat Sudut dan Ruang Sirkulasi Udara', desc: 'Board duduk di atas 4 tiang standoff 4.5 mm agar kaki solder bawah aman dan dingin, dikelilingi bingkai penahan 0.50 mm per sisi sehingga tidak seret dan tidak goyang saat hasil 3D print dirakit.' },
+      en: { pin: 'MAIN BOARD SLIP FIT CRADLE (0.50 MM PER SIDE)', title: 'Four Corner M2.5 Standoffs and Under Board Airflow', desc: 'The PCB rests on four 4.5 mm standoffs to protect bottom solder pins and airflow, surrounded by a 0.50 mm per side frame so it slides in smoothly without binding or rattling when 3D printed.' }
+    },
+    mic: {
+      id: { pin: 'JALUR AKUSTIK INMP441 DAN KABEL I2S TERLINDUNG', title: 'Tiang Mikrofon CAD Asli dan Konduit Kabel Vertikal', desc: 'Kabel I2S 5 jalur (3V3, GND, SCK, WS, SD) naik rapi dari header board menembus lubang konduit tengah tiang Mic_atas menuju kapsul MEMS INMP441 dan tutup akustik Mic_cap.' },
+      en: { pin: 'INMP441 ACOUSTIC MAST AND SHIELDED I2S HARNESS', title: 'Authentic CAD Mic Mast and Internal Wire Conduit', desc: 'A 5 wire I2S harness (3V3, GND, SCK, WS, SD) routes cleanly from the board header straight up the hollow Mic_atas conduit to the top INMP441 MEMS capsule and Mic_cap.' }
+    },
+    oled: {
+      id: { pin: 'WAJAH DEPAN MINIMALIS SONOMETRI DAN OLED FLUSH', title: 'Embos 3D SONOMETRI dan Jendela OLED 1.3 Inci SH1106', desc: 'Fasad depan putih minimalis menampilkan huruf timbul 3D SONOMETRI dan jendela kaca OLED 1.3 inci rata permukaan (kantong drop in 0.50 mm) yang terhubung ke board lewat kabel I2C 4 jalur.' },
+      en: { pin: 'MINIMALIST SONOMETRI FASCIA AND FLUSH OLED', title: '3D Embossed SONOMETRI Wordmark and 1.3 Inch OLED Window', desc: 'The clean Arctic White front fascia pairs 3D extruded SONOMETRI lettering with a flush 1.3 inch OLED window (0.50 mm drop in pocket) wired via a routed 4 pin I2C harness.' }
+    }
+  };
+
   document.querySelectorAll('#n3dPartBtns .n3d-btn').forEach(b => {
     b.addEventListener('click', () => {
+      document.querySelectorAll('#n3dPartBtns .n3d-btn').forEach(x => x.classList.toggle('active', x === b));
       const p = b.dataset.part;
-      isTransparent = (p === 'rpi4' || p === 'mic' || p === 'wifi');
-      tgtExplode = (p === 'all') ? 0 : 0.65;
+      if (p === 'all') {
+        isLidOpen = false; isTransparent = false; isAutoSpin = true;
+        syncExplodeSlider(0);
+        updateModelCard();
+        setCamView(3.1, 2.35, 3.4, 0, 0.10, 0, false);
+      } else {
+        if (PART_FOCUS_DESC[p]) {
+          const info = PART_FOCUS_DESC[p][currentLang === 'en' ? 'en' : 'id'];
+          document.getElementById('n3dInfoPin').textContent = info.pin;
+          document.getElementById('n3dInfoTitle').textContent = info.title;
+          document.getElementById('n3dInfoDesc').textContent = info.desc;
+        }
+        if (p === 'fit') {
+          isLidOpen = true; isTransparent = false;
+          syncExplodeSlider(0);
+          const topH = activeModel === 'dual' ? 4.75 : 4.15;
+          setCamView(0.0, topH, 0.22, 0, -0.15, 0, true);
+        } else if (p === 'pwr') {
+          isLidOpen = true; isTransparent = false;
+          syncExplodeSlider(0);
+          setCamView(1.65, 2.55, -1.95, 0.1, -0.22, -0.55, true);
+        } else if (p === 'board') {
+          isLidOpen = true; isTransparent = false;
+          syncExplodeSlider(0);
+          setCamView(-1.45, 2.35, 2.10, -0.25, -0.20, 0.48, true);
+        } else if (p === 'mic') {
+          isLidOpen = false; isTransparent = true;
+          syncExplodeSlider(0.32);
+          setCamView(-2.15, 2.25, 2.05, -0.95, 0.68, -0.55, true);
+        } else if (p === 'oled') {
+          isLidOpen = false; isTransparent = false;
+          syncExplodeSlider(0);
+          setCamView(0.0, 0.45, 3.35, 0.0, -0.08, 0.85, true);
+        }
+      }
       applyShellMaterial();
     });
   });

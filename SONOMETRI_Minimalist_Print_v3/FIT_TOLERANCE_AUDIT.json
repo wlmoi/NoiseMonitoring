@@ -1,0 +1,63 @@
+[
+  {
+    "mode": "esp32s3",
+    "outer_mm": [
+      172.0,
+      54.0,
+      152.0
+    ],
+    "wall_thickness_mm": 3.0,
+    "inner_cavity_mm": [
+      166.0,
+      146.0
+    ],
+    "clearances_per_side_mm": {
+      "powerbank_pocket": 0.6,
+      "esp32s3_pocket": 0.5,
+      "lid_tongue_lip": 0.35,
+      "oled_pocket": 0.5,
+      "inmp441_mast_pocket": 0.5
+    }
+  },
+  {
+    "mode": "rpi4",
+    "outer_mm": [
+      194.0,
+      58.0,
+      158.0
+    ],
+    "wall_thickness_mm": 3.0,
+    "inner_cavity_mm": [
+      188.0,
+      152.0
+    ],
+    "clearances_per_side_mm": {
+      "powerbank_pocket": 0.6,
+      "rpi4_pocket": 0.5,
+      "lid_tongue_lip": 0.35,
+      "oled_pocket": 0.5,
+      "inmp441_mast_pocket": 0.5
+    }
+  },
+  {
+    "mode": "dual",
+    "outer_mm": [
+      232.0,
+      60.0,
+      174.0
+    ],
+    "wall_thickness_mm": 3.0,
+    "inner_cavity_mm": [
+      226.0,
+      168.0
+    ],
+    "clearances_per_side_mm": {
+      "powerbank_pocket": 0.6,
+      "rpi4_pocket": 0.5,
+      "esp32s3_pocket": 0.5,
+      "lid_tongue_lip": 0.35,
+      "oled_pocket": 0.5,
+      "inmp441_mast_pocket": 0.5
+    }
+  }
+]
