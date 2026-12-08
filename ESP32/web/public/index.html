@@ -30,42 +30,44 @@
   --red:#dc2626;
   --red-deep:#991b1b;
   --red-bg:#fee2e2;
-  --rad:15px;
-  --rad-sm:11px;
-  --sh:0 1px 2px rgba(15,23,42,.04),0 6px 20px rgba(0,84,166,.06);
-  --sh-lg:0 16px 38px rgba(27,42,107,.16),0 2px 8px rgba(15,23,42,.06);
+  --rad:18px;
+  --rad-sm:13px;
+  --sh:0 1px 2px rgba(15,23,42,.03),0 8px 24px rgba(15,23,42,.05);
+  --sh-lg:0 18px 42px rgba(27,42,107,.14),0 2px 10px rgba(15,23,42,.05);
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
-*{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-body{padding-bottom:88px;min-height:100vh}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:radial-gradient(circle at 12% 0%,#eaf3ff 0%,#f4f7fc 42%,#eef3fa 100%);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{padding-bottom:96px;min-height:100vh}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
+button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.mbtn:active{transform:scale(.97)}
+.hero-num,.kpi-v,.hero-dom-v,.sim-bar-v,.sim-dom-v,.mono{font-variant-numeric:tabular-nums}
 
-/* HEADER */
+/* HEADER (NATIVE APP FROSTED GLASS) */
 .hdr{
   position:sticky;top:0;z-index:50;
-  background:rgba(255,255,255,.94);
-  backdrop-filter:blur(14px);
-  border-bottom:2px solid var(--blue-bg);
-  box-shadow:0 2px 12px rgba(0,84,166,.06);
+  background:rgba(255,255,255,.84);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid rgba(191,209,234,.55);
+  box-shadow:0 4px 20px rgba(15,23,42,.04);
 }
 .hdr-in{
-  max-width:1200px;margin:0 auto;padding:9px 16px;
+  max-width:1200px;margin:0 auto;padding:10px 16px;
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
 }
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .brand-ic{
-  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;
   background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 55%,var(--cyan) 100%);
   color:#fff;display:grid;place-items:center;
-  box-shadow:0 4px 12px rgba(0,84,166,.28);
+  box-shadow:0 6px 16px rgba(0,84,166,.26);
 }
 .brand-ic svg{width:20px;height:20px}
 .brand-txt{min-width:0}
-.brand-t{font-size:1.05rem;font-weight:900;letter-spacing:.07em;line-height:1.1;color:var(--navy)}
-.brand-s{font-size:.69rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:255px}
+.brand-t{font-size:1.1rem;font-weight:900;letter-spacing:.07em;line-height:1;color:var(--navy)}
 
 .hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
@@ -737,23 +739,26 @@ tbody tr:hover td{background:var(--surf2)}
 }
 .arch-wrap svg{width:100%;min-width:650px;height:auto;display:block}
 
-/* MOBILE BOTTOM NAV */
+/* MOBILE FLOATING APP DOCK NAV */
 .mob-nav{
-  position:fixed;left:0;right:0;bottom:0;z-index:60;
-  background:rgba(255,255,255,.97);backdrop-filter:blur(12px);
-  border-top:1px solid var(--bdr);
-  display:none;grid-template-columns:repeat(4,1fr);
-  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;
+  background:rgba(255,255,255,.88);
+  backdrop-filter:saturate(180%) blur(18px);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  border:1px solid rgba(191,209,234,.7);border-radius:20px;
+  box-shadow:0 12px 32px rgba(15,23,42,.14),0 2px 6px rgba(15,23,42,.05);
+  display:none;grid-template-columns:repeat(4,1fr);gap:4px;
+  padding:6px;
 }
 .mbtn{
   border:none;background:transparent;color:var(--ink3);
   display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:6px 4px;border-radius:10px;font-size:.66rem;font-weight:800;
-  letter-spacing:.04em;cursor:pointer;
+  padding:7px 4px;border-radius:14px;font-size:.65rem;font-weight:800;
+  letter-spacing:.04em;cursor:pointer;transition:all .16s ease;
 }
 .mbtn svg{width:20px;height:20px}
-.mbtn.active{color:var(--blue);background:var(--blue-bg)}
-.mbtn.disabled,.mbtn:disabled{opacity:.4;cursor:not-allowed}
+.mbtn.active{color:#ffffff;background:linear-gradient(135deg,var(--navy),var(--blue));box-shadow:0 4px 12px rgba(0,84,166,.28)}
+.mbtn.disabled,.mbtn:disabled{opacity:.38;cursor:not-allowed}
 
 @media(max-width:940px){
   .hero-grid,.g2,.g3,.map-grid{grid-template-columns:1fr}
@@ -761,11 +766,10 @@ tbody tr:hover td{background:var(--surf2)}
 }
 @media(max-width:760px){
   .mob-nav{display:grid}
-  .brand-s{max-width:170px}
   .hero-num{font-size:2.65rem}
   .inst-link img{height:24px}
   .dd-panel{right:auto;left:0;min-width:255px}
-  .hdr-in{padding:8px 12px}
+  .hdr-in{padding:9px 12px}
   .wrap{padding:14px 12px 24px}
 }
 
@@ -1158,7 +1162,6 @@ tbody tr:hover td{background:var(--surf2)}
       </div>
       <div class="brand-txt">
         <div class="brand-t">SONOMETRI</div>
-        <div class="brand-s" id="backendName">Memuat backend cloud</div>
       </div>
     </div>
 
@@ -1299,7 +1302,7 @@ tbody tr:hover td{background:var(--surf2)}
             <div class="hero-badge" id="splClassBadge">Menunggu pembacaan</div>
 
             <div class="hero-dom-strip">
-              <span class="hero-dom-k" data-i18n="hero_dom_always">Frekuensi Dominan (Selalu Aktif)</span>
+              <span class="hero-dom-k" data-i18n="hero_dom_always">Frekuensi Dominan</span>
               <span class="hero-dom-v" id="heroDomVal">0 Hz</span>
             </div>
 
@@ -3154,7 +3157,7 @@ const I18N = {
     lzeq_label: 'Tingkat Kebisingan Setara LZeq',
     laeq_sub: 'Bobot Frekuensi A (Default)',
     laeq_note: 'Rata energi kuadrat tekanan berbobot A sesuai telinga manusia',
-    hero_dom_always: 'Frekuensi Dominan (Selalu Aktif)',
+    hero_dom_always: 'Frekuensi Dominan',
     eq_active_tag: 'RUMUS AKTIF',
     eq_active_short: 'AKTIF',
     eq_sub_laeq: 'Bobot Frekuensi A (IEC 61672)',
@@ -3546,7 +3549,7 @@ const I18N = {
     lzeq_label: 'Equivalent Continuous Sound Level LZeq',
     laeq_sub: 'A Frequency Weighting (Default)',
     laeq_note: 'Mean square energy of A weighted pressure matching human hearing',
-    hero_dom_always: 'Dominant Frequency (Always Active)',
+    hero_dom_always: 'Dominant Frequency',
     eq_active_tag: 'ACTIVE EQUATION',
     eq_active_short: 'ACTIVE',
     eq_sub_laeq: 'A Frequency Weighting (IEC 61672)',
@@ -4984,8 +4987,11 @@ function updateStorageCard(st) {
 
 function renderAll(data) {
   lastData = data;
-  const cleanBackend = String(data.backend || 'Cloud').replace(/[+–—•|]/g, ' ').replace(/\s+/g, ' ').trim();
-  document.getElementById('backendName').textContent = cleanBackend;
+  const beEl = document.getElementById('backendName');
+  if (beEl) {
+    const cleanBackend = String(data.backend || 'Cloud').replace(/[+–—•|]/g, ' ').replace(/\s+/g, ' ').trim();
+    beEl.textContent = cleanBackend;
+  }
 
   const latest = data.latest;
   const s = data.summary || {};
