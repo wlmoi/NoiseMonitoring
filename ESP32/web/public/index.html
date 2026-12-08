@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0054a6">
 <title>SONOMETRI ITB STEI Pemantauan Kebisingan ESP32 S3</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="if(window.renderKpiLatex)window.renderKpiLatex()"></script>
 <style>
 :root{
   --bg:#f3f6fb;
@@ -256,6 +258,11 @@ button{font-family:inherit}
 .kpi-k{font-size:.67rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
 .kpi-v{font-family:var(--mono);font-size:1.22rem;font-weight:800;color:var(--navy);line-height:1.2}
 .kpi-s{font-size:.7rem;color:var(--ink2)}
+.kpi-tex{margin-top:6px;padding:7px 8px;border-radius:9px;background:#ffffff;border:1px solid var(--bdr);color:var(--navy);overflow-x:auto;font-size:.8rem;line-height:1.35}
+.kpi-tex .katex{font-size:.88em}
+.kpi-note{font-size:.66rem;color:var(--ink3);line-height:1.45;margin-top:2px}
+.be-bar{margin-top:12px;padding-top:12px;border-top:1px dashed var(--bdr2);display:flex;flex-direction:column;gap:8px}
+.be-bar-h{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--navy)}
 
 /* BUTTONS & RANGE PILLS */
 .btn-grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -902,6 +909,12 @@ tbody tr:hover td{background:var(--surf2)}
         <span id="livePillTxt">STANDBY</span>
       </div>
 
+      <!-- DIRECT BACKEND LIVE LINK -->
+      <a class="btn cyan" id="hdrBackendLink" href="/api/metrics" target="_blank" rel="noopener" style="padding:6px 11px;font-size:.73rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
+        <span data-i18n="hdr_backend">Backend Live</span>
+      </a>
+
       <!-- ITB & STEI ITB LOGOS (TOP RIGHT WITH OFFICIAL LINKS) -->
       <div class="inst-logos" aria-label="Institusi">
         <a class="inst-link" href="https://www.itb.ac.id/" target="_blank" rel="noopener" title="Institut Teknologi Bandung">
@@ -968,6 +981,8 @@ tbody tr:hover td{background:var(--surf2)}
             </div>
             <div class="kpi-v" id="vLceq">0.0 dBC</div>
             <div class="kpi-s" data-i18n="lceq_sub">Bobot Frekuensi C</div>
+            <div class="kpi-tex" id="texLceq" aria-label="Rumus Matematis LCeq"></div>
+            <div class="kpi-note" data-i18n="lceq_note">Rata energi kuadrat tekanan berbobot C dengan acuan p0 20 uPa</div>
           </div>
 
           <div class="kpi">
@@ -979,6 +994,8 @@ tbody tr:hover td{background:var(--surf2)}
             </div>
             <div class="kpi-v" id="vLzeq">0.0 dBZ</div>
             <div class="kpi-s" data-i18n="lzeq_sub">Respons Datar Z</div>
+            <div class="kpi-tex" id="texLzeq" aria-label="Rumus Matematis LZeq"></div>
+            <div class="kpi-note" data-i18n="lzeq_note">Rata energi kuadrat tekanan datar 20 Hz hingga 20 kHz tanpa bobot</div>
           </div>
 
           <div class="kpi">
@@ -990,6 +1007,8 @@ tbody tr:hover td{background:var(--surf2)}
             </div>
             <div class="kpi-v" id="vDom">0 Hz</div>
             <div class="kpi-s" data-i18n="dom_sub">Puncak Parabolik FFT</div>
+            <div class="kpi-tex" id="texDom" aria-label="Rumus Matematis Frekuensi Dominan"></div>
+            <div class="kpi-note" data-i18n="dom_note">Interpolasi log parabolik 3 titik sekitar bin puncak FFT 4096</div>
           </div>
 
           <div class="kpi">
@@ -1001,6 +1020,8 @@ tbody tr:hover td{background:var(--surf2)}
             </div>
             <div class="kpi-v" id="vLcpk">0.0 dBC</div>
             <div class="kpi-s" data-i18n="lcpk_sub">Puncak Impuls Sesaat</div>
+            <div class="kpi-tex" id="texLcpk" aria-label="Rumus Matematis LCpeak"></div>
+            <div class="kpi-note" data-i18n="lcpk_note">Amplitudo maksimum sesaat sinyal berbobot C terhadap p0 20 uPa</div>
           </div>
         </div>
       </div>
@@ -1145,7 +1166,6 @@ tbody tr:hover td{background:var(--surf2)}
               <th data-i18n="pct_col_param">Parameter</th>
               <th data-i18n="pct_col_cat">Kategori</th>
               <th data-i18n="pct_col_val">Nilai (dBA)</th>
-              <th data-i18n="pct_col_bar">Indikator Relatif</th>
               <th data-i18n="pct_col_desc">Keterangan Statistik</th>
             </tr>
           </thead>
@@ -1154,21 +1174,18 @@ tbody tr:hover td{background:var(--surf2)}
               <td><span class="pct-badge l10">L10</span></td>
               <td data-i18n="pct_l10_cat">Puncak 10%</td>
               <td class="mono" id="tblL10">0.0 dBA</td>
-              <td><span class="pct-bar-bg"><span class="pct-bar-fg" id="barL10" style="width:0%;background:#dc2626"></span></span></td>
               <td data-i18n="pct_l10_desc">Tingkat kebisingan yang terlampaui selama 10 persen durasi pantau (puncak aktivitas lalu lintas)</td>
             </tr>
             <tr>
               <td><span class="pct-badge l50">L50</span></td>
               <td data-i18n="pct_l50_cat">Median 50%</td>
               <td class="mono" id="tblL50">0.0 dBA</td>
-              <td><span class="pct-bar-bg"><span class="pct-bar-fg" id="barL50" style="width:0%;background:#d97706"></span></span></td>
               <td data-i18n="pct_l50_desc">Nilai tengah distribusi tingkat kebisingan sepanjang rentang pengamatan</td>
             </tr>
             <tr>
               <td><span class="pct-badge l90">L90</span></td>
               <td data-i18n="pct_l90_cat">Latar 90%</td>
               <td class="mono" id="tblL90">0.0 dBA</td>
-              <td><span class="pct-bar-bg"><span class="pct-bar-fg" id="barL90" style="width:0%;background:#0054a6"></span></span></td>
               <td data-i18n="pct_l90_desc">Tingkat kebisingan latar belakang lingkungan yang selalu hadir selama 90 persen waktu</td>
             </tr>
           </tbody>
@@ -1269,6 +1286,35 @@ tbody tr:hover td{background:var(--surf2)}
           <div class="kpi-k" data-i18n="cap_days60s">Estimasi pada 1 Menit</div>
           <div class="kpi-v" id="dbDays60s">0 Hari</div>
           <div class="kpi-s" data-i18n="cap_days60s_sub">Lokal ESP32 LittleFS 62 hari berputar</div>
+        </div>
+      </div>
+      <div class="be-bar">
+        <div class="be-bar-h" data-i18n="be_bar_title">Tautan Langsung Website Backend dan Tabel Database</div>
+        <div class="btn-grp">
+          <a class="btn primary" href="/api/metrics" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span data-i18n="be_btn_metrics">Inspektor Paket Live (Tabel 1 Detik)</span>
+          </a>
+          <a class="btn cyan" href="/api/history?mode=live" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <span data-i18n="be_btn_live">API JSON Live</span>
+          </a>
+          <a class="btn" href="/api/history?mode=full&amp;range=1h" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <span data-i18n="be_btn_hist">API Riwayat dan Storage DB</span>
+          </a>
+          <a class="btn" href="/api/export.csv?range=24h&amp;inline=1" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span data-i18n="be_btn_csv">Lihat Tabel CSV Langsung</span>
+          </a>
+          <a class="btn" href="https://console.neon.tech" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span data-i18n="be_btn_neon">Console Neon DB</span>
+          </a>
+          <a class="btn" href="https://vercel.com/dashboard" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span data-i18n="be_btn_vercel">Dashboard Vercel Logs</span>
+          </a>
         </div>
       </div>
     </div>
@@ -2189,10 +2235,22 @@ const I18N = {
     slm_card_meter: 'Target Desain IEC 61672 Kelas 1',
     laeq_label: 'Tingkat Kebisingan Setara LAeq',
     lceq_sub: 'Bobot Frekuensi C',
+    lceq_note: 'Rata energi kuadrat tekanan berbobot C dengan acuan p0 20 uPa',
     lzeq_sub: 'Respons Datar Z',
+    lzeq_note: 'Rata energi kuadrat tekanan datar 20 Hz hingga 20 kHz tanpa bobot',
     dom_label: 'Frekuensi Dominan',
     dom_sub: 'Puncak Parabolik FFT',
+    dom_note: 'Interpolasi log parabolik 3 titik sekitar bin puncak FFT 4096',
     lcpk_sub: 'Puncak Impuls Sesaat',
+    lcpk_note: 'Amplitudo maksimum sesaat sinyal berbobot C terhadap p0 20 uPa',
+    hdr_backend: 'Backend Live',
+    be_bar_title: 'Tautan Langsung Website Backend dan Tabel Database',
+    be_btn_metrics: 'Inspektor Paket Live (Tabel 1 Detik)',
+    be_btn_live: 'API JSON Live',
+    be_btn_hist: 'API Riwayat dan Storage DB',
+    be_btn_csv: 'Lihat Tabel CSV Langsung',
+    be_btn_neon: 'Console Neon DB',
+    be_btn_vercel: 'Dashboard Vercel Logs',
     ts_title: 'Grafik Tren Time Series LAeq LCeq LZeq',
     ref_55: 'Batas Permukiman 55 dBA',
     ref_70: 'Batas Bising Intens 70 dBA',
@@ -2233,7 +2291,6 @@ const I18N = {
     pct_col_param: 'Parameter',
     pct_col_cat: 'Kategori',
     pct_col_val: 'Nilai (dBA)',
-    pct_col_bar: 'Indikator Relatif',
     pct_col_desc: 'Keterangan Statistik',
     pct_l10_cat: 'Puncak 10%',
     pct_l50_cat: 'Median 50%',
@@ -2428,10 +2485,22 @@ const I18N = {
     slm_card_meter: 'IEC 61672 Class 1 Design Target',
     laeq_label: 'Equivalent Continuous Sound Level LAeq',
     lceq_sub: 'C Frequency Weighting',
+    lceq_note: 'Mean square energy of C weighted pressure referenced to p0 20 uPa',
     lzeq_sub: 'Flat Z Weighting',
+    lzeq_note: 'Flat unweighted mean square pressure from 20 Hz to 20 kHz',
     dom_label: 'Dominant Frequency',
     dom_sub: 'Parabolic FFT Peak',
+    dom_note: 'Three point log parabolic interpolation around the 4096 FFT peak bin',
     lcpk_sub: 'Instantaneous Impulse Peak',
+    lcpk_note: 'Instantaneous maximum absolute C weighted pressure relative to p0 20 uPa',
+    hdr_backend: 'Live Backend',
+    be_bar_title: 'Direct Links to Backend Website and Database Tables',
+    be_btn_metrics: 'Live Packet Inspector (1s Table)',
+    be_btn_live: 'Live JSON API',
+    be_btn_hist: 'History and DB Storage API',
+    be_btn_csv: 'View Raw CSV Table Inline',
+    be_btn_neon: 'Neon DB Console',
+    be_btn_vercel: 'Vercel Backend Logs',
     ts_title: 'Time Series Trend Chart LAeq LCeq LZeq',
     ref_55: 'Residential Limit 55 dBA',
     ref_70: 'Intense Noise Threshold 70 dBA',
@@ -2472,7 +2541,6 @@ const I18N = {
     pct_col_param: 'Parameter',
     pct_col_cat: 'Category',
     pct_col_val: 'Level (dBA)',
-    pct_col_bar: 'Relative Bar',
     pct_col_desc: 'Statistical Meaning',
     pct_l10_cat: 'Peak 10%',
     pct_l50_cat: 'Median 50%',
@@ -3769,9 +3837,6 @@ function renderAll(data) {
   document.getElementById('tblL10').textContent = fmtNum(l10, 1) + ' dBA';
   document.getElementById('tblL50').textContent = fmtNum(l50, 1) + ' dBA';
   document.getElementById('tblL90').textContent = fmtNum(l90, 1) + ' dBA';
-  document.getElementById('barL10').style.width = Math.max(4, Math.min(100, (((Number(l10) || 30) - 30) / 70) * 100)).toFixed(0) + '%';
-  document.getElementById('barL50').style.width = Math.max(4, Math.min(100, (((Number(l50) || 30) - 30) / 70) * 100)).toFixed(0) + '%';
-  document.getElementById('barL90').style.width = Math.max(4, Math.min(100, (((Number(l90) || 30) - 30) / 70) * 100)).toFixed(0) + '%';
   document.getElementById('pctRangeBadge').textContent = tr('range_prefix') + ' ' + currentRange.toUpperCase();
 
   // Update Multi-Node dropdown labels with live status
@@ -5009,10 +5074,43 @@ let cad3dCtl = null;
   updateModelBtns();
 })();
 
+window.renderKpiLatex = function renderKpiLatex() {
+  const formulas = {
+    texLceq: {
+      tex: 'L_{C\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_C^2[n]}{p_0^2}\\right)',
+      fallback: 'L_Ceq = 10 log10((1/N) Sum (p_C[n]^2 / p_0^2))'
+    },
+    texLzeq: {
+      tex: 'L_{Z\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_Z^2[n]}{p_0^2}\\right)',
+      fallback: 'L_Zeq = 10 log10((1/N) Sum (p_Z[n]^2 / p_0^2))'
+    },
+    texDom: {
+      tex: 'f_{\\mathrm{dom}} = \\left(k^* + \\frac{\\ln P_{k^*-1} - \\ln P_{k^*+1}}{2(\\ln P_{k^*-1} - 2\\ln P_{k^*} + \\ln P_{k^*+1})}\\right)\\frac{f_s}{N_{\\mathrm{FFT}}}',
+      fallback: 'f_dom = (k* + (ln P[k-1] - ln P[k+1]) / (2(ln P[k-1] - 2 ln P[k] + ln P[k+1]))) (f_s / N_FFT)'
+    },
+    texLcpk: {
+      tex: 'L_{C\\mathrm{peak}} = 20\\log_{10}\\!\\left(\\frac{\\max_n |p_C[n]|}{p_0}\\right)',
+      fallback: 'L_Cpeak = 20 log10(max |p_C[n]| / p_0)'
+    }
+  };
+  Object.keys(formulas).forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (window.katex && typeof window.katex.render === 'function') {
+      try {
+        window.katex.render(formulas[id].tex, el, { throwOnError: false, displayMode: false });
+        return;
+      } catch (_) {}
+    }
+    el.textContent = formulas[id].fallback;
+  });
+};
+
 window.addEventListener('resize', () => {
   if (lastData) drawVisibleCharts(lastData);
 });
 
+window.renderKpiLatex();
 applyLang(currentLang);
 fetchHistoryOnce();
 setInterval(fetchLiveTick, 2500);
