@@ -941,6 +941,182 @@ tbody tr:hover td{background:var(--surf2)}
   .studio3d-grid{grid-template-columns:1fr}
   .studio3d-stage{height:300px}
 }
+
+/* SLM WEIGHTING SELECTOR & HIGHLIGHTED EQUATION */
+.slm-mode-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.slm-mode-sw{
+  display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:11px;
+  background:#ffffff;border:1px solid var(--bdr2);box-shadow:0 2px 8px rgba(15,23,42,.05);
+}
+.slm-mode-btn{
+  border:none;background:transparent;color:var(--ink2);font-family:var(--mono);
+  font-size:.73rem;font-weight:900;padding:6px 11px;border-radius:8px;cursor:pointer;
+  transition:all .16s ease;
+}
+.slm-mode-btn:hover{color:var(--navy);background:var(--blue-bg)}
+.slm-mode-btn.active{
+  background:linear-gradient(135deg,var(--navy),var(--blue));color:#ffffff;
+  box-shadow:0 3px 10px rgba(0,84,166,.28);
+}
+.hero-dom-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-top:10px;padding:8px 11px;border-radius:10px;
+  background:linear-gradient(135deg,rgba(22,155,215,.12),rgba(0,84,166,.08));
+  border:1px solid #93c5fd;
+}
+.hero-dom-k{font-size:.68rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--blue)}
+.hero-dom-v{font-family:var(--mono);font-size:.98rem;font-weight:900;color:var(--navy)}
+.hero-eq-box{
+  margin-top:10px;padding:9px 11px;border-radius:11px;
+  background:#ffffff;border:2px solid var(--blue);
+  box-shadow:0 0 0 3px rgba(22,155,215,.16),0 6px 16px rgba(0,84,166,.09);
+}
+.hero-eq-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+.hero-eq-tag{
+  display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);
+  font-size:.63rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 8px;border-radius:999px;background:var(--blue);color:#ffffff;
+}
+.hero-eq-sub{font-size:.68rem;font-weight:700;color:var(--ink2)}
+.hero-eq-tex{overflow-x:auto;color:var(--navy);font-size:.86rem;line-height:1.35}
+.hero-eq-tex .katex{font-size:.92em}
+.kpi.clickable{cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .15s}
+.kpi.clickable:hover{border-color:var(--blue);transform:translateY(-1px)}
+.kpi.eq-active{
+  background:#ffffff;border:2px solid var(--blue);
+  box-shadow:0 0 0 3px rgba(22,155,215,.18),0 8px 20px rgba(0,84,166,.12);
+}
+.kpi.eq-active .kpi-tex{
+  background:linear-gradient(135deg,#eef6ff,#e3f5fd);border-color:#38bdf8;
+}
+.kpi-active-pill{
+  display:none;font-family:var(--mono);font-size:.6rem;font-weight:900;
+  padding:2px 7px;border-radius:999px;background:var(--blue);color:#ffffff;
+  letter-spacing:.05em;text-transform:uppercase;
+}
+.kpi.eq-active .kpi-active-pill{display:inline-flex;align-items:center}
+.kpi.dom-always{
+  grid-column:1 / -1;
+  background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 100%);
+  border:1.5px solid #38bdf8;
+}
+.kpi.dom-always .kpi-tex{border-color:#7dd3fc}
+@media(max-width:560px){
+  .slm-mode-btn{padding:6px 9px;font-size:.7rem}
+}
+
+/* INTERACTIVE DSP SIGNAL-FLOW SIMULATOR (ABOUT) */
+.dsp-sim-card{
+  background:linear-gradient(160deg,#0b1736 0%,#132659 52%,#0d3870 100%);
+  color:#f8fafc;border-radius:18px;padding:20px 20px 18px;margin-bottom:16px;
+  border:1px solid rgba(56,189,248,.38);
+  box-shadow:0 16px 36px rgba(15,23,42,.26);
+}
+.sim-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sim-kicker{font-family:var(--mono);font-size:.67rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7dd3fc}
+.sim-title{margin:3px 0 4px;font-size:1.12rem;font-weight:900;color:#ffffff;line-height:1.25}
+.sim-sub{margin:0;font-size:.78rem;color:rgba(226,232,240,.88);max-width:74ch;line-height:1.5}
+.sim-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sim-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sim-btn{
+  border:1px solid rgba(125,211,252,.34);background:rgba(15,23,42,.42);color:#e0f2fe;
+  font-size:.72rem;font-weight:800;padding:6px 11px;border-radius:9px;cursor:pointer;
+  transition:all .15s ease;
+}
+.sim-btn:hover{background:rgba(56,189,248,.22);border-color:#7dd3fc}
+.sim-btn.active{background:#0284c7;border-color:#7dd3fc;color:#ffffff;box-shadow:0 0 0 2px rgba(56,189,248,.28)}
+.sim-btn.accent{background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:#bae6fd;color:#ffffff}
+.sim-flow{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px;
+}
+.sim-step{
+  text-align:left;padding:10px 11px;border-radius:12px;cursor:pointer;
+  background:rgba(15,23,42,.44);border:1.5px solid rgba(148,163,184,.28);color:#cbd5e1;
+  transition:all .18s ease;position:relative;
+}
+.sim-step:hover{border-color:#7dd3fc;background:rgba(2,132,199,.22)}
+.sim-step.active{
+  background:linear-gradient(135deg,rgba(2,132,199,.46),rgba(14,165,233,.28));
+  border-color:#38bdf8;color:#ffffff;
+  box-shadow:0 0 0 3px rgba(56,189,248,.22),0 8px 20px rgba(2,132,199,.25);
+}
+.sim-step-n{font-family:var(--mono);font-size:.63rem;font-weight:900;color:#7dd3fc;letter-spacing:.07em}
+.sim-step-t{font-size:.79rem;font-weight:900;color:#ffffff;margin-top:2px}
+.sim-step-s{font-size:.68rem;color:rgba(226,232,240,.82);margin-top:2px}
+.sim-sliders{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;
+}
+.sim-sld{
+  background:rgba(15,23,42,.38);border:1px solid rgba(125,211,252,.22);
+  border-radius:11px;padding:9px 11px;
+}
+.sim-sld-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+.sim-sld-k{font-size:.69rem;font-weight:800;color:#bae6fd}
+.sim-sld-v{font-family:var(--mono);font-size:.74rem;font-weight:900;color:#ffffff}
+.sim-sld input[type=range]{width:100%;accent-color:#38bdf8;cursor:pointer;margin:0}
+.sim-canvases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.sim-pane{
+  background:rgba(9,16,38,.78);border:1.5px solid rgba(125,211,252,.24);
+  border-radius:13px;padding:11px 12px;transition:border-color .18s,box-shadow .18s;
+}
+.sim-pane.hl{
+  border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.2);
+}
+.sim-pane-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sim-pane-t{font-size:.77rem;font-weight:900;color:#ffffff}
+.sim-pane-tag{
+  font-family:var(--mono);font-size:.64rem;font-weight:800;padding:3px 8px;
+  border-radius:999px;background:rgba(56,189,248,.2);color:#7dd3fc;border:1px solid rgba(125,211,252,.32);
+}
+.sim-cv-wrap{position:relative;width:100%;height:190px}
+.sim-cv-wrap canvas{width:100%;height:100%;display:block;border-radius:9px}
+.sim-bottom{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+.sim-eq-card{
+  background:rgba(255,255,255,.97);color:var(--navy);border-radius:13px;padding:13px 15px;
+  border:2px solid #38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.2);
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+}
+.sim-eq-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sim-eq-badge{
+  font-family:var(--mono);font-size:.65rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;background:var(--blue);color:#ffffff;
+}
+.sim-eq-name{font-size:.82rem;font-weight:900;color:var(--navy)}
+.sim-eq-math{
+  padding:9px 10px;border-radius:10px;background:#f0f9ff;border:1px solid #bae6fd;
+  overflow-x:auto;color:var(--navy);font-size:.92rem;
+}
+.sim-eq-math .katex{font-size:.95em}
+.sim-eq-live{
+  font-family:var(--mono);font-size:.72rem;font-weight:800;color:var(--blue);
+  background:#e6f1fc;padding:6px 9px;border-radius:8px;
+}
+.sim-eq-desc{margin:0;font-size:.75rem;line-height:1.5;color:var(--ink2)}
+.sim-out-card{
+  background:rgba(9,16,38,.78);border:1.5px solid rgba(125,211,252,.28);
+  border-radius:13px;padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+}
+.sim-out-card.hl{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.22)}
+.sim-bar-row{display:grid;grid-template-columns:62px 1fr 70px;align-items:center;gap:8px}
+.sim-bar-k{font-family:var(--mono);font-size:.72rem;font-weight:900;color:#e0f2fe}
+.sim-bar-trk{height:12px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;position:relative}
+.sim-bar-fg{height:100%;border-radius:999px;transition:width .12s ease}
+.sim-bar-v{font-family:var(--mono);font-size:.74rem;font-weight:900;color:#ffffff;text-align:right}
+.sim-dom-box{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:10px;background:rgba(14,165,233,.18);border:1px solid rgba(125,211,252,.42);
+}
+.sim-dom-k{font-size:.7rem;font-weight:800;color:#bae6fd;text-transform:uppercase;letter-spacing:.04em}
+.sim-dom-v{font-family:var(--mono);font-size:.94rem;font-weight:900;color:#ffffff}
+.sim-insight{font-size:.72rem;color:#cbd5e1;line-height:1.45;margin:0}
+@media(max-width:900px){
+  .sim-flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sim-canvases,.sim-bottom,.sim-sliders{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .dsp-sim-card{padding:14px}
+  .sim-cv-wrap{height:168px}
+}
 </style>
 </head>
 <body>
@@ -1108,25 +1284,58 @@ tbody tr:hover td{background:var(--surf2)}
       <div class="hero-grid">
         <div class="hero-box" id="heroBox">
           <div>
-            <div class="lbl" data-i18n="laeq_label">Tingkat Kebisingan Setara LAeq</div>
+            <div class="slm-mode-row">
+              <div class="lbl" id="heroModeLabel" data-i18n="laeq_label">Tingkat Kebisingan Setara LAeq</div>
+              <div class="slm-mode-sw" id="slmWeightSw" role="group" aria-label="Pilih Pembobotan SLM">
+                <button class="slm-mode-btn active" type="button" data-slm-mode="laeq">LAeq</button>
+                <button class="slm-mode-btn" type="button" data-slm-mode="lceq">LCeq</button>
+                <button class="slm-mode-btn" type="button" data-slm-mode="lzeq">LZeq</button>
+              </div>
+            </div>
             <div class="hero-val-row">
               <div class="hero-num" id="vLaeq">0.0</div>
-              <div class="hero-unit">dBA</div>
+              <div class="hero-unit" id="heroUnit">dBA</div>
             </div>
             <div class="hero-badge" id="splClassBadge">Menunggu pembacaan</div>
+
+            <div class="hero-dom-strip">
+              <span class="hero-dom-k" data-i18n="hero_dom_always">Frekuensi Dominan (Selalu Aktif)</span>
+              <span class="hero-dom-v" id="heroDomVal">0 Hz</span>
+            </div>
+
+            <div class="hero-eq-box" id="heroEqBox">
+              <div class="hero-eq-hdr">
+                <span class="hero-eq-tag" data-i18n="eq_active_tag">RUMUS AKTIF</span>
+                <span class="hero-eq-sub" id="heroEqSub">Bobot Frekuensi A (IEC 61672)</span>
+              </div>
+              <div class="hero-eq-tex" id="texHeroActive" aria-label="Rumus Matematis Aktif"></div>
+            </div>
           </div>
           <div>
             <div class="meter-bar"><div class="meter-fill" id="splBar"></div></div>
-            <div class="meter-scale">
+            <div class="meter-scale" id="heroMeterScale">
               <span>30</span><span>55 dBA</span><span>70 dBA</span><span>85</span><span>110 dBA</span>
             </div>
           </div>
         </div>
 
         <div class="g2" style="gap:10px">
-          <div class="kpi">
+          <div class="kpi clickable eq-active" id="kpiCardLaeq" data-slm-card="laeq">
             <div class="kpi-top">
-              <span class="kpi-k">LCeq</span>
+              <span class="kpi-k">LAeq <span class="kpi-active-pill" data-i18n="eq_active_short">AKTIF</span></span>
+              <span class="kpi-ic">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+              </span>
+            </div>
+            <div class="kpi-v" id="vLaeqCard">0.0 dBA</div>
+            <div class="kpi-s" data-i18n="laeq_sub">Bobot Frekuensi A (Default)</div>
+            <div class="kpi-tex" id="texLaeq" aria-label="Rumus Matematis LAeq"></div>
+            <div class="kpi-note" data-i18n="laeq_note">Rata energi kuadrat tekanan berbobot A sesuai telinga manusia</div>
+          </div>
+
+          <div class="kpi clickable" id="kpiCardLceq" data-slm-card="lceq">
+            <div class="kpi-top">
+              <span class="kpi-k">LCeq <span class="kpi-active-pill" data-i18n="eq_active_short">AKTIF</span></span>
               <span class="kpi-ic cyn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               </span>
@@ -1137,9 +1346,9 @@ tbody tr:hover td{background:var(--surf2)}
             <div class="kpi-note" data-i18n="lceq_note">Rata energi kuadrat tekanan berbobot C dengan acuan p0 20 uPa</div>
           </div>
 
-          <div class="kpi">
+          <div class="kpi clickable" id="kpiCardLzeq" data-slm-card="lzeq">
             <div class="kpi-top">
-              <span class="kpi-k">LZeq</span>
+              <span class="kpi-k">LZeq <span class="kpi-active-pill" data-i18n="eq_active_short">AKTIF</span></span>
               <span class="kpi-ic nvy">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/></svg>
               </span>
@@ -1148,19 +1357,6 @@ tbody tr:hover td{background:var(--surf2)}
             <div class="kpi-s" data-i18n="lzeq_sub">Respons Datar Z</div>
             <div class="kpi-tex" id="texLzeq" aria-label="Rumus Matematis LZeq"></div>
             <div class="kpi-note" data-i18n="lzeq_note">Rata energi kuadrat tekanan datar 20 Hz hingga 20 kHz tanpa bobot</div>
-          </div>
-
-          <div class="kpi">
-            <div class="kpi-top">
-              <span class="kpi-k" data-i18n="dom_label">Frekuensi Dominan</span>
-              <span class="kpi-ic">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3l3-8 4 16 3-8h5"/></svg>
-              </span>
-            </div>
-            <div class="kpi-v" id="vDom">0 Hz</div>
-            <div class="kpi-s" data-i18n="dom_sub">Puncak Parabolik FFT</div>
-            <div class="kpi-tex" id="texDom" aria-label="Rumus Matematis Frekuensi Dominan"></div>
-            <div class="kpi-note" data-i18n="dom_note">Interpolasi log parabolik 3 titik sekitar bin puncak FFT 4096</div>
           </div>
 
           <div class="kpi">
@@ -1174,6 +1370,19 @@ tbody tr:hover td{background:var(--surf2)}
             <div class="kpi-s" data-i18n="lcpk_sub">Puncak Impuls Sesaat</div>
             <div class="kpi-tex" id="texLcpk" aria-label="Rumus Matematis LCpeak"></div>
             <div class="kpi-note" data-i18n="lcpk_note">Amplitudo maksimum sesaat sinyal berbobot C terhadap p0 20 uPa</div>
+          </div>
+
+          <div class="kpi dom-always">
+            <div class="kpi-top">
+              <span class="kpi-k" data-i18n="dom_label">Frekuensi Dominan</span>
+              <span class="kpi-ic cyn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3l3-8 4 16 3-8h5"/></svg>
+              </span>
+            </div>
+            <div class="kpi-v" id="vDom">0 Hz</div>
+            <div class="kpi-s" data-i18n="dom_sub">Puncak Parabolik FFT</div>
+            <div class="kpi-tex" id="texDom" aria-label="Rumus Matematis Frekuensi Dominan"></div>
+            <div class="kpi-note" data-i18n="dom_note">Interpolasi log parabolik 3 titik sekitar bin puncak FFT 4096</div>
           </div>
         </div>
       </div>
@@ -1659,6 +1868,144 @@ tbody tr:hover td{background:var(--surf2)}
               <span id="n3dExplodePct">0%</span>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE DSP SIGNAL-FLOW SIMULATOR (ADC -> FFT -> A/C/Z WEIGHTING -> LAeq) -->
+    <div class="dsp-sim-card" id="dspSimCard">
+      <div class="sim-hdr">
+        <div>
+          <div class="sim-kicker" data-i18n="sim_kicker">SIMULATOR INTERAKTIF ALUR SINYAL DSP (REAL TIME)</div>
+          <h3 class="sim-title" data-i18n="sim_title">Dari Sinyal ADC 24 Bit Menjadi Domain Frekuensi FFT hingga LAeq</h3>
+          <p class="sim-sub" data-i18n="sim_sub">Ubah frekuensi, amplitudo, atau pilih skenario suara untuk melihat langsung bagaimana sampel ADC diubah lewat FFT 4096 titik, diboboti kurva IEC 61672 (A, C, Z), dan diintegrasikan menjadi dBA, dBC, dBZ, serta Frekuensi Dominan.</p>
+        </div>
+        <div class="sim-pills">
+          <button class="sim-btn active" id="simPlayBtn" type="button" data-i18n="sim_pause">Jeda Animasi</button>
+          <button class="sim-btn" id="simTourBtn" type="button" data-i18n="sim_tour">Tur Otomatis</button>
+        </div>
+      </div>
+
+      <div class="sim-toolbar">
+        <div class="sim-pills" id="simPresets">
+          <button class="sim-btn active" type="button" data-sim-preset="cal1k" data-i18n="sim_p_cal">Kalibrator 1 kHz (94 dB)</button>
+          <button class="sim-btn" type="button" data-sim-preset="bass63" data-i18n="sim_p_bass">Truk Bass 63 Hz</button>
+          <button class="sim-btn" type="button" data-sim-preset="traffic" data-i18n="sim_p_traf">Lalu Lintas Kota</button>
+          <button class="sim-btn" type="button" data-sim-preset="horn" data-i18n="sim_p_horn">Klakson 2.8 kHz</button>
+          <button class="sim-btn accent" type="button" data-sim-preset="live" data-i18n="sim_p_live">Sinkron Sensor Live</button>
+        </div>
+        <div class="sim-pills" id="simWeightBtns">
+          <button class="sim-btn active" type="button" data-sim-w="A">LAeq (A)</button>
+          <button class="sim-btn" type="button" data-sim-w="C">LCeq (C)</button>
+          <button class="sim-btn" type="button" data-sim-w="Z">LZeq (Z)</button>
+        </div>
+      </div>
+
+      <div class="sim-flow" id="simSteps">
+        <button class="sim-step active" type="button" data-sim-step="1">
+          <div class="sim-step-n">01 ADC 24 BIT</div>
+          <div class="sim-step-t" data-i18n="sim_s1_t">Sinyal Waktu Diskrit</div>
+          <div class="sim-step-s" data-i18n="sim_s1_s">I2S 48 kHz ke tekanan Pascal</div>
+        </button>
+        <button class="sim-step" type="button" data-sim-step="2">
+          <div class="sim-step-n">02 FFT 4096</div>
+          <div class="sim-step-t" data-i18n="sim_s2_t">Domain Frekuensi</div>
+          <div class="sim-step-s" data-i18n="sim_s2_s">Jendela Hann dan puncak dominan</div>
+        </button>
+        <button class="sim-step" type="button" data-sim-step="3">
+          <div class="sim-step-n">03 IEC 61672</div>
+          <div class="sim-step-t" data-i18n="sim_s3_t">Pembobotan A C Z</div>
+          <div class="sim-step-s" data-i18n="sim_s3_s">Kurva kepekaan telinga manusia</div>
+        </button>
+        <button class="sim-step" type="button" data-sim-step="4">
+          <div class="sim-step-n">04 INTEGRASI</div>
+          <div class="sim-step-t" data-i18n="sim_s4_t">Nilai Akhir LAeq</div>
+          <div class="sim-step-s" data-i18n="sim_s4_s">Rata energi logaritmik dBA dBC dBZ</div>
+        </button>
+      </div>
+
+      <div class="sim-sliders">
+        <div class="sim-sld">
+          <div class="sim-sld-top">
+            <span class="sim-sld-k" data-i18n="sim_sl_f">Frekuensi Utama (f)</span>
+            <span class="sim-sld-v" id="simFreqLbl">1000 Hz</span>
+          </div>
+          <input id="simFreqRange" type="range" min="0" max="1000" value="667" aria-label="Frekuensi Utama Simulator">
+        </div>
+        <div class="sim-sld">
+          <div class="sim-sld-top">
+            <span class="sim-sld-k" data-i18n="sim_sl_a">Level Suara Sumber</span>
+            <span class="sim-sld-v" id="simAmpLbl">94.0 dB</span>
+          </div>
+          <input id="simAmpRange" type="range" min="45" max="100" step="0.5" value="94" aria-label="Amplitudo Simulator">
+        </div>
+        <div class="sim-sld">
+          <div class="sim-sld-top">
+            <span class="sim-sld-k" data-i18n="sim_sl_n">Noise Latar Lingkungan</span>
+            <span class="sim-sld-v" id="simNoiseLbl">8%</span>
+          </div>
+          <input id="simNoiseRange" type="range" min="0" max="100" value="8" aria-label="Noise Latar Simulator">
+        </div>
+      </div>
+
+      <div class="sim-canvases">
+        <div class="sim-pane hl" id="simPaneWave">
+          <div class="sim-pane-hdr">
+            <span class="sim-pane-t" data-i18n="sim_cv1_t">Tahap 01: Domain Waktu (Sampel ADC 24 Bit)</span>
+            <span class="sim-pane-tag" id="simWaveTag">48 kHz I2S</span>
+          </div>
+          <div class="sim-cv-wrap"><canvas id="simWaveCanvas"></canvas></div>
+        </div>
+        <div class="sim-pane" id="simPaneFft">
+          <div class="sim-pane-hdr">
+            <span class="sim-pane-t" data-i18n="sim_cv2_t">Tahap 02 dan 03: Domain Frekuensi FFT dan Kurva Bobot</span>
+            <span class="sim-pane-tag" id="simFftTag">Bobot A Aktif</span>
+          </div>
+          <div class="sim-cv-wrap"><canvas id="simFftCanvas"></canvas></div>
+        </div>
+      </div>
+
+      <div class="sim-bottom">
+        <div class="sim-eq-card">
+          <div class="sim-eq-top">
+            <span class="sim-eq-badge" id="simEqBadge">TAHAP 01 AKTIF</span>
+            <span class="sim-eq-name" id="simEqName">Konversi Sampel ADC 24 Bit ke Tekanan Pascal</span>
+          </div>
+          <div class="sim-eq-math" id="simStageTex" aria-label="Rumus Tahap Simulator Aktif"></div>
+          <div class="sim-eq-live" id="simEqLive">f = 1000 Hz, A(f) = 0.0 dB, C(f) = 0.0 dB, Z(f) = 0.0 dB</div>
+          <p class="sim-eq-desc" id="simEqDesc">Setiap 20.8 mikrodetik kapsul INMP441 mengirim bilangan bulat 24 bit yang diskalakan menjadi tekanan suara sesaat dalam Pascal sebelum masuk filter DSP.</p>
+        </div>
+
+        <div class="sim-out-card" id="simPaneOut">
+          <div class="sim-pane-hdr" style="margin-bottom:2px">
+            <span class="sim-pane-t" data-i18n="sim_cv4_t">Tahap 04: Hasil Integrasi Energi Akhir</span>
+            <span class="sim-pane-tag" id="simStatusTag">IEC 61672</span>
+          </div>
+          <div class="sim-bar-row">
+            <span class="sim-bar-k">LAeq</span>
+            <div class="sim-bar-trk"><div class="sim-bar-fg" id="simBarA" style="width:70%;background:#38bdf8"></div></div>
+            <span class="sim-bar-v" id="simValA">94.0 dBA</span>
+          </div>
+          <div class="sim-bar-row">
+            <span class="sim-bar-k">LCeq</span>
+            <div class="sim-bar-trk"><div class="sim-bar-fg" id="simBarC" style="width:70%;background:#0284c7"></div></div>
+            <span class="sim-bar-v" id="simValC">94.0 dBC</span>
+          </div>
+          <div class="sim-bar-row">
+            <span class="sim-bar-k">LZeq</span>
+            <div class="sim-bar-trk"><div class="sim-bar-fg" id="simBarZ" style="width:70%;background:#818cf8"></div></div>
+            <span class="sim-bar-v" id="simValZ">94.0 dBZ</span>
+          </div>
+          <div class="sim-bar-row">
+            <span class="sim-bar-k">LCpeak</span>
+            <div class="sim-bar-trk"><div class="sim-bar-fg" id="simBarPk" style="width:78%;background:#f97316"></div></div>
+            <span class="sim-bar-v" id="simValPk">97.0 dBC</span>
+          </div>
+          <div class="sim-dom-box">
+            <span class="sim-dom-k" data-i18n="sim_dom_k">Frekuensi Dominan (Parabolik FFT)</span>
+            <span class="sim-dom-v" id="simValDom">1000 Hz</span>
+          </div>
+          <p class="sim-insight" id="simInsight">Pada 1000 Hz seluruh bobot A, C, dan Z bernilai 0 dB sehingga LAeq, LCeq, dan LZeq sama persis (titik acuan kalibrator IEC).</p>
         </div>
       </div>
     </div>
@@ -2803,6 +3150,16 @@ const I18N = {
     slm_title: 'Sound Level Meter dan Spektrum FFT',
     slm_card_meter: 'Target Desain IEC 61672 Kelas 1',
     laeq_label: 'Tingkat Kebisingan Setara LAeq',
+    lceq_label: 'Tingkat Kebisingan Setara LCeq',
+    lzeq_label: 'Tingkat Kebisingan Setara LZeq',
+    laeq_sub: 'Bobot Frekuensi A (Default)',
+    laeq_note: 'Rata energi kuadrat tekanan berbobot A sesuai telinga manusia',
+    hero_dom_always: 'Frekuensi Dominan (Selalu Aktif)',
+    eq_active_tag: 'RUMUS AKTIF',
+    eq_active_short: 'AKTIF',
+    eq_sub_laeq: 'Bobot Frekuensi A (IEC 61672)',
+    eq_sub_lceq: 'Bobot Frekuensi C (Bass dan Mesin)',
+    eq_sub_lzeq: 'Respons Datar Z (20 Hz hingga 20 kHz)',
     lceq_sub: 'Bobot Frekuensi C',
     lceq_note: 'Rata energi kuadrat tekanan berbobot C dengan acuan p0 20 uPa',
     lzeq_sub: 'Respons Datar Z',
@@ -2828,6 +3185,33 @@ const I18N = {
     bes_l4: 'API JSON Lokasi',
     bes_l5: 'Neon DB Console',
     bes_l6: 'Riset Backend (william.md)',
+    sim_kicker: 'SIMULATOR INTERAKTIF ALUR SINYAL DSP (REAL TIME)',
+    sim_title: 'Dari Sinyal ADC 24 Bit Menjadi Domain Frekuensi FFT hingga LAeq',
+    sim_sub: 'Ubah frekuensi, amplitudo, atau pilih skenario suara untuk melihat langsung bagaimana sampel ADC diubah lewat FFT 4096 titik, diboboti kurva IEC 61672 (A, C, Z), dan diintegrasikan menjadi dBA, dBC, dBZ, serta Frekuensi Dominan.',
+    sim_pause: 'Jeda Animasi',
+    sim_play: 'Putar Animasi',
+    sim_tour: 'Tur Otomatis',
+    sim_tour_stop: 'Hentikan Tur',
+    sim_p_cal: 'Kalibrator 1 kHz (94 dB)',
+    sim_p_bass: 'Truk Bass 63 Hz',
+    sim_p_traf: 'Lalu Lintas Kota',
+    sim_p_horn: 'Klakson 2.8 kHz',
+    sim_p_live: 'Sinkron Sensor Live',
+    sim_s1_t: 'Sinyal Waktu Diskrit',
+    sim_s1_s: 'I2S 48 kHz ke tekanan Pascal',
+    sim_s2_t: 'Domain Frekuensi',
+    sim_s2_s: 'Jendela Hann dan puncak dominan',
+    sim_s3_t: 'Pembobotan A C Z',
+    sim_s3_s: 'Kurva kepekaan telinga manusia',
+    sim_s4_t: 'Nilai Akhir LAeq',
+    sim_s4_s: 'Rata energi logaritmik dBA dBC dBZ',
+    sim_sl_f: 'Frekuensi Utama (f)',
+    sim_sl_a: 'Level Suara Sumber',
+    sim_sl_n: 'Noise Latar Lingkungan',
+    sim_cv1_t: 'Tahap 01: Domain Waktu (Sampel ADC 24 Bit)',
+    sim_cv2_t: 'Tahap 02 dan 03: Domain Frekuensi FFT dan Kurva Bobot',
+    sim_cv4_t: 'Tahap 04: Hasil Integrasi Energi Akhir',
+    sim_dom_k: 'Frekuensi Dominan (Parabolik FFT)',
     hs_kicker: 'PERJALANAN DATA INTERAKTIF (GESER OTOMATIS SAAT SCROLL)',
     hs_title: 'Arsitektur Lengkap Sensor, Backend Cloud, dan Inspektor Live',
     hs_sub: 'Scroll ke bawah untuk menggeser kartu secara horizontal dari mikrofon hingga website backend live',
@@ -3158,6 +3542,16 @@ const I18N = {
     slm_title: 'Sound Level Meter and FFT Spectrum',
     slm_card_meter: 'IEC 61672 Class 1 Design Target',
     laeq_label: 'Equivalent Continuous Sound Level LAeq',
+    lceq_label: 'Equivalent Continuous Sound Level LCeq',
+    lzeq_label: 'Equivalent Continuous Sound Level LZeq',
+    laeq_sub: 'A Frequency Weighting (Default)',
+    laeq_note: 'Mean square energy of A weighted pressure matching human hearing',
+    hero_dom_always: 'Dominant Frequency (Always Active)',
+    eq_active_tag: 'ACTIVE EQUATION',
+    eq_active_short: 'ACTIVE',
+    eq_sub_laeq: 'A Frequency Weighting (IEC 61672)',
+    eq_sub_lceq: 'C Frequency Weighting (Bass and Engines)',
+    eq_sub_lzeq: 'Flat Z Weighting (20 Hz to 20 kHz)',
     lceq_sub: 'C Frequency Weighting',
     lceq_note: 'Mean square energy of C weighted pressure referenced to p0 20 uPa',
     lzeq_sub: 'Flat Z Weighting',
@@ -3183,6 +3577,33 @@ const I18N = {
     bes_l4: 'Location JSON API',
     bes_l5: 'Neon DB Console',
     bes_l6: 'Backend Research (william.md)',
+    sim_kicker: 'INTERACTIVE REAL TIME DSP SIGNAL FLOW SIMULATOR',
+    sim_title: 'From 24 Bit ADC Signal to FFT Frequency Domain and Final LAeq',
+    sim_sub: 'Adjust frequency, amplitude, or choose a sound preset to watch live how 24 bit ADC samples transform through 4096 point FFT, IEC 61672 weighting curves (A, C, Z), and energy integration into dBA, dBC, dBZ, and Dominant Frequency.',
+    sim_pause: 'Pause Animation',
+    sim_play: 'Play Animation',
+    sim_tour: 'Auto Tour',
+    sim_tour_stop: 'Stop Tour',
+    sim_p_cal: '1 kHz Calibrator (94 dB)',
+    sim_p_bass: '63 Hz Heavy Bass Truck',
+    sim_p_traf: 'City Traffic Mix',
+    sim_p_horn: '2.8 kHz Horn Impulse',
+    sim_p_live: 'Sync Live Sensor',
+    sim_s1_t: 'Discrete Time Signal',
+    sim_s1_s: '48 kHz I2S to Pascal pressure',
+    sim_s2_t: 'Frequency Domain',
+    sim_s2_s: 'Hann window and peak tone',
+    sim_s3_t: 'A C Z Weighting',
+    sim_s3_s: 'Human ear sensitivity curves',
+    sim_s4_t: 'Final LAeq Output',
+    sim_s4_s: 'Log energy average dBA dBC dBZ',
+    sim_sl_f: 'Primary Frequency (f)',
+    sim_sl_a: 'Source Sound Level',
+    sim_sl_n: 'Ambient Noise Floor',
+    sim_cv1_t: 'Stage 01: Time Domain (24 Bit ADC Samples)',
+    sim_cv2_t: 'Stage 02 and 03: FFT Frequency Domain and Weighting Curve',
+    sim_cv4_t: 'Stage 04: Final Energy Integration Output',
+    sim_dom_k: 'Dominant Frequency (Parabolic FFT)',
     hs_kicker: 'INTERACTIVE DATA JOURNEY (AUTO SLIDES ON SCROLL)',
     hs_title: 'Complete Sensor, Cloud Backend, and Live Inspector Architecture',
     hs_sub: 'Scroll down to slide the cards horizontally from microphone acquisition to the live backend website',
@@ -3551,7 +3972,9 @@ function applyLang(lang) {
   });
   if (node3dCtl && node3dCtl.refreshLang) node3dCtl.refreshLang();
   if (cad3dCtl && cad3dCtl.refreshLang) cad3dCtl.refreshLang();
+  if (window.setSlmMode) window.setSlmMode(window.currentSlmMode || 'laeq');
   if (window.syncHScrollDeck) window.syncHScrollDeck();
+  if (window.refreshDspSimLang) window.refreshDspSimLang();
   if (lastData) renderAll(lastData);
 }
 
@@ -3566,6 +3989,7 @@ function setSection(sec) {
   closeDropdown();
   if (sec === 'about' && node3dCtl) requestAnimationFrame(() => node3dCtl.start());
   if (sec === 'about' && window.syncHScrollDeck) requestAnimationFrame(() => window.syncHScrollDeck());
+  if (sec === 'about' && window.startDspSim) requestAnimationFrame(() => window.startDspSim());
   if (lastData) requestAnimationFrame(() => drawVisibleCharts(lastData));
 }
 
@@ -4578,24 +5002,41 @@ function renderAll(data) {
   }
 
   if (latest) {
-    document.getElementById('vLaeq').textContent = fmtNum(la, 1);
-    document.getElementById('vLceq').textContent = fmtNum(latest.lceq_db, 1) + ' dBC';
-    document.getElementById('vLzeq').textContent = fmtNum(latest.lzeq_db, 1) + ' dBZ';
-    document.getElementById('vDom').textContent = Math.round(Number(latest.dom_hz) || 0) + ' Hz';
+    const mode = window.currentSlmMode || 'laeq';
+    const lc = Number(latest.lceq_db) || 0;
+    const lz = Number(latest.lzeq_db) || 0;
+    const domHz = Math.round(Number(latest.dom_hz) || 0);
+    const activeVal = mode === 'lceq' ? lc : (mode === 'lzeq' ? lz : la);
+    const activeUnit = mode === 'lceq' ? 'dBC' : (mode === 'lzeq' ? 'dBZ' : 'dBA');
+    const lblKey = mode === 'lceq' ? 'lceq_label' : (mode === 'lzeq' ? 'lzeq_label' : 'laeq_label');
+
+    document.getElementById('heroModeLabel').textContent = tr(lblKey);
+    document.getElementById('vLaeq').textContent = fmtNum(activeVal, 1);
+    document.getElementById('heroUnit').textContent = activeUnit;
+    const scaleEl = document.getElementById('heroMeterScale');
+    if (scaleEl) scaleEl.innerHTML = '<span>30</span><span>55 ' + activeUnit + '</span><span>70 ' + activeUnit + '</span><span>85</span><span>110 ' + activeUnit + '</span>';
+
+    const laCard = document.getElementById('vLaeqCard');
+    if (laCard) laCard.textContent = fmtNum(la, 1) + ' dBA';
+    document.getElementById('vLceq').textContent = fmtNum(lc, 1) + ' dBC';
+    document.getElementById('vLzeq').textContent = fmtNum(lz, 1) + ' dBZ';
+    document.getElementById('vDom').textContent = domHz + ' Hz';
+    const heroDom = document.getElementById('heroDomVal');
+    if (heroDom) heroDom.textContent = domHz + ' Hz';
     document.getElementById('vLcpk').textContent = fmtNum(latest.lc_peak_db, 1) + ' dBC';
     document.getElementById('deviceIdTxt').textContent = latest.device_id || 'sonometri-esp32s3-01';
     document.getElementById('lastUpdateTxt').textContent = tr('updated_at') + ' ' + fmtTime(latest.ts_ms);
 
-    const pctBar = Math.max(0, Math.min(100, ((la - 30) / 80) * 100));
+    const pctBar = Math.max(0, Math.min(100, ((activeVal - 30) / 80) * 100));
     document.getElementById('splBar').style.width = pctBar.toFixed(1) + '%';
 
     const heroBox = document.getElementById('heroBox');
     const badge = document.getElementById('splClassBadge');
-    if (la >= 70) {
+    if (activeVal >= 70) {
       heroBox.className = 'hero-box intense';
       badge.className = 'hero-badge high';
       badge.textContent = tr('spl_high');
-    } else if (la >= 55) {
+    } else if (activeVal >= 55) {
       heroBox.className = 'hero-box moderate';
       badge.className = 'hero-badge mod';
       badge.textContent = tr('spl_mod');
@@ -5855,36 +6296,78 @@ let cad3dCtl = null;
   updateModelBtns();
 })();
 
-window.renderKpiLatex = function renderKpiLatex() {
-  const formulas = {
-    texLceq: {
-      tex: 'L_{C\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_C^2[n]}{p_0^2}\\right)',
-      fallback: 'L_Ceq = 10 log10((1/N) Sum (p_C[n]^2 / p_0^2))'
-    },
-    texLzeq: {
-      tex: 'L_{Z\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_Z^2[n]}{p_0^2}\\right)',
-      fallback: 'L_Zeq = 10 log10((1/N) Sum (p_Z[n]^2 / p_0^2))'
-    },
-    texDom: {
-      tex: 'f_{\\mathrm{dom}} = \\left(k^* + \\frac{\\ln P_{k^*-1} - \\ln P_{k^*+1}}{2(\\ln P_{k^*-1} - 2\\ln P_{k^*} + \\ln P_{k^*+1})}\\right)\\frac{f_s}{N_{\\mathrm{FFT}}}',
-      fallback: 'f_dom = (k* + (ln P[k-1] - ln P[k+1]) / (2(ln P[k-1] - 2 ln P[k] + ln P[k+1]))) (f_s / N_FFT)'
-    },
-    texLcpk: {
-      tex: 'L_{C\\mathrm{peak}} = 20\\log_{10}\\!\\left(\\frac{\\max_n |p_C[n]|}{p_0}\\right)',
-      fallback: 'L_Cpeak = 20 log10(max |p_C[n]| / p_0)'
-    }
-  };
-  Object.keys(formulas).forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    if (window.katex && typeof window.katex.render === 'function') {
-      try {
-        window.katex.render(formulas[id].tex, el, { throwOnError: false, displayMode: false });
-        return;
-      } catch (_) {}
-    }
-    el.textContent = formulas[id].fallback;
+window.currentSlmMode = 'laeq';
+window.KPI_LATEX_DEFS = {
+  laeq: {
+    tex: 'L_{A\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_A^2[n]}{p_0^2}\\right)',
+    fallback: 'L_Aeq = 10 log10((1/N) Sum (p_A[n]^2 / p_0^2))'
+  },
+  lceq: {
+    tex: 'L_{C\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_C^2[n]}{p_0^2}\\right)',
+    fallback: 'L_Ceq = 10 log10((1/N) Sum (p_C[n]^2 / p_0^2))'
+  },
+  lzeq: {
+    tex: 'L_{Z\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_Z^2[n]}{p_0^2}\\right)',
+    fallback: 'L_Zeq = 10 log10((1/N) Sum (p_Z[n]^2 / p_0^2))'
+  },
+  dom: {
+    tex: 'f_{\\mathrm{dom}} = \\left(k^* + \\frac{\\ln P_{k^*-1} - \\ln P_{k^*+1}}{2(\\ln P_{k^*-1} - 2\\ln P_{k^*} + \\ln P_{k^*+1})}\\right)\\frac{f_s}{N_{\\mathrm{FFT}}}',
+    fallback: 'f_dom = (k* + (ln P[k-1] - ln P[k+1]) / (2(ln P[k-1] - 2 ln P[k] + ln P[k+1]))) (f_s / N_FFT)'
+  },
+  lcpk: {
+    tex: 'L_{C\\mathrm{peak}} = 20\\log_{10}\\!\\left(\\frac{\\max_n |p_C[n]|}{p_0}\\right)',
+    fallback: 'L_Cpeak = 20 log10(max |p_C[n]| / p_0)'
+  }
+};
+
+function renderLatexInto(el, def) {
+  if (!el || !def) return;
+  if (window.katex && typeof window.katex.render === 'function') {
+    try {
+      window.katex.render(def.tex, el, { throwOnError: false, displayMode: false });
+      return;
+    } catch (_) {}
+  }
+  el.textContent = def.fallback;
+}
+
+window.setSlmMode = function setSlmMode(mode) {
+  const m = (mode === 'lceq' || mode === 'lzeq') ? mode : 'laeq';
+  window.currentSlmMode = m;
+  document.querySelectorAll('#slmWeightSw .slm-mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.slmMode === m);
   });
+  ['laeq', 'lceq', 'lzeq'].forEach(k => {
+    const c = document.getElementById('kpiCard' + k.charAt(0).toUpperCase() + k.slice(1));
+    if (c) c.classList.toggle('eq-active', k === m);
+  });
+  const subEl = document.getElementById('heroEqSub');
+  if (subEl) subEl.textContent = tr('eq_sub_' + m);
+  renderLatexInto(document.getElementById('texHeroActive'), window.KPI_LATEX_DEFS[m]);
+  if (lastData) renderAll(lastData);
+  else {
+    const lblEl = document.getElementById('heroModeLabel');
+    if (lblEl) lblEl.textContent = tr(m + '_label');
+    const unitEl = document.getElementById('heroUnit');
+    if (unitEl) unitEl.textContent = m === 'lceq' ? 'dBC' : (m === 'lzeq' ? 'dBZ' : 'dBA');
+  }
+};
+
+document.querySelectorAll('#slmWeightSw .slm-mode-btn').forEach(b => {
+  b.addEventListener('click', () => window.setSlmMode(b.dataset.slmMode));
+});
+document.querySelectorAll('[data-slm-card]').forEach(c => {
+  c.addEventListener('click', () => window.setSlmMode(c.dataset.slmCard));
+});
+
+window.renderKpiLatex = function renderKpiLatex() {
+  renderLatexInto(document.getElementById('texLaeq'), window.KPI_LATEX_DEFS.laeq);
+  renderLatexInto(document.getElementById('texLceq'), window.KPI_LATEX_DEFS.lceq);
+  renderLatexInto(document.getElementById('texLzeq'), window.KPI_LATEX_DEFS.lzeq);
+  renderLatexInto(document.getElementById('texDom'), window.KPI_LATEX_DEFS.dom);
+  renderLatexInto(document.getElementById('texLcpk'), window.KPI_LATEX_DEFS.lcpk);
+  renderLatexInto(document.getElementById('texHeroActive'), window.KPI_LATEX_DEFS[window.currentSlmMode || 'laeq']);
+  if (window.renderSimLatex) window.renderSimLatex();
 };
 
 // SCROLL-DRIVEN HORIZONTAL SLIDING CARDS IN ABOUT TAB
@@ -5962,6 +6445,531 @@ window.renderKpiLatex = function renderKpiLatex() {
 
   window.syncHScrollDeck = syncDeck;
   syncDeck();
+})();
+
+// INTERACTIVE REAL-TIME DSP SIGNAL-FLOW SIMULATOR (ABOUT TAB)
+(function initDspSimulator() {
+  const waveCv = document.getElementById('simWaveCanvas');
+  const fftCv = document.getElementById('simFftCanvas');
+  if (!waveCv || !fftCv) return;
+
+  const freqRange = document.getElementById('simFreqRange');
+  const ampRange = document.getElementById('simAmpRange');
+  const noiseRange = document.getElementById('simNoiseRange');
+  const freqLbl = document.getElementById('simFreqLbl');
+  const ampLbl = document.getElementById('simAmpLbl');
+  const noiseLbl = document.getElementById('simNoiseLbl');
+  const playBtn = document.getElementById('simPlayBtn');
+  const tourBtn = document.getElementById('simTourBtn');
+
+  let simStep = 1; // 1..4
+  let simWeight = 'A'; // 'A' | 'C' | 'Z'
+  let simPreset = 'cal1k';
+  let simPlaying = true;
+  let simTour = false;
+  let tourTimer = null;
+  let phase = 0;
+  let rafId = 0;
+
+  // Map slider 0..1000 logarithmically to 40 Hz..6000 Hz
+  function sliderToFreq(v) {
+    const fMin = 40, fMax = 6000;
+    return fMin * Math.pow(fMax / fMin, Math.max(0, Math.min(1, Number(v) / 1000)));
+  }
+  function freqToSlider(f) {
+    const fMin = 40, fMax = 6000;
+    const cl = Math.max(fMin, Math.min(fMax, f));
+    return Math.round(1000 * Math.log(cl / fMin) / Math.log(fMax / fMin));
+  }
+
+  // Exact IEC 61672-1 analytical frequency weighting functions (dB)
+  function iecWeightDb(f, w) {
+    if (w === 'Z' || f <= 0) return 0;
+    const f2 = f * f;
+    const c1 = 20.6 * 20.6;
+    const c4 = 12194 * 12194;
+    if (w === 'C') {
+      const rc = (c4 * f2) / ((f2 + c1) * (f2 + c4));
+      return 20 * Math.log10(Math.max(1e-12, rc)) + 0.06;
+    }
+    const c2 = 107.7 * 107.7;
+    const c3 = 737.9 * 737.9;
+    const ra = (c4 * f2 * f2) / ((f2 + c1) * Math.sqrt((f2 + c2) * (f2 + c3)) * (f2 + c4));
+    return 20 * Math.log10(Math.max(1e-12, ra)) + 2.00;
+  }
+
+  const STAGE_EQS = {
+    1: {
+      id: { badge: 'TAHAP 01 AKTIF', name: 'Konversi Sampel ADC 24 Bit ke Tekanan Pascal', desc: 'Setiap 20.8 mikrodetik kapsul INMP441 mengirim bilangan bulat 24 bit (I2S 48 kHz) yang diskalakan menjadi tekanan suara sesaat p[n] dalam Pascal.' },
+      en: { badge: 'STAGE 01 ACTIVE', name: '24 Bit ADC Sample Conversion to Pascal Pressure', desc: 'Every 20.8 microseconds the INMP441 MEMS microphone outputs a 24 bit integer (48 kHz I2S) scaled into instantaneous acoustic pressure p[n] in Pascals.' },
+      tex: 'p[n] = \\frac{x_{\\mathrm{ADC}}[n]}{2^{23}} \\cdot p_{\\mathrm{FS}}, \\quad f_s = 48\\,\\mathrm{kHz}',
+      fallback: 'p[n] = (x_ADC[n] / 2^23) * p_FS, f_s = 48 kHz'
+    },
+    2: {
+      id: { badge: 'TAHAP 02 AKTIF', name: 'Jendela Hann, Transformasi FFT 4096, dan Puncak Dominan', desc: 'Sinyal waktu dikalikan jendela Hann w[n] lalu diubah ke domain frekuensi X[k] lewat FFT 4096 titik; puncak tertinggi diperhalus interpolasi parabolik menjadi f_dom.' },
+      en: { badge: 'STAGE 02 ACTIVE', name: 'Hann Window, 4096 Point FFT, and Dominant Peak', desc: 'Time samples are multiplied by a Hann window w[n] and transformed into X[k] via 4096 point FFT; parabolic interpolation pinpoints the exact dominant tone f_dom.' },
+      tex: 'X[k] = \\sum_{n=0}^{N-1} w[n]\\,p[n]\\,e^{-j\\frac{2\\pi}{N}kn}, \\quad \\Delta f = \\frac{f_s}{4096} = 11.72\\,\\mathrm{Hz}',
+      fallback: 'X[k] = Sum w[n] p[n] exp(-j 2 pi k n / N), df = 11.72 Hz'
+    },
+    3: {
+      id: { badge: 'TAHAP 03 AKTIF', name: 'Pembobotan Frekuensi IEC 61672 (Kurva A, C, atau Z)', desc: 'Setiap komponen frekuensi dikalikan kurva bobot telinga manusia. Bobot A meredam bass rendah secara drastis (minus 26 dB di 63 Hz), Bobot C mempertahankan bass, dan Bobot Z datar 0 dB.' },
+      en: { badge: 'STAGE 03 ACTIVE', name: 'IEC 61672 Frequency Weighting (A, C, or Z Curve)', desc: 'Each frequency component is scaled by the weighting curve. A weighting strongly attenuates low bass (minus 26 dB at 63 Hz), C weighting keeps bass, and Z is completely flat at 0 dB.' },
+      tex: 'L_W(f) = L_Z(f) + W_{\\mathrm{IEC}}(f), \\quad W_A(1\\,\\mathrm{kHz}) = 0\\,\\mathrm{dB}',
+      fallback: 'L_W(f) = L_Z(f) + W_IEC(f), W_A(1 kHz) = 0 dB'
+    },
+    4: {
+      id: { badge: 'TAHAP 04 AKTIF', name: 'Integrasi Energi Akhir Menjadi LAeq, LCeq, dan LZeq', desc: 'Energi tekanan kuadrat terbobot dijumlahkan selama 1 detik (48.000 sampel) lalu diubah ke skala logaritmik dB terhadap acuan ambang dengar manusia p0 = 20 mikropascal.' },
+      en: { badge: 'STAGE 04 ACTIVE', name: 'Final Energy Integration into LAeq, LCeq, and LZeq', desc: 'Weighted squared pressure energy is averaged over 1 second (48,000 samples) and converted to logarithmic decibels referenced to human hearing threshold p0 = 20 micropascals.' },
+      tex: 'L_{W\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_W^2[n]}{p_0^2}\\right), \\quad p_0 = 20\\,\\mu\\mathrm{Pa}',
+      fallback: 'L_Weq = 10 log10((1/N) Sum (p_W[n]^2 / p_0^2)), p_0 = 20 uPa'
+    }
+  };
+
+  function getSimParams() {
+    let f0 = sliderToFreq(freqRange.value);
+    let lvl = Number(ampRange.value) || 80;
+    let noisePct = Number(noiseRange.value) || 10;
+    let hasImpulse = (simPreset === 'horn');
+    let harmonics = (simPreset === 'traffic') ? [0.55, 0.35] : (simPreset === 'bass63' ? [0.45, 0.2] : (simPreset === 'horn' ? [0.5, 0.3] : [0.06, 0.02]));
+    if (simPreset === 'live' && lastData && lastData.latest) {
+      const ld = lastData.latest;
+      if (Number(ld.dom_hz) >= 40 && Number(ld.dom_hz) <= 6000) f0 = Number(ld.dom_hz);
+      if (Number(ld.lzeq_db) >= 35 && Number(ld.lzeq_db) <= 115) lvl = Number(ld.lzeq_db);
+      else if (Number(ld.laeq_db) >= 35) lvl = Number(ld.laeq_db);
+    }
+    return { f0, lvl, noisePct, hasImpulse, harmonics };
+  }
+
+  function updateStageEqUi(p) {
+    const def = STAGE_EQS[simStep] || STAGE_EQS[1];
+    const langObj = currentLang === 'en' ? def.en : def.id;
+    const badgeEl = document.getElementById('simEqBadge');
+    const nameEl = document.getElementById('simEqName');
+    const descEl = document.getElementById('simEqDesc');
+    const liveEl = document.getElementById('simEqLive');
+    if (badgeEl) badgeEl.textContent = langObj.badge;
+    if (nameEl) nameEl.textContent = langObj.name;
+    if (descEl) descEl.textContent = langObj.desc;
+
+    let eqDef = def;
+    if (simStep === 4) {
+      const k = simWeight === 'C' ? 'lceq' : (simWeight === 'Z' ? 'lzeq' : 'laeq');
+      eqDef = window.KPI_LATEX_DEFS[k] || def;
+    }
+    renderLatexInto(document.getElementById('simStageTex'), eqDef);
+
+    const wa = iecWeightDb(p.f0, 'A');
+    const wc = iecWeightDb(p.f0, 'C');
+    const paRms = 20e-6 * Math.pow(10, p.lvl / 20);
+    if (liveEl) {
+      if (simStep === 1) {
+        liveEl.textContent = 'f = ' + Math.round(p.f0) + ' Hz, p_rms = ' + paRms.toFixed(3) + ' Pa, Level = ' + p.lvl.toFixed(1) + ' dB';
+      } else if (simStep === 2) {
+        liveEl.textContent = 'f_dom = ' + Math.round(p.f0) + ' Hz, Bin k* = ' + Math.round(p.f0 / (48000 / 4096)) + ', df = 11.72 Hz';
+      } else {
+        liveEl.textContent = 'f = ' + Math.round(p.f0) + ' Hz, W_A = ' + wa.toFixed(1) + ' dB, W_C = ' + wc.toFixed(1) + ' dB, W_Z = 0.0 dB';
+      }
+    }
+
+    document.querySelectorAll('#simSteps .sim-step').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.simStep) === simStep);
+    });
+    const pWave = document.getElementById('simPaneWave');
+    const pFft = document.getElementById('simPaneFft');
+    const pOut = document.getElementById('simPaneOut');
+    if (pWave) pWave.classList.toggle('hl', simStep === 1);
+    if (pFft) pFft.classList.toggle('hl', simStep === 2 || simStep === 3);
+    if (pOut) pOut.classList.toggle('hl', simStep === 4);
+
+    const fftTag = document.getElementById('simFftTag');
+    if (fftTag) {
+      fftTag.textContent = currentLang === 'en'
+        ? ('Weighting ' + simWeight + ' Active')
+        : ('Bobot ' + simWeight + ' Aktif');
+    }
+  }
+
+  function computeAndDraw() {
+    const p = getSimParams();
+    if (freqLbl) freqLbl.textContent = Math.round(p.f0) + ' Hz';
+    if (ampLbl) ampLbl.textContent = p.lvl.toFixed(1) + ' dB';
+    if (noiseLbl) noiseLbl.textContent = Math.round(p.noisePct) + '%';
+
+    // Build 72 log-spaced frequency bins from 20 Hz to 16 kHz
+    const NB = 72;
+    const fMin = 20, fMax = 16000;
+    const freqs = new Array(NB);
+    const rawLin = new Array(NB);
+    const wALin = new Array(NB);
+    const wCLin = new Array(NB);
+    const wZLin = new Array(NB);
+
+    const baseEnergy = Math.pow(10, p.lvl / 10);
+    const noiseFloor = baseEnergy * (0.0004 + (p.noisePct / 100) * 0.08) / NB;
+    const logF0 = Math.log10(p.f0);
+    const logF2 = Math.log10(Math.min(14000, p.f0 * 2));
+    const logF3 = Math.log10(Math.min(15000, p.f0 * 3));
+
+    let sumA = 0, sumC = 0, sumZ = 0;
+    let peakBin = 0, peakVal = -1;
+
+    for (let i = 0; i < NB; i++) {
+      const frac = i / (NB - 1);
+      const f = fMin * Math.pow(fMax / fMin, frac);
+      freqs[i] = f;
+      const lf = Math.log10(f);
+
+      const d0 = (lf - logF0) / 0.042;
+      const d2 = (lf - logF2) / 0.045;
+      const d3 = (lf - logF3) / 0.048;
+      let e = noiseFloor * (0.75 + 0.25 * Math.sin(phase * 1.7 + i * 0.9));
+      e += baseEnergy * 0.42 * Math.exp(-0.5 * d0 * d0);
+      e += baseEnergy * 0.42 * p.harmonics[0] * Math.exp(-0.5 * d2 * d2);
+      e += baseEnergy * 0.42 * p.harmonics[1] * Math.exp(-0.5 * d3 * d3);
+      if (simPreset === 'traffic') {
+        const dt = (lf - Math.log10(1150)) / 0.14;
+        e += baseEnergy * 0.14 * Math.exp(-0.5 * dt * dt);
+      }
+
+      rawLin[i] = e;
+      const gA = Math.pow(10, iecWeightDb(f, 'A') / 10);
+      const gC = Math.pow(10, iecWeightDb(f, 'C') / 10);
+      wALin[i] = e * gA;
+      wCLin[i] = e * gC;
+      wZLin[i] = e;
+      sumA += wALin[i];
+      sumC += wCLin[i];
+      sumZ += wZLin[i];
+      if (e > peakVal) { peakVal = e; peakBin = i; }
+    }
+
+    // Normalize so Z-level matches source lvl cleanly
+    const norm = baseEnergy / Math.max(1e-9, sumZ);
+    const laeq = 10 * Math.log10(Math.max(1, sumA * norm));
+    const lceq = 10 * Math.log10(Math.max(1, sumC * norm));
+    const lzeq = 10 * Math.log10(Math.max(1, sumZ * norm));
+    const crestBoost = p.hasImpulse ? 12.5 : (3.0 + (p.noisePct / 100) * 4.5);
+    const lcpeak = Math.min(120, lceq + crestBoost);
+
+    // Update Stage 4 bars & readouts
+    const setBar = (barId, valId, val, unit, colOverride) => {
+      const b = document.getElementById(barId);
+      const v = document.getElementById(valId);
+      const pct = Math.max(4, Math.min(100, ((val - 25) / 85) * 100));
+      if (b) {
+        b.style.width = pct.toFixed(1) + '%';
+        if (colOverride) b.style.background = colOverride;
+      }
+      if (v) v.textContent = val.toFixed(1) + ' ' + unit;
+    };
+    const colA = laeq >= 70 ? '#ef4444' : (laeq >= 55 ? '#f59e0b' : '#38bdf8');
+    setBar('simBarA', 'simValA', laeq, 'dBA', colA);
+    setBar('simBarC', 'simValC', lceq, 'dBC', '#0ea5e9');
+    setBar('simBarZ', 'simValZ', lzeq, 'dBZ', '#818cf8');
+    setBar('simBarPk', 'simValPk', lcpeak, 'dBC', '#f97316');
+    const domEl = document.getElementById('simValDom');
+    if (domEl) domEl.textContent = Math.round(p.f0) + ' Hz';
+
+    const diffCA = lceq - laeq;
+    const insEl = document.getElementById('simInsight');
+    if (insEl) {
+      if (currentLang === 'en') {
+        if (diffCA > 6) insEl.textContent = 'Low frequency bass detected: LCeq is ' + diffCA.toFixed(1) + ' dB higher than LAeq because A weighting attenuates low frequencies like human hearing.';
+        else if (Math.abs(p.f0 - 1000) < 90) insEl.textContent = 'Near 1000 Hz all IEC curves meet at 0 dB so LAeq, LCeq, and LZeq read nearly identical (IEC calibrator reference point).';
+        else insEl.textContent = 'Active weighting ' + simWeight + ' integrates energy across all 4096 FFT bins while tracking the dominant tone at ' + Math.round(p.f0) + ' Hz.';
+      } else {
+        if (diffCA > 6) insEl.textContent = 'Dominasi bass frekuensi rendah: LCeq lebih tinggi ' + diffCA.toFixed(1) + ' dB dari LAeq karena bobot A meredam suara bass seperti telinga manusia.';
+        else if (Math.abs(p.f0 - 1000) < 90) insEl.textContent = 'Di sekitar 1000 Hz seluruh kurva IEC bertemu di 0 dB sehingga LAeq, LCeq, dan LZeq hampir sama persis (titik acuan kalibrator IEC).';
+        else insEl.textContent = 'Bobot ' + simWeight + ' aktif mengintegrasikan energi seluruh bin FFT sambil mengunci puncak frekuensi dominan di ' + Math.round(p.f0) + ' Hz.';
+      }
+    }
+
+    updateStageEqUi(p);
+
+    // Draw Canvas 1: Time Domain ADC 24-Bit Samples + Hann Window
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const drawWave = () => {
+      const cw = Math.max(240, waveCv.clientWidth || 320);
+      const ch = Math.max(150, waveCv.clientHeight || 180);
+      if (waveCv.width !== Math.round(cw * dpr) || waveCv.height !== Math.round(ch * dpr)) {
+        waveCv.width = Math.round(cw * dpr);
+        waveCv.height = Math.round(ch * dpr);
+      }
+      const ctx = waveCv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+
+      const pad = { l: 34, r: 10, t: 14, b: 22 };
+      const pw = cw - pad.l - pad.r;
+      const ph = ch - pad.t - pad.b;
+      const midY = pad.t + ph / 2;
+
+      // Grid
+      ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+      ctx.lineWidth = 1;
+      [0, 0.25, 0.5, 0.75, 1].forEach(f => {
+        const y = pad.t + ph * f;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cw - pad.r, y); ctx.stroke();
+      });
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 9px ui-monospace,monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('100', pad.l - 5, pad.t + 4);
+      ctx.fillText('50', pad.l - 5, midY);
+      ctx.fillText('0', pad.l - 5, pad.t + ph - 2);
+
+      // Visual cycles scaled smoothly with log(f0)
+      const cycles = 1.5 + 7.5 * (Math.log10(p.f0 / 40) / Math.log10(6000 / 40));
+      const ampNorm = Math.max(0.14, Math.min(0.92, (p.lvl - 38) / 68));
+      const NS = 56;
+
+      // Hann Window dashed envelope (especially highlighted on Stage 2)
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = simStep === 2 ? 'rgba(251,191,36,0.75)' : 'rgba(125,211,252,0.28)';
+      ctx.lineWidth = simStep === 2 ? 1.6 : 1;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const u = i / 80;
+        const hann = 0.5 * (1 - Math.cos(2 * Math.PI * u));
+        const x = pad.l + u * pw;
+        const y = midY - hann * (ph * 0.45);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Discrete ADC sample stems & dots
+      const pts = [];
+      for (let i = 0; i < NS; i++) {
+        const u = i / (NS - 1);
+        const x = pad.l + u * pw;
+        const hann = simStep >= 2 ? (0.5 * (1 - Math.cos(2 * Math.PI * u))) : 1;
+        let s = Math.sin(2 * Math.PI * cycles * u + phase);
+        s += p.harmonics[0] * Math.sin(4 * Math.PI * cycles * u + phase * 1.4);
+        s += p.harmonics[1] * Math.sin(6 * Math.PI * cycles * u + phase * 1.8);
+        s += (p.noisePct / 100) * 0.45 * Math.sin(37.3 * u + phase * 3.1 + i * 2.3);
+        if (p.hasImpulse && Math.abs(u - ((phase * 0.14) % 1)) < 0.03) s += 1.4;
+        const val = Math.max(-1, Math.min(1, s * 0.65 * ampNorm * (0.35 + 0.65 * hann)));
+        const y = midY - val * (ph * 0.44);
+        pts.push([x, y]);
+      }
+
+      // Connect continuous waveform
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      pts.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]); });
+      ctx.stroke();
+
+      // Draw ADC stems + sample dots
+      for (let i = 0; i < pts.length; i += 2) {
+        const [x, y] = pts[i];
+        ctx.strokeStyle = 'rgba(56,189,248,0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x, midY); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = simStep === 1 ? '#f8fafc' : '#7dd3fc';
+        ctx.beginPath(); ctx.arc(x, y, 2.3, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(currentLang === 'en' ? 'Time (48 kHz Discrete ADC Samples)' : 'Waktu (Sampel Diskrit ADC 48 kHz)', pad.l + pw / 2, ch - 14);
+    };
+
+    // Draw Canvas 2: Frequency Domain FFT + IEC 61672 Weighting Curve Overlay
+    const drawFft = () => {
+      const cw = Math.max(240, fftCv.clientWidth || 320);
+      const ch = Math.max(150, fftCv.clientHeight || 180);
+      if (fftCv.width !== Math.round(cw * dpr) || fftCv.height !== Math.round(ch * dpr)) {
+        fftCv.width = Math.round(cw * dpr);
+        fftCv.height = Math.round(ch * dpr);
+      }
+      const ctx = fftCv.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+
+      const pad = { l: 34, r: 12, t: 16, b: 22 };
+      const pw = cw - pad.l - pad.r;
+      const ph = ch - pad.t - pad.b;
+
+      const minDb = 20, maxDb = 110;
+      const yDb = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
+      const xF = f => pad.l + pw * (Math.log10(f / fMin) / Math.log10(fMax / fMin));
+
+      // Grid
+      ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+      ctx.lineWidth = 1;
+      [30, 55, 70, 90].forEach(db => {
+        const y = yDb(db);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cw - pad.r, y); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 9px ui-monospace,monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(db), pad.l - 5, y);
+      });
+
+      const bw = Math.max(2, pw / NB - 1.2);
+      for (let i = 0; i < NB; i++) {
+        const rawDb = 10 * Math.log10(Math.max(1, rawLin[i] * norm * 6.5));
+        const wDb = rawDb + iecWeightDb(freqs[i], simWeight);
+        const x = xF(freqs[i]) - bw / 2;
+
+        // Raw Z ghost bar (shows what was attenuated!)
+        const yRaw = yDb(rawDb);
+        ctx.fillStyle = 'rgba(148,163,184,0.24)';
+        ctx.fillRect(x, yRaw, bw, pad.t + ph - yRaw);
+
+        // Active weighted bar
+        const yW = yDb(wDb);
+        const col = wDb >= 70 ? '#ef4444' : (wDb >= 55 ? '#f59e0b' : (simWeight === 'C' ? '#0ea5e9' : (simWeight === 'Z' ? '#818cf8' : '#38bdf8')));
+        ctx.fillStyle = col;
+        ctx.fillRect(x, yW, bw, pad.t + ph - yW);
+      }
+
+      // Overlay exact IEC 61672 Weighting Curve (centered around 82 dB reference line = 0 dB gain)
+      ctx.save();
+      ctx.setLineDash([5, 3]);
+      ctx.strokeStyle = simStep === 3 ? '#fbbf24' : 'rgba(251,191,36,0.8)';
+      ctx.lineWidth = simStep === 3 ? 2.4 : 1.7;
+      ctx.beginPath();
+      for (let i = 0; i < NB; i++) {
+        const x = xF(freqs[i]);
+        const wg = Math.max(-45, Math.min(10, iecWeightDb(freqs[i], simWeight)));
+        const y = yDb(82 + wg);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Always-Visible Dominant Frequency Crosshair
+      const px = xF(Math.max(fMin, Math.min(fMax, p.f0)));
+      ctx.save();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+      ctx.restore();
+
+      const lblTxt = 'f_dom ' + Math.round(p.f0) + ' Hz';
+      ctx.font = '800 9.5px ui-monospace,monospace';
+      const tw = ctx.measureText(lblTxt).width + 10;
+      const bx = Math.max(pad.l + 2, Math.min(cw - pad.r - tw - 2, px - tw / 2));
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(bx, pad.t + 1, tw, 15);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lblTxt, bx + 5, pad.t + 9);
+
+      // Frequency tick labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 9px ui-monospace,monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      [[63, '63'], [250, '250'], [1000, '1k'], [4000, '4k'], [16000, '16k']].forEach(([f, t]) => {
+        ctx.fillText(t, xF(f), ch - 14);
+      });
+    };
+
+    drawWave();
+    drawFft();
+  }
+
+  function loopSim() {
+    rafId = 0;
+    if (currentSec !== 'about' || document.hidden) return;
+    if (simPlaying) phase += 0.14;
+    computeAndDraw();
+    if (simPlaying) rafId = requestAnimationFrame(loopSim);
+  }
+
+  function kickSim() {
+    computeAndDraw();
+    if (simPlaying && !rafId && currentSec === 'about' && !document.hidden) {
+      rafId = requestAnimationFrame(loopSim);
+    }
+  }
+
+  function applyPreset(name) {
+    simPreset = name;
+    document.querySelectorAll('#simPresets .sim-btn').forEach(b => b.classList.toggle('active', b.dataset.simPreset === name));
+    if (name === 'cal1k') {
+      freqRange.value = freqToSlider(1000); ampRange.value = 94; noiseRange.value = 8;
+    } else if (name === 'bass63') {
+      freqRange.value = freqToSlider(63); ampRange.value = 88; noiseRange.value = 18;
+    } else if (name === 'traffic') {
+      freqRange.value = freqToSlider(220); ampRange.value = 78; noiseRange.value = 46;
+    } else if (name === 'horn') {
+      freqRange.value = freqToSlider(2800); ampRange.value = 92; noiseRange.value = 22;
+    } else if (name === 'live' && lastData && lastData.latest) {
+      const f = Number(lastData.latest.dom_hz) || 1000;
+      const l = Number(lastData.latest.lzeq_db || lastData.latest.laeq_db) || 75;
+      freqRange.value = freqToSlider(f);
+      ampRange.value = Math.max(45, Math.min(100, l)).toFixed(1);
+      noiseRange.value = 28;
+    }
+    kickSim();
+  }
+
+  document.querySelectorAll('#simPresets .sim-btn').forEach(b => {
+    b.addEventListener('click', () => applyPreset(b.dataset.simPreset));
+  });
+  document.querySelectorAll('#simWeightBtns .sim-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      simWeight = b.dataset.simW || 'A';
+      document.querySelectorAll('#simWeightBtns .sim-btn').forEach(x => x.classList.toggle('active', x.dataset.simW === simWeight));
+      kickSim();
+    });
+  });
+  document.querySelectorAll('#simSteps .sim-step').forEach(b => {
+    b.addEventListener('click', () => {
+      simStep = Number(b.dataset.simStep) || 1;
+      kickSim();
+    });
+  });
+  [freqRange, ampRange, noiseRange].forEach(el => {
+    if (el) el.addEventListener('input', () => {
+      if (simPreset === 'live') {
+        simPreset = 'custom';
+        document.querySelectorAll('#simPresets .sim-btn').forEach(b => b.classList.remove('active'));
+      }
+      kickSim();
+    });
+  });
+  if (playBtn) playBtn.addEventListener('click', () => {
+    simPlaying = !simPlaying;
+    playBtn.classList.toggle('active', simPlaying);
+    playBtn.textContent = simPlaying ? tr('sim_pause') : tr('sim_play');
+    kickSim();
+  });
+  if (tourBtn) tourBtn.addEventListener('click', () => {
+    simTour = !simTour;
+    tourBtn.classList.toggle('active', simTour);
+    tourBtn.textContent = simTour ? tr('sim_tour_stop') : tr('sim_tour');
+    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+    if (simTour) {
+      tourTimer = setInterval(() => {
+        if (currentSec !== 'about' || document.hidden) return;
+        simStep = (simStep % 4) + 1;
+        kickSim();
+      }, 3200);
+    }
+  });
+
+  window.startDspSim = kickSim;
+  window.renderSimLatex = () => updateStageEqUi(getSimParams());
+  window.refreshDspSimLang = () => {
+    if (playBtn) playBtn.textContent = simPlaying ? tr('sim_pause') : tr('sim_play');
+    if (tourBtn) tourBtn.textContent = simTour ? tr('sim_tour_stop') : tr('sim_tour');
+    computeAndDraw();
+  };
+  window.addEventListener('resize', () => { if (currentSec === 'about') computeAndDraw(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && currentSec === 'about') kickSim(); });
+  applyPreset('cal1k');
 })();
 
 window.addEventListener('resize', () => {
