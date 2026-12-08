@@ -266,6 +266,57 @@ button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.
 .be-bar{margin-top:12px;padding-top:12px;border-top:1px dashed var(--bdr2);display:flex;flex-direction:column;gap:8px}
 .be-bar-h{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--navy)}
 
+/* SIMPLE CLEAN DROPDOWN FOR DATA BACKEND LINKS */
+.be-dd{
+  margin-top:12px;border:1px solid var(--bdr2);border-radius:13px;
+  background:var(--surf2);overflow:hidden;transition:border-color .16s,box-shadow .16s;
+}
+.be-dd[open]{border-color:var(--blue);background:#ffffff;box-shadow:0 6px 18px rgba(0,84,166,.08)}
+.be-dd-sum{
+  list-style:none;cursor:pointer;padding:11px 13px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:.79rem;font-weight:800;color:var(--navy);user-select:none;
+}
+.be-dd-sum::-webkit-details-marker{display:none}
+.be-dd-sum:hover{background:var(--blue-bg);color:var(--blue)}
+.be-dd-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.be-dd-ic{
+  width:26px;height:26px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;
+  background:var(--blue-bg);color:var(--blue);
+}
+.be-dd-ic svg{width:14px;height:14px}
+.be-dd-cnt{
+  font-family:var(--mono);font-size:.65rem;font-weight:800;padding:2px 8px;
+  border-radius:999px;background:var(--cyan-bg);color:var(--blue);border:1px solid #7dd3fc;
+}
+.be-dd-chev{width:16px;height:16px;flex-shrink:0;color:var(--ink3);transition:transform .18s ease}
+.be-dd[open] .be-dd-chev{transform:rotate(180deg);color:var(--blue)}
+.be-dd-body{padding:10px 13px 13px;border-top:1px solid var(--surf3)}
+
+/* OCTAVE 22/31 BANDS SWITCHER & LIVE BADGE */
+.oct-ctrl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.oct-sw{
+  display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:10px;
+  background:var(--surf2);border:1px solid var(--bdr2);
+}
+.oct-btn{
+  border:none;background:transparent;color:var(--ink2);font-family:var(--mono);
+  font-size:.69rem;font-weight:800;padding:5px 9px;border-radius:7px;cursor:pointer;
+  transition:all .15s ease;white-space:nowrap;
+}
+.oct-btn:hover{color:var(--navy);background:var(--blue-bg)}
+.oct-btn.active{background:linear-gradient(135deg,var(--navy),var(--blue));color:#ffffff;box-shadow:0 2px 8px rgba(0,84,166,.24)}
+.live-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;
+  font-family:var(--mono);font-size:.66rem;font-weight:900;letter-spacing:.05em;
+  background:var(--cyan-bg);color:var(--blue);border:1px solid #7dd3fc;
+}
+.live-chip i{width:7px;height:7px;border-radius:50%;background:var(--cyan);display:inline-block;animation:bePulse 1.6s infinite}
+@media(max-width:560px){
+  .oct-btn{font-size:.65rem;padding:5px 7px}
+  .be-dd-sum{padding:10px 11px;font-size:.75rem}
+}
+
 /* HIGHLIGHTED BACKEND LIVE BUTTON (HEADER) */
 .btn-backend-glow{
   display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
@@ -1279,7 +1330,7 @@ tbody tr:hover td{background:var(--surf2)}
       <div class="card-hdr">
         <span class="card-t">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
-          <span data-i18n="slm_card_meter">Target Desain IEC 61672 Kelas 1</span>
+          <span data-i18n="slm_card_meter">Pengukur Tingkat Kebisingan Live</span>
         </span>
         <span class="lbl" id="deviceIdTxt">sonometri-esp32s3-01</span>
       </div>
@@ -1309,7 +1360,7 @@ tbody tr:hover td{background:var(--surf2)}
             <div class="hero-eq-box" id="heroEqBox">
               <div class="hero-eq-hdr">
                 <span class="hero-eq-tag" data-i18n="eq_active_tag">RUMUS AKTIF</span>
-                <span class="hero-eq-sub" id="heroEqSub">Bobot Frekuensi A (IEC 61672)</span>
+                <span class="hero-eq-sub" id="heroEqSub">Bobot Frekuensi A (Standar Telinga Manusia)</span>
               </div>
               <div class="hero-eq-tex" id="texHeroActive" aria-label="Rumus Matematis Aktif"></div>
             </div>
@@ -1429,9 +1480,12 @@ tbody tr:hover td{background:var(--surf2)}
       <div class="card-hdr">
         <span class="card-t">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20"/><path d="M5 20V13"/><path d="M9 20V8"/><path d="M13 20V4"/><path d="M17 20V10"/><path d="M21 20V15"/></svg>
-          <span data-i18n="fft_title">Spektrum FFT Log Frekuensi 20 Hz hingga 20 kHz</span>
+          <span data-i18n="fft_title">Spektrum FFT Log Frekuensi Live (20 Hz hingga 20 kHz)</span>
         </span>
-        <span class="lbl" id="fftMetaTxt">4096 Titik Core 1</span>
+        <div class="oct-ctrl-row">
+          <span class="live-chip"><i></i>LIVE</span>
+          <span class="lbl" id="fftMetaTxt">4096 Titik Core 1</span>
+        </div>
       </div>
       <div class="chart-box sm" id="fftWrap">
         <canvas id="fftCanvas"></canvas>
@@ -1450,9 +1504,15 @@ tbody tr:hover td{background:var(--surf2)}
         <div class="card-hdr">
           <span class="card-t">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="17" y="9" width="4" height="11" rx="1"/></svg>
-            <span data-i18n="oct_title">Spektrum Sepertiga Oktaf 31 Pita (dBA)</span>
+            <span data-i18n="oct_title">Spektrum Sepertiga Oktaf</span>
           </span>
-          <span class="lbl" id="octHoverReadout">IEC 61260 dBA</span>
+          <div class="oct-ctrl-row">
+            <div class="oct-sw" id="octModeSw" role="group" aria-label="Pilih Jumlah Pita Oktaf">
+              <button class="oct-btn active" type="button" data-oct-mode="22" data-i18n="oct_m22">22 Bands (63 Hz hingga 8 kHz)</button>
+              <button class="oct-btn" type="button" data-oct-mode="31" data-i18n="oct_m31">31 Bands</button>
+            </div>
+            <span class="lbl" id="octHoverReadout">OLED 63 Hz hingga 8 kHz</span>
+          </div>
         </div>
         <div class="chart-box sm" id="octWrap">
           <canvas id="octCanvas"></canvas>
@@ -1652,35 +1712,44 @@ tbody tr:hover td{background:var(--surf2)}
           <div class="kpi-s" data-i18n="cap_days60s_sub">Lokal ESP32 LittleFS 62 hari berputar</div>
         </div>
       </div>
-      <div class="be-bar">
-        <div class="be-bar-h" data-i18n="be_bar_title">Tautan Langsung Website Backend dan Tabel Database</div>
-        <div class="btn-grp">
-          <a class="btn primary" href="/api/metrics" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            <span data-i18n="be_btn_metrics">Inspektor Paket Live (Tabel 1 Detik)</span>
-          </a>
-          <a class="btn cyan" href="/api/history?mode=live" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            <span data-i18n="be_btn_live">API JSON Live</span>
-          </a>
-          <a class="btn" href="/api/history?mode=full&amp;range=1h" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-            <span data-i18n="be_btn_hist">API Riwayat dan Storage DB</span>
-          </a>
-          <a class="btn" href="/api/export.csv?range=24h&amp;inline=1" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            <span data-i18n="be_btn_csv">Lihat Tabel CSV Langsung</span>
-          </a>
-          <a class="btn" href="https://console.neon.tech" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            <span data-i18n="be_btn_neon">Console Neon DB</span>
-          </a>
-          <a class="btn" href="https://vercel.com/dashboard" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            <span data-i18n="be_btn_vercel">Dashboard Vercel Logs</span>
-          </a>
+      <details class="be-dd" id="beLinksDd">
+        <summary class="be-dd-sum">
+          <span class="be-dd-left">
+            <span class="be-dd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg></span>
+            <span data-i18n="be_bar_title">Tautan Langsung Website Backend dan Tabel Database</span>
+            <span class="be-dd-cnt" data-i18n="be_dd_cnt">6 Tautan</span>
+          </span>
+          <svg class="be-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="be-dd-body">
+          <div class="btn-grp">
+            <a class="btn primary" href="/api/metrics" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span data-i18n="be_btn_metrics">Inspektor Paket Live (Tabel 1 Detik)</span>
+            </a>
+            <a class="btn cyan" href="/api/history?mode=live" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span data-i18n="be_btn_live">API JSON Live</span>
+            </a>
+            <a class="btn" href="/api/history?mode=full&amp;range=1h" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+              <span data-i18n="be_btn_hist">API Riwayat dan Storage DB</span>
+            </a>
+            <a class="btn" href="/api/export.csv?range=24h&amp;inline=1" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span data-i18n="be_btn_csv">Lihat Tabel CSV Langsung</span>
+            </a>
+            <a class="btn" href="https://console.neon.tech" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span data-i18n="be_btn_neon">Console Neon DB</span>
+            </a>
+            <a class="btn" href="https://vercel.com/dashboard" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span data-i18n="be_btn_vercel">Dashboard Vercel Logs</span>
+            </a>
+          </div>
         </div>
-      </div>
+      </details>
     </div>
 
     <!-- SUMMARY KPIS & HARDWARE TELEMETRY -->
@@ -3151,7 +3220,7 @@ const I18N = {
     nav_about_sub: 'Cara Kerja, Referensi, Memori, Tim',
     slm_kicker: '01 Pengukuran Akustik Waktu Nyata Interval 1 Detik',
     slm_title: 'Sound Level Meter dan Spektrum FFT',
-    slm_card_meter: 'Target Desain IEC 61672 Kelas 1',
+    slm_card_meter: 'Pengukur Tingkat Kebisingan Live',
     laeq_label: 'Tingkat Kebisingan Setara LAeq',
     lceq_label: 'Tingkat Kebisingan Setara LCeq',
     lzeq_label: 'Tingkat Kebisingan Setara LZeq',
@@ -3160,7 +3229,7 @@ const I18N = {
     hero_dom_always: 'Frekuensi Dominan',
     eq_active_tag: 'RUMUS AKTIF',
     eq_active_short: 'AKTIF',
-    eq_sub_laeq: 'Bobot Frekuensi A (IEC 61672)',
+    eq_sub_laeq: 'Bobot Frekuensi A (Standar Telinga Manusia)',
     eq_sub_lceq: 'Bobot Frekuensi C (Bass dan Mesin)',
     eq_sub_lzeq: 'Respons Datar Z (20 Hz hingga 20 kHz)',
     lceq_sub: 'Bobot Frekuensi C',
@@ -3239,6 +3308,7 @@ const I18N = {
     hc6_p: 'Pantau langsung detak paket masuk tiap 1 detik, JSON mentah yang dikirim ESP32 S3, sisa SRAM dan PSRAM, sinyal Wi Fi, hingga tabel 15 paket terakhir langsung di halaman backend khusus SONOMETRI.',
     hc6_btn: 'Buka Website Backend (/api/metrics)',
     be_bar_title: 'Tautan Langsung Website Backend dan Tabel Database',
+    be_dd_cnt: '6 Tautan',
     be_btn_metrics: 'Inspektor Paket Live (Tabel 1 Detik)',
     be_btn_live: 'API JSON Live',
     be_btn_hist: 'API Riwayat dan Storage DB',
@@ -3248,11 +3318,15 @@ const I18N = {
     ts_title: 'Grafik Tren Time Series LAeq LCeq LZeq',
     ref_55: 'Batas Permukiman 55 dBA',
     ref_70: 'Batas Bising Intens 70 dBA',
-    fft_title: 'Spektrum FFT Log Frekuensi 20 Hz hingga 20 kHz',
+    fft_title: 'Spektrum FFT Log Frekuensi Live (20 Hz hingga 20 kHz)',
     fft_leg_mag: 'Magnitudo Spektrum FFT (dB)',
     fft_leg_pk: 'Penanda Puncak Frekuensi Dominan',
     hover_hint: 'Arahkan kursor ke grafik untuk membaca nilai eksak',
-    oct_title: 'Spektrum Sepertiga Oktaf 31 Pita (dBA)',
+    oct_title: 'Spektrum Sepertiga Oktaf',
+    oct_m22: '22 Bands (63 Hz hingga 8 kHz)',
+    oct_m31: '31 Bands',
+    oct_lbl_22: 'OLED 63 Hz hingga 8 kHz',
+    oct_lbl_31: 'Penuh 20 Hz hingga 20 kHz',
     oct_leg_norm: 'Di bawah 55 dBA',
     oct_leg_mod: '55 hingga 70 dBA',
     oct_leg_high: 'Intens di atas 70 dBA',
@@ -3543,7 +3617,7 @@ const I18N = {
     nav_about_sub: 'How It Works, References, Memory, Team',
     slm_kicker: '01 Real Time Acoustic Measurement 1 Second Interval',
     slm_title: 'Sound Level Meter and FFT Spectrum',
-    slm_card_meter: 'IEC 61672 Class 1 Design Target',
+    slm_card_meter: 'Live Sound Level Meter',
     laeq_label: 'Equivalent Continuous Sound Level LAeq',
     lceq_label: 'Equivalent Continuous Sound Level LCeq',
     lzeq_label: 'Equivalent Continuous Sound Level LZeq',
@@ -3552,7 +3626,7 @@ const I18N = {
     hero_dom_always: 'Dominant Frequency',
     eq_active_tag: 'ACTIVE EQUATION',
     eq_active_short: 'ACTIVE',
-    eq_sub_laeq: 'A Frequency Weighting (IEC 61672)',
+    eq_sub_laeq: 'A Frequency Weighting (Human Ear Curve)',
     eq_sub_lceq: 'C Frequency Weighting (Bass and Engines)',
     eq_sub_lzeq: 'Flat Z Weighting (20 Hz to 20 kHz)',
     lceq_sub: 'C Frequency Weighting',
@@ -3631,6 +3705,7 @@ const I18N = {
     hc6_p: 'Watch live 1 second incoming packet beats, raw JSON sent by ESP32 S3, free SRAM and PSRAM, Wi Fi signal strength, and the latest 15 packet table directly on the dedicated SONOMETRI backend website.',
     hc6_btn: 'Open Backend Website (/api/metrics)',
     be_bar_title: 'Direct Links to Backend Website and Database Tables',
+    be_dd_cnt: '6 Links',
     be_btn_metrics: 'Live Packet Inspector (1s Table)',
     be_btn_live: 'Live JSON API',
     be_btn_hist: 'History and DB Storage API',
@@ -3640,11 +3715,15 @@ const I18N = {
     ts_title: 'Time Series Trend Chart LAeq LCeq LZeq',
     ref_55: 'Residential Limit 55 dBA',
     ref_70: 'Intense Noise Threshold 70 dBA',
-    fft_title: 'Log Frequency FFT Spectrum 20 Hz to 20 kHz',
+    fft_title: 'Live Log Frequency FFT Spectrum (20 Hz to 20 kHz)',
     fft_leg_mag: 'FFT Spectrum Magnitude (dB)',
     fft_leg_pk: 'Dominant Frequency Peak Marker',
     hover_hint: 'Hover over any chart to inspect exact values',
-    oct_title: 'One Third Octave Spectrum 31 Bands (dBA)',
+    oct_title: 'One Third Octave Spectrum',
+    oct_m22: '22 Bands (63 Hz to 8 kHz)',
+    oct_m31: '31 Bands',
+    oct_lbl_22: 'OLED 63 Hz to 8 kHz',
+    oct_lbl_31: 'Full 20 Hz to 20 kHz',
     oct_leg_norm: 'Below 55 dBA',
     oct_leg_mod: '55 to 70 dBA',
     oct_leg_high: 'Intense above 70 dBA',
@@ -3976,6 +4055,7 @@ function applyLang(lang) {
   if (node3dCtl && node3dCtl.refreshLang) node3dCtl.refreshLang();
   if (cad3dCtl && cad3dCtl.refreshLang) cad3dCtl.refreshLang();
   if (window.setSlmMode) window.setSlmMode(window.currentSlmMode || 'laeq');
+  if (window.setOctMode) window.setOctMode(window.currentOctMode || '22');
   if (window.syncHScrollDeck) window.syncHScrollDeck();
   if (window.refreshDspSimLang) window.refreshDspSimLang();
   if (lastData) renderAll(lastData);
@@ -4529,16 +4609,20 @@ function drawOctave(latest) {
     return;
   }
 
-  // Convert Z-weighted 1/3-octave band levels to IEC 61672-1 A-weighted dBA
-  const oct = octZ.map((vz, i) => Math.max(0, vz + (OCT_A_WEIGHT[i] || 0)));
+  // Convert Z-weighted 1/3-octave band levels to A-weighted dBA
+  const fullOct = octZ.map((vz, i) => Math.max(0, vz + (OCT_A_WEIGHT[i] || 0)));
+  const is22 = (window.currentOctMode !== '31') && fullOct.length >= 27;
+  const oct = is22 ? fullOct.slice(5, 27) : fullOct;
+  const octZView = is22 ? octZ.slice(5, 27) : octZ;
+  const freqs = is22 ? OCT_FREQS.slice(5, 27) : OCT_FREQS;
 
   const bw = pw / oct.length;
   oct.forEach((v, i) => {
     const norm = Math.max(0.02, Math.min(1, (v - minDb) / (maxDb - minDb)));
     const bh = ph * norm;
-    const x = pad.l + i * bw + 1.2;
+    const x = pad.l + i * bw + 1.4;
     const y = pad.t + ph - bh;
-    const barW = Math.max(2, bw - 2.4);
+    const barW = Math.max(2, bw - 2.8);
     const isHov = (i === octHoverIdx);
 
     if (isHov) {
@@ -4560,15 +4644,16 @@ function drawOctave(latest) {
   ctx.font = '600 9px ui-monospace,monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  [0, 5, 8, 11, 14, 17, 20, 23, 26, 30].forEach(idx => {
-    if (idx < OCT_FREQS.length) {
-      const f = OCT_FREQS[idx];
+  const tickIdxs = is22 ? [0, 3, 6, 9, 12, 15, 18, 21] : [0, 5, 8, 11, 14, 17, 20, 23, 26, 30];
+  tickIdxs.forEach(idx => {
+    if (idx < freqs.length) {
+      const f = freqs[idx];
       const lbl = f >= 1000 ? (f / 1000) + 'k' : String(f);
       ctx.fillText(lbl, pad.l + idx * bw + bw / 2, h - pad.b + 5);
     }
   });
 
-  octGeom = { pad, pw, ph, bw, oct, octZ };
+  octGeom = { pad, pw, ph, bw, oct, octZ: octZView, freqs };
 }
 
 function drawWaveform(latest) {
@@ -5200,22 +5285,39 @@ fftCanvasEl.addEventListener('mouseleave', () => {
   if (fftHoverIdx !== -1) { fftHoverIdx = -1; if (lastData) drawFft(lastData.latest); }
 });
 
-// 3. 31-Band 1/3-Octave hover
+// 3. 1/3-Octave hover (22-Band OLED Default / 31-Band Full)
+window.currentOctMode = '22';
 const octCanvasEl = document.getElementById('octCanvas');
 const octTipEl = document.getElementById('octTip');
 const octReadoutEl = document.getElementById('octHoverReadout');
+function octDefaultLbl() {
+  return tr(window.currentOctMode === '31' ? 'oct_lbl_31' : 'oct_lbl_22');
+}
+window.setOctMode = function setOctMode(mode) {
+  window.currentOctMode = (mode === '31') ? '31' : '22';
+  octHoverIdx = -1;
+  document.querySelectorAll('#octModeSw .oct-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.octMode === window.currentOctMode);
+  });
+  if (octReadoutEl) octReadoutEl.textContent = octDefaultLbl();
+  if (octTipEl) octTipEl.style.display = 'none';
+  if (lastData && lastData.latest) drawOctave(lastData.latest);
+};
+document.querySelectorAll('#octModeSw .oct-btn').forEach(b => {
+  b.addEventListener('click', () => window.setOctMode(b.dataset.octMode));
+});
 function onOctMove(e) {
   if (!octGeom || !octGeom.oct || octGeom.oct.length === 0) return;
   const { rect, mx } = pointerX(octCanvasEl, e);
   const { pad, pw, bw, oct } = octGeom;
   if (mx < pad.l || mx > pad.l + pw) {
     octTipEl.style.display = 'none';
-    octReadoutEl.textContent = 'IEC 61260';
+    octReadoutEl.textContent = octDefaultLbl();
     if (octHoverIdx !== -1) { octHoverIdx = -1; if (lastData) drawOctave(lastData.latest); }
     return;
   }
   const idx = Math.min(oct.length - 1, Math.max(0, Math.floor((mx - pad.l) / bw)));
-  const freq = OCT_FREQS[idx] || 0;
+  const freq = (octGeom.freqs && octGeom.freqs[idx]) ? octGeom.freqs[idx] : (OCT_FREQS[idx] || 0);
   const val = oct[idx];
   const valZ = octGeom.octZ ? octGeom.octZ[idx] : val;
   if (octHoverIdx !== idx) { octHoverIdx = idx; if (lastData) drawOctave(lastData.latest); }
@@ -5232,7 +5334,7 @@ octCanvasEl.addEventListener('touchstart', onOctMove, { passive: true });
 octCanvasEl.addEventListener('touchmove', onOctMove, { passive: true });
 octCanvasEl.addEventListener('mouseleave', () => {
   octTipEl.style.display = 'none';
-  octReadoutEl.textContent = 'IEC 61260 dBA';
+  octReadoutEl.textContent = octDefaultLbl();
   if (octHoverIdx !== -1) { octHoverIdx = -1; if (lastData) drawOctave(lastData.latest); }
 });
 
