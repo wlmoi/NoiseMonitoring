@@ -680,6 +680,7 @@ export async function initLocalSqlite(dbPath) {
   sqlitePath = dbPath;
   sqliteDb = new DatabaseSync(dbPath);
   sqliteDb.exec(`
+    PRAGMA busy_timeout = 5000;
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS suara_readings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
