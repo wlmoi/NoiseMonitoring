@@ -424,6 +424,23 @@ Seluruh adaptor kode di [`ESP32/web/lib/store.js`](ESP32/web/lib/store.js) sudah
    - *(Opsional)* `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN` untuk cache L2 global.
 5. Redeploy -> selesai! Dashboard otomatis menampilkan backend **`PostgreSQL TimescaleDB High Egress`** dengan kuota **`10 TB/bulan`**.
 
+### 7.4 Jenis Server & Database Aktif Saat Ini — Mengapa Vercel Serverless + Neon PostgreSQL Menjadi Pilihan Terbaik
+
+Berikut adalah spesifikasi **server backend & database yang sedang aktif berjalan di produksi (`https://sonometri.vercel.app/`)** beserta alasan teknis berbasis riset mengapa kombinasi ini dipilih sebagai arsitektur terbaik untuk platform IoT akustik multi-node **SONOMETRI**:
+
+| Lapisan Backend | Teknologi Aktif Saat Ini | Spesifikasi Teknis | Mengapa Dipilih Sebagai Pilihan Terbaik |
+| :--- | :--- | :--- | :--- |
+| **Web & API Server** | **Vercel Serverless Functions + Global Edge Network CDN** | Runtime Node.js 22 ESM, HTTPS TLS 1.3 otomatis, Edge PoP Singapore (`sin1`), `Cache-Control: public, s-maxage` | **Zero-maintenance & auto-scaling:** Tidak perlu sewa/rawat server Linux atau renew sertifikat SSL manual, auto-deploy instan dari GitHub `main`, dan Edge CDN menyerap **99% pembacaan dashboard** saat banyak pengguna membuka web bersamaan. |
+| **Database Utama (Aktif)** | **Neon Serverless PostgreSQL 16** | PostgreSQL 16 penuh (`512 MB` Free Tier), JSONB, SQL `AT TIME ZONE 'Asia/Jakarta'`, SSL/TLS wajib | **PostgreSQL sejati tanpa beban admin:** Mendukung SQL analitik lengkap (persentil `L10/L50/L90`, agregasi diurnal 24 jam WIB langsung di database, penyimpanan array spektrum `oct31` & `fft96` via JSONB), *branching*, dan setelah optimasi hemat egress **98.9%** (`~0.4 GB/bulan`), kuota gratisnya bertahan penuh sepanjang bulan. |
+| **Inspektor & Observabilitas** | **Dual-Mode `/api/metrics` (HTML Live Inspector + Prometheus OpenMetrics)** | Live streaming 1 detik WIB + format teks `text/plain; version=0.0.4` | Satu endpoint melayani dua fungsi: tampilan visual inspektor paket real-time di browser sekaligus sumber scrape standar industri untuk **Grafana / Prometheus**. |
+| **Lapisan Cache L2 (Opsional)** | **Upstash Serverless Redis (REST)** | **`200 GB/bulan`** transfer gratis (`40×` Neon Free), 500k commands/bulan | Sudah terintegrasi native di `ESP32/web/lib/store.js` via `fetch()` tanpa dependensi tambahan — tinggal isi ENV bila trafik publik melonjak tinggi. |
+| **Jalur Skala >5 GB/Bulan (Siap Pakai)** | **Oracle Cloud Always Free (ARM Ampere) + PostgreSQL 16 + TimescaleDB + PgBouncer** | 4 OCPU ARM, 24 GB RAM, **`10 TB/bulan` egress gratis (`2.000×` Neon)** | Karena backend aktif sudah memakai **PostgreSQL standar**, migrasi ke skala kampus/kota (>10 node aktif 24/7) cukup ganti 1 variabel `DATABASE_URL` — **0 baris SQL diubah**, lengkap dengan kompresi kolumnar ~90% dan *Continuous Aggregates*. |
+
+**Ringkasan Keputusan Arsitektur (Kenapa Bukan Firebase / Supabase / VPS Murah?):**
+- **vs Firebase / Firestore (NoSQL):** Tidak memiliki SQL native untuk agregasi diurnal 24 jam lintas zona waktu (`AT TIME ZONE`), sulit melakukan perhitungan statistik `L10/L50/L90` dan ekspor CSV terstruktur, serta biaya *document reads* melonjak cepat pada data sensor 1 detik (`86.400` baris/hari).
+- **vs Supabase Free:** Sama-sama membatasi egress `5 GB/bulan` dan menonaktifkan project otomatis setelah 7 hari tidak aktif (*auto-pause*), sedangkan **Neon Serverless PostgreSQL** langsung bangun (*cold-start* <500 ms) otomatis pada permintaan HTTP berikutnya.
+- **vs VPS Manual sejak Awal:** Untuk fase riset & demonstrasi kampus, **Vercel + Neon** memberikan keandalan produksi HTTPS 24/7 dengan biaya `$0` dan perawatan nol, sementara kit **Oracle Cloud Always Free TimescaleDB (`10 TB/bulan`)** sudah tersedia di `ESP32/web/infra/oracle-timescaledb/` kapan pun sistem ingin diskalakan ke puluhan titik sensor permanen.
+
 ---
 
 ## 8. Node 2 Raspberry Pi 4 (`sonometri-rpi4-01` / `2_rpi4`) & Arsitektur Multi-Node End-to-End
@@ -438,6 +455,8 @@ Untuk mendukung pemantauan kebisingan di beberapa titik sekaligus, ditambahkan *
 ---
 
 ## 9. Referensi Resmi & Standar Acuan
+
+### 9.1 Standar Akustik, Regulasi, & Perangkat Keras
 1. **Keputusan Menteri Negara Lingkungan Hidup No. KEP-48/MENLH/11/1996** tentang Baku Tingkat Kebisingan: https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf
 2. **IEC 61672-1:2013** — *Electroacoustics — Sound level meters — Part 1: Specifications*: https://webstore.iec.ch/publication/5708
 3. **IEC 61260-1:2014** — *Electroacoustics — Octave-band and fractional-octave-band filters — Part 1: Specifications*: https://webstore.iec.ch/publication/5063
@@ -446,6 +465,15 @@ Untuk mendukung pemantauan kebisingan di beberapa titik sekaligus, ditambahkan *
 6. **BeaconDB Wireless Geolocation API (Ichnaea / MLS Successor)**: https://beacondb.net/
 7. **OpenStreetMap Nominatim Reverse Geocoding API**: https://nominatim.org/release-docs/latest/api/Reverse/
 8. **Espressif ESP32-S3 Technical Reference Manual**: https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf
+
+### 9.2 Referensi Resmi Arsitektur Backend, Server, & Database Cloud
+9. **Vercel Serverless Functions & Edge Network Caching (`s-maxage`, `stale-while-revalidate`)**: https://vercel.com/docs/edge-network/caching
+10. **Neon Serverless PostgreSQL Architecture & Free Tier Specifications**: https://neon.tech/docs/introduction/plans
+11. **PostgreSQL 16 Official Documentation (`AT TIME ZONE`, `JSONB`, & `pg_stat_statements`)**: https://www.postgresql.org/docs/current/pgstatstatements.html
+12. **Prometheus / OpenMetrics Exposition Format Specification (`/api/metrics`)**: https://prometheus.io/docs/instrumenting/exposition_formats/
+13. **Upstash Serverless Redis Pricing & REST API (`200 GB/mo` Free Bandwidth)**: https://upstash.com/docs/redis/overall/pricing
+14. **Oracle Cloud Infrastructure (OCI) Always Free Resources (`10 TB/mo` Outbound Transfer & Ampere A1)**: https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
+15. **TimescaleDB Official Documentation (Hypertables, Compression, & Continuous Aggregates)**: https://docs.timescale.com/use-timescale/latest/continuous-aggregates/
 
 ## Update William: ESP32 Testing Sonometri (5 Desember 2026)
 

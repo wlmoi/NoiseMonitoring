@@ -1713,6 +1713,7 @@ tbody tr:hover td{background:var(--surf2)}
         <a class="be-ghost-btn" href="/api/export.csv?range=24h&amp;inline=1" target="_blank" rel="noopener" data-i18n="bes_l3">Tabel CSV 24 Jam Inline</a>
         <a class="be-ghost-btn" href="/api/location" target="_blank" rel="noopener" data-i18n="bes_l4">API JSON Lokasi</a>
         <a class="be-ghost-btn" href="https://console.neon.tech" target="_blank" rel="noopener" data-i18n="bes_l5">Neon DB Console</a>
+        <a class="be-ghost-btn" href="https://github.com/wlmoi/NoiseMonitoring/blob/main/william.md" target="_blank" rel="noopener" data-i18n="bes_l6">Riset Backend (william.md)</a>
       </div>
     </div>
 
@@ -2393,8 +2394,8 @@ tbody tr:hover td{background:var(--surf2)}
         <span class="acc-left">
           <span class="acc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
           <span>
-            <span class="acc-t" data-i18n="std_title">Standar Acuan dan Daftar Referensi Resmi</span>
-            <span class="acc-s" data-i18n="acc6_sub">Kepmen LH 48 Tahun 1996 PDF, IEC 61672, IEC 61260, WHO 2018, SNI 8427, dan dokumentasi hardware</span>
+            <span class="acc-t" data-i18n="std_title">Standar Acuan dan Daftar Referensi Resmi (Akustik dan Backend)</span>
+            <span class="acc-s" data-i18n="acc6_sub">Kepmen LH 48 Tahun 1996, IEC 61672, SNI 8427, serta referensi server Vercel, Neon PostgreSQL 16, Oracle 10 TB, dan william.md</span>
           </span>
         </span>
         <svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
@@ -2469,6 +2470,70 @@ tbody tr:hover td{background:var(--surf2)}
                 <td>
                   <span data-i18n="s6_d">Manual teknis mikrokontroler dual core dan mikrofon MEMS digital.</span>
                   <a class="ref-link" href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf" target="_blank" rel="noopener">ESP32 S3 TRM</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Vercel Serverless Functions dan Edge Network CDN</b></td>
+                <td data-i18n="sb1_p">Server Web dan API Aktif (Pilihan Utama)</td>
+                <td data-i18n="sb1_l">Node.js 22 ESM, HTTPS TLS 1.3, Edge Cache s-maxage</td>
+                <td>
+                  <span data-i18n="sb1_d">Server aktif SONOMETRI saat ini: tanpa perawatan server manual, auto deploy GitHub, dan Edge CDN menyerap 99% trafik baca dashboard.</span>
+                  <a class="ref-link" href="https://vercel.com/docs/edge-network/caching" target="_blank" rel="noopener">Vercel Edge Docs</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Neon Serverless PostgreSQL 16</b></td>
+                <td data-i18n="sb2_p">Database Cloud Aktif (Pilihan Terbaik Saat Ini)</td>
+                <td data-i18n="sb2_l">PostgreSQL 16 Penuh, 512 MB Gratis, JSONB dan Diurnal WIB</td>
+                <td>
+                  <span data-i18n="sb2_d">Dipilih karena SQL penuh untuk agregasi diurnal 24 jam AT TIME ZONE, simpan spektrum JSONB, bangun otomatis tanpa auto pause 7 hari, dan hemat egress 98.9%.</span>
+                  <a class="ref-link" href="https://neon.tech/docs/introduction/plans" target="_blank" rel="noopener">Neon PostgreSQL Docs</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>PostgreSQL 16 (AT TIME ZONE dan pg_stat_statements)</b></td>
+                <td data-i18n="sb3_p">Mesin SQL Analitik dan Audit Egress</td>
+                <td data-i18n="sb3_l">Agregasi Diurnal 24 Jam WIB dan Audit Query</td>
+                <td>
+                  <span data-i18n="sb3_d">Standar referensi fungsi zona waktu native PostgreSQL dan pemantauan performa query database.</span>
+                  <a class="ref-link" href="https://www.postgresql.org/docs/current/pgstatstatements.html" target="_blank" rel="noopener">PostgreSQL Docs</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Prometheus OpenMetrics Exposition Format</b></td>
+                <td data-i18n="sb4_p">Standar Telemetri dan Grafana (/api/metrics)</td>
+                <td data-i18n="sb4_l">Format Teks Versi 0.0.4 Multi Node</td>
+                <td>
+                  <span data-i18n="sb4_d">Spesifikasi resmi metrik gauge terbuka yang digunakan halaman Inspektor Paket Live dan integrasi Grafana.</span>
+                  <a class="ref-link" href="https://prometheus.io/docs/instrumenting/exposition_formats/" target="_blank" rel="noopener">Prometheus Spec</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Oracle Cloud Always Free dan TimescaleDB</b></td>
+                <td data-i18n="sb5_p">Jalur Skala High Egress (Di Atas 5 GB per Bulan)</td>
+                <td data-i18n="sb5_l">10 TB Transfer Gratis, 4 OCPU ARM, 24 GB RAM</td>
+                <td>
+                  <span data-i18n="sb5_d">Opsi ekspansi drop in 100% kompatibel PostgreSQL dengan kompresi kolumnar 90% dan Continuous Aggregates bila jumlah node bertambah banyak.</span>
+                  <a class="ref-link" href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm" target="_blank" rel="noopener">Oracle Always Free</a>
+                  <a class="ref-link" href="https://docs.timescale.com/use-timescale/latest/continuous-aggregates/" target="_blank" rel="noopener">TimescaleDB Docs</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Upstash Serverless Redis (Cache L2 Opsional)</b></td>
+                <td data-i18n="sb6_p">Cache Lintas Instance Berkecepatan Tinggi</td>
+                <td data-i18n="sb6_l">200 GB per Bulan Gratis (40x Kuota Neon)</td>
+                <td>
+                  <span data-i18n="sb6_d">Sudah terintegrasi native via REST di backend untuk mempercepat pembacaan publik skala besar tanpa menyentuh database utama.</span>
+                  <a class="ref-link" href="https://upstash.com/docs/redis/overall/pricing" target="_blank" rel="noopener">Upstash Docs</a>
+                </td>
+              </tr>
+              <tr>
+                <td><b>Riset Arsitektur Backend SONOMETRI (william.md)</b></td>
+                <td data-i18n="sb7_p">Dokumentasi Lengkap Pemilihan Server dan Database</td>
+                <td data-i18n="sb7_l">Matriks Perbandingan 2026 dan Bukti Audit</td>
+                <td>
+                  <span data-i18n="sb7_d">Dokumen riset teknis lengkap di repositori GitHub berisi alasan pemilihan Vercel, Neon PostgreSQL 16, dan kit migrasi Oracle 10 TB.</span>
+                  <a class="ref-link" href="https://github.com/wlmoi/NoiseMonitoring/blob/main/william.md" target="_blank" rel="noopener">Buka william.md</a>
                 </td>
               </tr>
             </tbody>
@@ -2603,6 +2668,7 @@ const I18N = {
     bes_l3: 'Tabel CSV 24 Jam Inline',
     bes_l4: 'API JSON Lokasi',
     bes_l5: 'Neon DB Console',
+    bes_l6: 'Riset Backend (william.md)',
     hs_kicker: 'PERJALANAN DATA INTERAKTIF (GESER OTOMATIS SAAT SCROLL)',
     hs_title: 'Arsitektur Lengkap Sensor, Backend Cloud, dan Inspektor Live',
     hs_sub: 'Scroll ke bawah untuk menggeser kartu secara horizontal dari mikrofon hingga website backend live',
@@ -2764,7 +2830,28 @@ const I18N = {
     acc3_sub: 'Peta visual SRAM 512 KiB, OPI PSRAM 8 MiB, Flash 16 MiB, dan 9 subsistem DSP',
     acc4_sub: 'Rumus matematis, hasil audit riil 26 jam, dan perbandingan interval 1 detik hingga 1 menit',
     acc5_sub: 'Kenapa IP Eduroam menunjuk ke Gedebage, solusi Wi Fi WPS ITB Ganesha, dan analisis modem seluler',
-    acc6_sub: 'Kepmen LH 48 Tahun 1996 PDF, IEC 61672, IEC 61260, WHO 2018, SNI 8427, dan dokumentasi hardware',
+    acc6_sub: 'Kepmen LH 48 Tahun 1996, IEC 61672, SNI 8427, serta referensi server Vercel, Neon PostgreSQL 16, Oracle 10 TB, dan william.md',
+    sb1_p: 'Server Web dan API Aktif (Pilihan Utama)',
+    sb1_l: 'Node.js 22 ESM, HTTPS TLS 1.3, Edge Cache s-maxage',
+    sb1_d: 'Server aktif SONOMETRI saat ini: tanpa perawatan server manual, auto deploy GitHub, dan Edge CDN menyerap 99% trafik baca dashboard.',
+    sb2_p: 'Database Cloud Aktif (Pilihan Terbaik Saat Ini)',
+    sb2_l: 'PostgreSQL 16 Penuh, 512 MB Gratis, JSONB dan Diurnal WIB',
+    sb2_d: 'Dipilih karena SQL penuh untuk agregasi diurnal 24 jam AT TIME ZONE, simpan spektrum JSONB, bangun otomatis tanpa auto pause 7 hari, dan hemat egress 98.9%.',
+    sb3_p: 'Mesin SQL Analitik dan Audit Egress',
+    sb3_l: 'Agregasi Diurnal 24 Jam WIB dan Audit Query',
+    sb3_d: 'Standar referensi fungsi zona waktu native PostgreSQL dan pemantauan performa query database.',
+    sb4_p: 'Standar Telemetri dan Grafana (/api/metrics)',
+    sb4_l: 'Format Teks Versi 0.0.4 Multi Node',
+    sb4_d: 'Spesifikasi resmi metrik gauge terbuka yang digunakan halaman Inspektor Paket Live dan integrasi Grafana.',
+    sb5_p: 'Jalur Skala High Egress (Di Atas 5 GB per Bulan)',
+    sb5_l: '10 TB Transfer Gratis, 4 OCPU ARM, 24 GB RAM',
+    sb5_d: 'Opsi ekspansi drop in 100% kompatibel PostgreSQL dengan kompresi kolumnar 90% dan Continuous Aggregates bila jumlah node bertambah banyak.',
+    sb6_p: 'Cache Lintas Instance Berkecepatan Tinggi',
+    sb6_l: '200 GB per Bulan Gratis (40x Kuota Neon)',
+    sb6_d: 'Sudah terintegrasi native via REST di backend untuk mempercepat pembacaan publik skala besar tanpa menyentuh database utama.',
+    sb7_p: 'Dokumentasi Lengkap Pemilihan Server dan Database',
+    sb7_l: 'Matriks Perbandingan 2026 dan Bukti Audit',
+    sb7_d: 'Dokumen riset teknis lengkap di repositori GitHub berisi alasan pemilihan Vercel, Neon PostgreSQL 16, dan kit migrasi Oracle 10 TB.',
     mt_sram: 'GDMA I2S, FFT 4096 (48 KiB), filter FP64 6 kHz, OLED 1 KiB, tumpukan Wi Fi dan TLS. Tersisa ruang aman di atas 110 KiB.',
     mt_psram: 'Menampung tabel jendela Hann, Welch PSD, dan snapshot 4096 titik agar SRAM utama tetap lega. Bebas sekitar 7.85 MiB.',
     mt_flash: 'Firmware memakai 1.28 MiB (40% partisi app). Partisi data LittleFS 9.87 MiB menyimpan ring buffer 62 hari (8.17 MiB maksimal, cadangan 1.70 MiB).',
@@ -2890,6 +2977,7 @@ const I18N = {
     bes_l3: '24h CSV Table Inline',
     bes_l4: 'Location JSON API',
     bes_l5: 'Neon DB Console',
+    bes_l6: 'Backend Research (william.md)',
     hs_kicker: 'INTERACTIVE DATA JOURNEY (AUTO SLIDES ON SCROLL)',
     hs_title: 'Complete Sensor, Cloud Backend, and Live Inspector Architecture',
     hs_sub: 'Scroll down to slide the cards horizontally from microphone acquisition to the live backend website',
@@ -3051,7 +3139,28 @@ const I18N = {
     acc3_sub: 'Visual map of 512 KiB SRAM, 8 MiB OPI PSRAM, 16 MiB Flash, and 9 DSP subsystems',
     acc4_sub: 'Mathematical formulas, real 26 hour audit numbers, and 1 second to 1 minute comparison',
     acc5_sub: 'Why Eduroam IP pointed to Gedebage, ITB Ganesha Wi Fi WPS fix, and 4G modem analysis',
-    acc6_sub: 'Kepmen LH 48 1996 PDF, IEC 61672, IEC 61260, WHO 2018, SNI 8427, and hardware manuals',
+    acc6_sub: 'Kepmen LH 48 1996, IEC 61672, SNI 8427, plus Vercel, Neon PostgreSQL 16, Oracle 10 TB, and william.md backend references',
+    sb1_p: 'Active Web and API Server (Primary Choice)',
+    sb1_l: 'Node.js 22 ESM, HTTPS TLS 1.3, Edge Cache s-maxage',
+    sb1_d: 'Current active SONOMETRI server: zero manual server upkeep, GitHub auto deploy, and Edge CDN absorbing 99% of dashboard reads.',
+    sb2_p: 'Active Cloud Database (Best Choice Today)',
+    sb2_l: 'Full PostgreSQL 16, 512 MB Free, JSONB and Diurnal WIB',
+    sb2_d: 'Chosen for full SQL diurnal 24 hour AT TIME ZONE aggregation, JSONB spectrum storage, instant wake without 7 day auto pause, and 98.9% egress reduction.',
+    sb3_p: 'Analytical SQL Engine and Egress Audit',
+    sb3_l: '24 Hour Diurnal WIB Aggregation and Query Audit',
+    sb3_d: 'Official reference for native PostgreSQL time zone functions and query row transfer auditing.',
+    sb4_p: 'Telemetry and Grafana Standard (/api/metrics)',
+    sb4_l: 'Text Exposition Format 0.0.4 Multi Node',
+    sb4_d: 'Official open gauge metric specification powering the Live Packet Inspector and Grafana scraping.',
+    sb5_p: 'High Egress Scale Path (Above 5 GB per Month)',
+    sb5_l: '10 TB Free Egress, 4 ARM OCPUs, 24 GB RAM',
+    sb5_d: '100% drop in PostgreSQL compatible expansion with 90% columnar compression and Continuous Aggregates when scaling to many field nodes.',
+    sb6_p: 'High Speed Cross Instance L2 Cache',
+    sb6_l: '200 GB per Month Free (40x Neon Quota)',
+    sb6_d: 'Already integrated natively via REST in the backend to accelerate high traffic public reads without hitting the primary database.',
+    sb7_p: 'Complete Server and Database Selection Research',
+    sb7_l: '2026 Comparison Matrix and Audit Proof',
+    sb7_d: 'Full engineering research document on GitHub explaining why Vercel, Neon PostgreSQL 16, and the Oracle 10 TB kit were chosen.',
     mt_sram: 'I2S GDMA, 4096 FFT (48 KiB), 6 kHz FP64 bank, 1 KiB OLED, Wi Fi and TLS stack. Maintains over 110 KiB free headroom.',
     mt_psram: 'Holds Hann window LUT, Welch PSD buffers, and 4096 point snapshots to keep Internal SRAM clear. Around 7.85 MiB free.',
     mt_flash: 'Firmware occupies 1.28 MiB (40% app partition). 9.87 MiB LittleFS stores the 62 day local ring buffer (8.17 MiB max, 1.70 MiB reserve).',

@@ -191,6 +191,83 @@ tbody tr:hover td{background:var(--surf2)}
       </table>
     </div>
   </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <span class="card-t">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Arsitektur Server Aktif dan Referensi Resmi Backend (Pilihan Terbaik)
+      </span>
+      <span class="lbl">Vercel Edge dan Neon PostgreSQL 16</span>
+    </div>
+    <div class="flow" style="margin-bottom:12px">
+      <div class="fstep">
+        <div class="fstep-k">SERVER API AKTIF</div>
+        <div class="fstep-v">Vercel Serverless Node.js 22</div>
+        <div class="fstep-s">Global Edge CDN s-maxage menyerap 99% trafik baca dashboard tanpa rawat VM manual</div>
+      </div>
+      <div class="fstep c2">
+        <div class="fstep-k">DATABASE AKTIF</div>
+        <div class="fstep-v">Neon Serverless PostgreSQL 16</div>
+        <div class="fstep-s">SQL penuh (AT TIME ZONE WIB, JSONB spektrum), 512 MB gratis, bangun instan tanpa auto pause</div>
+      </div>
+      <div class="fstep c3">
+        <div class="fstep-k">EFISIENSI EGRESS</div>
+        <div class="fstep-v">Hemat 98.9% Transfer DB</div>
+        <div class="fstep-s">Query skalar terpisah dari 1 baris spektrum terbaru, opsional Upstash Redis 200 GB per bulan</div>
+      </div>
+      <div class="fstep c4">
+        <div class="fstep-k">JALUR SKALA BESAR</div>
+        <div class="fstep-v">Oracle Always Free TimescaleDB</div>
+        <div class="fstep-s">Drop in PostgreSQL 10 TB per bulan gratis (4 OCPU ARM, 24 GB RAM) siap pakai di repositori</div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>Komponen Backend</th><th>Peran di SONOMETRI</th><th>Alasan Pilihan Terbaik</th><th>Referensi Resmi</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Vercel Serverless dan Edge CDN</b></td>
+            <td>Hosting Web dan 5 API Endpoint</td>
+            <td>HTTPS TLS 1.3 otomatis, auto deploy GitHub, latensi rendah Singapore, cache CDN 99%</td>
+            <td><a class="btn" href="https://vercel.com/docs/edge-network/caching" target="_blank" rel="noopener">Vercel Edge Docs</a></td>
+          </tr>
+          <tr>
+            <td><b>Neon Serverless PostgreSQL 16</b></td>
+            <td>Database Cloud Permanen Aktif</td>
+            <td>PostgreSQL penuh untuk persentil L10 L50 L90, diurnal WIB, JSONB spektrum, tanpa pause 7 hari</td>
+            <td><a class="btn" href="https://neon.tech/docs/introduction/plans" target="_blank" rel="noopener">Neon PostgreSQL Docs</a></td>
+          </tr>
+          <tr>
+            <td><b>PostgreSQL 16 SQL Engine</b></td>
+            <td>Agregasi Waktu dan Audit Query</td>
+            <td>Fungsi native AT TIME ZONE Asia/Jakarta dan pg_stat_statements untuk audit transfer</td>
+            <td><a class="btn" href="https://www.postgresql.org/docs/current/pgstatstatements.html" target="_blank" rel="noopener">PostgreSQL Docs</a></td>
+          </tr>
+          <tr>
+            <td><b>Prometheus OpenMetrics</b></td>
+            <td>Standar Endpoint /api/metrics</td>
+            <td>Format eksposisi standar industri untuk integrasi Grafana dan pemantauan multi node</td>
+            <td><a class="btn" href="https://prometheus.io/docs/instrumenting/exposition_formats/" target="_blank" rel="noopener">Prometheus Spec</a></td>
+          </tr>
+          <tr>
+            <td><b>Oracle Cloud Always Free dan TimescaleDB</b></td>
+            <td>Ekspansi High Egress 10 TB per Bulan</td>
+            <td>2.000 kali kuota transfer Neon gratis, kompresi kolumnar 90%, 0 baris SQL diubah</td>
+            <td><a class="btn" href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm" target="_blank" rel="noopener">Oracle Always Free</a></td>
+          </tr>
+          <tr>
+            <td><b>Dokumentasi Riset william.md</b></td>
+            <td>Blueprint Lengkap SONOMETRI</td>
+            <td>Matriks perbandingan database 2026, audit egress, dan panduan cutover lengkap</td>
+            <td><a class="btn pri" href="https://github.com/wlmoi/NoiseMonitoring/blob/main/william.md" target="_blank" rel="noopener">Baca william.md</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </main>
 
 <script>
