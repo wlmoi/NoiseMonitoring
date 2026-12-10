@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>02d. Flowchart Sub-Fungsi ERR-003: Pulihkan dan Salin Data ke Kartu microSD — SONOMETRI</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  body{margin:0;padding:18px;background:#0F172A;color:#F8FAFC}
+  .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  a{color:#38BDF8;text-decoration:none;font-weight:600} a:hover{text-decoration:underline}
+  .frame{background:#FFFFFF;border-radius:12px;padding:8px;max-width:2460px;margin:0 auto;border:1px solid #334155}
+  svg{width:100%;height:auto;display:block}
+  .meta{max-width:2460px;margin:10px auto 0;color:#94A3B8;font-size:13px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div><strong>02d. Flowchart Sub-Fungsi ERR-003: Pulihkan dan Salin Data ke Kartu microSD</strong></div>
+  <div><a href="index.html">&larr; Indeks Semua Diagram (Offline)</a> | <a href="02d_sub_err003_sd_pulih.svg" download>Unduh SVG</a> | <a href="02d_sub_err003_sd_pulih.png" download>Unduh PNG</a></div>
+</div>
+<div class="frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1540" width="1680" height="1540">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+  </marker>
+</defs>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .title { font-size: 22px; font-weight: 700; fill: #0F172A; }
+  .takeaway { font-size: 13.5px; font-weight: 500; fill: #334155; }
+  .grp-title { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+  .box-title { font-size: 13px; font-weight: 700; }
+  .conn-title { font-size: 17px; font-weight: 800; }
+  .box-sub { font-size: 11.2px; font-weight: 400; fill: #1E293B; }
+  .badge-txt { font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+  .edge-lbl { font-size: 11px; font-weight: 700; fill: #0F172A; }
+  .leg { font-size: 11.5px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="1680" height="1540" fill="#F8FAFC"/>
+<rect x="0" y="0" width="1680" height="80" fill="#FFFFFF"/>
+<line x1="0" y1="80" x2="1680" y2="80" stroke="#000000" stroke-width="1.5"/>
+<text x="32" y="48" class="title">02d. Flowchart Sub-Fungsi ERR-003: Pulihkan dan Salin Data ke Kartu microSD</text>
+<rect x="36" y="110" width="1608" height="1344" rx="0" fill="#FFFFCC" stroke="#000000" stroke-width="2.0"/>
+<text x="50" y="133" style="font-size:13px;font-weight:700" fill="#000000">Sub-Fungsi ERR-003: Pemulihan dan Penyalinan Tertunda ke Kartu microSD (serviceSdMirror)</text>
+<rect x="540" y="162" width="240" height="52" rx="26" fill="#E6E6E6" stroke="#000000" stroke-width="2.0"/>
+<text x="660" y="192" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Mulai</text>
+<rect x="360" y="246" width="600" height="58" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="660" y="277" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Hitung jumlah paket data yang belum tersalin ke kartu microSD</text>
+<polygon points="660,336 860,384 660,432 460,384" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="660" y="378" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah masih ada paket data</text>
+<text x="660" y="395" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">yang belum tersalin?</text>
+<polygon points="660,470 860,518 660,566 460,518" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="660" y="512" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah kartu microSD terpasang</text>
+<text x="660" y="529" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">dan masih muat?</text>
+<polygon points="1140,470 1320,518 1140,566 960,518" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1140" y="512" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah waktu tunggu 5 detik</text>
+<text x="1140" y="529" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">sudah lewat?</text>
+<path d="M 946,610 L 1350,610 Q 1327.6,643 1350,676 L 946,676 Q 923.6,643 946,610 Z" fill="#CC99FF" stroke="#000000" stroke-width="2.0"/>
+<text x="1140" y="637" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Coba hubungkan ulang kartu microSD tanpa menghapus</text>
+<text x="1140" y="654" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">isi kartu</text>
+<polygon points="1140,712 1320,760 1140,808 960,760" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1140" y="754" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah kartu microSD</text>
+<text x="1140" y="771" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">berhasil terhubung?</text>
+<path d="M 416,728 L 900,728 Q 877.6,760 900,792 L 416,792 Q 393.6,760 416,728 Z" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="650" y="762" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Baca satu paket data tertunda dari memori internal</text>
+<path d="M 416,828 L 900,828 Q 877.6,861 900,894 L 416,894 Q 393.6,861 416,828 Z" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="650" y="863" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Salin paket data ke kartu microSD lalu baca ulang keutuhannya</text>
+<polygon points="660,926 860,974 660,1022 460,974" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="660" y="968" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah salinan di kartu microSD</text>
+<text x="660" y="985" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">cocok dan utuh?</text>
+<rect x="930" y="942" width="420" height="66" rx="0" fill="#FFCCCC" stroke="#000000" stroke-width="2.0"/>
+<text x="1140" y="969" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Tandai kartu microSD bermasalah dan jaga memori</text>
+<text x="1140" y="986" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">internal aman</text>
+<path d="M 416,1062 L 900,1062 Q 877.6,1094 900,1126 L 416,1126 Q 393.6,1094 416,1062 Z" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
+<text x="650" y="1096" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Catat nomor data terakhir tersalin ke memori tetap</text>
+<polygon points="660,1160 870,1209 660,1258 450,1209" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="660" y="1203" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah masih ada sisa paket dalam</text>
+<text x="660" y="1220" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">batas 4 paket siklus ini?</text>
+<rect x="540" y="1344" width="240" height="52" rx="26" fill="#E6E6E6" stroke="#000000" stroke-width="2.0"/>
+<text x="660" y="1374" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Selesai</text>
+<polyline points="660,214 660,246" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="660,304 660,336" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="860,384 1592,384 1592,1418 660,1418 660,1396" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1196.5" y="357" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1220" y="370" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="660,432 660,470" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="667.5" y="438" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="684" y="451" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="660,566 660,728" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="667.5" y="611" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="684" y="624" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="860,518 960,518" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="886.5" y="491" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="910" y="504" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="1320,518 1554,518 1554,1384 780,1384" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1412.5" y="491" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1436" y="504" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="1140,566 1140,610" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1147.5" y="575" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1164" y="588" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="1140,676 1140,712" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1320,760 1516,760 1516,1370 780,1370" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1394.5" y="733" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1418" y="746" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="960,760 924,760 924,690 660,690" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="921.5" y="731" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="938" y="744" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="660,792 660,828" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="660,894 660,926" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="860,974 930,974" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="871.5" y="947" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="895" y="960" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="1350,974 1476,974 1476,1356 780,1356" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="660,1022 660,1062" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="667.5" y="1029" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="684" y="1042" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="660,1126 660,1160" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="450,1209 220,1209 220,672 660,672" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="317.5" y="1182" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="334" y="1195" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="660,1258 660,1344" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="672.5" y="1285" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="696" y="1298" text-anchor="middle" class="edge-lbl">Tidak</text>
+<rect x="0" y="1472" width="1680" height="68" fill="#FFFFFF"/>
+<line x1="0" y1="1472" x2="1680" y2="1472" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="32" y="1486" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
+<text x="54" y="1497" class="leg">Casing/Node</text>
+<rect x="178" y="1486" width="16" height="14" rx="3" fill="#FFCC99" stroke="#000000" stroke-width="1.6"/>
+<text x="200" y="1497" class="leg">Akuisisi</text>
+<rect x="324" y="1486" width="16" height="14" rx="3" fill="#FFFF99" stroke="#000000" stroke-width="1.6"/>
+<text x="346" y="1497" class="leg">DSP & Storage</text>
+<rect x="470" y="1486" width="16" height="14" rx="3" fill="#99FF99" stroke="#000000" stroke-width="1.6"/>
+<text x="492" y="1497" class="leg">Komunikasi/UI</text>
+<rect x="616" y="1486" width="16" height="14" rx="3" fill="#CC99FF" stroke="#000000" stroke-width="1.6"/>
+<text x="638" y="1497" class="leg">Daya/Boot</text>
+<rect x="762" y="1486" width="16" height="14" rx="3" fill="#99CCFF" stroke="#000000" stroke-width="1.6"/>
+<text x="784" y="1497" class="leg">Sistem Pusat</text>
+<rect x="908" y="1486" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
+<text x="930" y="1497" class="leg">Error/Recovery</text>
+<rect x="1054" y="1486" width="16" height="14" rx="3" fill="#E6E6E6" stroke="#000000" stroke-width="1.6"/>
+<text x="1076" y="1497" class="leg">Terminator/User</text>
+<text x="32" y="1523" class="leg">Rincian sub-program kotak ERR-003 pada Flowchart Utama | Semua panah hitam solid terpisah tanpa penggabungan garis</text>
+<text x="1648" y="1523" text-anchor="end" class="leg">SONOMETRI V1 — ISO Flowchart &amp; Editorial Offline SVG</text>
+</svg></div>
+<div class="meta">Takeaway: Rincian langkah di dalam fungsi serviceSdMirror() dari Mulai sampai Selesai untuk menyambung ulang kartu microSD dan menyalin data tertunda tanpa menggandakan. | Sumber editable: <code>SONOMETRI.drawio</code> (halaman <code>02d_Sub_ERR003_SD_Pulih</code>). Zero CDN / 100% offline.</div>
+</body>
+</html>

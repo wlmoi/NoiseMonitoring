@@ -38,6 +38,7 @@
 #include "sonometri_storage.h"
 #include "sonometri_oled.h"
 #include "sonometri_web_ui.h"
+#include "sonometri_battery.h"
 
 static constexpr const char* kNodeId     = "SONOMETRI-ESP32S3-01";
 static constexpr const char* kApSsid     = "SONOMETRI-ESP32S3";
@@ -53,6 +54,7 @@ static i2s_chan_handle_t                   g_i2s_rx        = nullptr;
 static sonometri_dsp::AcousticEngine10s    g_dsp;
 static sonometri_storage::StorageManager62d g_storage;
 static sonometri_oled::Oled128x64          g_oled;
+static sonometri_battery::BatteryEstimator g_battery;
 static WebServer                           g_server(80);
 static QueueHandle_t                       g_rec_queue     = nullptr;
 static SemaphoreHandle_t                   g_dsp_mtx       = nullptr;
@@ -63,8 +65,10 @@ static bool          g_cam_ready           = false;
 static bool          g_oled_ready          = false;
 static volatile bool g_stop_requested      = false;
 static volatile bool g_flush_requested     = false;
+static volatile bool g_stopped_cleanly     = false;
 static uint8_t       g_active_i2s_channel  = 0u; // 0 = Left (L/R tied to GND per INMP441), 1 = Right
 static uint32_t      g_last_oled_ms        = 0u;
+static uint32_t      g_last_bat_ms         = 0u;
 
 struct QueuedRecordMsg {
     sonometri::RegularRecord10s rec;
@@ -171,7 +175,7 @@ static void audioAcqDspTask(void* /*arg*/) {
             continue;
         }
 
-        // FLOW[ACQ-001]: Baca DMA I2S stereo dan pilih kanal aktif
+        // FLOW[ACQ-001]: Sampling suara I2S 48 kHz dari mikrofon dan pilih saluran aktif
         size_t bytes_read = 0u;
         const esp_err_t err = i2s_channel_read(g_i2s_rx,
                                                stereo_dma,
@@ -182,7 +186,7 @@ static void audioAcqDspTask(void* /*arg*/) {
         const uint64_t delta_us = now_us - prev_read_us;
         prev_read_us = now_us;
 
-        // FLOW[ACQ-003]: Deteksi gap atau overrun akuisisi
+        // FLOW[ACQ-003]: Tandai data suara terpotong atau terlambat
         const size_t stereo_frames = bytes_read / (2u * sizeof(int32_t));
         const bool gap_detected = (err != ESP_OK) || (stereo_frames != kI2sStereoFramesPerRead) || (delta_us > 25000ULL);
         if (gap_detected) {
@@ -222,10 +226,10 @@ static void audioAcqDspTask(void* /*arg*/) {
         }
 
         if (emitted) {
-            // FLOW[STO-001]: Bentuk rekaman reguler 10 s dan enqueue ke penulis
+            // FLOW[STO-001]: Kirim data kebisingan 10 detik ke buffer tunggu penyimpanan
             QueuedRecordMsg msg{rec10s, mono_ms / 1000u, utc_s, utc_ok};
             if (xQueueSend(g_rec_queue, &msg, 0) != pdTRUE) {
-                // FLOW[ERR-001]: Tandai overflow saat antrean penuh tanpa blok audio
+                // FLOW[ERR-001]: Tandai buffer tunggu penuh tanpa menghentikan proses sampling suara
                 if (xSemaphoreTake(g_sto_mtx, pdMS_TO_TICKS(5)) == pdTRUE) {
                     g_storage.markQueueOverflow();
                     xSemaphoreGive(g_sto_mtx);
@@ -254,7 +258,14 @@ static void storageWriterTask(void* /*arg*/) {
 
         if (g_flush_requested) {
             g_flush_requested = false;
-            // FLOW[UI-003]: Flush aman buffer parsial sebelum berhenti
+            // Drain any remaining finalized 10 s records in RAM queue before partial flush
+            while (xQueueReceive(g_rec_queue, &msg, 0) == pdTRUE) {
+                if (xSemaphoreTake(g_sto_mtx, pdMS_TO_TICKS(200)) == pdTRUE) {
+                    g_storage.appendRecord10s(msg.rec, msg.mono_s, msg.utc_s, msg.utc_valid, 0u);
+                    xSemaphoreGive(g_sto_mtx);
+                }
+            }
+            // FLOW[UI-003]: Simpan sisa data terakhir dengan aman sebelum berhenti
             sonometri::RegularRecord10s partial_rec{};
             bool has_partial = false;
             if (xSemaphoreTake(g_dsp_mtx, pdMS_TO_TICKS(100)) == pdTRUE) {
@@ -269,7 +280,13 @@ static void storageWriterTask(void* /*arg*/) {
                                               sonometri::kChunkFlagPartialFlush);
                 }
                 g_storage.flushActiveChunk(true);
+                g_storage.serviceSdMirror(millis());
                 xSemaphoreGive(g_sto_mtx);
+            }
+            g_battery.saveToNvs();
+            if (g_stop_requested) {
+                g_stopped_cleanly = true;
+                Serial.println("[SONOMETRI] Safe stop complete (all partial buffers flushed)");
             }
         }
 
@@ -305,7 +322,9 @@ static void setupHttpEndpoints() {
             snprintf(dom_json, sizeof(dom_json), "%u", static_cast<unsigned>(snap.last_dom_hz_10s));
         }
 
-        char json[640];
+        const sonometri_battery::BatterySnapshot bat = g_battery.snapshot();
+
+        char json[896];
         snprintf(json, sizeof(json),
                  "{\"node_id\":\"%s\",\"boot_session_id\":%lu,\"next_record_id\":%llu,"
                  "\"laeq_125ms_dba\":%.2f,\"lzeq_125ms_dbz\":%.2f,\"laf_dba\":%.2f,"
@@ -313,7 +332,9 @@ static void setupHttpEndpoints() {
                  "\"clipping_now\":%s,\"mic_profile\":\"%s\",\"cal_offset_db\":%.2f,"
                  "\"storage_health\":\"%s\",\"lfs_mounted\":%s,\"sd_enabled_build\":%s,"
                  "\"sd_mounted\":%s,\"sd_pending_chunks\":%lu,\"total_chunks_saved\":%lu,"
-                 "\"buffered_in_ram\":%lu,\"camera_ready\":%s,\"i2s_sck_pin\":%d}",
+                 "\"buffered_in_ram\":%lu,\"camera_ready\":%s,\"i2s_sck_pin\":%d,"
+                 "\"battery_pct_est\":%.1f,\"battery_hours_left\":%.1f,\"battery_used_wh\":%.3f,"
+                 "\"battery_usable_wh\":%.1f,\"battery_power_w\":%.2f,\"battery_source\":\"%s\"}",
                  kNodeId,
                  static_cast<unsigned long>(sto.boot_session_id),
                  static_cast<unsigned long long>(sto.next_record_id),
@@ -330,11 +351,31 @@ static void setupHttpEndpoints() {
                  static_cast<unsigned long>(sto.total_chunks_saved),
                  static_cast<unsigned long>(sto.buffered_in_ram),
                  g_cam_ready ? "true" : "false",
-                 sonometri_pins::kI2sSckPin);
+                 sonometri_pins::kI2sSckPin,
+                 bat.pct_est, bat.hours_left, bat.used_wh,
+                 bat.usable_wh, bat.current_power_w, bat.source);
         g_server.send(200, "application/json", json);
     });
 
-    // FLOW[UI-002]: Ekspor CSV 10 s dan trace 125 ms via Web lokal
+    g_server.on("/api/battery/reset", HTTP_POST, []() {
+        float wh = -1.0f;
+        if (g_server.hasArg("wh")) {
+            wh = g_server.arg("wh").toFloat();
+        }
+        g_battery.resetFull(wh);
+        g_server.send(200, "text/plain", "OK: estimasi baterai direset ke 100% dan disimpan di NVS");
+    });
+
+    g_server.on("/api/battery/host", HTTP_POST, []() {
+        if (!g_server.hasArg("pct")) {
+            g_server.send(400, "text/plain", "Parameter pct wajib diisi (0..100)");
+            return;
+        }
+        g_battery.setHostReportedPct(g_server.arg("pct").toFloat());
+        g_server.send(200, "text/plain", "OK: persentase baterai host diperbarui");
+    });
+
+    // FLOW[UI-002]: Kirim laporan CSV ke HP atau laptop lewat halaman web lokal
     g_server.on("/api/export/10s.csv", HTTP_GET, []() {
         g_server.setContentLength(CONTENT_LENGTH_UNKNOWN);
         g_server.send(200, "text/csv; charset=utf-8", "");
@@ -431,7 +472,7 @@ static void setupHttpEndpoints() {
 }
 
 void setup() {
-    // FLOW[BOOT-001]: Inisialisasi hardware dan validasi pin
+    // FLOW[BOOT-001]: Nyalakan perangkat dan periksa jalur pin
     Serial.begin(115200);
     delay(200);
     static_assert(sonometri_pins::verifyNoPinConflicts(), "Pin conflict detected at compile time");
@@ -440,8 +481,9 @@ void setup() {
     g_sto_mtx   = xSemaphoreCreateMutex();
     g_rec_queue = xQueueCreate(kRecordQueueDepth, sizeof(QueuedRecordMsg));
 
-    // FLOW[BOOT-002]: Muat profil kalibrasi dan sesi NVS
+    // FLOW[BOOT-002]: Muat pengaturan mikrofon dan nomor urut dari memori tetap
     g_storage.loadConfigFromNvs(kNodeId);
+    g_battery.begin();
     g_dsp.initBuffers();
     g_dsp.reset(g_storage.config().boot_session_id);
     g_dsp.setCalibrationOffsetDb(static_cast<float>(g_storage.config().cal_offset_cdb) * 0.01f,
@@ -456,7 +498,7 @@ void setup() {
     g_oled_ready = g_oled.begin(kUseSsd1306);
 #endif
 
-    // FLOW[BOOT-004]: Inisialisasi I2S 48 kHz dan kamera OV5640
+    // FLOW[BOOT-004]: Aktifkan mikrofon 48 kHz, kamera, dan Wi-Fi lokal
     g_i2s_ready = initI2sMicrophone();
     g_cam_ready = initCameraOv5640();
 
@@ -469,6 +511,17 @@ void setup() {
     }
 
     setupHttpEndpoints();
+
+    const sonometri_battery::BatterySnapshot bat0 = g_battery.snapshot();
+    Serial.printf("[SONOMETRI] Boot OK | Node=%s | Session=%lu | I2S(SCK=%d,WS=%d,SD=%d) | OLED=%s | CAM=%s | LFS=%s | AP=%s | BatEst=%.1f%% (%.1fWh)\n",
+                  kNodeId,
+                  static_cast<unsigned long>(g_storage.config().boot_session_id),
+                  sonometri_pins::kI2sSckPin, sonometri_pins::kI2sWsPin, sonometri_pins::kI2sSdPin,
+                  g_oled_ready ? "OK" : "OFF",
+                  g_cam_ready ? "OK" : "OFF",
+                  g_storage.stats().lfs_mounted ? "OK" : "FAIL",
+                  WiFi.softAPIP().toString().c_str(),
+                  bat0.pct_est, bat0.usable_wh);
 
     xTaskCreatePinnedToCore(audioAcqDspTask,   "snm_audio_dsp", 8192, nullptr, 5, nullptr, 0);
     xTaskCreatePinnedToCore(storageWriterTask, "snm_storage",   8192, nullptr, 2, nullptr, 1);
@@ -484,10 +537,19 @@ void loop() {
             g_flush_requested = true;
             if (cmd.equalsIgnoreCase("STOP")) g_stop_requested = true;
             Serial.println("[SONOMETRI] Safe flush requested");
+        } else if (cmd.equalsIgnoreCase("BATRESET")) {
+            g_battery.resetFull();
+            Serial.println("[SONOMETRI] Battery estimator reset to 100%");
         }
     }
 
     const uint32_t now_ms = millis();
+    if (now_ms - g_last_bat_ms >= 1000u) {
+        g_last_bat_ms = now_ms;
+        const bool wifi_on = (WiFi.getMode() != WIFI_OFF);
+        const bool sd_on   = g_storage.stats().sd_mounted;
+        g_battery.update(now_ms, wifi_on, g_cam_ready, g_oled_ready, sd_on);
+    }
     if (g_oled_ready && (now_ms - g_last_oled_ms >= 250u)) {
         g_last_oled_ms = now_ms;
         sonometri_dsp::LiveDisplaySnapshot snap{};

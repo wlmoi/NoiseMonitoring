@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2240 940" width="2240" height="940">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+  </marker>
+</defs>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .title { font-size: 22px; font-weight: 700; fill: #0F172A; }
+  .takeaway { font-size: 13.5px; font-weight: 500; fill: #334155; }
+  .grp-title { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+  .box-title { font-size: 13px; font-weight: 700; }
+  .conn-title { font-size: 17px; font-weight: 800; }
+  .box-sub { font-size: 11.2px; font-weight: 400; fill: #1E293B; }
+  .badge-txt { font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+  .edge-lbl { font-size: 11px; font-weight: 700; fill: #0F172A; }
+  .leg { font-size: 11.5px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="2240" height="940" fill="#F8FAFC"/>
+<rect x="0" y="0" width="2240" height="80" fill="#FFFFFF"/>
+<line x1="0" y1="80" x2="2240" y2="80" stroke="#000000" stroke-width="1.5"/>
+<text x="32" y="48" class="title">01b. Block Diagram Level 1: Pemecahan Sistem Menjadi Node dan Sistem Pusat Web</text>
+<rect x="320" y="108" width="1520" height="728" rx="0" fill="#F3F3F3" stroke="#000000" stroke-width="2.0"/>
+<text x="334" y="131" style="font-size:13px;font-weight:700" fill="#000000">Sistem Monitoring Kebisingan Lingkungan SONOMETRI</text>
+<rect x="338" y="144" width="1146" height="676" rx="0" fill="#FFCCCC" stroke="#000000" stroke-width="2.0"/>
+<text x="352" y="167" style="font-size:13px;font-weight:700" fill="#000000">Node Pemantauan SONOMETRI di Dalam Casing</text>
+<rect x="356" y="186" width="198" height="424" rx="0" fill="#FFCC99" stroke="#000000" stroke-width="2.0"/>
+<text x="455" y="389" text-anchor="middle" style="font-size:22px;font-weight:700" fill="#000000">Sistem</text>
+<text x="455" y="418" text-anchor="middle" style="font-size:22px;font-weight:700" fill="#000000">Akuisisi Data</text>
+<rect x="600" y="186" width="622" height="424" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="911" y="385" text-anchor="middle" style="font-size:30px;font-weight:700" fill="#000000">Sistem Pengolahan Data</text>
+<text x="911" y="425" text-anchor="middle" style="font-size:30px;font-weight:700" fill="#000000">dan Penyimpanan Lokal</text>
+<rect x="1268" y="186" width="198" height="424" rx="0" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1367" y="364" text-anchor="middle" style="font-size:20px;font-weight:700" fill="#000000">Sistem</text>
+<text x="1367" y="390" text-anchor="middle" style="font-size:20px;font-weight:700" fill="#000000">Komunikasi</text>
+<text x="1367" y="416" text-anchor="middle" style="font-size:20px;font-weight:700" fill="#000000">dan Antarmuka</text>
+<text x="1367" y="442" text-anchor="middle" style="font-size:20px;font-weight:700" fill="#000000">Lokal</text>
+<rect x="600" y="646" width="622" height="140" rx="0" fill="#CC99FF" stroke="#000000" stroke-width="2.0"/>
+<text x="911" y="722" text-anchor="middle" style="font-size:24px;font-weight:700" fill="#000000">Sistem Sumber Daya dan Estimasi Baterai</text>
+<rect x="1548" y="186" width="274" height="424" rx="0" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1685" y="404" text-anchor="middle" style="font-size:24px;font-weight:700" fill="#000000">Sistem Pusat Web</text>
+<rect x="1548" y="646" width="274" height="140" rx="0" fill="#BDBDBD" stroke="#000000" stroke-width="2.0"/>
+<text x="1685" y="721" text-anchor="middle" style="font-size:22px;font-weight:700" fill="#000000">Antarmuka Lokal</text>
+<polyline points="24,264 356,264" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="30" y="252" text-anchor="start" class="edge-lbl" style="font-size:13px">Gelombang suara lalu lintas</text>
+<polyline points="24,398 356,398" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="30" y="386" text-anchor="start" class="edge-lbl" style="font-size:13px">Tangkapan kamera lalu lintas</text>
+<polyline points="24,532 356,532" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="30" y="520" text-anchor="start" class="edge-lbl" style="font-size:13px">Sinyal satelit GPS</text>
+<polyline points="24,716 600,716" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="30" y="704" text-anchor="start" class="edge-lbl" style="font-size:13px">Daya listrik</text>
+<polyline points="24,804 1685,804 1685,786" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="30" y="792" text-anchor="start" class="edge-lbl" style="font-size:13px">Konfigurasi dan kueri pengguna</text>
+<polyline points="554,264 600,264" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="553.5" y="237" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="577" y="250" text-anchor="middle" class="edge-lbl">Audio</text>
+<polyline points="554,398 600,398" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="550.0" y="371" width="54.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="577" y="384" text-anchor="middle" class="edge-lbl">Kamera</text>
+<polyline points="554,532 600,532" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="560.5" y="505" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="577" y="518" text-anchor="middle" class="edge-lbl">GPS</text>
+<polyline points="1222,330 1268,330" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1204.0" y="303" width="82.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1245" y="316" text-anchor="middle" class="edge-lbl">Hasil JSON</text>
+<polyline points="1268,456 1222,456" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1225.0" y="429" width="40.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1245" y="442" text-anchor="middle" class="edge-lbl">Atur</text>
+<polyline points="600,678 455,678 455,610" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="407.0" y="631" width="96.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="455" y="644" text-anchor="middle" class="edge-lbl">Power Supply</text>
+<polyline points="911,646 911,610" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="917.0" y="617" width="96.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="965" y="630" text-anchor="middle" class="edge-lbl">Power Supply</text>
+<polyline points="1222,678 1367,678 1367,610" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1319.0" y="631" width="96.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1367" y="644" text-anchor="middle" class="edge-lbl">Power Supply</text>
+<polyline points="1466,330 1548,330" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1466.0" y="303" width="82.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1507" y="316" text-anchor="middle" class="edge-lbl">Kirim JSON</text>
+<polyline points="1466,510 1504,510 1504,700 1548,700" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1480.5" y="617" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1504" y="630" text-anchor="middle" class="edge-lbl">Lokal</text>
+<polyline points="1548,742 1526,742 1526,456 1466,456" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1502.5" y="549" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1526" y="562" text-anchor="middle" class="edge-lbl">Kueri</text>
+<polyline points="1822,264 2216,264" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="1856" y="252" text-anchor="start" class="edge-lbl" style="font-size:13px">LAeq, LZeq 10 detik, dan frekuensi dominan</text>
+<polyline points="1822,398 2216,398" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="1856" y="386" text-anchor="start" class="edge-lbl" style="font-size:13px">Rekap jumlah kendaraan per jenis format JSON</text>
+<polyline points="1822,466 2216,466" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="1856" y="454" text-anchor="start" class="edge-lbl" style="font-size:13px">Koordinat GPS lintang dan bujur titik pantau</text>
+<polyline points="1822,532 2216,532" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="1856" y="520" text-anchor="start" class="edge-lbl" style="font-size:13px">Status perangkat, memori, dan estimasi baterai</text>
+<polyline points="1822,716 2216,716" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="1856" y="704" text-anchor="start" class="edge-lbl" style="font-size:13px">Tampilan lokal OLED dan ekspor CSV</text>
+<rect x="0" y="872" width="2240" height="68" fill="#FFFFFF"/>
+<line x1="0" y1="872" x2="2240" y2="872" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="32" y="886" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
+<text x="54" y="897" class="leg">Casing/Node</text>
+<rect x="178" y="886" width="16" height="14" rx="3" fill="#FFCC99" stroke="#000000" stroke-width="1.6"/>
+<text x="200" y="897" class="leg">Akuisisi</text>
+<rect x="324" y="886" width="16" height="14" rx="3" fill="#FFFF99" stroke="#000000" stroke-width="1.6"/>
+<text x="346" y="897" class="leg">DSP & Storage</text>
+<rect x="470" y="886" width="16" height="14" rx="3" fill="#99FF99" stroke="#000000" stroke-width="1.6"/>
+<text x="492" y="897" class="leg">Komunikasi/UI</text>
+<rect x="616" y="886" width="16" height="14" rx="3" fill="#CC99FF" stroke="#000000" stroke-width="1.6"/>
+<text x="638" y="897" class="leg">Daya/Boot</text>
+<rect x="762" y="886" width="16" height="14" rx="3" fill="#99CCFF" stroke="#000000" stroke-width="1.6"/>
+<text x="784" y="897" class="leg">Sistem Pusat</text>
+<rect x="908" y="886" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
+<text x="930" y="897" class="leg">Error/Recovery</text>
+<rect x="1054" y="886" width="16" height="14" rx="3" fill="#E6E6E6" stroke="#000000" stroke-width="1.6"/>
+<text x="1076" y="897" class="leg">Terminator/User</text>
+<text x="32" y="923" class="leg">Penurunan Level 0 ke Level 1: Kotak abu terbuka menjadi Node Pemantauan Pink, Sistem Pusat Web Biru, dan Antarmuka Lokal Abu Gelap</text>
+<text x="2208" y="923" text-anchor="end" class="leg">SONOMETRI V1 — ISO Flowchart &amp; Editorial Offline SVG</text>
+</svg>

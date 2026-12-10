@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>01d. Block Diagram Level 3: Rincian Aliran Data Core 0, Core 1, Web, dan OLED Lokal — SONOMETRI</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  body{margin:0;padding:18px;background:#0F172A;color:#F8FAFC}
+  .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  a{color:#38BDF8;text-decoration:none;font-weight:600} a:hover{text-decoration:underline}
+  .frame{background:#FFFFFF;border-radius:12px;padding:8px;max-width:2460px;margin:0 auto;border:1px solid #334155}
+  svg{width:100%;height:auto;display:block}
+  .meta{max-width:2460px;margin:10px auto 0;color:#94A3B8;font-size:13px}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div><strong>01d. Block Diagram Level 3: Rincian Aliran Data Core 0, Core 1, Web, dan OLED Lokal</strong></div>
+  <div><a href="index.html">&larr; Indeks Semua Diagram (Offline)</a> | <a href="01d_block_level3_internal.svg" download>Unduh SVG</a> | <a href="01d_block_level3_internal.png" download>Unduh PNG</a></div>
+</div>
+<div class="frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2240 940" width="2240" height="940">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
+  </marker>
+</defs>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .title { font-size: 22px; font-weight: 700; fill: #0F172A; }
+  .takeaway { font-size: 13.5px; font-weight: 500; fill: #334155; }
+  .grp-title { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+  .box-title { font-size: 13px; font-weight: 700; }
+  .conn-title { font-size: 17px; font-weight: 800; }
+  .box-sub { font-size: 11.2px; font-weight: 400; fill: #1E293B; }
+  .badge-txt { font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+  .edge-lbl { font-size: 11px; font-weight: 700; fill: #0F172A; }
+  .leg { font-size: 11.5px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="2240" height="940" fill="#F8FAFC"/>
+<rect x="0" y="0" width="2240" height="80" fill="#FFFFFF"/>
+<line x1="0" y1="80" x2="2240" y2="80" stroke="#000000" stroke-width="1.5"/>
+<text x="32" y="48" class="title">01d. Block Diagram Level 3: Rincian Aliran Data Core 0, Core 1, Web, dan OLED Lokal</text>
+<rect x="320" y="108" width="1520" height="728" rx="0" fill="#F3F3F3" stroke="#000000" stroke-width="2.0"/>
+<text x="334" y="131" style="font-size:13px;font-weight:700" fill="#000000">Sistem Monitoring Kebisingan Lingkungan SONOMETRI</text>
+<rect x="338" y="144" width="1146" height="676" rx="0" fill="#FFCCCC" stroke="#000000" stroke-width="2.0"/>
+<text x="352" y="167" style="font-size:13px;font-weight:700" fill="#000000">Node Pemantauan SONOMETRI Pembagian Core 0 dan Core 1</text>
+<rect x="356" y="186" width="198" height="424" rx="0" fill="#FFE6CC" stroke="#000000" stroke-width="2.0"/>
+<text x="370" y="209" style="font-size:13px;font-weight:700" fill="#000000">Sistem Akuisisi Data</text>
+<rect x="600" y="186" width="622" height="424" rx="0" fill="#FFFFCC" stroke="#000000" stroke-width="2.0"/>
+<text x="614" y="209" style="font-size:13px;font-weight:700" fill="#000000">Sistem Pengolahan dan Penyimpanan Lokal Core 0 ke Core 1</text>
+<rect x="1268" y="186" width="198" height="424" rx="0" fill="#CCFFCC" stroke="#000000" stroke-width="2.0"/>
+<text x="1282" y="209" style="font-size:13px;font-weight:700" fill="#000000">Sistem Komunikasi Lokal</text>
+<rect x="600" y="646" width="622" height="140" rx="0" fill="#E5CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="614" y="669" style="font-size:13px;font-weight:700" fill="#000000">Sistem Sumber Daya</text>
+<rect x="1548" y="186" width="274" height="424" rx="0" fill="#CCE5FF" stroke="#000000" stroke-width="2.0"/>
+<text x="1562" y="209" style="font-size:13px;font-weight:700" fill="#000000">Sistem Pusat Web</text>
+<rect x="1548" y="646" width="274" height="140" rx="0" fill="#D4D4D4" stroke="#000000" stroke-width="2.0"/>
+<text x="1562" y="669" style="font-size:13px;font-weight:700" fill="#000000">Antarmuka Lokal</text>
+<rect x="370" y="222" width="170" height="84" rx="0" fill="#FFCC99" stroke="#000000" stroke-width="2.0"/>
+<text x="455" y="258" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">DMA I2S Stereo 48</text>
+<text x="455" y="275" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">kHz Core 0</text>
+<rect x="370" y="356" width="170" height="84" rx="0" fill="#FFCC99" stroke="#000000" stroke-width="2.0"/>
+<text x="455" y="383" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Penghitung</text>
+<text x="455" y="400" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Kendaraan Kamera</text>
+<text x="455" y="417" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">PSRAM</text>
+<rect x="370" y="490" width="170" height="84" rx="0" fill="#FFCC99" stroke="#000000" stroke-width="2.0"/>
+<text x="455" y="526" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Pembaca Koordinat</text>
+<text x="455" y="543" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">GPS dan Waktu</text>
+<rect x="614" y="222" width="188" height="96" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="708" y="255" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Core 0: Unpack</text>
+<text x="708" y="272" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">24-Bit, DC Blocker,</text>
+<text x="708" y="289" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">dan HPF 14 Hz</text>
+<rect x="818" y="222" width="188" height="96" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="912" y="255" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Core 0: Filter Bobot</text>
+<text x="912" y="272" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">A IEC, Jalur Z, Blok</text>
+<text x="912" y="289" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">125 ms</text>
+<rect x="1022" y="222" width="186" height="96" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1115" y="255" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Core 0: Gabung 80</text>
+<text x="1115" y="272" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Blok 10 s dan FFT</text>
+<text x="1115" y="289" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">4096</text>
+<rect x="614" y="472" width="152" height="114" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="690" y="514" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Core 1: Waiting</text>
+<text x="690" y="531" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Buffer 32 dan 60</text>
+<text x="690" y="548" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Data</text>
+<rect x="778" y="472" width="134" height="114" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="845" y="514" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Core 1: Kemas</text>
+<text x="845" y="531" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Paket SNM1 &amp;</text>
+<text x="845" y="548" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">CRC32</text>
+<rect x="924" y="472" width="134" height="114" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="991" y="514" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Core 1: Ring</text>
+<text x="991" y="531" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">LittleFS 62</text>
+<text x="991" y="548" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Hari &amp; NVS</text>
+<rect x="1070" y="472" width="138" height="114" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1139" y="523" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Core 1: Salinan</text>
+<text x="1139" y="540" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">microSD 32 GB</text>
+<rect x="1282" y="222" width="170" height="218" rx="0" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1367" y="316" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Server Web Lokal</text>
+<text x="1367" y="333" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Wi-Fi Dasbor dan</text>
+<text x="1367" y="350" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">CSV</text>
+<rect x="1282" y="490" width="170" height="84" rx="0" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1367" y="517" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Driver Layar OLED</text>
+<text x="1367" y="534" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">SH1106 LAeq dan</text>
+<text x="1367" y="551" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Status</text>
+<rect x="616" y="686" width="260" height="74" rx="0" fill="#CC99FF" stroke="#000000" stroke-width="2.0"/>
+<text x="746" y="717" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Powerbank 5 V dan Regulator 3,3</text>
+<text x="746" y="734" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">V</text>
+<rect x="944" y="686" width="260" height="74" rx="0" fill="#CC99FF" stroke="#000000" stroke-width="2.0"/>
+<text x="1074" y="717" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Estimasi Baterai Software 0 mW</text>
+<text x="1074" y="734" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">NVS</text>
+<rect x="1564" y="224" width="242" height="114" rx="0" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1685" y="283" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Penyimpanan Data Terpusat</text>
+<rect x="1564" y="376" width="242" height="206" rx="0" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1685" y="473" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Dasbor Web dan Rekap</text>
+<text x="1685" y="490" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Kendaraan</text>
+<rect x="1560" y="682" width="116" height="90" rx="0" fill="#BDBDBD" stroke="#000000" stroke-width="2.0"/>
+<text x="1618" y="721" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Layar OLED</text>
+<text x="1618" y="738" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">1,3 Inci</text>
+<rect x="1692" y="682" width="116" height="90" rx="0" fill="#BDBDBD" stroke="#000000" stroke-width="2.0"/>
+<text x="1750" y="721" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">HP atau</text>
+<text x="1750" y="738" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Laptop Wi-Fi</text>
+<polyline points="24,264 370,264" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="30" y="252" text-anchor="start" class="edge-lbl" style="font-size:13px">Gelombang suara lalu lintas</text>
+<polyline points="24,398 370,398" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="30" y="386" text-anchor="start" class="edge-lbl" style="font-size:13px">Tangkapan kamera lalu lintas</text>
+<polyline points="24,532 370,532" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="30" y="520" text-anchor="start" class="edge-lbl" style="font-size:13px">Sinyal satelit GPS</text>
+<polyline points="24,716 616,716" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="30" y="704" text-anchor="start" class="edge-lbl" style="font-size:13px">Daya listrik</text>
+<polyline points="24,804 1750,804 1750,772" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="30" y="792" text-anchor="start" class="edge-lbl" style="font-size:13px">Konfigurasi dan kueri pengguna</text>
+<polyline points="540,264 614,264" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="553.5" y="237" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="577" y="250" text-anchor="middle" class="edge-lbl">Audio</text>
+<polyline points="540,398 578,398 578,502 614,502" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="558.0" y="431" width="40.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="578" y="444" text-anchor="middle" class="edge-lbl">Teks</text>
+<polyline points="540,532 614,532" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="560.5" y="505" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="577" y="518" text-anchor="middle" class="edge-lbl">GPS</text>
+<polyline points="802,270 818,270" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1006,270 1022,270" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1115,318 1115,366 690,366 690,472" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="768.0" y="341" width="264.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="900" y="354" text-anchor="middle" class="edge-lbl">Waiting Buffer 10 s Core 0 ke Core 1</text>
+<polyline points="766,529 778,529" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="912,529 924,529" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1058,529 1070,529" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1208,270 1282,270" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1207.5" y="243" width="75.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1245" y="256" text-anchor="middle" class="edge-lbl">Live 10 s</text>
+<polyline points="1282,404 1000,404 1000,472" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1106.0" y="379" width="68.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1140" y="392" text-anchor="middle" class="edge-lbl">Atur NVS</text>
+<polyline points="1160,472 1160,434 1282,434" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1211.0" y="439" width="68.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1245" y="452" text-anchor="middle" class="edge-lbl">JSON/CSV</text>
+<polyline points="1208,540 1282,540" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1228.5" y="513" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1245" y="526" text-anchor="middle" class="edge-lbl">I2C</text>
+<polyline points="1367,490 1367,440" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1375.0" y="454" width="54.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1402" y="467" text-anchor="middle" class="edge-lbl">Status</text>
+<polyline points="876,723 944,723" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="876.0" y="696" width="68.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="910" y="709" text-anchor="middle" class="edge-lbl">Model Wh</text>
+<polyline points="756,686 756,586" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="762.5" y="617" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="786" y="630" text-anchor="middle" class="edge-lbl">3,3 V</text>
+<polyline points="1074,686 1074,628 1367,628 1367,574" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1189.0" y="617" width="82.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1230" y="630" text-anchor="middle" class="edge-lbl">Estimasi %</text>
+<polyline points="1452,281 1564,281" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1467.0" y="254" width="82.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1508" y="267" text-anchor="middle" class="edge-lbl">Kirim JSON</text>
+<polyline points="1685,338 1685,376" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1452,360 1528,360 1528,618 1768,618 1768,682" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1468.5" y="333" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1492" y="346" text-anchor="middle" class="edge-lbl">Wi-Fi</text>
+<polyline points="1724,682 1724,636 1512,636 1512,418 1452,418" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1458.5" y="425" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1482" y="438" text-anchor="middle" class="edge-lbl">Kueri</text>
+<polyline points="1452,532 1492,532 1492,727 1560,727" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1472.0" y="679" width="40.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1492" y="692" text-anchor="middle" class="edge-lbl">OLED</text>
+<polyline points="1676,727 1692,727" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1806,264 2216,264" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="1856" y="252" text-anchor="start" class="edge-lbl" style="font-size:13px">LAeq, LZeq 10 detik, dan frekuensi dominan</text>
+<polyline points="1806,398 2216,398" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="1856" y="386" text-anchor="start" class="edge-lbl" style="font-size:13px">Rekap jumlah kendaraan per jenis format JSON</text>
+<polyline points="1806,466 2216,466" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="1856" y="454" text-anchor="start" class="edge-lbl" style="font-size:13px">Koordinat GPS lintang dan bujur titik pantau</text>
+<polyline points="1806,532 2216,532" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="1856" y="520" text-anchor="start" class="edge-lbl" style="font-size:13px">Status perangkat, memori, dan estimasi baterai</text>
+<polyline points="1808,716 2216,716" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<text x="1856" y="704" text-anchor="start" class="edge-lbl" style="font-size:13px">Tampilan lokal OLED dan ekspor CSV</text>
+<rect x="0" y="872" width="2240" height="68" fill="#FFFFFF"/>
+<line x1="0" y1="872" x2="2240" y2="872" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="32" y="886" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
+<text x="54" y="897" class="leg">Casing/Node</text>
+<rect x="178" y="886" width="16" height="14" rx="3" fill="#FFCC99" stroke="#000000" stroke-width="1.6"/>
+<text x="200" y="897" class="leg">Akuisisi</text>
+<rect x="324" y="886" width="16" height="14" rx="3" fill="#FFFF99" stroke="#000000" stroke-width="1.6"/>
+<text x="346" y="897" class="leg">DSP & Storage</text>
+<rect x="470" y="886" width="16" height="14" rx="3" fill="#99FF99" stroke="#000000" stroke-width="1.6"/>
+<text x="492" y="897" class="leg">Komunikasi/UI</text>
+<rect x="616" y="886" width="16" height="14" rx="3" fill="#CC99FF" stroke="#000000" stroke-width="1.6"/>
+<text x="638" y="897" class="leg">Daya/Boot</text>
+<rect x="762" y="886" width="16" height="14" rx="3" fill="#99CCFF" stroke="#000000" stroke-width="1.6"/>
+<text x="784" y="897" class="leg">Sistem Pusat</text>
+<rect x="908" y="886" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
+<text x="930" y="897" class="leg">Error/Recovery</text>
+<rect x="1054" y="886" width="16" height="14" rx="3" fill="#E6E6E6" stroke="#000000" stroke-width="1.6"/>
+<text x="1076" y="897" class="leg">Terminator/User</text>
+<text x="32" y="923" class="leg">Penurunan Level 2 ke Level 3: Ukuran dan posisi seluruh wadah tetap identik | Core 0 dan Core 1 terpisah jelas dengan keluaran lokal OLED dan HP/Laptop</text>
+<text x="2208" y="923" text-anchor="end" class="leg">SONOMETRI V1 — ISO Flowchart &amp; Editorial Offline SVG</text>
+</svg></div>
+<div class="meta">Takeaway:  | Sumber editable: <code>SONOMETRI.drawio</code> (halaman <code>01d_Block_Level3_Internal</code>). Zero CDN / 100% offline.</div>
+</body>
+</html>

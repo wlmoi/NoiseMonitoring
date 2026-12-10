@@ -107,7 +107,7 @@ public:
     }
 
     bool mountLittleFsNoFormat() {
-        // FLOW[BOOT-003]: Mount LittleFS tanpa autoformat
+        // FLOW[BOOT-003]: Buka memori internal tanpa menghapus data lama
         // formatOnFail MUST remain false to protect existing field recordings!
         lfs_mounted_ = LittleFS.begin(false, "/littlefs", 10, kLfsPartitionLabel);
         if (lfs_mounted_) {
@@ -270,16 +270,18 @@ public:
             return;
         }
 
-        if (!sd_mounted_) {
-            // FLOW[ERR-003]: Jalankan retry dan backfill saat microSD pulih
+        // Decision: microSD siap & ruang cukup?
+        if (!sd_mounted_ || sd_full_ || sd_write_error_) {
+            // FLOW[ERR-002]: Pertahankan data di memori internal saat kartu microSD bermasalah
+            // LittleFS tetap utuh; tandai status TERTUNDA/GAGAL dan tunggu interval retry.
             if (now_ms - last_sd_retry_ms_ < 5000u) {
                 refreshStats();
                 return;
             }
+            // FLOW[ERR-003]: Coba sambung ulang dan salin data tertunda saat kartu microSD pulih
             last_sd_retry_ms_ = now_ms;
             ++sd_retry_count_;
-            if (!tryMountSdCardNoFormat()) {
-                // FLOW[ERR-002]: Pertahankan rekaman LittleFS saat microSD gagal atau penuh
+            if (!tryMountSdCardNoFormat() || sd_full_) {
                 refreshStats();
                 return;
             }
@@ -288,6 +290,7 @@ public:
         // Copy up to 4 pending chunks per cycle so writer task stays responsive
         for (uint8_t batch = 0u; batch < 4u && computePendingSdChunks() > 0u; ++batch) {
             if (!mirrorNextPendingChunkToSd()) {
+                // On write error or SD full, LittleFS data stays intact and next cycle retries
                 break;
             }
         }
@@ -354,7 +357,7 @@ public:
 
 private:
     bool writeAndVerifyLittleFsSlot(uint32_t slot, const uint8_t* data, size_t encoded_len) {
-        // FLOW[STO-003]: Tulis chunk LittleFS dengan CRC32 dan rotasi 62 hari
+        // FLOW[STO-003]: Simpan paket data ke memori internal untuk riwayat 62 hari
         const size_t offset = static_cast<size_t>(slot) * sonometri::kFullChunkBytes;
         File f = LittleFS.open(kLfsRingPath, "r+");
         if (!f) {
@@ -369,7 +372,7 @@ private:
         const size_t written = f.write(data, sonometri::kFullChunkBytes);
         f.flush();
 
-        // FLOW[STO-005]: Verifikasi baca-balik CRC32 sebelum tandai tersimpan
+        // FLOW[STO-005]: Baca ulang paket data untuk memastikan tidak rusak
         bool verified = false;
         if (written == sonometri::kFullChunkBytes && f.seek(offset, SeekSet)) {
             const size_t rd = f.read(verify_buf_, sonometri::kFullChunkBytes);
@@ -393,7 +396,7 @@ private:
     }
 
     bool mirrorNextPendingChunkToSd() {
-        // FLOW[STO-004]: Salin asinkron deduplicated ke microSD FAT32
+        // FLOW[STO-004]: Salin paket data baru ke kartu microSD tanpa menggandakan
         const uint32_t slot = cfg_.sd_synced_slot % sonometri::kMaxRingChunks62Days;
         const size_t offset = static_cast<size_t>(slot) * sonometri::kFullChunkBytes;
 
@@ -472,7 +475,7 @@ private:
             return false;
         }
 
-        // FLOW[STO-006]: Tandai salinan microSD tersimpan pada kursor NVS
+        // FLOW[STO-006]: Catat nomor data terakhir yang sudah tersalin ke kartu microSD
         cfg_.sd_synced_id   = chunk_last_rec_id;
         cfg_.sd_synced_slot = (slot + 1u) % sonometri::kMaxRingChunks62Days;
         ++cfg_.sd_synced_cnt;

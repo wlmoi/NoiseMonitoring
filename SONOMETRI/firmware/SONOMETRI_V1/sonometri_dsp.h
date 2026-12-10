@@ -228,7 +228,7 @@ public:
                 blk_start_mono_ms_ = mono_now_ms;
             }
 
-            // FLOW[DSP-001]: Unpack PCM24 dan normalisasi skala penuh
+            // FLOW[DSP-001]: Ubah data suara 24-bit menjadi angka skala penuh dan cek suara pecah
             const int32_t s24 = raw_i2s[i] >> 8;
             if (s24 >= kClipThreshold24 || s24 <= -kClipThreshold24) {
                 ++blk_clips_;
@@ -238,7 +238,7 @@ public:
             }
             const float x_norm = static_cast<float>(s24) * norm24;
 
-            // FLOW[DSP-002]: Koreksi DC, HPF 14 Hz, K_cal, dan bobot A/Z
+            // FLOW[DSP-002]: Terapkan DC Blocker dan HPF 14 Hz, ubah ke Pascal, lalu terapkan Filter Bobot A IEC 61672-1 dan jalur Z
             if (!dc_est_init_) {
                 dc_est_ = x_norm;
                 dc_est_init_ = true;
@@ -271,7 +271,7 @@ public:
                 if (fft_ring_filled_ < kFftSize) ++fft_ring_filled_;
             }
 
-            // FLOW[ACQ-002]: Bentuk blok audio 125 ms (6000 sampel)
+            // FLOW[ACQ-002]: Kumpulkan hasil sampling per blok 125 milidetik (6.000 sampel)
             if (blk_samples_ >= sonometri::kSamplesPerBlock125ms) {
                 finalizeBlock125ms();
                 if (int_blocks_ >= sonometri::kBlocksPerInterval10s) {
@@ -467,7 +467,7 @@ private:
         return sonometri::kSentinelUnknownDomHz;
     }
 
-    // FLOW[DSP-005]: Agregasi spektrum FFT 4096 dan uji puncak dominan
+    // FLOW[DSP-005]: Hitung frekuensi suara paling kuat dari spektrum FFT 4096 titik selama 10 detik
     // Selects dominant frequency from 10 s aggregated PSD energy (NOT average of Hz numbers!).
     // Returns kSentinelUnknownDomHz (0xFFFF) when spectrum is broadband/flat or below noise floor.
     uint16_t extractDominantHz10s(bool& out_dom_valid) const {
@@ -566,7 +566,7 @@ private:
         return sonometri_codec::hzToU16(refined_hz, out_dom_valid);
     }
 
-    // FLOW[DSP-003]: Hitung energi blok 125 ms dan simpan trace RAM
+    // FLOW[DSP-003]: Hitung energi blok 125 milidetik dan simpan trace sementara di RAM
     void finalizeBlock125ms() {
         const bool is_warmup = (total_blocks_since_boot_ < sonometri::kWarmupBlocksAfterBoot);
         const double inv_n = (blk_samples_ > 0u) ? (1.0 / static_cast<double>(blk_samples_)) : 0.0;
@@ -628,13 +628,13 @@ private:
         resetBlock125ms();
     }
 
-    // FLOW[DSP-004]: Gabungkan energi 80 blok untuk interval 10 detik
+    // FLOW[DSP-004]: Gabungkan energi 80 blok menjadi LAeq dan LZeq 10 detik (IEC 61672-1)
     sonometri::RegularRecord10s finalizeInterval10s(bool forced_partial) {
         sonometri::RegularRecord10s rec{};
         rec.interval_start_s = int_utc_valid_ ? int_start_utc_s_ : int_start_mono_s_;
         rec.sample_count     = int_samples_;
 
-        // FLOW[DSP-006]: Validasi interval penuh, parsial, atau tidak valid
+        // FLOW[DSP-006]: Tentukan status validasi data 10 detik lengkap atau sebagian
         uint8_t flags = 0u;
         if (int_utc_valid_) flags |= sonometri::kFlagUtcValid;
         if (int_warmup_)    flags |= sonometri::kFlagWarmup;

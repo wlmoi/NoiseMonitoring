@@ -3,181 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>05. Wiring Pinout, Penyelesaian Konflik GPIO40-&gt;GPIO42 &amp; Profil Mikrofon (0 m / 1 m / 10 m) — SONOMETRI</title>
+<title>05. Block Diagram Pengkabelan (Datapath Hardware): Pinout GPIO40 ke GPIO42 dan Tiga Mode Mikrofon — SONOMETRI</title>
 <style>
   *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   body{margin:0;padding:18px;background:#0F172A;color:#F8FAFC}
   .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
   a{color:#38BDF8;text-decoration:none;font-weight:600} a:hover{text-decoration:underline}
-  .frame{background:#FFFFFF;border-radius:12px;padding:8px;max-width:1640px;margin:0 auto;box-shadow:none;border:1px solid #334155}
+  .frame{background:#FFFFFF;border-radius:12px;padding:8px;max-width:2460px;margin:0 auto;border:1px solid #334155}
   svg{width:100%;height:auto;display:block}
-  .meta{max-width:1640px;margin:10px auto 0;color:#94A3B8;font-size:13px}
+  .meta{max-width:2460px;margin:10px auto 0;color:#94A3B8;font-size:13px}
 </style>
 </head>
 <body>
 <div class="bar">
-  <div><strong>05. Wiring Pinout, Penyelesaian Konflik GPIO40-&gt;GPIO42 &amp; Profil Mikrofon (0 m / 1 m / 10 m)</strong></div>
-  <div><a href="index.html">&larr; Kembali ke Indeks Semua Diagram (Offline)</a> | <a href="05_wiring_mic_modes.svg" download>Unduh SVG</a> | <a href="05_wiring_mic_modes.png" download>Unduh PNG</a></div>
+  <div><strong>05. Block Diagram Pengkabelan (Datapath Hardware): Pinout GPIO40 ke GPIO42 dan Tiga Mode Mikrofon</strong></div>
+  <div><a href="index.html">&larr; Indeks Semua Diagram (Offline)</a> | <a href="05_wiring_mic_modes.svg" download>Unduh SVG</a> | <a href="05_wiring_mic_modes.png" download>Unduh PNG</a></div>
 </div>
 <div class="frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
 <defs>
   <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
-  </marker>
-  <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
-  </marker>
-  <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
-  </marker>
-  <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
-  </marker>
-  <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#A16207"/>
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
   </marker>
 </defs>
 <style>
   text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
   .title { font-size: 22px; font-weight: 700; fill: #0F172A; }
   .takeaway { font-size: 13.5px; font-weight: 500; fill: #334155; }
-  .grp-title { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
-  .box-title { font-size: 13.5px; font-weight: 700; }
-  .box-sub { font-size: 11.5px; font-weight: 400; fill: #1E293B; }
+  .grp-title { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+  .box-title { font-size: 13px; font-weight: 700; }
+  .conn-title { font-size: 17px; font-weight: 800; }
+  .box-sub { font-size: 11.2px; font-weight: 400; fill: #1E293B; }
   .badge-txt { font-size: 10px; font-weight: 700; fill: #FFFFFF; }
-  .edge-lbl { font-size: 11px; font-weight: 600; fill: #0F172A; }
-  .leg { font-size: 11px; fill: #334155; }
+  .edge-lbl { font-size: 11px; font-weight: 700; fill: #0F172A; }
+  .leg { font-size: 11.5px; fill: #334155; }
 </style>
 <rect x="0" y="0" width="1600" height="900" fill="#F8FAFC"/>
-<rect x="0" y="0" width="1600" height="90" fill="#FFFFFF"/>
-<line x1="0" y1="90" x2="1600" y2="90" stroke="#CBD5E1" stroke-width="1.5"/>
-<text x="32" y="38" class="title">05. Wiring Pinout, Penyelesaian Konflik GPIO40-&gt;GPIO42 &amp; Profil Mikrofon (0 m / 1 m / 10 m)</text>
-<text x="32" y="68" class="takeaway">Satu kepala diferensial LVDS/RS-422 melayani 1 m dan 10 m tanpa ESP32 kedua; pin SCK dipindah ke GPIO42 hanya saat microSD 1-bit aktif (status PROVISIONAL, cek kontinuitas PCB dulu).</text>
-<rect x="35" y="295" width="470" height="495" rx="10" fill="#FFEDD5" fill-opacity="0.55" stroke="#C2410C" stroke-width="2.2"/>
-<text x="49" y="317" class="grp-title" fill="#7C2D12">PANEL 1 — MIC-0M (Internal, Single-Ended &lt;= 10 cm)</text>
-<rect x="435" y="301" width="62" height="18" rx="4" fill="#C2410C"/>
-<text x="466" y="313.5" text-anchor="middle" class="badge-txt">AKTIF</text>
-<rect x="535" y="295" width="505" height="495" rx="10" fill="#FFEDD5" fill-opacity="0.55" stroke="#C2410C" stroke-width="2.2" stroke-dasharray="7,5"/>
-<text x="549" y="317" class="grp-title" fill="#7C2D12">PANEL 2 — MIC-1M (Head Eksternal 1 m, Diferensial)</text>
-<rect x="941" y="301" width="91" height="18" rx="4" fill="#C2410C"/>
-<text x="986" y="313.5" text-anchor="middle" class="badge-txt">BELUM DIUJI</text>
-<rect x="1070" y="295" width="495" height="495" rx="10" fill="#F3E8FF" fill-opacity="0.55" stroke="#7E22CE" stroke-width="2.2" stroke-dasharray="7,5"/>
-<text x="1084" y="317" class="grp-title" fill="#581C87">PANEL 3 — MIC-10M (Head Eksternal 10 m, Diferensial)</text>
-<rect x="1466" y="301" width="91" height="18" rx="4" fill="#7E22CE"/>
-<text x="1511" y="313.5" text-anchor="middle" class="badge-txt">BELUM DIUJI</text>
-<rect x="35" y="115" width="470" height="145" rx="7" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
-<text x="47" y="137" class="box-title" fill="#14532D">PROFIL A: Tanpa MicroSD (Baseline V7 Aktif)</text>
-<text x="47" y="156" class="box-sub">Build: -DSONOMETRI_ENABLE_SDMMC=0</text>
-<text x="47" y="172" class="box-sub">INMP441: SCK=GPIO40 | WS=GPIO41 | SD=GPIO1 (+100k)</text>
-<text x="47" y="188" class="box-sub">MicroSD slot: WAJIB KOSONG!</text>
-<rect x="371" y="236" width="126" height="18" rx="4" fill="#15803D"/>
-<text x="434" y="248.5" text-anchor="middle" class="badge-txt">TERVERIFIKASI V7</text>
-<rect x="565" y="115" width="515" height="145" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="577" y="137" class="box-title" fill="#713F12">PROFIL B: Dengan MicroSD Onboard (ESP-0100)</text>
-<text x="577" y="156" class="box-sub">Build: -DSONOMETRI_ENABLE_SDMMC=1</text>
-<text x="577" y="172" class="box-sub">PINDAH HANYA SCK -&gt; GPIO42 | WS=41 | SD=1 | OV5640 tetap</text>
-<text x="577" y="188" class="box-sub">MicroSD 1-bit: CLK=GPIO39 | CMD=GPIO38 | D0=GPIO40</text>
-<rect x="981" y="236" width="91" height="18" rx="4" fill="#A16207"/>
-<text x="1026" y="248.5" text-anchor="middle" class="badge-txt">PROVISIONAL</text>
-<rect x="1120" y="115" width="445" height="145" rx="7" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="1132" y="137" class="box-title" fill="#7F1D1D">Syarat Wajib Sebelum Profil B &amp; Baseboard</text>
-<text x="1132" y="156" class="box-sub">1. Cek kontinuitas slot SD (daya MATI) ke 38/39/40.</text>
-<text x="1132" y="172" class="box-sub">2. Cek GPIO42 bebas dari JTAG/pull eksternal.</text>
-<text x="1132" y="188" class="box-sub">3. Cek 38-pin baseboard (5V/3V3/GND) daya MATI.</text>
-<text x="1132" y="204" class="box-sub">4. JANGAN masukkan 5 V ke GPIO / INMP441!</text>
-<rect x="1452" y="236" width="105" height="18" rx="4" fill="#B91C1C"/>
-<text x="1504" y="248.5" text-anchor="middle" class="badge-txt">WAJIB CEK PCB</text>
-<rect x="60" y="355" width="180" height="150" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="72" y="377" class="box-title" fill="#713F12">ESP32-S3 I2S0</text>
-<text x="72" y="396" class="box-sub">SCK (40 atau 42*)</text>
-<text x="72" y="412" class="box-sub">WS  (GPIO41)</text>
-<text x="72" y="428" class="box-sub">SD  (GPIO1)</text>
-<text x="72" y="444" class="box-sub">3.3V &amp; GND</text>
-<rect x="295" y="355" width="185" height="150" rx="7" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8"/>
-<text x="307" y="377" class="box-title" fill="#7C2D12">INMP441 Internal</text>
-<text x="307" y="396" class="box-sub">L/R -&gt; GND (Left)</text>
-<text x="307" y="412" class="box-sub">VDD -&gt; 3.3V + 10uF/100nF</text>
-<text x="307" y="428" class="box-sub">SD + 100k pull-down</text>
-<text x="307" y="444" class="box-sub">Di balik vent ePTFE</text>
-<rect x="60" y="540" width="420" height="220" rx="7" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
-<text x="72" y="562" class="box-title" fill="#0F172A">Karakteristik MIC-0M</text>
-<text x="72" y="581" class="box-sub">- Tanpa kabel eksternal &amp; tanpa IC transceiver.</text>
-<text x="72" y="597" class="box-sub">- Cocok untuk uji baseline &amp; casing kompak.</text>
-<text x="72" y="613" class="box-sub">- Wajib kalibrasi akustik dengan vent terpasang.</text>
-<text x="72" y="629" class="box-sub">- Label NVS sesi: MIC-0M.</text>
-<text x="72" y="645" class="box-sub">- Status: V7 jalan; SONOMETRI 10 s BELUM DIUJI.</text>
-<rect x="560" y="355" width="200" height="165" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="572" y="377" class="box-title" fill="#713F12">Sisi Node (LVDS)</text>
-<text x="572" y="396" class="box-sub">TX: BCLK-&gt;Pair1</text>
-<text x="572" y="412" class="box-sub">TX: WS  -&gt;Pair2</text>
-<text x="572" y="428" class="box-sub">RX: Pair3-&gt;SD (100R)</text>
-<text x="572" y="444" class="box-sub">Kirim 5V+GND Pair4</text>
-<rect x="820" y="355" width="195" height="165" rx="7" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="832" y="377" class="box-title" fill="#7C2D12">Head Tunggal (1 m)</text>
-<text x="832" y="396" class="box-sub">RX: Pair1/2 (100R)</text>
-<text x="832" y="412" class="box-sub">INMP441 + 100k PD</text>
-<text x="832" y="428" class="box-sub">TX: SD-&gt;Pair3</text>
-<text x="832" y="444" class="box-sub">LDO 5V-&gt;3.3V lokal</text>
-<rect x="560" y="550" width="455" height="210" rx="7" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
-<text x="572" y="572" class="box-title" fill="#0F172A">Batas Single-Ended &lt;-&gt; Diferensial (1 m)</text>
-<text x="572" y="591" class="box-sub">- Kabel STP Cat5e/6 (shield GND di sisi node saja).</text>
-<text x="572" y="607" class="box-sub">- Satu rancangan head identik untuk 1 m &amp; 10 m.</text>
-<text x="572" y="623" class="box-sub">- Tidak ada ESP32/SBC kedua pada kepala mic.</text>
-<text x="572" y="639" class="box-sub">- Round-trip delay ~25 ns (margin sangat lega).</text>
-<text x="572" y="655" class="box-sub">- Status: Rancangan siap; hardware BELUM DIUJI.</text>
-<rect x="1095" y="355" width="200" height="165" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="1107" y="377" class="box-title" fill="#713F12">Sisi Node (LVDS)</text>
-<text x="1107" y="396" class="box-sub">SN65LVDS31 / 32</text>
-<text x="1107" y="412" class="box-sub">BCLK 3.072 MHz out</text>
-<text x="1107" y="428" class="box-sub">WS 48 kHz out</text>
-<text x="1107" y="444" class="box-sub">SD return + 100R</text>
-<rect x="1345" y="355" width="195" height="165" rx="7" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="1357" y="377" class="box-title" fill="#7C2D12">Head Sama (10 m)</text>
-<text x="1357" y="396" class="box-sub">Cat6 STP low-skew</text>
-<text x="1357" y="412" class="box-sub">Terminasi 100R 1%</text>
-<text x="1357" y="428" class="box-sub">LDO 3.3V lokal</text>
-<text x="1357" y="444" class="box-sub">INMP441 + ePTFE</text>
-<rect x="1095" y="550" width="445" height="210" rx="7" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="1107" y="572" class="box-title" fill="#7F1D1D">Anggaran Timing 10 m (AN-1177 &amp; UM11732)</text>
-<text x="1107" y="591" class="box-sub">- T_BCLK = 325.5 ns | T_half = 162.8 ns.</text>
-<text x="1107" y="607" class="box-sub">- Round-trip 10 m: tipikal 138 ns, worst-case 187 ns.</text>
-<text x="1107" y="623" class="box-sub">- Jika skew &gt; margin: pakai Cat6 NVP&gt;=0.72 atau</text>
-<text x="1107" y="639" class="box-sub">  atur inversi fase sampling setelah uji osiloskop.</text>
-<text x="1107" y="655" class="box-sub">- Status: BELUM DIUJI (wajib pola bit + SLM acuan).</text>
-<polyline points="505,187 565,187" fill="none" stroke="#A16207" stroke-width="2" marker-end="url(#arr-amber)" stroke-dasharray="6,4"/>
-<rect x="439.0" y="176" width="192.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="535" y="188" text-anchor="middle" class="edge-lbl">Aktifkan SD -&gt; pindah SCK=42</text>
-<polyline points="1080,187 1120,187" fill="none" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr-red)" stroke-dasharray="6,4"/>
-<rect x="1043.0" y="176" width="114.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="1100" y="188" text-anchor="middle" class="edge-lbl">Verifikasi fisik</text>
-<polyline points="240,430 295,430" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<rect x="203.5" y="419" width="127.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="267" y="431" text-anchor="middle" class="edge-lbl">BCLK/WS -&gt; | &lt;- SD</text>
-<polyline points="760,437 820,437" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="6,4"/>
-<rect x="720.0" y="426" width="140.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="790" y="438" text-anchor="middle" class="edge-lbl">STP 1m (3 diff + 5V)</text>
-<polyline points="1295,437 1345,437" fill="none" stroke="#7E22CE" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="6,4"/>
-<rect x="1246.8" y="426" width="146.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="1320" y="438" text-anchor="middle" class="edge-lbl">STP 10m (3 diff + 5V)</text>
+<rect x="0" y="0" width="1600" height="80" fill="#FFFFFF"/>
+<line x1="0" y1="80" x2="1600" y2="80" stroke="#000000" stroke-width="1.5"/>
+<text x="32" y="48" class="title">05. Block Diagram Pengkabelan (Datapath Hardware): Pinout GPIO40 ke GPIO42 dan Tiga Mode Mikrofon</text>
+<rect x="32" y="286" width="472" height="502" rx="0" fill="#FFE6CC" stroke="#000000" stroke-width="2.0"/>
+<text x="46" y="309" style="font-size:12px;font-weight:700" fill="#000000">Mode 1: Mikrofon Internal 0 Meter (Kabel Pendek di Dalam Casing)</text>
+<rect x="534" y="286" width="506" height="502" rx="0" fill="#FFE6CC" stroke="#000000" stroke-width="2.0"/>
+<text x="548" y="309" style="font-size:13px;font-weight:700" fill="#000000">Mode 2: Kepala Mikrofon Eksternal 1 Meter (Belum Diuji Fisik)</text>
+<rect x="1070" y="286" width="498" height="502" rx="0" fill="#E5CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1084" y="309" style="font-size:13px;font-weight:700" fill="#000000">Mode 3: Kepala Mikrofon Eksternal 10 Meter (Belum Diuji Fisik)</text>
+<rect x="32" y="118" width="444" height="128" rx="0" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
+<text x="254" y="167" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Profil A Tanpa microSD (Baseline Teruji): SCK di GPIO40,</text>
+<text x="254" y="184" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">WS di GPIO41, SD di GPIO1 dengan resistor tarik-turun 100</text>
+<text x="254" y="201" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">kOhm, slot microSD wajib kosong.</text>
+<rect x="560" y="118" width="492" height="128" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="806" y="167" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Profil B Dengan microSD (Provisional): Pindahkan hanya SCK ke</text>
+<text x="806" y="184" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">GPIO42 sedangkan WS tetap GPIO41, SD tetap GPIO1, dan microSD</text>
+<text x="806" y="201" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">memakai CLK 39, CMD 38, D0 40.</text>
+<rect x="1132" y="118" width="436" height="128" rx="0" fill="#FFCCCC" stroke="#000000" stroke-width="2.0"/>
+<text x="1350" y="167" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Syarat Wajib Sebelum Menyalakan Profil B: Cek jalur slot</text>
+<text x="1350" y="184" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">SD dan pin 38 baseboard dengan multimeter dalam keadaan</text>
+<text x="1350" y="201" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">mati dan jangan pernah memberi 5 V ke GPIO.</text>
+<rect x="54" y="352" width="184" height="150" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="146" y="412" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Pin I2S0 ESP32-S3</text>
+<text x="146" y="429" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">(SCK 40 atau 42, WS</text>
+<text x="146" y="446" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">41, SD 1, 3,3 V, GND)</text>
+<rect x="296" y="352" width="186" height="150" rx="0" fill="#FFCC99" stroke="#000000" stroke-width="2.0"/>
+<text x="389" y="412" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Mikrofon INMP441</text>
+<text x="389" y="429" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Internal di Balik</text>
+<text x="389" y="446" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Membran ePTFE</text>
+<rect x="54" y="540" width="428" height="220" rx="0" fill="#FFFFFF" stroke="#000000" stroke-width="2.0"/>
+<text x="268" y="635" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Kabel langsung di bawah 10 sentimeter tanpa penguat</text>
+<text x="268" y="652" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">tambahan, memakai catu 3,3 V stabil dan resistor 100</text>
+<text x="268" y="669" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">kOhm di jalur data.</text>
+<rect x="556" y="352" width="192" height="158" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="652" y="408" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Pengirim LVDS Sisi</text>
+<text x="652" y="425" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Node untuk BCLK, WS,</text>
+<text x="652" y="442" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">dan Penerima Data 100</text>
+<text x="652" y="459" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Ohm</text>
+<rect x="826" y="352" width="192" height="158" rx="0" fill="#FFCC99" stroke="#000000" stroke-width="2.0"/>
+<text x="922" y="416" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Kepala Eksternal 1</text>
+<text x="922" y="433" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Meter (Penerima LVDS,</text>
+<text x="922" y="450" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">LDO 3,3 V, INMP441)</text>
+<rect x="556" y="548" width="462" height="212" rx="0" fill="#FFFFFF" stroke="#000000" stroke-width="2.0"/>
+<text x="787" y="639" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Memakai kabel STP berpelindung 4 pasang dengan 3 pasang</text>
+<text x="787" y="656" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">sinyal diferensial dan 1 pasang daya 5 V ke regulator 3,3 V</text>
+<text x="787" y="673" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">lokal di kepala mikrofon.</text>
+<rect x="1092" y="352" width="188" height="158" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1186" y="408" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Pengirim LVDS Sisi</text>
+<text x="1186" y="425" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Node pada Clock 3,072</text>
+<text x="1186" y="442" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">MHz dan Terminasi 100</text>
+<text x="1186" y="459" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Ohm</text>
+<rect x="1358" y="352" width="188" height="158" rx="0" fill="#FFCC99" stroke="#000000" stroke-width="2.0"/>
+<text x="1452" y="416" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Kepala Eksternal Sama</text>
+<text x="1452" y="433" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">pada Jarak 10 Meter</text>
+<text x="1452" y="450" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">(Kabel Cat6 Low-Skew)</text>
+<rect x="1092" y="548" width="454" height="212" rx="0" fill="#FFCCCC" stroke="#000000" stroke-width="2.0"/>
+<text x="1319" y="639" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Waktu tunda bolak-balik 10 meter berkisar 138 sampai 187</text>
+<text x="1319" y="656" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">nanodetik sehingga wajib diuji osiloskop, pola bit, dan</text>
+<text x="1319" y="673" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">pembanding SLM acuan.</text>
+<polyline points="476,182 560,182" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="477.0" y="153" width="82.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="518" y="166" text-anchor="middle" class="edge-lbl">Pindah SCK</text>
+<polyline points="1052,182 1132,182" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1061.5" y="153" width="61.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1092" y="166" text-anchor="middle" class="edge-lbl">Cek PCB</text>
+<polyline points="238,427 296,427" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="250.5" y="400" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="267" y="413" text-anchor="middle" class="edge-lbl">I2S</text>
+<polyline points="748,431 826,431" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="756.5" y="402" width="61.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="787" y="415" text-anchor="middle" class="edge-lbl">STP 1 m</text>
+<polyline points="1280,431 1358,431" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1285.0" y="402" width="68.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1319" y="415" text-anchor="middle" class="edge-lbl">STP 10 m</text>
 <rect x="0" y="832" width="1600" height="68" fill="#FFFFFF"/>
 <line x1="0" y1="832" x2="1600" y2="832" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="32" y="846" width="16" height="14" rx="3" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.5"/>
+<rect x="32" y="846" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
 <text x="54" y="857" class="leg">Casing/Node</text>
-<rect x="164" y="846" width="16" height="14" rx="3" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.5"/>
-<text x="186" y="857" class="leg">Akuisisi</text>
-<rect x="296" y="846" width="16" height="14" rx="3" fill="#FEF9C3" stroke="#A16207" stroke-width="1.5"/>
-<text x="318" y="857" class="leg">DSP & Storage</text>
-<rect x="428" y="846" width="16" height="14" rx="3" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
-<text x="450" y="857" class="leg">Komunikasi</text>
-<rect x="560" y="846" width="16" height="14" rx="3" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.5"/>
-<text x="582" y="857" class="leg">Daya/Fisik</text>
-<rect x="692" y="846" width="16" height="14" rx="3" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
-<text x="714" y="857" class="leg">Pusat (Opsional)</text>
-<rect x="824" y="846" width="16" height="14" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
-<text x="846" y="857" class="leg">Pengguna</text>
-<text x="32" y="882" class="leg">Garis solid = jalur aktif wajib | Garis putus-putus = opsional / provisional / pemulihan</text>
-<text x="1568" y="882" text-anchor="end" class="leg">SONOMETRI V1 — Editorial Offline SVG (16:9)</text>
+<rect x="178" y="846" width="16" height="14" rx="3" fill="#FFCC99" stroke="#000000" stroke-width="1.6"/>
+<text x="200" y="857" class="leg">Akuisisi</text>
+<rect x="324" y="846" width="16" height="14" rx="3" fill="#FFFF99" stroke="#000000" stroke-width="1.6"/>
+<text x="346" y="857" class="leg">DSP & Storage</text>
+<rect x="470" y="846" width="16" height="14" rx="3" fill="#99FF99" stroke="#000000" stroke-width="1.6"/>
+<text x="492" y="857" class="leg">Komunikasi/UI</text>
+<rect x="616" y="846" width="16" height="14" rx="3" fill="#CC99FF" stroke="#000000" stroke-width="1.6"/>
+<text x="638" y="857" class="leg">Daya/Boot</text>
+<rect x="762" y="846" width="16" height="14" rx="3" fill="#99CCFF" stroke="#000000" stroke-width="1.6"/>
+<text x="784" y="857" class="leg">Sistem Pusat</text>
+<rect x="908" y="846" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
+<text x="930" y="857" class="leg">Error/Recovery</text>
+<rect x="1054" y="846" width="16" height="14" rx="3" fill="#E6E6E6" stroke="#000000" stroke-width="1.6"/>
+<text x="1076" y="857" class="leg">Terminator/User</text>
+<text x="32" y="883" class="leg">Warna dan border hitam solid mengikuti palet acuan TA | Status provisional atau belum diuji dinyatakan langsung pada teks label</text>
+<text x="1568" y="883" text-anchor="end" class="leg">SONOMETRI V1 — ISO Flowchart &amp; Editorial Offline SVG</text>
 </svg></div>
-<div class="meta">Takeaway: Satu kepala diferensial LVDS/RS-422 melayani 1 m dan 10 m tanpa ESP32 kedua; pin SCK dipindah ke GPIO42 hanya saat microSD 1-bit aktif (status PROVISIONAL, cek kontinuitas PCB dulu). | Sumber editable: <code>SONOMETRI.drawio</code> (halaman <code>05_Wiring_Mic_Modes</code>). Zero CDN / 100% offline.</div>
+<div class="meta">Takeaway: Satu rancangan kepala diferensial melayani kabel 1 meter dan 10 meter tanpa ESP32 kedua; pin SCK dipindah ke GPIO42 hanya jika slot microSD diaktifkan. | Sumber editable: <code>SONOMETRI.drawio</code> (halaman <code>05_Wiring_Mic_Modes</code>). Zero CDN / 100% offline.</div>
 </body>
 </html>

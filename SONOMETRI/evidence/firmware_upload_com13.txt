@@ -1,0 +1,9 @@
+Upload Timestamp: 2026-12-10 23:28:32 +07:00
+Port: COM13 (USB-Enhanced-SERIAL CH343, USB\VID_1A86&PID_55D3\5C4C154567)
+Chip: ESP32-S3 (QFN56) revision v0.2 | Dual Core 240MHz | Embedded PSRAM 8MB (AP_3v3)
+MAC: 28:84:85:65:5c:0c
+Sketch: D:\NoiseMonitoring\NoiseMonitoring\SONOMETRI\Compile\SONOMETRI_V1\SONOMETRI_V1.ino
+FQBN: esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi,CPUFreq=240
+Binary Size: 1,106,800 bytes (compressed 717,344 bytes) in 11.4 s @ 921600 baud
+Verification: Bootloader, Partitions, boot_app0, and SONOMETRI_V1.ino.bin — ALL Hash of data verified!
+Hard resetting via RTS pin: OK (exit code 0)

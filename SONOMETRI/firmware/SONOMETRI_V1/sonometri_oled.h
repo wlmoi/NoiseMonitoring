@@ -55,7 +55,7 @@ public:
 
     void clear() { memset(fb_, 0, sizeof(fb_)); }
 
-    // FLOW[UI-001]: Perbarui OLED dan status kesehatan storage lokal
+    // FLOW[UI-001]: Tampilkan hasil ukur dan kondisi memori di layar OLED
     void renderStatus(const sonometri_dsp::LiveDisplaySnapshot& snap,
                       const sonometri_storage::StorageStats& sto,
                       uint8_t mic_profile_id,

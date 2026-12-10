@@ -129,7 +129,7 @@ inline void decodeRecord14(const uint8_t in14[sonometri::kRecordPayloadBytes],
     out_rec.flags            = in14[13];
 }
 
-// FLOW[STO-002]: Serialisasi eksplisit payload 14 B dan header SNM1
+// FLOW[STO-002]: Kemas 60 data kebisingan menjadi satu paket biner
 // Encodes a complete SNM1 chunk (40 B header + N*14 B payload + 4 B CRC32).
 // Returns total encoded byte length, or 0 on invalid arguments/buffer too small.
 inline size_t encodeChunk(const sonometri::ChunkHeader& hdr,

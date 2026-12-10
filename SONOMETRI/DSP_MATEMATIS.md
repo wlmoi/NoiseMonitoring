@@ -128,3 +128,82 @@ Wajib dibedakan secara eksplisit:
    - Laporkan terpisah: **bias rata-rata ($\bar{e}$)**, **repeatability ($s_r$)**, **galat maksimum ($|e|_{\max}$)**, **noise floor ruangan sunyi**, **drift termal/waktu**, **status clipping**, dan **ketidakpastian SLM acuan** bila tersedia.
 3. **Matriks Isolasi Subsistem Wajib**:
    - Jalankan pengujian terpisah untuk 4 konfigurasi: (a) **Audio-only** (kamera OFF, Wi-Fi OFF, SD OFF), (b) **+ Wi-Fi ON**, (c) **+ microSD tulis aktif**, (d) **+ Kamera OV5640 aktif**. Catat kenaikan noise floor atau bias per subsistem.
+
+---
+
+## 6. Fungsi Alih Digital $H(z)$, Evaluasi Kebutuhan DC Blocker + HPF 14 Hz, dan Bukti Stabilitas BIBO Berdasarkan Datasheet
+
+Verifikasi otomatis dijalankan oleh [`tools/stability_transfer_function.py`](tools/stability_transfer_function.py) pada frekuensi cuplik $F_s = 48.000\text{ Hz}$ dengan acuan datasheet **TDK INMP441** (pita datar **60 Hz – 15 kHz**, sensitivitas nominal **$-26\text{ dBFS}$ @ 94 dB SPL**) dan kurva analitik **IEC 61672-1** (pembobotan A dan Z).
+
+### 6.1 Penurunan Rumus Fungsi Alih Digital dari Datasheet (`TDK INMP441` & `IEC 61672-1`)
+
+#### A. Penguatan Statis Mikrofon dari Datasheet `TDK INMP441` ($K_{\text{cal}}$)
+Dari datasheet **TDK INMP441** (Rev. 1.1):
+- Sensitivitas nominal: $S_{\text{dBFS}} = -26\text{ dBFS}$ pada tekanan akustik $94\text{ dB SPL}$ ($p_{\text{ref}} = 1,0\text{ Pa RMS}$).
+- Pita datar respons frekuensi: **$60\text{ Hz} \le f \le 15\text{ kHz}$**; format I²S *24-bit signed two's complement* dalam word 32-bit ($x[n] = s[n]/2^{23}$).
+
+Penurunan faktor konversi skala penuh ke Pascal:
+$$x_{\text{RMS}}(1\text{ Pa}) = 10^{S_{\text{dBFS}}/20} = 10^{-26/20} = 0,050118723\;\text{FS}$$
+$$K_{\text{nom}} = \frac{1,0\text{ Pa}}{x_{\text{RMS}}(1\text{ Pa})} = 10^{+26/20} = 19,95262315\;\text{Pa/FS}, \qquad K_{\text{cal}} = K_{\text{nom}}\cdot 10^{\Delta_{\text{cal}}/20}$$
+
+#### B. Penurunan Fungsi Alih DC Blocker EMA ($H_{\text{DC}}(z)$)
+Mikrofon MEMS digital membawa *DC offset* statis ($-3\%\text{ sampai }-8\%\text{ FS}$). Firmware menerapkan *exponential moving average* (EMA) dengan $\alpha = 0,0005$ dan $R = 1 - \alpha = 0,9995$ pada `sonometri_dsp.h`:
+$$d[n] = R\,d[n-1] + (1 - R)\,x[n], \qquad y_{\text{DC}}[n] = x[n] - d[n]$$
+Ambil transformasi-$Z$ (kondisi awal nol):
+$$D(z) = \frac{1 - R}{1 - R\,z^{-1}}\,X(z) \implies H_{\text{DC}}(z) = \frac{Y_{\text{DC}}(z)}{X(z)} = 1 - \frac{1 - R}{1 - R\,z^{-1}} = \frac{R\,(1 - z^{-1})}{1 - R\,z^{-1}} = \frac{0,9995\,(1 - z^{-1})}{1 - 0,9995\,z^{-1}}$$
+- **Zero** tepat di $z = 1$ ($\omega = 0 \Rightarrow |H_{\text{DC}}(e^{j0})| = 0$, memblokir DC murni secara eksak).
+- **Pole tunggal** di $p_1 = 0,9995 < 1$, frekuensi potong $-3\text{ dB}$:
+  $$f_{-3\text{dB}} \approx \frac{F_s\,(1 - R)}{2\pi} = \frac{48.000 \times 0,0005}{2\pi} \approx 3,82\text{ Hz}$$
+
+#### C. Penurunan Fungsi Alih HPF 14 Hz Butterworth Orde-4 ($H_{\text{HP14}}(z)$)
+Untuk meredam infrasonik/angin di bawah pita dengar sekaligus mempertahankan respons datar di atas $20\text{ Hz}$, dipakai prototipe analog *high-pass* Butterworth orde-4 ($f_c = 14\text{ Hz}$, $F_s = 48.000\text{ Hz}$):
+1. ***Pre-warping* frekuensi sudut** untuk transformasi bilinear:
+   $$\Omega_c = 2 F_s \tan\!\left(\frac{\pi f_c}{F_s}\right) = 96.000 \tan\!\left(\frac{14\pi}{48.000}\right) \approx 87,9646\text{ rad/s}$$
+2. **Prototipe analog $s$-domain** (faktor kualitas Butterworth orde-4: $Q_1 = \frac{1}{2\cos(3\pi/8)} \approx 0,5412$ dan $Q_2 = \frac{1}{2\cos(\pi/8)} \approx 1,3066$):
+   $$H_{\text{HP14}}(s) = \frac{s^2}{s^2 + \frac{\Omega_c}{Q_1}s + \Omega_c^2}\cdot\frac{s^2}{s^2 + \frac{\Omega_c}{Q_2}s + \Omega_c^2}$$
+3. **Transformasi bilinear** $s = 2 F_s \frac{1 - z^{-1}}{1 + z^{-1}}$ menghasilkan tepat 2 seksi SOS di `sonometri_dsp.h`:
+   $$H_{\text{HP14}}(z) = \frac{0,9983089 - 1,9966179\,z^{-1} + 0,9983089\,z^{-2}}{1 - 1,9966162\,z^{-1} + 0,9966195\,z^{-2}}\cdot\frac{0,9992983 - 1,9985967\,z^{-1} + 0,9992983\,z^{-2}}{1 - 1,9985950\,z^{-1} + 0,9985984\,z^{-2}}$$
+   Menghasilkan 4 zero di $z = 1$ dan 2 pasang pole konjugat kompleks: $p_{1,2} = 0,9983081 \pm j0,0007003$ ($|p| = 0,9983083 < 1$) dan $p_{3,4} = 0,9992975 \pm j0,0016918$ ($|p| = 0,9992989 < 1$).
+
+#### D. Penurunan Fungsi Alih Filter Pembobotan A Standar `IEC 61672-1` ($H_A(z)$)
+Dari standar **IEC 61672-1:2013 (§5.4.6 & Annex E)**, respons pembobotan-A kontinu didefinisikan oleh 4 frekuensi pole standar:
+$$f_1 = 20,598997\text{ Hz},\quad f_2 = 107,65265\text{ Hz},\quad f_3 = 737,86223\text{ Hz},\quad f_4 = 12.194,217\text{ Hz}$$
+dengan $\omega_i = 2\pi f_i$ dan faktor normalisasi $0\text{ dB}$ pada $1\text{ kHz}$ ($K_A = 10^{+2,0/20} \approx 1,2589254$):
+$$H_A(s) = \frac{K_A\,\omega_4^2\,s^4}{(s + \omega_1)^2\,(s + \omega_2)\,(s + \omega_3)\,(s + \omega_4)^2}$$
+Diskretisasi pada $F_s = 48.000\text{ Hz}$ melalui transformasi bilinear $s = 2 F_s \frac{1 - z^{-1}}{1 + z^{-1}}$ yang difaktorkan menjadi 4 seksi SOS biquad (dengan seksi ke-4 sebagai kompensasi *frequency warping* mendekati Nyquist) menghasilkan tepat koefisien di `sonometri_dsp.h`:
+- **SOS 1** (pole $f_2, f_3$): $\displaystyle H_{A,1}(z) = \frac{0,5913313 - 1,1826625\,z^{-1} + 0,5913313\,z^{-2}}{1 - 1,8938705\,z^{-1} + 0,8951598\,z^{-2}}$ → pole riil $p = 0,9860069$ dan $0,9078636$.
+- **SOS 2** (pole ganda $f_1$): $\displaystyle H_{A,2}(z) = \frac{1 - 2\,z^{-1} + z^{-2}}{1 - 1,9946145\,z^{-1} + 0,9946217\,z^{-2}}$ → pole riil $p = 0,9973118$ dan $0,9973026$.
+- **SOS 3** (pole ganda $f_4$): $\displaystyle H_{A,3}(z) = \frac{1 + 0,6520365\,z^{-1} + 0,0606226\,z^{-2}}{1 - 0,3605833\,z^{-1} + 0,0272888\,z^{-2}}$ → pole riil $p = 0,2525156$ dan $0,1080677$.
+- **SOS 4** (kompensasi *warping*): $\displaystyle H_{A,4}(z) = \frac{1 + 0,1158019\,z^{-1}}{1 + 0,4258809\,z^{-1}}$ → pole riil $p = -0,4258809$.
+
+#### E. Fungsi Alih Kaskade End-to-End (Jalur Z dan Jalur A)
+$$H_{\text{total},Z}(z) = K_{\text{cal}}\cdot H_{\text{DC}}(z)\cdot H_{\text{HP14}}(z), \qquad H_{\text{total},A}(z) = K_{\text{cal}}\cdot H_{\text{DC}}(z)\cdot H_{\text{HP14}}(z)\cdot \prod_{k=1}^{4} H_{A,k}(z)$$
+Karena transformasi bilinear memetakan seluruh bidang kiri $s$-plane ($\text{Re}(s) < 0$) secara bijektif ke dalam lingkaran satuan $z$-plane ($|z| < 1$), setiap seksi stabil secara teoretis dan diverifikasi ulang secara numerik setelah kuantisasi `float32` FPU ESP32-S3 pada Tabel §6.2.
+
+### 6.2 Ringkasan Verifikasi Stabilitas BIBO (`float64` & Kuantisasi `float32` ESP32-S3)
+
+Syarat perlu dan cukup stabilitas BIBO sistem LTI kausal diskrit adalah **seluruh pole terletak ketat di dalam lingkaran satuan** ($|p_i| < 1$). Pengujian dilakukan pada koefisien presisi ganda (`float64`) dan setelah kuantisasi `float32` seperti yang dieksekusi FPU ESP32-S3:
+
+| Tahap / Kaskade | Seksi SOS | Jumlah Pole | $\max |p|$ (`float64`) | $\max |p|$ (`float32`) | Margin $1-\max|p|$ (`float32`) | Puncak Ekor Impuls @ 100 ms (`float32`) | Status BIBO |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DC_BLOCKER_EMA` | 1 | 2 | `0.9995000` | `0.9995000` | `0.0005000` | `7.75e-24` | **STABIL** |
+| `HPF14_BUTTERWORTH_4TH` | 2 | 4 | `0.9992989` | `0.9992990` | `0.0007010` | `2.90e-31` | **STABIL** |
+| `IEC61672_A_WEIGHT_4SOS` | 4 | 8 | `0.9973118` | `0.9975042` | `0.0024958` | `1.31e-42` | **STABIL** |
+| `CASCADE_Z_PATH_DC_HPF14` | 3 | 6 | `0.9995000` | `0.9995000` | `0.0005000` | `4.39e-26` | **STABIL** |
+| `CASCADE_A_PATH_DC_HPF14_AW` | 7 | 14 | `0.9995000` | `0.9995000` | `0.0005000` | `1.40e-28` | **STABIL** |
+
+### 6.3 Jawaban Rekayasa: Mengapa DC Blocker + HPF 14 Hz Wajib Dipertahankan
+
+1. **Filter Pembobotan A di SONOMETRI adalah IIR 4-SOS (bukan FIR), dan TIDAK dilalui jalur `LZeq` maupun FFT**: Meskipun $H_A(z)$ meredam DC pada jalur A, keluaran **`LZeq` (bobot Z, datar 20 Hz – 20 kHz)** dan **FFT 4.096 titik** diambil **sebelum** filter A.
+2. **Karakteristik DC Offset Mikrofon MEMS `INMP441`**: Mikrofon MEMS digital membawa *DC offset* statis sebesar $\sim 3\%\text{–}8\%$ *full-scale* (setara $\sim 85\text{–}105\text{ dB SPL}$ palsu). Tanpa DC Blocker + HPF 14 Hz, pembacaan **`LZeq` akan terkunci di ~85–105 dBZ palsu meski ruangan sunyi**, dan bin frekuensi rendah FFT mengalami *spectral leakage*.
+3. **Dampak Sangat Kecil di Pita Datasheet `INMP441` (`60 Hz – 15 kHz`)**:
+   - Redaman dekat DC (`0,001 Hz`) pada jalur Z mencapai **`-228,59 dB`**.
+   - Deviasi maksimum jalur Z pada pita datar `60 Hz – 15 kHz` hanya **`0,01969 dB`** (`-0,0197 dB` @ 60 Hz; `-0,0022 dB` @ 1 kHz – 15 kHz).
+   - Galat maksimum kaskade penuh jalur A (`DC + HPF14 + IEC A`) terhadap kurva analitik IEC 61672-1 pada pita `60 Hz – 15 kHz` hanya **`0,02403 dB`** (`-0,0026 dB` @ 1 kHz; `-0,0021 dB` @ 2,5 kHz; `-0,0034 dB` @ 5 kHz) — jauh lebih kecil daripada toleransi IEC 61672-1 Class 1 sekalipun ($\pm 1,0\text{ dB}$ @ 1 kHz, $\pm 1,5\text{ dB}$ @ 63 Hz).
+
+### 6.4 Artefak Bukti Stabilitas & Respons Frekuensi
+
+- Skrip uji: [`tools/stability_transfer_function.py`](tools/stability_transfer_function.py)
+- Laporan JSON lengkap: [`evidence/filter_stability_report.json`](evidence/filter_stability_report.json)
+- Tabel koordinat seluruh pole (`float64` & `float32`): [`evidence/filter_stability_poles.csv`](evidence/filter_stability_poles.csv)
+- Grafik Peta Pole-Zero & Bode Respons Frekuensi vs Pita Datasheet INMP441: [`evidence/filter_stability_bode_pz.png`](evidence/filter_stability_bode_pz.png)

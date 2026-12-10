@@ -1,0 +1,7 @@
+Sketch: D:\NoiseMonitoring\NoiseMonitoring\SONOMETRI\Compile\SONOMETRI_V1\SONOMETRI_V1.ino
+FQBN: esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi,CPUFreq=240
+Profile: SONOMETRI_ENABLE_SDMMC=0 (Baseline V7 verified pins: SCK=40, WS=41, SD=1, OLED=47/21, OV5640 active, Option 1 Software Battery Estimator 0 mW)
+Exit Code: 0
+Output:
+Sketch uses 1106655 bytes (35%) of program storage space. Maximum is 3145728 bytes.
+Global variables use 91060 bytes (27%) of dynamic memory, leaving 236620 bytes for local variables. Maximum is 327680 bytes.

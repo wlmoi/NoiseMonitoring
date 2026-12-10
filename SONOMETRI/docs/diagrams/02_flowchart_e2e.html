@@ -3,212 +3,241 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>02. Flowchart End-to-End Firmware SONOMETRI_V1 (3 Swimlane &amp; Semua ID Jejak Kode) — SONOMETRI</title>
+<title>02. Flowchart Utama (Alur Sistem End-to-End): Cara Kerja Perangkat SONOMETRI — SONOMETRI</title>
 <style>
   *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   body{margin:0;padding:18px;background:#0F172A;color:#F8FAFC}
   .bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
   a{color:#38BDF8;text-decoration:none;font-weight:600} a:hover{text-decoration:underline}
-  .frame{background:#FFFFFF;border-radius:12px;padding:8px;max-width:1640px;margin:0 auto;box-shadow:none;border:1px solid #334155}
+  .frame{background:#FFFFFF;border-radius:12px;padding:8px;max-width:2460px;margin:0 auto;border:1px solid #334155}
   svg{width:100%;height:auto;display:block}
-  .meta{max-width:1640px;margin:10px auto 0;color:#94A3B8;font-size:13px}
+  .meta{max-width:2460px;margin:10px auto 0;color:#94A3B8;font-size:13px}
 </style>
 </head>
 <body>
 <div class="bar">
-  <div><strong>02. Flowchart End-to-End Firmware SONOMETRI_V1 (3 Swimlane &amp; Semua ID Jejak Kode)</strong></div>
-  <div><a href="index.html">&larr; Kembali ke Indeks Semua Diagram (Offline)</a> | <a href="02_flowchart_e2e.svg" download>Unduh SVG</a> | <a href="02_flowchart_e2e.png" download>Unduh PNG</a></div>
+  <div><strong>02. Flowchart Utama (Alur Sistem End-to-End): Cara Kerja Perangkat SONOMETRI</strong></div>
+  <div><a href="index.html">&larr; Indeks Semua Diagram (Offline)</a> | <a href="02_flowchart_e2e.svg" download>Unduh SVG</a> | <a href="02_flowchart_e2e.png" download>Unduh PNG</a></div>
 </div>
-<div class="frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<div class="frame"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2480 1860" width="2480" height="1860">
 <defs>
   <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
-  </marker>
-  <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
-  </marker>
-  <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
-  </marker>
-  <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
-  </marker>
-  <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M 0 1 L 10 5 L 0 9 z" fill="#A16207"/>
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000"/>
   </marker>
 </defs>
 <style>
   text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
   .title { font-size: 22px; font-weight: 700; fill: #0F172A; }
   .takeaway { font-size: 13.5px; font-weight: 500; fill: #334155; }
-  .grp-title { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
-  .box-title { font-size: 13.5px; font-weight: 700; }
-  .box-sub { font-size: 11.5px; font-weight: 400; fill: #1E293B; }
+  .grp-title { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; }
+  .box-title { font-size: 13px; font-weight: 700; }
+  .conn-title { font-size: 17px; font-weight: 800; }
+  .box-sub { font-size: 11.2px; font-weight: 400; fill: #1E293B; }
   .badge-txt { font-size: 10px; font-weight: 700; fill: #FFFFFF; }
-  .edge-lbl { font-size: 11px; font-weight: 600; fill: #0F172A; }
-  .leg { font-size: 11px; fill: #334155; }
+  .edge-lbl { font-size: 11px; font-weight: 700; fill: #0F172A; }
+  .leg { font-size: 11.5px; fill: #334155; }
 </style>
-<rect x="0" y="0" width="1600" height="900" fill="#F8FAFC"/>
-<rect x="0" y="0" width="1600" height="90" fill="#FFFFFF"/>
-<line x1="0" y1="90" x2="1600" y2="90" stroke="#CBD5E1" stroke-width="1.5"/>
-<text x="32" y="38" class="title">02. Flowchart End-to-End Firmware SONOMETRI_V1 (3 Swimlane &amp; Semua ID Jejak Kode)</text>
-<text x="32" y="68" class="takeaway">Setiap blok pada tiga swimlane terhubung verbatim ke komentar // FLOW[ID] di kode sumber dan diuji otomatis oleh check_flow_trace.py.</text>
-<rect x="25" y="105" width="485" height="715" rx="10" fill="#F3E8FF" fill-opacity="0.55" stroke="#7E22CE" stroke-width="2.2"/>
-<text x="39" y="127" class="grp-title" fill="#581C87">SWIMLANE 1: Boot &amp; Konfigurasi (setup)</text>
-<rect x="530" y="105" width="510" height="715" rx="10" fill="#FFEDD5" fill-opacity="0.55" stroke="#C2410C" stroke-width="2.2"/>
-<text x="544" y="127" class="grp-title" fill="#7C2D12">SWIMLANE 2: Akuisisi &amp; DSP (Core 0 Real-Time)</text>
-<rect x="1060" y="105" width="515" height="715" rx="10" fill="#FEF9C3" fill-opacity="0.55" stroke="#A16207" stroke-width="2.2"/>
-<text x="1074" y="127" class="grp-title" fill="#713F12">SWIMLANE 3: Penulis, Recovery &amp; UI (Core 1)</text>
-<rect x="170" y="145" width="195" height="48" rx="24" fill="#F1F5F9" stroke="#475569" stroke-width="1.8"/>
-<text x="267" y="174" text-anchor="middle" class="box-title" fill="#0F172A">Mulai (Power-On / Reset)</text>
-<rect x="45" y="215" width="445" height="62" rx="7" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.8"/>
-<text x="57" y="237" class="box-title" fill="#581C87">BOOT-001: Inisialisasi hardware dan validasi pin</text>
-<text x="57" y="256" class="box-sub">static_assert konflik GPIO40/42, flash, PSRAM</text>
-<rect x="45" y="298" width="445" height="62" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="57" y="320" class="box-title" fill="#713F12">BOOT-002: Muat profil kalibrasi dan sesi NVS</text>
-<text x="57" y="339" class="box-sub">boot_session_id++, record_id monotonik, MIC/CAL</text>
-<rect x="45" y="381" width="445" height="62" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="57" y="403" class="box-title" fill="#713F12">BOOT-003: Mount LittleFS tanpa autoformat</text>
-<text x="57" y="422" class="box-sub">formatOnFail=false -&gt; lindungi data eksisting</text>
-<rect x="45" y="464" width="445" height="62" rx="7" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8"/>
-<text x="57" y="486" class="box-title" fill="#7C2D12">BOOT-004: Inisialisasi I2S 48 kHz dan kamera OV5640</text>
-<text x="57" y="505" class="box-sub">I2S0 stereo + OV5640 opsional + SoftAP lokal</text>
-<rect x="45" y="540" width="445" height="56" rx="7" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
-<text x="57" y="562" class="box-title" fill="#14532D">UI-001: Perbarui OLED dan status kesehatan storage lokal</text>
-<text x="57" y="581" class="box-sub">SH1106 250 ms: LA10, LZ10, DOM, SEHAT/TERTUNDA/GAGAL</text>
-<rect x="45" y="610" width="445" height="56" rx="7" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
-<text x="57" y="632" class="box-title" fill="#14532D">UI-002: Ekspor CSV 10 s dan trace 125 ms via Web lokal</text>
-<text x="57" y="651" class="box-sub">HTTP lokal tanpa internet (/api/export/10s.csv)</text>
-<rect x="45" y="680" width="445" height="56" rx="7" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.8"/>
-<text x="57" y="702" class="box-title" fill="#581C87">UI-003: Flush aman buffer parsial sebelum berhenti</text>
-<text x="57" y="721" class="box-sub">Serial FLUSH/STOP atau POST /api/flush</text>
-<rect x="170" y="755" width="195" height="48" rx="24" fill="#F1F5F9" stroke="#475569" stroke-width="1.8"/>
-<text x="267" y="784" text-anchor="middle" class="box-title" fill="#0F172A">Selesai Aman</text>
-<polygon points="562,145 1020,145 1008,201 550,201" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8"/>
-<text x="568" y="168" class="box-title" fill="#7C2D12">ACQ-001: Baca DMA I2S stereo dan pilih kanal aktif</text>
-<text x="568" y="187" class="box-sub">480 frame/10 ms; zero alloc &amp; zero flash I/O</text>
-<rect x="550" y="218" width="470" height="54" rx="7" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="562" y="240" class="box-title" fill="#7F1D1D">ACQ-003: Deteksi gap atau overrun akuisisi</text>
-<text x="562" y="259" class="box-sub">Tandai kFlagGapOverrun bila timeout / &gt;25 ms</text>
-<rect x="550" y="289" width="470" height="54" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="562" y="311" class="box-title" fill="#713F12">DSP-001: Unpack PCM24 dan normalisasi skala penuh</text>
-<text x="562" y="330" class="box-sub">s[n]=r[n]&gt;&gt;8; x[n]=s[n]/2^23; cek clipping</text>
-<rect x="550" y="360" width="470" height="54" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="562" y="382" class="box-title" fill="#713F12">DSP-002: Koreksi DC, HPF 14 Hz, K_cal, dan bobot A/Z</text>
-<text x="562" y="401" class="box-sub">EMA DC + HPF14 2-SOS + p_z(Pa) + A 4-SOS</text>
-<rect x="550" y="431" width="470" height="54" rx="7" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8"/>
-<text x="562" y="453" class="box-title" fill="#7C2D12">ACQ-002: Bentuk blok audio 125 ms (6000 sampel)</text>
-<text x="562" y="472" class="box-sub">Terkunci indeks sampel (bukan delay UI)</text>
-<rect x="550" y="502" width="470" height="54" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="562" y="524" class="box-title" fill="#713F12">DSP-003: Hitung energi blok 125 ms dan simpan trace RAM</text>
-<text x="562" y="543" class="box-sub">Ring RAM 240 blok (30 s) + FFT 4096 ke PSD</text>
-<polygon points="785,572 910,603 785,634 660,603" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
-<text x="785" y="601" text-anchor="middle" class="box-title" fill="#0F172A">Cukup 80 blok?</text>
-<text x="785" y="617" text-anchor="middle" class="box-sub">Ya / Tidak</text>
-<rect x="550" y="650" width="470" height="50" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="562" y="672" class="box-title" fill="#713F12">DSP-004: Gabungkan energi 80 blok untuk interval 10 detik</text>
-<text x="562" y="691" class="box-sub">LAeq,10s &amp; LZeq,10s dari jumlah Pa^2 / N</text>
-<rect x="550" y="712" width="470" height="46" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="562" y="734" class="box-title" fill="#713F12">DSP-005: Agregasi spektrum FFT 4096 dan uji puncak dominan</text>
-<text x="562" y="753" class="box-sub">UNKNOWN (0xFFFF) bila broadband/flat</text>
-<rect x="550" y="768" width="470" height="44" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="562" y="790" class="box-title" fill="#713F12">DSP-006: Validasi interval penuh, parsial, atau tidak valid</text>
-<text x="562" y="809" class="box-sub">Tanpa zero-fill; tandai PARTIAL/WARMUP/CLIP</text>
-<rect x="1080" y="145" width="475" height="56" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="1092" y="167" class="box-title" fill="#713F12">STO-001: Bentuk rekaman reguler 10 s dan enqueue ke penulis</text>
-<text x="1092" y="186" class="box-sub">Queue non-blocking 32 rekaman</text>
-<rect x="1080" y="218" width="475" height="54" rx="7" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="1092" y="240" class="box-title" fill="#7F1D1D">ERR-001: Tandai overflow saat antrean penuh tanpa blok audio</text>
-<text x="1092" y="259" class="box-sub">Status OVERFLOW; task audio tetap lanjut</text>
-<rect x="1080" y="289" width="475" height="54" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="1092" y="311" class="box-title" fill="#713F12">STO-002: Serialisasi eksplisit payload 14 B dan header SNM1</text>
-<text x="1092" y="330" class="box-sub">Little-endian 40 B hdr + 60x14 B + 4 B CRC32</text>
-<rect x="1080" y="360" width="475" height="54" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="1092" y="382" class="box-title" fill="#713F12">STO-003: Tulis chunk LittleFS dengan CRC32 dan rotasi 62 hari</text>
-<text x="1092" y="401" class="box-sub">Slot tetap 884 B x 8.928 slot (7.53 MiB)</text>
-<rect x="1080" y="431" width="475" height="54" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
-<text x="1092" y="453" class="box-title" fill="#713F12">STO-005: Verifikasi baca-balik CRC32 sebelum tandai tersimpan</text>
-<text x="1092" y="472" class="box-sub">Baca ulang slot &amp; cocokkan CRC32</text>
-<polygon points="1317,502 1445,533 1317,564 1190,533" fill="#FFFFFF" stroke="#334155" stroke-width="1.8"/>
-<text x="1317" y="531" text-anchor="middle" class="box-title" fill="#0F172A">microSD siap?</text>
-<text x="1317" y="547" text-anchor="middle" class="box-sub">Ya / Tidak</text>
-<rect x="1080" y="580" width="475" height="52" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="1092" y="602" class="box-title" fill="#713F12">STO-004: Salin asinkron deduplicated ke microSD FAT32</text>
-<text x="1092" y="621" class="box-sub">Cek record_id &gt; sd_synced_id sebelum append</text>
-<rect x="1080" y="646" width="475" height="50" rx="7" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="1092" y="668" class="box-title" fill="#14532D">STO-006: Tandai salinan microSD tersimpan pada kursor NVS</text>
-<text x="1092" y="687" class="box-sub">Simpan sd_sync_id &amp; sd_slot setelah CRC OK</text>
-<rect x="1080" y="710" width="475" height="46" rx="7" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="1092" y="732" class="box-title" fill="#7F1D1D">ERR-002: Pertahankan rekaman LittleFS saat microSD gagal atau penuh</text>
-<text x="1092" y="751" class="box-sub">Health=TERTUNDA/GAGAL; data LFS utuh</text>
-<rect x="1080" y="768" width="475" height="44" rx="7" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="7,5"/>
-<text x="1092" y="790" class="box-title" fill="#7F1D1D">ERR-003: Jalankan retry dan backfill saat microSD pulih</text>
-<text x="1092" y="809" class="box-sub">Backoff 5 s; salin tertunda secara dedup</text>
-<polyline points="267,193 267,215" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="267,277 267,298" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="267,360 267,381" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="267,443 267,464" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="490,495 518,495 518,173 558,173" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<rect x="493.5" y="323" width="49.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="518" y="335" text-anchor="middle" class="edge-lbl">Core 0</text>
-<polyline points="785,201 785,218" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="785,272 785,289" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="785,343 785,360" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="785,414 785,431" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="785,485 785,502" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="785,556 785,572" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="785,634 785,650" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<rect x="773.5" y="631" width="23.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="785" y="643" text-anchor="middle" class="edge-lbl">Ya</text>
-<polyline points="785,700 785,712" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="785,758 785,768" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="1020,790 1048,790 1048,173 1080,173" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<rect x="1020.2" y="470" width="55.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="1048" y="482" text-anchor="middle" class="edge-lbl">Enqueue</text>
-<polyline points="1317,201 1317,218" fill="none" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr-red)" stroke-dasharray="6,4"/>
-<rect x="1295.8" y="198" width="42.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="1317" y="210" text-anchor="middle" class="edge-lbl">Penuh</text>
-<polyline points="1555,173 1568,173 1568,316 1555,316" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<rect x="1556.5" y="233" width="23.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="1568" y="245" text-anchor="middle" class="edge-lbl">OK</text>
-<polyline points="1317,343 1317,360" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="1317,414 1317,431" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="1317,485 1317,502" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="1317,564 1317,580" fill="none" stroke="#15803D" stroke-width="2" marker-end="url(#arr-green)" stroke-dasharray="6,4"/>
-<rect x="1305.5" y="561" width="23.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="1317" y="573" text-anchor="middle" class="edge-lbl">Ya</text>
-<polyline points="1317,632 1317,646" fill="none" stroke="#15803D" stroke-width="2" marker-end="url(#arr-green)" stroke-dasharray="6,4"/>
-<rect x="1292.5" y="628" width="49.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="1317" y="640" text-anchor="middle" class="edge-lbl">CRC OK</text>
-<polyline points="1445,533 1568,533 1568,733 1555,733" fill="none" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr-red)" stroke-dasharray="6,4"/>
-<rect x="1546.8" y="622" width="42.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="1568" y="634" text-anchor="middle" class="edge-lbl">Tidak</text>
-<polyline points="1317,756 1317,768" fill="none" stroke="#B91C1C" stroke-width="2" marker-end="url(#arr-red)" stroke-dasharray="6,4"/>
-<rect x="1286.0" y="751" width="62.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
-<text x="1317" y="763" text-anchor="middle" class="edge-lbl">Retry 5s</text>
-<polyline points="267,526 267,540" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="267,596 267,610" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="267,666 267,680" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<polyline points="267,736 267,755" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
-<rect x="0" y="832" width="1600" height="68" fill="#FFFFFF"/>
-<line x1="0" y1="832" x2="1600" y2="832" stroke="#CBD5E1" stroke-width="1.2"/>
-<rect x="32" y="846" width="16" height="14" rx="3" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.5"/>
-<text x="54" y="857" class="leg">Casing/Node</text>
-<rect x="164" y="846" width="16" height="14" rx="3" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.5"/>
-<text x="186" y="857" class="leg">Akuisisi</text>
-<rect x="296" y="846" width="16" height="14" rx="3" fill="#FEF9C3" stroke="#A16207" stroke-width="1.5"/>
-<text x="318" y="857" class="leg">DSP & Storage</text>
-<rect x="428" y="846" width="16" height="14" rx="3" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
-<text x="450" y="857" class="leg">Komunikasi</text>
-<rect x="560" y="846" width="16" height="14" rx="3" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.5"/>
-<text x="582" y="857" class="leg">Daya/Fisik</text>
-<rect x="692" y="846" width="16" height="14" rx="3" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
-<text x="714" y="857" class="leg">Pusat (Opsional)</text>
-<rect x="824" y="846" width="16" height="14" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
-<text x="846" y="857" class="leg">Pengguna</text>
-<text x="32" y="882" class="leg">Garis solid = jalur aktif wajib | Garis putus-putus = opsional / provisional / pemulihan</text>
-<text x="1568" y="882" text-anchor="end" class="leg">SONOMETRI V1 — Editorial Offline SVG (16:9)</text>
+<rect x="0" y="0" width="2480" height="1860" fill="#F8FAFC"/>
+<rect x="0" y="0" width="2480" height="80" fill="#FFFFFF"/>
+<line x1="0" y1="80" x2="2480" y2="80" stroke="#000000" stroke-width="1.5"/>
+<text x="32" y="48" class="title">02. Flowchart Utama (Alur Sistem End-to-End): Cara Kerja Perangkat SONOMETRI</text>
+<rect x="28" y="108" width="608" height="536" rx="0" fill="#E5CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="42" y="131" style="font-size:13px;font-weight:700" fill="#000000">1. Menyalakan dan Menyiapkan Perangkat</text>
+<rect x="698" y="108" width="840" height="1624" rx="0" fill="#FFE6CC" stroke="#000000" stroke-width="2.0"/>
+<text x="712" y="131" style="font-size:13px;font-weight:700" fill="#000000">2. Mengukur dan Menghitung Kebisingan (Core 0)</text>
+<rect x="1596" y="108" width="856" height="1624" rx="0" fill="#FFFFCC" stroke="#000000" stroke-width="2.0"/>
+<text x="1610" y="131" style="font-size:13px;font-weight:700" fill="#000000">3. Menyimpan Data, Layar, dan Berhenti Aman (Core 1)</text>
+<rect x="222" y="164" width="220" height="52" rx="26" fill="#E6E6E6" stroke="#000000" stroke-width="2.0"/>
+<text x="332" y="194" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Mulai</text>
+<polygon points="86,252 578,252 598,284 578,316 86,316 66,284" fill="#CC99FF" stroke="#000000" stroke-width="2.0"/>
+<text x="332" y="286" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">BOOT-001: Nyalakan perangkat dan periksa jalur pin</text>
+<polygon points="86,352 578,352 598,384 578,416 86,416 66,384" fill="#CC99FF" stroke="#000000" stroke-width="2.0"/>
+<text x="332" y="378" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">BOOT-002: Muat pengaturan mikrofon dan nomor urut dari memori</text>
+<text x="332" y="395" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">tetap</text>
+<polygon points="86,452 578,452 598,484 578,516 86,516 66,484" fill="#CC99FF" stroke="#000000" stroke-width="2.0"/>
+<text x="332" y="486" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">BOOT-003: Buka memori internal tanpa menghapus data lama</text>
+<polygon points="86,552 578,552 598,584 578,616 86,616 66,584" fill="#CC99FF" stroke="#000000" stroke-width="2.0"/>
+<text x="332" y="586" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">BOOT-004: Aktifkan mikrofon 48 kHz, kamera, dan Wi-Fi lokal</text>
+<polygon points="785,236 1315,236 1295,298 765,298" fill="#FFCC99" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="261" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">ACQ-001: Sampling suara I2S 48 kHz dari mikrofon dan pilih saluran</text>
+<text x="1040" y="278" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">aktif</text>
+<polygon points="940,326 1090,372 940,418 790,372" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="940" y="357" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah data suara</text>
+<text x="940" y="374" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">terpotong atau</text>
+<text x="940" y="391" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">terlambat?</text>
+<rect x="1126" y="338" width="290" height="68" rx="0" fill="#FFCCCC" stroke="#000000" stroke-width="2.0"/>
+<text x="1271" y="366" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">ACQ-003: Tandai data suara</text>
+<text x="1271" y="383" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">terpotong atau terlambat</text>
+<rect x="760" y="452" width="560" height="58" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="475" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">DSP-001: Ubah data suara 24-bit menjadi angka skala penuh dan cek suara</text>
+<text x="1040" y="492" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">pecah</text>
+<rect x="760" y="536" width="560" height="68" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="564" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">DSP-002: Terapkan DC Blocker dan HPF 14 Hz, ubah ke Pascal, lalu terapkan</text>
+<text x="1040" y="581" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Filter Bobot A IEC 61672-1 dan jalur Z</text>
+<rect x="760" y="628" width="560" height="56" rx="0" fill="#FFCC99" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="658" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">ACQ-002: Kumpulkan hasil sampling per blok 125 milidetik (6.000 sampel)</text>
+<polygon points="1040,710 1200,754 1040,798 880,754" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="748" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah sampel sudah cukup</text>
+<text x="1040" y="765" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">6.000?</text>
+<rect x="760" y="830" width="560" height="60" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="854" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">DSP-003: Hitung energi blok 125 milidetik dan simpan trace sementara di</text>
+<text x="1040" y="871" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">RAM</text>
+<polygon points="1040,916 1200,960 1040,1004 880,960" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="954" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah sudah terkumpul 80</text>
+<text x="1040" y="971" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">blok?</text>
+<rect x="760" y="1036" width="560" height="58" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="1059" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">DSP-004: Gabungkan energi 80 blok menjadi LAeq dan LZeq 10 detik (IEC</text>
+<text x="1040" y="1076" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">61672-1)</text>
+<rect x="760" y="1120" width="560" height="60" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<line x1="774" y1="1120" x2="774" y2="1180" stroke="#000000" stroke-width="2.0"/>
+<line x1="1306" y1="1120" x2="1306" y2="1180" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="1144" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">DSP-005: Hitung frekuensi suara paling kuat dari spektrum FFT 4096</text>
+<text x="1040" y="1161" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">titik selama 10 detik</text>
+<rect x="760" y="1206" width="560" height="56" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="1236" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">DSP-006: Tentukan status validasi data 10 detik lengkap atau sebagian</text>
+<polygon points="780,1290 1320,1290 1300,1350 760,1350" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1040" y="1322" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">STO-001: Kirim data kebisingan 10 detik ke buffer tunggu penyimpanan</text>
+<polygon points="940,1380 1080,1424 940,1468 800,1424" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="940" y="1418" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah buffer tunggu</text>
+<text x="940" y="1435" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">penyimpanan penuh?</text>
+<rect x="1114" y="1388" width="304" height="72" rx="0" fill="#FFCCCC" stroke="#000000" stroke-width="2.0"/>
+<text x="1266" y="1409" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">ERR-001: Tandai buffer tunggu penuh</text>
+<text x="1266" y="1426" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">tanpa menghentikan proses sampling</text>
+<text x="1266" y="1443" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">suara</text>
+<polygon points="1715,236 2245,236 2225,296 1695,296" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="268" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Ambil data kebisingan 10 detik dari buffer tunggu (Waiting Buffer)</text>
+<polygon points="1970,324 2145,370 1970,416 1795,370" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="364" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah sudah 60 data atau</text>
+<text x="1970" y="381" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">diminta simpan segera?</text>
+<rect x="1690" y="448" width="560" height="58" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<line x1="1704" y1="448" x2="1704" y2="506" stroke="#000000" stroke-width="2.0"/>
+<line x1="2236" y1="448" x2="2236" y2="506" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="479" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">STO-002: Kemas 60 data kebisingan menjadi satu paket biner</text>
+<path d="M 1706,534 L 2250,534 Q 2227.6,565 2250,596 L 1706,596 Q 1683.6,565 1706,534 Z" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="567" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">STO-003: Simpan paket data ke memori internal untuk riwayat 62 hari</text>
+<path d="M 1706,626 L 2250,626 Q 2227.6,657 2250,688 L 1706,688 Q 1683.6,657 1706,626 Z" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="659" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">STO-005: Baca ulang paket data untuk memastikan tidak rusak</text>
+<polygon points="1970,774 2135,819 1970,864 1805,819" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="813" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah kartu microSD</text>
+<text x="1970" y="830" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">terpasang dan masih muat?</text>
+<path d="M 1634,900 L 1954,900 Q 1931.6,936 1954,972 L 1634,972 Q 1611.6,936 1634,900 Z" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1786" y="930" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">STO-004: Salin paket data baru ke</text>
+<text x="1786" y="947" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">kartu microSD tanpa menggandakan</text>
+<path d="M 1634,1000 L 1954,1000 Q 1931.6,1036 1954,1072 L 1634,1072 Q 1611.6,1036 1634,1000 Z" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1786" y="1030" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">STO-006: Catat nomor data terakhir</text>
+<text x="1786" y="1047" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">yang sudah tersalin ke kartu microSD</text>
+<rect x="1986" y="900" width="336" height="72" rx="0" fill="#FFCCCC" stroke="#000000" stroke-width="2.0"/>
+<text x="2154" y="930" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">ERR-002: Pertahankan data di memori</text>
+<text x="2154" y="947" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">internal saat kartu microSD bermasalah</text>
+<rect x="1986" y="1000" width="336" height="72" rx="0" fill="#FFCCCC" stroke="#000000" stroke-width="2.0"/>
+<line x1="2000" y1="1000" x2="2000" y2="1072" stroke="#000000" stroke-width="2.0"/>
+<line x1="2308" y1="1000" x2="2308" y2="1072" stroke="#000000" stroke-width="2.0"/>
+<text x="2154" y="1030" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">ERR-003: Coba sambung ulang dan salin</text>
+<text x="2154" y="1047" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">data tertunda saat kartu microSD pulih</text>
+<path d="M 1714,1126 L 2232,1126 Q 2250,1126 2250,1157 Q 2250,1188 2232,1188 L 1714,1188 Q 1690,1157 1714,1126 Z" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="1159" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">UI-001: Tampilkan hasil ukur dan kondisi memori di layar OLED</text>
+<polygon points="1710,1216 2250,1216 2230,1276 1690,1276" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="1248" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">UI-002: Kirim laporan CSV ke HP atau laptop lewat halaman web lokal</text>
+<path d="M 1775,1304 L 2165,1304 L 2165,1350 Q 2067.5,1336.0 1970.0,1350.0 Q 1872.5,1366.0 1775,1350.0 Z" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="1330" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Laporan Data Kebisingan CSV</text>
+<polygon points="1970,1388 2150,1436 1970,1484 1790,1436" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="1430" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Apakah mikroprosesor masih</text>
+<text x="1970" y="1447" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">hidup dan terus mengukur?</text>
+<rect x="1690" y="1516" width="560" height="58" rx="0" fill="#CC99FF" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="1547" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">UI-003: Simpan sisa data terakhir dengan aman sebelum berhenti</text>
+<rect x="1860" y="1606" width="220" height="52" rx="26" fill="#E6E6E6" stroke="#000000" stroke-width="2.0"/>
+<text x="1970" y="1636" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Selesai</text>
+<polyline points="332,216 332,252" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="332,316 332,352" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="332,416 332,452" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="332,516 332,552" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="332,616 332,660 668,660 668,146 1040,146 1040,236" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="940,298 940,326" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1090,372 1126,372" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1091.5" y="345" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1108" y="358" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="940,418 940,452" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="880.5" y="423" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="904" y="436" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="1271,406 1271,434 940,434" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1040,510 1040,536" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1040,604 1040,628" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1040,684 1040,710" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1040,798 1040,830" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1047.5" y="801" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1064" y="814" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="1200,754 1442,754 1442,200 1040,200" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1296.5" y="727" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1320" y="740" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="1040,890 1040,916" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1040,1004 1040,1036" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1047.5" y="1007" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1064" y="1020" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="1200,960 1474,960 1474,182 1040,182" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1312.5" y="933" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1336" y="946" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="1040,1094 1040,1120" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1040,1180 1040,1206" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1040,1262 1040,1290" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="940,1350 940,1380" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1080,1424 1114,1424" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1080.5" y="1397" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1097" y="1410" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="1418,1424 1506,1424 1506,164 1040,164" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="940,1468 940,1532 1566,1532 1566,146 1970,146 1970,236" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="952.5" y="1485" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="976" y="1498" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="1970,296 1970,324" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1970,416 1970,448" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1977.5" y="419" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1994" y="432" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="2145,370 2374,370 2374,734 1970,734" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="2236.5" y="343" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="2260" y="356" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="1970,506 1970,534" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1970,596 1970,626" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1970,688 1970,774" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1805,819 1786,819 1786,900" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1741.5" y="845" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="1758" y="858" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="1786,972 1786,1000" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="2135,819 2154,819 2154,900" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="2164.5" y="845" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="2188" y="858" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="2154,972 2154,1000" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1786,1072 1786,1126" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="2154,1072 2154,1126" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1970,1188 1970,1216" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1970,1276 1970,1304" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="1970,1360 1970,1388" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<polyline points="2150,1436 2416,1436 2416,1756 724,1756 724,218 1040,218" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="2265.5" y="1409" width="33.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="2282" y="1422" text-anchor="middle" class="edge-lbl">Iya</text>
+<polyline points="1970,1484 1970,1516" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="1980.5" y="1487" width="47.0" height="18" rx="2" fill="#FFFFFF" fill-opacity="0.98" stroke="#000000" stroke-width="0.8"/>
+<text x="2004" y="1500" text-anchor="middle" class="edge-lbl">Tidak</text>
+<polyline points="1970,1574 1970,1606" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
+<rect x="0" y="1792" width="2480" height="68" fill="#FFFFFF"/>
+<line x1="0" y1="1792" x2="2480" y2="1792" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="32" y="1806" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
+<text x="54" y="1817" class="leg">Casing/Node</text>
+<rect x="178" y="1806" width="16" height="14" rx="3" fill="#FFCC99" stroke="#000000" stroke-width="1.6"/>
+<text x="200" y="1817" class="leg">Akuisisi</text>
+<rect x="324" y="1806" width="16" height="14" rx="3" fill="#FFFF99" stroke="#000000" stroke-width="1.6"/>
+<text x="346" y="1817" class="leg">DSP & Storage</text>
+<rect x="470" y="1806" width="16" height="14" rx="3" fill="#99FF99" stroke="#000000" stroke-width="1.6"/>
+<text x="492" y="1817" class="leg">Komunikasi/UI</text>
+<rect x="616" y="1806" width="16" height="14" rx="3" fill="#CC99FF" stroke="#000000" stroke-width="1.6"/>
+<text x="638" y="1817" class="leg">Daya/Boot</text>
+<rect x="762" y="1806" width="16" height="14" rx="3" fill="#99CCFF" stroke="#000000" stroke-width="1.6"/>
+<text x="784" y="1817" class="leg">Sistem Pusat</text>
+<rect x="908" y="1806" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
+<text x="930" y="1817" class="leg">Error/Recovery</text>
+<rect x="1054" y="1806" width="16" height="14" rx="3" fill="#E6E6E6" stroke="#000000" stroke-width="1.6"/>
+<text x="1076" y="1817" class="leg">Terminator/User</text>
+<text x="32" y="1843" class="leg">Semua panah hitam solid dan terpisah | 3 kotak Predefined Process (garis ganda kiri-kanan) dirinci penuh pada diagram 02b, 02c, dan 02d | 25 ID cocok verbatim dengan kode C++</text>
+<text x="2448" y="1843" text-anchor="end" class="leg">SONOMETRI V1 — ISO Flowchart &amp; Editorial Offline SVG</text>
 </svg></div>
-<div class="meta">Takeaway: Setiap blok pada tiga swimlane terhubung verbatim ke komentar // FLOW[ID] di kode sumber dan diuji otomatis oleh check_flow_trace.py. | Sumber editable: <code>SONOMETRI.drawio</code> (halaman <code>02_Flowchart_E2E</code>). Zero CDN / 100% offline.</div>
+<div class="meta">Takeaway: Alur kerja lengkap dari Mulai sampai Selesai dengan bahasa sederhana tanpa garis putus-putus dan tanpa panah bergabung; rincian 3 sub-fungsi tersedia di halaman 02b, 02c, dan 02d. | Sumber editable: <code>SONOMETRI.drawio</code> (halaman <code>02_Flowchart_E2E</code>). Zero CDN / 100% offline.</div>
 </body>
 </html>

@@ -49,6 +49,16 @@ static const char kDashboardHtml[] PROGMEM = R"HTML(<!doctype html>
   <div class="card"><div class="lbl">LZeq,10s</div><div class="val"><span id="lz10">--</span> <span class="unit">dBZ</span></div></div>
   <div class="card"><div class="lbl">Dominan 10s</div><div class="val"><span id="dom">--</span> <span class="unit" id="domu">Hz</span></div></div>
   <div class="card"><div class="lbl">LAeq,125ms (Live)</div><div class="val"><span id="la125">--</span> <span class="unit">dBA</span></div></div>
+  <div class="card"><div class="lbl">Baterai (Estimasi 0mW)</div><div class="val"><span id="batPct">--</span> <span class="unit" id="batHr">%</span></div></div>
+</div>
+
+<div class="card" style="margin-bottom:12px">
+  <div class="lbl">Estimasi Daya Powerbank (Mode-Aware Software, 0 mW Tambahan)</div>
+  <div class="row">
+    <span id="batInfo" style="font-size:13px;color:var(--mut)">Memuat...</span>
+    <input id="batWh" type="number" step="0.5" value="29.0" style="width:90px" title="Kapasitas Wh berguna">
+    <button class="sec" onclick="resetBat()">Reset Baterai 100%</button>
+  </div>
 </div>
 
 <div class="card" style="margin-bottom:12px">
@@ -94,6 +104,12 @@ async function poll(){
     document.getElementById('la10').textContent  = d.last_laeq_10s_dba.toFixed(2);
     document.getElementById('lz10').textContent  = d.last_lzeq_10s_dbz.toFixed(2);
     document.getElementById('la125').textContent = d.laeq_125ms_dba.toFixed(1);
+    if (typeof d.battery_pct_est === 'number') {
+      document.getElementById('batPct').textContent = d.battery_pct_est.toFixed(1);
+      document.getElementById('batHr').textContent = `% (~${d.battery_hours_left.toFixed(1)} j)`;
+      document.getElementById('batInfo').textContent =
+        `Sumber: ${d.battery_source} | Daya: ${d.battery_power_w.toFixed(2)} W | Terpakai: ${d.battery_used_wh.toFixed(2)} / ${d.battery_usable_wh.toFixed(1)} Wh`;
+    }
     const domUnknown = (d.last_dom_hz_10s === null || d.last_dom_hz_10s === 'UNKNOWN');
     document.getElementById('dom').textContent  = domUnknown ? 'UNKNOWN' : d.last_dom_hz_10s;
     document.getElementById('domu').textContent = domUnknown ? '' : 'Hz';
@@ -125,6 +141,12 @@ function snapCam(){
   const img = document.getElementById('camImg');
   img.style.display = 'block';
   img.src = '/api/camera.jpg?t=' + Date.now();
+}
+async function resetBat(){
+  const wh = document.getElementById('batWh').value;
+  const r = await fetch(`/api/battery/reset?wh=${encodeURIComponent(wh)}`,{method:'POST'});
+  alert(await r.text());
+  poll();
 }
 setInterval(poll, 1500);
 poll();

@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SONOMETRI — Indeks 8 Diagram Arsitektur &amp; Verifikasi (Offline)</title>
+<title>SONOMETRI — Indeks Block Diagram (Datapath) &amp; Flowchart ISO 5807 (Offline)</title>
 <style>
   *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   body{margin:0;padding:24px;background:#0F172A;color:#F8FAFC}
-  header{max-width:1440px;margin:0 auto 24px;border-bottom:1px solid #334155;padding-bottom:16px}
+  header,section{max-width:1440px;margin:0 auto 28px}
+  header{border-bottom:1px solid #334155;padding-bottom:16px}
   h1{margin:0 0 8px;font-size:26px} .sub{color:#94A3B8;font-size:14px;margin:0}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:20px;max-width:1440px;margin:0 auto}
+  h3.sec-title{margin:0 0 14px;font-size:19px;color:#E2E8F0;border-left:4px solid #38BDF8;padding-left:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(560px,1fr));gap:20px}
   .card{background:#1E293B;border:1px solid #334155;border-radius:12px;padding:16px}
-  .card h2{margin:0 0 6px;font-size:17px;color:#F8FAFC}
+  .pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;color:#FFFFFF;margin-bottom:8px;letter-spacing:0.04em}
+  .card h2{margin:0 0 6px;font-size:16.5px;color:#F8FAFC}
   .card p{margin:0 0 12px;font-size:13px;color:#CBD5E1;line-height:1.45}
   .card img{width:100%;height:auto;border-radius:8px;background:#FFFFFF;border:1px solid #475569;display:block}
   .links{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -21,14 +24,39 @@
 </head>
 <body>
 <header>
-  <h1>SONOMETRI V1 — Paket 8 Diagram Sistem (100% Offline, Tanpa CDN)</h1>
-  <p class="sub">Sumber editable multi-halaman: <code>SONOMETRI.drawio</code> | Semua ID langkah operasional terhubung dua arah ke kode C++ via <code>FLOW_TRACE.csv</code>.</p>
+  <h1>SONOMETRI V1 — Paket 14 Diagram: Block Diagram (Datapath) &amp; Flowchart ISO 5807 (Offline)</h1>
+  <p class="sub">Sumber editable multi-halaman: <code>SONOMETRI.drawio</code> | Pemisahan tegas antara <strong>Block Diagram (Arsitektur/Datapath)</strong> dan <strong>Flowchart (Alur Proses Mulai–Selesai ISO 5807)</strong> | 25/25 ID cocok verbatim dengan kode C++ via <code>FLOW_TRACE.csv</code>.</p>
 </header>
-<main class="grid">
+<section>
+  <h3 class="sec-title">A. Block Diagram / Arsitektur Datapath (8 Halaman — Kotak Modul &amp; Aliran Data/Daya)</h3>
+  <div class="grid">
   <article class="card">
-    <h2>01. Block Diagram Arsitektur Node SONOMETRI (ESP32-S3 WROOM N16R8 CAM)</h2>
-    <p>Satu ESP32-S3 menjalankan akuisisi INMP441, DSP 125 ms ke 10 s, dan simpan lokal 62 hari tanpa prasyarat server; microSD di luar chip, HP di luar casing.</p>
-    <a href="01_block_esp32s3.html"><img src="01_block_esp32s3.svg" alt="01. Block Diagram Arsitektur Node SONOMETRI (ESP32-S3 WROOM N16R8 CAM)"></a>
+    <span class="pill" style="background:#0284C7">BLOCK DIAGRAM</span>
+    <h2>01a. Block Diagram Level 0: Sistem Monitoring Kebisingan Lingkungan</h2>
+    <p></p>
+    <a href="01a_block_level0.html"><img src="01a_block_level0.svg" alt="01a. Block Diagram Level 0: Sistem Monitoring Kebisingan Lingkungan"></a>
+    <div class="links">
+      <a class="btn" href="01a_block_level0.html">Buka Halaman Mandiri</a>
+      <a class="btn sec" href="01a_block_level0.svg">SVG</a>
+      <a class="btn sec" href="01a_block_level0.png">PNG</a>
+    </div>
+  </article>
+  <article class="card">
+    <span class="pill" style="background:#0284C7">BLOCK DIAGRAM</span>
+    <h2>01b. Block Diagram Level 1: Pemecahan Sistem Menjadi Node dan Sistem Pusat Web</h2>
+    <p></p>
+    <a href="01b_block_level1.html"><img src="01b_block_level1.svg" alt="01b. Block Diagram Level 1: Pemecahan Sistem Menjadi Node dan Sistem Pusat Web"></a>
+    <div class="links">
+      <a class="btn" href="01b_block_level1.html">Buka Halaman Mandiri</a>
+      <a class="btn sec" href="01b_block_level1.svg">SVG</a>
+      <a class="btn sec" href="01b_block_level1.png">PNG</a>
+    </div>
+  </article>
+  <article class="card">
+    <span class="pill" style="background:#0284C7">BLOCK DIAGRAM</span>
+    <h2>01c. Block Diagram Level 2: Arsitektur Modul ESP32-S3, microSD, dan Sistem Pusat Web</h2>
+    <p></p>
+    <a href="01_block_esp32s3.html"><img src="01_block_esp32s3.svg" alt="01c. Block Diagram Level 2: Arsitektur Modul ESP32-S3, microSD, dan Sistem Pusat Web"></a>
     <div class="links">
       <a class="btn" href="01_block_esp32s3.html">Buka Halaman Mandiri</a>
       <a class="btn sec" href="01_block_esp32s3.svg">SVG</a>
@@ -36,39 +64,21 @@
     </div>
   </article>
   <article class="card">
-    <h2>02. Flowchart End-to-End Firmware SONOMETRI_V1 (3 Swimlane &amp; Semua ID Jejak Kode)</h2>
-    <p>Setiap blok pada tiga swimlane terhubung verbatim ke komentar // FLOW[ID] di kode sumber dan diuji otomatis oleh check_flow_trace.py.</p>
-    <a href="02_flowchart_e2e.html"><img src="02_flowchart_e2e.svg" alt="02. Flowchart End-to-End Firmware SONOMETRI_V1 (3 Swimlane &amp; Semua ID Jejak Kode)"></a>
+    <span class="pill" style="background:#0284C7">BLOCK DIAGRAM</span>
+    <h2>01d. Block Diagram Level 3: Rincian Aliran Data Core 0, Core 1, Web, dan OLED Lokal</h2>
+    <p></p>
+    <a href="01d_block_level3_internal.html"><img src="01d_block_level3_internal.svg" alt="01d. Block Diagram Level 3: Rincian Aliran Data Core 0, Core 1, Web, dan OLED Lokal"></a>
     <div class="links">
-      <a class="btn" href="02_flowchart_e2e.html">Buka Halaman Mandiri</a>
-      <a class="btn sec" href="02_flowchart_e2e.svg">SVG</a>
-      <a class="btn sec" href="02_flowchart_e2e.png">PNG</a>
+      <a class="btn" href="01d_block_level3_internal.html">Buka Halaman Mandiri</a>
+      <a class="btn sec" href="01d_block_level3_internal.svg">SVG</a>
+      <a class="btn sec" href="01d_block_level3_internal.png">PNG</a>
     </div>
   </article>
   <article class="card">
-    <h2>03. Pipeline Pemrosesan Sinyal Akustik (DSP) 48 kHz — Simbol, Satuan &amp; Cabang FFT</h2>
-    <p>Energi A dan Z diakumulasi dalam domain tekanan kuadrat (Pa^2) dari 80 blok 125 ms ke 10 s; frekuensi dominan dipilih dari PSD 4096-pt teragregasi tanpa menyimpan pita 1/3 oktaf.</p>
-    <a href="03_dsp_pipeline.html"><img src="03_dsp_pipeline.svg" alt="03. Pipeline Pemrosesan Sinyal Akustik (DSP) 48 kHz — Simbol, Satuan &amp; Cabang FFT"></a>
-    <div class="links">
-      <a class="btn" href="03_dsp_pipeline.html">Buka Halaman Mandiri</a>
-      <a class="btn sec" href="03_dsp_pipeline.svg">SVG</a>
-      <a class="btn sec" href="03_dsp_pipeline.png">PNG</a>
-    </div>
-  </article>
-  <article class="card">
-    <h2>04. Timing Diagram Akuisisi 48 kHz, Batas Sampel, Antrean, Commit &amp; Penanganan Gap</h2>
-    <p>Batas blok 125 ms dan rekaman 10 s dikunci ke kontinuitas indeks sampel (480.000 sampel), memisahkan waktu akuisisi, waktu antre, dan waktu commit persisten; gap ditandai PARTIAL tanpa zero-fill.</p>
-    <a href="04_timing_48khz.html"><img src="04_timing_48khz.svg" alt="04. Timing Diagram Akuisisi 48 kHz, Batas Sampel, Antrean, Commit &amp; Penanganan Gap"></a>
-    <div class="links">
-      <a class="btn" href="04_timing_48khz.html">Buka Halaman Mandiri</a>
-      <a class="btn sec" href="04_timing_48khz.svg">SVG</a>
-      <a class="btn sec" href="04_timing_48khz.png">PNG</a>
-    </div>
-  </article>
-  <article class="card">
-    <h2>05. Wiring Pinout, Penyelesaian Konflik GPIO40-&gt;GPIO42 &amp; Profil Mikrofon (0 m / 1 m / 10 m)</h2>
-    <p>Satu kepala diferensial LVDS/RS-422 melayani 1 m dan 10 m tanpa ESP32 kedua; pin SCK dipindah ke GPIO42 hanya saat microSD 1-bit aktif (status PROVISIONAL, cek kontinuitas PCB dulu).</p>
-    <a href="05_wiring_mic_modes.html"><img src="05_wiring_mic_modes.svg" alt="05. Wiring Pinout, Penyelesaian Konflik GPIO40-&gt;GPIO42 &amp; Profil Mikrofon (0 m / 1 m / 10 m)"></a>
+    <span class="pill" style="background:#0284C7">BLOCK DIAGRAM</span>
+    <h2>05. Block Diagram Pengkabelan (Datapath Hardware): Pinout GPIO40 ke GPIO42 dan Tiga Mode Mikrofon</h2>
+    <p>Satu rancangan kepala diferensial melayani kabel 1 meter dan 10 meter tanpa ESP32 kedua; pin SCK dipindah ke GPIO42 hanya jika slot microSD diaktifkan.</p>
+    <a href="05_wiring_mic_modes.html"><img src="05_wiring_mic_modes.svg" alt="05. Block Diagram Pengkabelan (Datapath Hardware): Pinout GPIO40 ke GPIO42 dan Tiga Mode Mikrofon"></a>
     <div class="links">
       <a class="btn" href="05_wiring_mic_modes.html">Buka Halaman Mandiri</a>
       <a class="btn sec" href="05_wiring_mic_modes.svg">SVG</a>
@@ -76,9 +86,10 @@
     </div>
   </article>
   <article class="card">
-    <h2>06. Arsitektur Penyimpanan 62 Hari (Tanpa SD vs Dengan SD), CRC32 &amp; Alur Pemulihan</h2>
-    <p>LittleFS (7.53 MiB / 8.68 MiB efektif) adalah sumber primer 62 hari yang terverifikasi CRC32; microSD 32 GB adalah salinan asinkron deduplicated tanpa panah ACK server pusat.</p>
-    <a href="06_storage_recovery.html"><img src="06_storage_recovery.svg" alt="06. Arsitektur Penyimpanan 62 Hari (Tanpa SD vs Dengan SD), CRC32 &amp; Alur Pemulihan"></a>
+    <span class="pill" style="background:#0284C7">BLOCK DIAGRAM</span>
+    <h2>06. Block Diagram Penyimpanan (Datapath Memori 62 Hari): LittleFS, microSD 32 GB, dan Pemulihan Data</h2>
+    <p>Memori internal LittleFS menjadi sumber penyimpanan utama 62 hari yang diperiksa keutuhannya, sedangkan kartu microSD 32 GB adalah salinan cadangan otomatis tanpa server pusat.</p>
+    <a href="06_storage_recovery.html"><img src="06_storage_recovery.svg" alt="06. Block Diagram Penyimpanan (Datapath Memori 62 Hari): LittleFS, microSD 32 GB, dan Pemulihan Data"></a>
     <div class="links">
       <a class="btn" href="06_storage_recovery.html">Buka Halaman Mandiri</a>
       <a class="btn sec" href="06_storage_recovery.svg">SVG</a>
@@ -86,9 +97,10 @@
     </div>
   </article>
   <article class="card">
-    <h2>07. Potongan Mekanik Casing Bergasket, Jalur Daya &amp; Titik Risiko Masuk Air/Debu (Target IP54)</h2>
-    <p>Opsi utama memakai box ABS/PC bergasket + tray 3D-print PETG; IP54 (IEC 60529) adalah target rakitan lengkap termasuk vent ePTFE, jendela kamera, dan cable gland—bukan rating yang sudah diperoleh.</p>
-    <a href="07_casing_power.html"><img src="07_casing_power.svg" alt="07. Potongan Mekanik Casing Bergasket, Jalur Daya &amp; Titik Risiko Masuk Air/Debu (Target IP54)"></a>
+    <span class="pill" style="background:#0284C7">BLOCK DIAGRAM</span>
+    <h2>07. Block Diagram Mekanik dan Daya (Arsitektur Casing): Potongan Casing Bergasket dan Titik Risiko IP54</h2>
+    <p>Opsi utama memakai kotak ABS bergasket dan dudukan cetak 3D PETG; IP54 adalah target seluruh rakitan jadi dan belum diuji.</p>
+    <a href="07_casing_power.html"><img src="07_casing_power.svg" alt="07. Block Diagram Mekanik dan Daya (Arsitektur Casing): Potongan Casing Bergasket dan Titik Risiko IP54"></a>
     <div class="links">
       <a class="btn" href="07_casing_power.html">Buka Halaman Mandiri</a>
       <a class="btn sec" href="07_casing_power.svg">SVG</a>
@@ -96,15 +108,86 @@
     </div>
   </article>
   <article class="card">
-    <h2>08. Arsitektur Verifikasi SONOMETRI: Sintetis, Storage 62 Hari, Akustik SLM &amp; Traceability ID</h2>
-    <p>Verifikasi host sintetis (DSP C++/Python) dan replay storage 62 hari telah LULUS; uji board 10 menit, link 10 m, soak fisik, dan perbandingan SLM acuan tetap ditandai BELUM DIUJI.</p>
-    <a href="08_verification_matrix.html"><img src="08_verification_matrix.svg" alt="08. Arsitektur Verifikasi SONOMETRI: Sintetis, Storage 62 Hari, Akustik SLM &amp; Traceability ID"></a>
+    <span class="pill" style="background:#0284C7">BLOCK DIAGRAM</span>
+    <h2>08. Block Diagram Verifikasi (Arsitektur Pengujian): Uji Sinyal Sintetis, Simulasi 62 Hari, dan Uji Fisik</h2>
+    <p>Uji DSP sintetis dan simulasi penyimpanan 62 hari sudah lulus di komputer, sedangkan uji board fisik 10 menit, kabel 10 meter, dan pembanding SLM acuan belum diuji.</p>
+    <a href="08_verification_matrix.html"><img src="08_verification_matrix.svg" alt="08. Block Diagram Verifikasi (Arsitektur Pengujian): Uji Sinyal Sintetis, Simulasi 62 Hari, dan Uji Fisik"></a>
     <div class="links">
       <a class="btn" href="08_verification_matrix.html">Buka Halaman Mandiri</a>
       <a class="btn sec" href="08_verification_matrix.svg">SVG</a>
       <a class="btn sec" href="08_verification_matrix.png">PNG</a>
     </div>
+  </article></div>
+</section>
+<section>
+  <h3 class="sec-title">B. Flowchart / Alur Proses ISO 5807 (6 Halaman — Mulai, Keputusan, Input/Output, Selesai)</h3>
+  <div class="grid">
+  <article class="card">
+    <span class="pill" style="background:#7C3AED">FLOWCHART ISO 5807</span>
+    <h2>02. Flowchart Utama (Alur Sistem End-to-End): Cara Kerja Perangkat SONOMETRI</h2>
+    <p>Alur kerja lengkap dari Mulai sampai Selesai dengan bahasa sederhana tanpa garis putus-putus dan tanpa panah bergabung; rincian 3 sub-fungsi tersedia di halaman 02b, 02c, dan 02d.</p>
+    <a href="02_flowchart_e2e.html"><img src="02_flowchart_e2e.svg" alt="02. Flowchart Utama (Alur Sistem End-to-End): Cara Kerja Perangkat SONOMETRI"></a>
+    <div class="links">
+      <a class="btn" href="02_flowchart_e2e.html">Buka Halaman Mandiri</a>
+      <a class="btn sec" href="02_flowchart_e2e.svg">SVG</a>
+      <a class="btn sec" href="02_flowchart_e2e.png">PNG</a>
+    </div>
   </article>
-</main>
+  <article class="card">
+    <span class="pill" style="background:#7C3AED">FLOWCHART ISO 5807</span>
+    <h2>02b. Flowchart Sub-Fungsi DSP-005: Hitung Frekuensi Suara Paling Kuat</h2>
+    <p>Rincian langkah di dalam fungsi extractDominantHz10s() dari Mulai sampai Selesai untuk membedakan nada dominan dari suara acak.</p>
+    <a href="02b_sub_dsp005_fft.html"><img src="02b_sub_dsp005_fft.svg" alt="02b. Flowchart Sub-Fungsi DSP-005: Hitung Frekuensi Suara Paling Kuat"></a>
+    <div class="links">
+      <a class="btn" href="02b_sub_dsp005_fft.html">Buka Halaman Mandiri</a>
+      <a class="btn sec" href="02b_sub_dsp005_fft.svg">SVG</a>
+      <a class="btn sec" href="02b_sub_dsp005_fft.png">PNG</a>
+    </div>
+  </article>
+  <article class="card">
+    <span class="pill" style="background:#7C3AED">FLOWCHART ISO 5807</span>
+    <h2>02c. Flowchart Sub-Fungsi STO-002: Kemas 60 Data Menjadi Paket Biner</h2>
+    <p>Rincian langkah di dalam fungsi encodeChunk() dari Mulai sampai Selesai untuk menyusun paket data kompak 14 byte beserta kode cek keutuhan.</p>
+    <a href="02c_sub_sto002_kemas.html"><img src="02c_sub_sto002_kemas.svg" alt="02c. Flowchart Sub-Fungsi STO-002: Kemas 60 Data Menjadi Paket Biner"></a>
+    <div class="links">
+      <a class="btn" href="02c_sub_sto002_kemas.html">Buka Halaman Mandiri</a>
+      <a class="btn sec" href="02c_sub_sto002_kemas.svg">SVG</a>
+      <a class="btn sec" href="02c_sub_sto002_kemas.png">PNG</a>
+    </div>
+  </article>
+  <article class="card">
+    <span class="pill" style="background:#7C3AED">FLOWCHART ISO 5807</span>
+    <h2>02d. Flowchart Sub-Fungsi ERR-003: Pulihkan dan Salin Data ke Kartu microSD</h2>
+    <p>Rincian langkah di dalam fungsi serviceSdMirror() dari Mulai sampai Selesai untuk menyambung ulang kartu microSD dan menyalin data tertunda tanpa menggandakan.</p>
+    <a href="02d_sub_err003_sd_pulih.html"><img src="02d_sub_err003_sd_pulih.svg" alt="02d. Flowchart Sub-Fungsi ERR-003: Pulihkan dan Salin Data ke Kartu microSD"></a>
+    <div class="links">
+      <a class="btn" href="02d_sub_err003_sd_pulih.html">Buka Halaman Mandiri</a>
+      <a class="btn sec" href="02d_sub_err003_sd_pulih.svg">SVG</a>
+      <a class="btn sec" href="02d_sub_err003_sd_pulih.png">PNG</a>
+    </div>
+  </article>
+  <article class="card">
+    <span class="pill" style="background:#7C3AED">FLOWCHART ISO 5807</span>
+    <h2>03. Flowchart Alur Pengolahan Sinyal Suara 48 kHz Menjadi LAeq, LZeq, dan Frekuensi Dominan</h2>
+    <p>Tekanan suara A dan Z dijumlahkan energinya selama 10 detik dari 80 blok 125 milidetik tanpa menyimpan audio mentah atau pita oktaf.</p>
+    <a href="03_dsp_pipeline.html"><img src="03_dsp_pipeline.svg" alt="03. Flowchart Alur Pengolahan Sinyal Suara 48 kHz Menjadi LAeq, LZeq, dan Frekuensi Dominan"></a>
+    <div class="links">
+      <a class="btn" href="03_dsp_pipeline.html">Buka Halaman Mandiri</a>
+      <a class="btn sec" href="03_dsp_pipeline.svg">SVG</a>
+      <a class="btn sec" href="03_dsp_pipeline.png">PNG</a>
+    </div>
+  </article>
+  <article class="card">
+    <span class="pill" style="background:#7C3AED">FLOWCHART ISO 5807</span>
+    <h2>04. Flowchart Alur Waktu Sampling 48 kHz, Waiting Buffer, Penyimpanan, dan Data Terpotong</h2>
+    <p></p>
+    <a href="04_timing_48khz.html"><img src="04_timing_48khz.svg" alt="04. Flowchart Alur Waktu Sampling 48 kHz, Waiting Buffer, Penyimpanan, dan Data Terpotong"></a>
+    <div class="links">
+      <a class="btn" href="04_timing_48khz.html">Buka Halaman Mandiri</a>
+      <a class="btn sec" href="04_timing_48khz.svg">SVG</a>
+      <a class="btn sec" href="04_timing_48khz.png">PNG</a>
+    </div>
+  </article></div>
+</section>
 </body>
 </html>
