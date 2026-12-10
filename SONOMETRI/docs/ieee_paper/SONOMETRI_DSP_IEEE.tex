@@ -1,0 +1,430 @@
+\documentclass[11pt,conference,onecolumn,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{mathptmx}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{float}
+
+% Generous equation spacing and readability for 1-column IEEE conference format
+\setlength{\abovedisplayskip}{10pt}
+\setlength{\belowdisplayskip}{10pt}
+\setlength{\abovedisplayshortskip}{8pt}
+\setlength{\belowdisplayshortskip}{8pt}
+\renewcommand{\arraystretch}{1.22}
+
+\begin{document}
+
+\title{Penurunan Matematis End-to-End Pemrosesan Sinyal Akustik, Transisi State DSP, Manajemen Memori Dual-Core, dan Verifikasi Stabilitas BIBO pada Node Pemantauan Kebisingan Mandiri SONOMETRI V1}
+
+\author{\IEEEauthorblockN{William Anthony}
+\IEEEauthorblockA{\textit{School of Electrical Engineering and Informatics} \\
+\textit{Institut Teknologi Bandung}\\
+Bandung, Indonesia \\
+willomooi@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+Makalah teknis ini menyajikan penurunan matematis lengkap dari ujung ke ujung (\textit{end-to-end}) serta transisi antar \textit{state} untuk seluruh rantai pemrosesan sinyal digital (DSP) dan manajemen memori \textit{dual-core} pada node pemantauan kebisingan lingkungan mandiri SONOMETRI V1. Sistem dibangun di atas satu mikrokontroler ESP32-S3 WROOM N16R8 dan mikrofon MEMS digital TDK INMP441 yang dicuplik pada frekuensi $F_s = 48.000\;\mathrm{Hz}$. Setiap transisi sinyal diturunkan secara aljabar langkah demi langkah: mulai dari pembacaan kata I\textsuperscript{2}S 32-bit $r[n]$, pemulihan PCM24 bertanda $s[n]$, normalisasi skala penuh $x[n]$, pembaruan \textit{state} DC Blocker EMA $d[n] \to y_{\mathrm{DC}}[n]$, filter lolos atas Butterworth orde-4 pada $14\;\mathrm{Hz}$ ($y_{\mathrm{DC}}[n] \to u_1[n] \to x_h[n]$), konversi tekanan akustik Pascal $p_Z[n]$ berbasis datasheet INMP441, kaskade 4 seksi biquad pembobotan-A standar IEC 61672-1:2013 ($p_Z[n] \to v_1[n] \to v_2[n] \to v_3[n] \to p_A[n]$), akumulasi energi kuadrat blok $125\;\mathrm{ms}$ menjadi $L_{A,\mathrm{eq},10\mathrm{s}}$ dan $L_{Z,\mathrm{eq},10\mathrm{s}}$, hingga agregasi spektrum daya FFT 4.096 titik untuk frekuensi dominan $\hat{f}_{\mathrm{dom}}$ dan estimasi baterai perangkat lunak $0\;\mathrm{mW}$. Setiap keputusan desain disertai penjelasan intuitif (\textit{Instinctive WHY}) berbasis fisika akustik dan arsitektur perangkat keras. Verifikasi independen pada C++17 (15/15 lulus), Python/SciPy (15/15 lulus, galat maksimum pembobotan-A sebesar $0{,}0043\;\mathrm{dB}$ dan kaskade total $0{,}0240\;\mathrm{dB}$ pada pita datar INMP441 $60\;\mathrm{Hz}$ sampai $15\;\mathrm{kHz}$), serta analisis \textit{pole-zero} membuktikan seluruh 14 pole kaskade berada ketat di dalam lingkaran satuan ($\max|p_i| = 0{,}9995 < 1$ pada \texttt{float64} dan \texttt{float32}) sehingga stabil BIBO.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Acoustic DSP, A-Weighting, BIBO Stability, Bilinear Transform, Dual-Core Memory Management, ESP32-S3, FFT 4096, IEC 61672-1, INMP441, LAeq, LZeq, Second-Order Sections (SOS).
+\end{IEEEkeywords}
+
+\section{Pendahuluan dan Peta Transisi State End-to-End}
+
+Merancang alat ukur kebisingan lingkungan berbasis mikrokontroler bukan sekadar membaca nilai ADC lalu menghitung rata-rata aritmetika. Gelombang bunyi di udara adalah fluktuasi tekanan mikroskopik (orde $20\;\mu\mathrm{Pa}$ hingga puluhan Pascal) yang harus diubah menjadi besaran logaritmik berstandar internasional ($\mathrm{dBA}$ dan $\mathrm{dBZ}$) secara \textit{real-time} pada prosesor tertanam berdaya rendah tanpa bergantung pada server pusat.
+
+\subsection{Alasan Intuitif Pemilihan Frekuensi Cuplik $F_s = 48.000\;\mathrm{Hz}$}
+Pemilihan $F_s = 48.000\;\mathrm{Hz}$ (bukan $16\;\mathrm{kHz}$ atau $44{,}1\;\mathrm{kHz}$) mengunci tiga syarat fisika dan komputasi sekaligus:
+\begin{enumerate}
+\item \textbf{Syarat Nyquist-Shannon:} Batas atas pendengaran manusia dan standar IEC 61672-1 adalah $20\;\mathrm{kHz}$, sehingga frekuensi cuplik harus melebihi $40\;\mathrm{kHz}$ ($F_s/2 = 24\;\mathrm{kHz} > 20\;\mathrm{kHz}$). Frekuensi $16\;\mathrm{kHz}$ memotong seluruh energi di atas $8\;\mathrm{kHz}$ dan merusak kurva pembobotan-A.
+\item \textbf{Pembagian Bilangan Bulat Eksak ke Jendela IEC:} Pada $F_s = 48.000\;\mathrm{Hz}$, satu blok $125\;\mathrm{ms}$ (konstanta waktu Fast IEC) berisi tepat $48.000 \times 0{,}125 = 6.000$ sampel bulat, dan satu interval reguler $10\;\mathrm{s}$ berisi tepat $80 \times 6.000 = 480.000$ sampel bulat. Sebagai perbandingan, pada $44{,}1\;\mathrm{kHz}$, jendela $125\;\mathrm{ms}$ berisi $5.512{,}5$ sampel pecahan.
+\item \textbf{Sinkronisasi Clock I\textsuperscript{2}S:} Frekuensi bit-clock $f_{\mathrm{BCLK}} = 64 \times 48.000 = 3{,}072\;\mathrm{MHz}$ dibangkitkan secara presisi oleh PLL internal ESP32-S3 dan didukung langsung oleh datasheet TDK INMP441 \cite{tdk_inmp441,nxp_i2s}.
+\end{enumerate}
+
+\subsection{Peta Perubahan Antar State dari Masukan I\textsuperscript{2}S hingga Rekaman Biner}
+Tabel~\ref{tab:state_map} merangkum seluruh rantai perubahan variabel (\textit{state transition}) dari awal hingga akhir agar setiap persamaan pada bagian berikutnya dapat ditelusuri langsung ke modul pemrosesan sinyal dan penyimpanan pada firmware SONOMETRI V1.
+
+\begin{table}[H]
+\centering
+\caption{Peta Transisi Antar State Sinyal Digital End-to-End pada SONOMETRI V1 ($F_s = 48.000\;\mathrm{Hz}$)}
+\label{tab:state_map}
+\begin{tabular}{@{}p{1.6cm}p{2.9cm}p{2.9cm}p{4.3cm}p{3.4cm}@{}}
+\toprule
+\textbf{Tahap} & \textbf{State Masuk} & \textbf{State Keluar} & \textbf{Operasi Matematis Utama} & \textbf{Acuan Teori / Standar} \\
+\midrule
+Tahap 1 & $r[n] \in \mathbb{Z}_{32}$ & $s[n] \to x[n]\;[\mathrm{FS}]$ & Geser kanan 8 bit, bagi $2^{23}$, uji saturasi & Nyquist; NXP UM11732; INMP441 \\
+Tahap 2a & $x[n]\;[\mathrm{FS}]$ & $d[n] \to y_{\mathrm{DC}}[n]\;[\mathrm{FS}]$ & Penaksir EMA DC ($R = 0{,}9995$) & Transformasi-Z; Lyons (2011) \\
+Tahap 2b & $y_{\mathrm{DC}}[n]\;[\mathrm{FS}]$ & $u_1[n] \to x_h[n]\;[\mathrm{FS}]$ & HPF $14\;\mathrm{Hz}$ Butterworth orde-4 (2 SOS) & Bilinear; Oppenheim \& Schafer \\
+Tahap 3a & $x_h[n]\;[\mathrm{FS}]$ & $p_Z[n]\;[\mathrm{Pa}]$ & Pengalian $K_{\mathrm{cal}} = 10^{(26+\Delta_{\mathrm{cal}})/20}$ & TDK INMP441 ($-26\;\mathrm{dBFS}$) \\
+Tahap 3b & $p_Z[n]\;[\mathrm{Pa}]$ & $v_1..v_3 \to p_A[n]\;[\mathrm{Pa}]$ & Kaskade 4 biquad DF-II Transposed & IEC 61672-1:2013 \S 5.4.6 \\
+Tahap 4 & $p_A[n], p_Z[n]\;[\mathrm{Pa}]$ & $E_{W,m} \to E_{W,\mathrm{acc}} \to L_{W,\mathrm{eq}}$ & Akumulasi kuadrat $80 \times 6.000$ sampel & IEC 61672-1 \S 3.9 \& \S 5.8 \\
+Tahap 5 & $p_Z[i]\;[\mathrm{Pa}]$ & $\tilde{p}_Z \to X[k] \to S_A[k] \to \hat{f}_{\mathrm{dom}}$ & FFT 4.096 Hann, rata-rata Welch, parabola & Harris; Welch; Smith \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{01d_block_level3_internal.png}
+\caption{Block Diagram Level 3 (Datapath Internal): pembagian tugas Core 0 (Sampling I\textsuperscript{2}S dan DSP) dengan Core 1 (Waiting Buffer, Penyimpanan 62 Hari, Web Lokal, dan Layar OLED).}
+\label{fig:block_l3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{03_dsp_pipeline.png}
+\caption{Flowchart alur pemrosesan sinyal suara $48\;\mathrm{kHz}$ secara end-to-end dari pembacaan I\textsuperscript{2}S 32-bit hingga keluaran $L_{Z,\mathrm{eq},10\mathrm{s}}$, $L_{A,\mathrm{eq},10\mathrm{s}}$, dan frekuensi dominan.}
+\label{fig:dsp_flow}
+\end{figure}
+
+\section{Tahap 1: Akuisisi I\textsuperscript{2}S 32-Bit, Unpack PCM24, dan Normalisasi Skala Penuh}
+
+\subsection{Alasan Intuitif Pergeseran 8 Bit dan Pembagi $2^{23}$}
+Periferal I\textsuperscript{2}S ESP32-S3 membaca bingkai 32-bit standar Philips \cite{nxp_i2s}, sedangkan ADC internal TDK INMP441 beresolusi 24-bit bertanda (\textit{two's complement}) yang ditempatkan rata kiri pada bit 31 sampai bit 8, sementara bit 7 sampai bit 0 bernilai nol \cite{tdk_inmp441}. Pergeseran aritmetika ke kanan sebanyak 8 bit (\texttt{r[n] >> 8}) mempertahankan bit tanda (\textit{sign extension}) sehingga rentang bilangan bulat tepat pada $[-2^{23}, +2^{23}-1] = [-8.388.608, +8.388.607]$. Pembaginya adalah $2^{23}$ (bukan $2^{24}$) karena 1 bit dialokasikan untuk tanda positif atau negatif dan 23 bit untuk magnitudo.
+
+\subsection{Transisi State $r[n] \to s[n] \to x[n]$}
+Dari kata 32-bit bertanda $r[n]$ pada saluran kiri (pin \texttt{L/R} terikat ke GND), transisi menuju sampel PCM24 $s[n]$ dan amplitudo skala penuh ternormalisasi $x[n]$ diberikan oleh:
+\begin{align}
+s[n] &= r[n] \gg 8 = \left\lfloor \frac{r[n]}{2^{8}} \right\rfloor \in \left[-2^{23},\; 2^{23} - 1\right], \label{eq:unpack} \\
+x[n] &= \frac{s[n]}{2^{23}} = \frac{s[n]}{8.388.608} \in \left[-1,\; 1 - 2^{-23}\right]. \label{eq:norm_fs}
+\end{align}
+Perbedaan mendasar antara $\mathrm{dBFS}$ dan $\mathrm{dB\ SPL}$ perlu ditegaskan: $x[n]$ menyatakan fraksi terhadap batas penuh digital ($0\;\mathrm{dBFS}$), belum menyatakan tekanan udara dalam Pascal. Deteksi saturasi (\textit{clipping}) dievaluasi pada setiap sampel tanpa memalsukan nilai:
+\begin{equation}
+c[n] =
+\begin{cases}
+1, & \text{jika } |s[n]| \ge 8.388.000 \;\;(\approx 120\;\mathrm{dB\ SPL}), \\
+0, & \text{jika } |s[n]| < 8.388.000.
+\end{cases}
+\label{eq:clip}
+\end{equation}
+Apabila terdapat satu saja sampel dengan $c[n] = 1$ di dalam jendela 10 detik, bendera \texttt{kFlagClipping} diaktifkan pada rekaman keluaran.
+
+\section{Tahap 2: Penurunan Fungsi Alih DC Blocker EMA dan HPF 14 Hz Butterworth Orde-4}
+
+\subsection{Alasan Intuitif: Mengapa DC Blocker dan HPF 14 Hz Wajib Dipakai Meski Ada Filter A?}
+Pertanyaan ini sangat penting dalam desain \textit{sound level meter} digital. Ada dua alasan fisika utama:
+\begin{enumerate}
+\item \textbf{Jalur $L_{Z,\mathrm{eq}}$ dan FFT 4.096 tidak melewati filter pembobotan-A:} Mikrofon MEMS INMP441 memiliki \textit{DC offset} statis sekitar $-3\%$ sampai $-8\%$ FS. Karena $-26\;\mathrm{dBFS}$ setara dengan $94\;\mathrm{dB\ SPL}$, offset DC sebesar $5\%$ FS ($-26\;\mathrm{dBFS}$) akan langsung menciptakan pembacaan palsu sekitar $94\;\mathrm{dBZ}$ terus-menerus bahkan di ruang kedap suara, sekaligus memicu lonjakan palsu di bin frekuensi rendah FFT.
+\item \textbf{Redaman Infrasonik Angin dan Getaran Casing:} Embusan angin pada rentang $1\;\mathrm{Hz}$ sampai $10\;\mathrm{Hz}$ berada di bawah ambang dengar manusia ($20\;\mathrm{Hz}$) tetapi membawa energi tekanan besar. Gabungan DC Blocker dan HPF $14\;\mathrm{Hz}$ meredam $-228{,}59\;\mathrm{dB}$ pada $0{,}001\;\mathrm{Hz}$ sambil menjaga deviasi jalur Z hanya $0{,}01969\;\mathrm{dB}$ di seluruh pita datar datasheet INMP441 ($60\;\mathrm{Hz}$ sampai $15\;\mathrm{kHz}$).
+\end{enumerate}
+
+\subsection{Tahap 2a: Penurunan Aljabar Lengkap DC Blocker EMA ($x[n] \to d[n] \to y_{\mathrm{DC}}[n]$)}
+Secara intuitif, komponen DC adalah nilai rata-rata jangka panjang sinyal. Dengan menaksir rata-rata bergerak eksponensial (\textit{Exponential Moving Average}, EMA) pada \textit{state} $d[n]$ memakai koefisien peluruhan sangat lambat $\alpha = 0{,}0005$ sehingga $R = 1 - \alpha = 0{,}9995$, lalu mengurangkannya dari $x[n]$, seluruh komponen konstan ($0\;\mathrm{Hz}$) terhapus sedangkan komponen suara AC lolos utuh \cite{lyons}:
+\begin{align}
+d[n] &= R\,d[n-1] + (1 - R)\,x[n], \label{eq:dc_state} \\
+y_{\mathrm{DC}}[n] &= x[n] - d[n]. \label{eq:dc_out}
+\end{align}
+Menerapkan Transformasi-Z dua sisi dengan kondisi awal nol ($d[-1] = 0$) pada Persamaan~\eqref{eq:dc_state} dan~\eqref{eq:dc_out} langkah demi langkah:
+\begin{align}
+D(z) &= R\,z^{-1} D(z) + (1 - R)\,X(z), \label{eq:dc_z1} \\
+D(z)\left(1 - R\,z^{-1}\right) &= (1 - R)\,X(z) \;\;\Longrightarrow\;\; \frac{D(z)}{X(z)} = \frac{1 - R}{1 - R\,z^{-1}}, \label{eq:dc_z2} \\
+H_{\mathrm{DC}}(z) = \frac{Y_{\mathrm{DC}}(z)}{X(z)} &= 1 - \frac{D(z)}{X(z)} = \frac{\left(1 - R\,z^{-1}\right) - (1 - R)}{1 - R\,z^{-1}} = \frac{R\,(1 - z^{-1})}{1 - R\,z^{-1}}. \label{eq:dc_tf}
+\end{align}
+Dengan substitusi $R = 0{,}9995$, diperoleh fungsi alih diskret aktual, nol eksak pada DC ($z = e^{j0} = 1$), pole tunggal pada $p_1 = 0{,}9995 < 1$, dan frekuensi potong $-3\;\mathrm{dB}$:
+\begin{align}
+H_{\mathrm{DC}}(z) &= \frac{0{,}9995\,(1 - z^{-1})}{1 - 0{,}9995\,z^{-1}}, \qquad H_{\mathrm{DC}}(1) = 0, \label{eq:dc_num} \\
+f_{-3\mathrm{dB}} &\approx \frac{F_s\,(1 - R)}{2\pi} = \frac{48.000 \times 0{,}0005}{2\pi} \approx 3{,}82\;\mathrm{Hz}. \label{eq:dc_fc}
+\end{align}
+
+\subsection{Tahap 2b: Penurunan Lengkap HPF 14 Hz Butterworth Orde-4 ($y_{\mathrm{DC}}[n] \to u_1[n] \to x_h[n]$)}
+\textbf{Mengapa Butterworth Orde-4 di $14\;\mathrm{Hz}$?} Filter orde-1 di $14\;\mathrm{Hz}$ hanya melandai $-20\;\mathrm{dB/dekade}$ sehingga masih melemahkan frekuensi $20\;\mathrm{Hz}$ hampir $-1{,}7\;\mathrm{dB}$. Sebaliknya, Butterworth orde-4 memiliki kemiringan curam $-80\;\mathrm{dB/dekade}$ di bawah $14\;\mathrm{Hz}$ sekaligus datar maksimal (\textit{maximally flat}) tanpa riak di pita lolos: pada $20\;\mathrm{Hz}$ pelemahannya hanya $-0{,}24\;\mathrm{dB}$, dan pada $60\;\mathrm{Hz}$ (batas bawah pita datar INMP441) bernilai $0{,}000\;\mathrm{dB}$.
+
+\textbf{Langkah 1 (Pre-warping):} Transformasi bilinear memetakan sumbu frekuensi analog tak hingga ke rentang Nyquist secara non-linier via $\Omega = 2 F_s \tan(\omega/2)$. Agar titik potong digital jatuh tepat di $f_c = 14\;\mathrm{Hz}$, frekuensi analog harus dipra-distorsi (\textit{pre-warped}):
+\begin{equation}
+\Omega_c = 2 F_s \tan\!\left(\frac{\pi f_c}{F_s}\right) = 96.000\,\tan\!\left(\frac{14\pi}{48.000}\right) \approx 87{,}9646\;\mathrm{rad/s}.
+\label{eq:prewarp}
+\end{equation}
+
+\textbf{Langkah 2 (Prototipe Analog Bidang-$s$):} Keempat pole Butterworth orde-4 terletak simetris pada setengah lingkaran kiri bidang-$s$ dengan faktor kualitas $Q_1 = \frac{1}{2\cos(3\pi/8)} = 0{,}541196$ dan $Q_2 = \frac{1}{2\cos(\pi/8)} = 1{,}306563$ \cite{oppenheim}:
+\begin{equation}
+H_{\mathrm{HP14}}(s) =
+\underbrace{\frac{s^{2}}{s^{2} + \frac{\Omega_c}{Q_1}s + \Omega_c^{2}}}_{H_{\mathrm{HP14},1}(s)}
+\cdot
+\underbrace{\frac{s^{2}}{s^{2} + \frac{\Omega_c}{Q_2}s + \Omega_c^{2}}}_{H_{\mathrm{HP14},2}(s)}.
+\label{eq:hpf_s}
+\end{equation}
+
+\textbf{Langkah 3 (Substitusi Transformasi Bilinear ke Bentuk 2-SOS):} Menetapkan $K = 2 F_s = 96.000$ dan mensubstitusikan $s = K\,\frac{1 - z^{-1}}{1 + z^{-1}}$ ke setiap seksi $k \in \{1, 2\}$, lalu mengalikan pembilang dan penyebut dengan $(1 + z^{-1})^2$:
+\begin{align}
+H_{\mathrm{HP14},k}(z) &= \frac{K^{2}(1 - z^{-1})^{2}}{K^{2}(1 - z^{-1})^{2} + \frac{K\Omega_c}{Q_k}(1 - z^{-2}) + \Omega_c^{2}(1 + z^{-1})^{2}} \nonumber \\
+&= \frac{b_{0,k} + b_{1,k} z^{-1} + b_{2,k} z^{-2}}{1 + a_{1,k} z^{-1} + a_{2,k} z^{-2}},
+\label{eq:hpf_bilin}
+\end{align}
+dengan normalisasi terhadap koefisien $A_{0,k} = K^{2} + \frac{K\Omega_c}{Q_k} + \Omega_c^{2}$:
+\begin{equation}
+b_{0,k} = b_{2,k} = \frac{K^{2}}{A_{0,k}}, \quad b_{1,k} = -\frac{2 K^{2}}{A_{0,k}}, \quad a_{1,k} = \frac{2(\Omega_c^{2} - K^{2})}{A_{0,k}}, \quad a_{2,k} = \frac{K^{2} - \frac{K\Omega_c}{Q_k} + \Omega_c^{2}}{A_{0,k}}.
+\label{eq:hpf_coeffs}
+\end{equation}
+Substitusi numerik menghasilkan fungsi alih kaskade 2-SOS aktual pada modul DSP firmware:
+\begin{align}
+H_{\mathrm{HP14}}(z) &= \frac{0{,}9983089 - 1{,}9966179\,z^{-1} + 0{,}9983089\,z^{-2}}{1 - 1{,}9966162\,z^{-1} + 0{,}9966195\,z^{-2}} \nonumber \\
+&\quad \times \frac{0{,}9992983 - 1{,}9985967\,z^{-1} + 0{,}9992983\,z^{-2}}{1 - 1{,}9985950\,z^{-1} + 0{,}9985984\,z^{-2}}.
+\label{eq:hpf_num}
+\end{align}
+
+\textbf{Langkah 4 (Transisi State Internal DF-II Transposed):} Setiap seksi biquad ke-$k$ menyimpan tepat dua variabel memori \textit{state} ($w_1^{(k)}[n], w_2^{(k)}[n]$). Rantai pembaruan dari masukan $y_{\mathrm{DC}}[n]$ menuju \textit{state} antara $u_1[n]$ lalu keluaran bersih $x_h[n]$ dieksekusi per sampel sebagai:
+\begin{align}
+u_1[n] &= b_{0,1}\,y_{\mathrm{DC}}[n] + w_1^{(1)}[n-1], \nonumber \\
+w_1^{(1)}[n] &= b_{1,1}\,y_{\mathrm{DC}}[n] - a_{1,1}\,u_1[n] + w_2^{(1)}[n-1], \nonumber \\
+w_2^{(1)}[n] &= b_{2,1}\,y_{\mathrm{DC}}[n] - a_{2,1}\,u_1[n], \label{eq:hpf_state1}
+\end{align}
+dilanjutkan langsung oleh Seksi 2 dengan masukan $u_1[n]$ dan keluaran $x_h[n]$:
+\begin{align}
+x_h[n] &= b_{0,2}\,u_1[n] + w_1^{(2)}[n-1], \nonumber \\
+w_1^{(2)}[n] &= b_{1,2}\,u_1[n] - a_{1,2}\,x_h[n] + w_2^{(2)}[n-1], \nonumber \\
+w_2^{(2)}[n] &= b_{2,2}\,u_1[n] - a_{2,2}\,x_h[n]. \label{eq:hpf_state2}
+\end{align}
+
+\section{Tahap 3: Konversi Tekanan Akustik Pascal dan Filter Pembobotan-A IEC 61672-1}
+
+\subsection{Tahap 3a: Transisi State $x_h[n] \to p_Z[n]$ Berbasis Datasheet TDK INMP441}
+Menurut definisi tingkat tekanan bunyi terhadap tekanan ambang dengar manusia $p_0 = 20\;\mu\mathrm{Pa}$, tekanan akustik RMS sebesar $p_{\mathrm{ref}} = 1{,}0\;\mathrm{Pa}$ bersesuaian dengan:
+\begin{equation}
+L_{\mathrm{ref}} = 20\log_{10}\!\left(\frac{1{,}0\;\mathrm{Pa}}{20 \times 10^{-6}\;\mathrm{Pa}}\right) = 93{,}9794\;\mathrm{dB\ SPL} \approx 94\;\mathrm{dB\ SPL}.
+\label{eq:pref_db}
+\end{equation}
+Datasheet TDK INMP441 (Rev. 1.1) menetapkan sensitivitas nominal pabrik $S_{\mathrm{dBFS}} = -26\;\mathrm{dBFS}$ pada $94\;\mathrm{dB\ SPL}$ ($1{,}0\;\mathrm{Pa\ RMS}$) \cite{tdk_inmp441}. Maka amplitudo digital RMS pada $1{,}0\;\mathrm{Pa}$ dan konstanta konversi nominal $K_{\mathrm{nom}}$ adalah:
+\begin{align}
+x_{\mathrm{RMS}}(1\;\mathrm{Pa}) &= 10^{-26/20} = 0{,}0501187\;\mathrm{FS}, \label{eq:xrms_1pa} \\
+K_{\mathrm{nom}} &= \frac{1{,}0\;\mathrm{Pa}}{10^{-26/20}\;\mathrm{FS}} = 10^{+26/20} = 19{,}952623\;\mathrm{Pa/FS}. \label{eq:knom}
+\end{align}
+Dengan memisahkan secara tegas antara sensitivitas nominal pabrik ($-26\;\mathrm{dBFS}$), offset kalibrasi fisik $\Delta_{\mathrm{cal}}\;[\mathrm{dB}]$ dari kalibrator akustik IEC 60942 \cite{iec60942} atau SLM acuan (default $0{,}0\;\mathrm{dB}$ di NVS jika belum dikalibrasi fisik), dan faktor kalibrasi efektif $K_{\mathrm{cal}}$, diperoleh \textit{state} tekanan akustik jalur datar (Z-weighting) $p_Z[n]$:
+\begin{equation}
+K_{\mathrm{cal}} = K_{\mathrm{nom}} \cdot 10^{\Delta_{\mathrm{cal}}/20}, \qquad p_Z[n] = K_{\mathrm{cal}}\,x_h[n]\;\;[\mathrm{Pa}].
+\label{eq:pz}
+\end{equation}
+
+\subsection{Tahap 3b: Penurunan Filter Pembobotan-A IEC 61672-1 dan Transisi 4-SOS ($p_Z[n] \to p_A[n]$)}
+\textbf{Mengapa Menggunakan Pembobotan-A dan Memecahnya ke 4 Seksi Biquad SOS?} Secara psikoakustik (ISO 226 \cite{iso226}), kepekaan telinga manusia turun tajam di frekuensi rendah (misal $63\;\mathrm{Hz}$ diredam $-26{,}2\;\mathrm{dB}$) dibandingkan pita $1\;\mathrm{kHz}$ sampai $5\;\mathrm{kHz}$. Secara numerik pada FPU \texttt{float32} ESP32-S3 (mantissa 24-bit), menggabungkan filter orde tinggi ke satu polinomial \textit{Direct Form} menyebabkan pembulatan koefisien menggeser akar polinomial hingga pole keluar dari lingkaran satuan $|z| > 1$ (filter berosilasi liar) \cite{proakis}. Memfaktorkannya ke 4 seksi biquad orde-2 kaskade (\textit{Second-Order Sections}, SOS) mengisolasi setiap pasang pole sehingga tetap stabil ketat pada \texttt{float32}.
+
+Standar IEC 61672-1:2013 Pasal 5.4.6 dan Annex E \cite{iec61672_1} mendefinisikan fungsi alih analog kontinu $H_A(s)$ dengan empat frekuensi pole standar $f_1 = 20{,}598997\;\mathrm{Hz}$, $f_2 = 107{,}65265\;\mathrm{Hz}$, $f_3 = 737{,}86223\;\mathrm{Hz}$, $f_4 = 12.194{,}217\;\mathrm{Hz}$ ($\omega_i = 2\pi f_i$) dan faktor normalisasi $K_A = 10^{+2/20} = 1{,}2589254$ agar penguatan tepat $0{,}00\;\mathrm{dB}$ pada $1.000\;\mathrm{Hz}$:
+\begin{align}
+H_A(s) &= \frac{K_A\,\omega_4^{2}\,s^{4}}{(s + \omega_1)^{2}\,(s + \omega_2)\,(s + \omega_3)\,(s + \omega_4)^{2}}, \label{eq:ha_s} \\
+R_A(f) &= \frac{f_4^{2}\,f^{4}}{\left(f^{2} + f_1^{2}\right)\sqrt{\left(f^{2} + f_2^{2}\right)\left(f^{2} + f_3^{2}\right)}\left(f^{2} + f_4^{2}\right)}, \label{eq:ra_f} \\
+A(f) &= 20\log_{10}\!\left(R_A(f)\right) + 2{,}00\;\mathrm{dB}. \label{eq:a_db}
+\end{align}
+Diskretisasi pada $F_s = 48.000\;\mathrm{Hz}$ menjadi 4 seksi SOS (seksi ke-4 mengompensasi \textit{warping} mendekati Nyquist) membentuk rantai transisi \textit{state} $v_0[n] = p_Z[n] \to v_1[n] \to v_2[n] \to v_3[n] \to v_4[n] = p_A[n]$:
+\begin{align}
+H_A(z) &= \prod_{k=1}^{4} \frac{b_{0,k} + b_{1,k} z^{-1} + b_{2,k} z^{-2}}{1 + a_{1,k} z^{-1} + a_{2,k} z^{-2}}, \label{eq:ha_z} \\
+v_k[n] &= b_{0,k}\,v_{k-1}[n] + w_{1,A}^{(k)}[n-1], \nonumber \\
+w_{1,A}^{(k)}[n] &= b_{1,k}\,v_{k-1}[n] - a_{1,k}\,v_k[n] + w_{2,A}^{(k)}[n-1], \nonumber \\
+w_{2,A}^{(k)}[n] &= b_{2,k}\,v_{k-1}[n] - a_{2,k}\,v_k[n], \qquad k = 1, 2, 3, 4. \label{eq:ha_state}
+\end{align}
+Seluruh koefisien aktual kedua seksi HPF14 dan keempat seksi pembobotan-A dirangkum pada Tabel~\ref{tab:sos}.
+
+\begin{table}[H]
+\centering
+\caption{Koefisien Seksi Biquad SOS Aktual pada Modul DSP Firmware ($F_s = 48.000\;\mathrm{Hz}$)}
+\label{tab:sos}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+\textbf{Seksi SOS} & \textbf{$b_0$} & \textbf{$b_1$} & \textbf{$b_2$} & \textbf{$a_1$} & \textbf{$a_2$} & \textbf{Peran Fisik / Letak Pole} \\
+\midrule
+HPF14-1 & $0{,}9983089$ & $-1{,}9966179$ & $0{,}9983089$ & $-1{,}9966162$ & $0{,}9966195$ & Butterworth $14\;\mathrm{Hz}$ ($Q_1 = 0{,}541$) \\
+HPF14-2 & $0{,}9992983$ & $-1{,}9985967$ & $0{,}9992983$ & $-1{,}9985950$ & $0{,}9985984$ & Butterworth $14\;\mathrm{Hz}$ ($Q_2 = 1{,}307$) \\
+IEC-A SOS1 & $0{,}5913313$ & $-1{,}1826625$ & $0{,}5913313$ & $-1{,}8938705$ & $0{,}8951598$ & Pole $f_2$ ($107{,}7\;\mathrm{Hz}$) \& $f_3$ ($737{,}9\;\mathrm{Hz}$) \\
+IEC-A SOS2 & $1{,}0000000$ & $-2{,}0000000$ & $1{,}0000000$ & $-1{,}9946145$ & $0{,}9946217$ & Pole ganda $f_1$ ($20{,}6\;\mathrm{Hz}$) \\
+IEC-A SOS3 & $1{,}0000000$ & $0{,}6520365$ & $0{,}0606226$ & $-0{,}3605833$ & $0{,}0272888$ & Pole ganda $f_4$ ($12.194\;\mathrm{Hz}$) \\
+IEC-A SOS4 & $1{,}0000000$ & $0{,}1158019$ & $0{,}0000000$ & $0{,}4258809$ & $0{,}0000000$ & Kompensasi warping Nyquist \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tahap 4: Integrasi Energi 125 ms ke 10 Detik ($L_{A,\mathrm{eq}}$, $L_{Z,\mathrm{eq}}$, dan $L_{AF}$)}
+
+\subsection{Alasan Intuitif: Mengapa dB Tidak Boleh Dirata-Ratakan Secara Aritmetika?}
+Skala desibel bersifat logaritmik terhadap daya (energi akustik sebanding dengan kuadrat tekanan $p^2$). Kenaikan $+10\;\mathrm{dB}$ berarti energi suara meningkat tepat $10$ kali lipat. Apabila $5\;\mathrm{s}$ pertama berlevel $60\;\mathrm{dB}$ dan $5\;\mathrm{s}$ berikutnya berlevel $70\;\mathrm{dB}$, rata-rata aritmetika memberikan angka keliru $65{,}00\;\mathrm{dB}$, sedangkan penjumlahan energi kuadrat yang sah secara fisika menghasilkan:
+\begin{equation}
+L_{\mathrm{eq}} = 10\log_{10}\!\left(\frac{10^{60/10} + 10^{70/10}}{2}\right) = 10\log_{10}\!\left(5{,}5 \times 10^{6}\right) = 67{,}40\;\mathrm{dB}.
+\label{eq:why_db}
+\end{equation}
+
+\subsection{Transisi State Akumulator Blok $125\;\mathrm{ms}$ Menuju Interval $10\;\mathrm{s}$}
+Sesuai IEC 61672-1 Pasal 3.9 \cite{iec61672_1}, setiap blok $125\;\mathrm{ms}$ ($N_m = 6.000$ sampel) dihitung energi kuadratnya dalam akumulator \texttt{double} 64-bit, lalu ditambahkan secara berantai ke \textit{state} akumulator interval $10\;\mathrm{s}$ ($m = 1, 2, \dots, M$, nominal $M = 80$ blok, $E_{W,\mathrm{acc}}^{(0)} = 0$, $N_{\mathrm{acc}}^{(0)} = 0$):
+\begin{align}
+E_{W,m} &= \sum_{n=0}^{N_m - 1} p_W^{2}[n]\;\;[\mathrm{Pa}^{2}], \qquad W \in \{A, Z\}, \label{eq:block_energy} \\
+E_{W,\mathrm{acc}}^{(m)} &= E_{W,\mathrm{acc}}^{(m-1)} + E_{W,m}, \qquad N_{\mathrm{acc}}^{(m)} = N_{\mathrm{acc}}^{(m-1)} + N_m, \label{eq:acc_state} \\
+L_{W,\mathrm{eq},T} &= 10\log_{10}\!\left(\frac{E_{W,\mathrm{acc}}^{(M)}}{N_{\mathrm{acc}}^{(M)}\,p_0^{2}}\right), \qquad p_0 = 20\;\mu\mathrm{Pa}. \label{eq:leq_final}
+\end{align}
+\textbf{Aturan Interval Parsial Tanpa Zero-Fill:} Bila pencuplikan terhenti sebelum 80 blok (misal $3{,}5\;\mathrm{s} = 168.000$ sampel), Persamaan~\eqref{eq:leq_final} tetap membagi dengan $N_{\mathrm{acc}}^{(M)}$ aktual ($168.000$) dan menandai bit \texttt{kFlagPartial}. Mengisi sisa $312.000$ sampel dengan angka nol palsu akan menurunkan level sebesar $10\log_{10}(168/480) = -4{,}56\;\mathrm{dB}$ secara keliru.
+
+\subsection{Pemisahan $L_{A,\mathrm{eq},125\mathrm{ms}}$ dengan Pembobotan Waktu Eksponensial Fast ($L_{AF}$)}
+Berbeda dari rata-rata blok seragam $L_{A,\mathrm{eq},125\mathrm{ms}}$, detektor waktu Fast standar IEC 61672-1 Pasal 5.8 ($\tau_F = 0{,}125\;\mathrm{s}$) memperbarui \textit{state} energi eksponensial pada setiap sampel \cite{iec61672_1}:
+\begin{align}
+\alpha_F &= 1 - \exp\!\left(-\frac{1}{\tau_F\,F_s}\right) = 1 - e^{-1/6000} \approx 1{,}666528 \times 10^{-4}, \label{eq:alpha_f} \\
+E_F[n] &= (1 - \alpha_F)\,E_F[n-1] + \alpha_F\,p_A^{2}[n], \qquad L_{AF}[n] = 10\log_{10}\!\left(\frac{E_F[n]}{p_0^{2}}\right). \label{eq:laf}
+\end{align}
+
+\section{Tahap 5: Analisis Spektrum FFT 4.096 Titik dan Estimasi Frekuensi Dominan 10 Detik}
+
+\subsection{Alasan Intuitif: Agregasi Spektrum Welch dan Sentinel \texttt{UNKNOWN}}
+Apabila $5\;\mathrm{s}$ pertama terdengar nada $1.000\;\mathrm{Hz}$ dan $5\;\mathrm{s}$ berikutnya nada $5.000\;\mathrm{Hz}$, merata-ratakan angka Hz menghasilkan $3.000\;\mathrm{Hz}$ palsu yang tidak pernah berbunyi. Dengan menjumlahkan energi spektrum per bin selama $10\;\mathrm{s}$ (metode Welch \cite{welch}), kedua puncak tetap terpisah dan puncak berenergi terbesar yang terpilih. Selain itu, pada derau pita lebar (\textit{white noise}, \textit{pink noise}, hujan), tidak ada nada dominan tunggal; melaporkan $0\;\mathrm{Hz}$ adalah kesalahan ilmiah sehingga sistem mengeluarkan sentinel \texttt{UNKNOWN (0xFFFF)}.
+
+\subsection{Transisi State $p_Z[i] \to \tilde{p}_Z[i] \to X[k] \to P_{\mathrm{bin}}^{(m)}[k] \to \bar{P}_{10\mathrm{s}}[k] \to S_A[k] \to \hat{f}_{\mathrm{dom}}$}
+Dengan ukuran FFT $N_{\mathrm{FFT}} = 4.096$ pada $F_s = 48.000\;\mathrm{Hz}$, jarak antar bin adalah $\Delta f = 48.000 / 4.096 = 11{,}71875\;\mathrm{Hz/bin}$. Jendela Hann meredam \textit{sidelobe} kebocoran spektral hingga $-31{,}5\;\mathrm{dB}$ dengan faktor daya koheren $U \approx 0{,}375$ \cite{harris}:
+\begin{align}
+w[i] &= \frac{1}{2}\!\left(1 - \cos\!\frac{2\pi i}{N_{\mathrm{FFT}} - 1}\right), \qquad U = \frac{1}{N_{\mathrm{FFT}}}\sum_{i=0}^{N_{\mathrm{FFT}}-1} w^{2}[i] \approx 0{,}375, \label{eq:hann} \\
+\tilde{p}_Z[i] &= \left(p_Z[i] - \bar{p}_Z\right) w[i], \qquad \bar{p}_Z = \frac{1}{N_{\mathrm{FFT}}}\sum_{i=0}^{N_{\mathrm{FFT}}-1} p_Z[i]. \label{eq:win_sig}
+\end{align}
+Transformasi Fourier diskret Radix-2 Cooley-Tukey dan konversi daya satu sisi per bingkai $m$ diberikan oleh:
+\begin{equation}
+X^{(m)}[k] = \sum_{i=0}^{N_{\mathrm{FFT}}-1} \tilde{p}_Z^{(m)}[i]\,e^{-j2\pi k i / N_{\mathrm{FFT}}}, \qquad P_{\mathrm{bin}}^{(m)}[k] = \frac{2\,\left|X^{(m)}[k]\right|^{2}}{U\,N_{\mathrm{FFT}}^{2}}.
+\label{eq:dft_psd}
+\end{equation}
+Akumulasi \textit{state} PSD sepanjang $K$ bingkai di dalam interval $10\;\mathrm{s}$ dan pembobotan-A per bin (mencegah getaran rendah $20\;\mathrm{Hz}$ membajak nada terdengar):
+\begin{equation}
+P_{\mathrm{acc}}^{(m)}[k] = P_{\mathrm{acc}}^{(m-1)}[k] + P_{\mathrm{bin}}^{(m)}[k], \qquad \bar{P}_{10\mathrm{s}}[k] = \frac{P_{\mathrm{acc}}^{(K)}[k]}{K}, \qquad S_A[k] = \bar{P}_{10\mathrm{s}}[k]\cdot 10^{A(k\Delta f)/10}.
+\label{eq:welch_sa}
+\end{equation}
+Gerbang tonalitas (\textit{peak prominence}) pada rentang dengar $20\;\mathrm{Hz}$ sampai $20\;\mathrm{kHz}$ ($k \in [2, 1706]$) menguji puncak $k^{*} = \arg\max_{k} S_A[k]$ terhadap median spektrum:
+\begin{equation}
+\mathrm{Prom}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{S_A[k^{*}]}{\mathrm{median}_{k \in [2,\,1706]}\,S_A[k] + 10^{-24}}\right).
+\label{eq:prom}
+\end{equation}
+Apabila $\mathrm{Prom}_{\mathrm{dB}} \ge 6{,}0\;\mathrm{dB}$ dan tingkat puncak $\ge 25\;\mathrm{dB\ SPL}$, letak puncak sub-bin dicari dengan memasangkan parabola $g(\delta) = a\delta^{2} + b\delta + c$ pada tiga titik log-daya $(-1, \alpha)$, $(0, \beta)$, dan $(+1, \gamma)$ di mana $\alpha = \ln S_A[k^{*}-1]$, $\beta = \ln S_A[k^{*}]$, dan $\gamma = \ln S_A[k^{*}+1]$ \cite{smith}. Dari syarat stasioner $g'(\delta) = 2a\delta + b = 0$ dengan $a = \frac{\alpha - 2\beta + \gamma}{2}$ dan $b = \frac{\gamma - \alpha}{2}$, diperoleh:
+\begin{align}
+\delta &= -\frac{b}{2a} = \frac{1}{2}\,\frac{\alpha - \gamma}{\alpha - 2\beta + \gamma} \in [-0{,}5,\; +0{,}5], \label{eq:parab} \\
+\hat{f}_{\mathrm{dom}} &=
+\begin{cases}
+\mathrm{round}\!\left((k^{*} + \delta)\,\Delta f\right)\;\mathrm{Hz}, & \text{jika } \mathrm{Prom}_{\mathrm{dB}} \ge 6{,}0\;\mathrm{dB} \text{ dan } L_{\mathrm{peak}} \ge 25\;\mathrm{dB\ SPL}, \\
+\mathrm{UNKNOWN}\;(65535), & \text{selainnya}.
+\end{cases}
+\label{eq:fdom}
+\end{align}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{dsp_end_to_end_signal_stages.png}
+\caption{Simulasi end-to-end sinyal uji nyata (nada $1\;\mathrm{kHz}$ $1\;\mathrm{Pa\ RMS}$ ditambah DC offset $+5\%\;\mathrm{FS}$ dan derau angin $4\;\mathrm{Hz}$) melewati seluruh transisi state DSP SONOMETRI V1 hingga spektrum FFT 4.096 titik dibandingkan terhadap white noise.}
+\label{fig:walkthrough}
+\end{figure}
+
+\section{Bukti Stabilitas BIBO (float64 \& float32) dan Model Baterai 0 mW}
+
+\subsection{Analisis Stabilitas BIBO Seluruh 14 Pole Kaskade}
+Sistem LTI diskret kausal bersifat stabil BIBO (\textit{Bounded-Input Bounded-Output}) jika dan hanya jika respons impulsnya terjumlah mutlak, yang ekuivalen dengan seluruh pole fungsi alih berada ketat di dalam lingkaran satuan $|z| = 1$ \cite{oppenheim}:
+\begin{equation}
+\sum_{n=0}^{\infty} |h[n]| < \infty \;\;\Longleftrightarrow\;\; |p_i| < 1 \quad \forall i, \qquad H_{\mathrm{total},A}(z) = K_{\mathrm{cal}}\,H_{\mathrm{DC}}(z)\,H_{\mathrm{HP14}}(z)\prod_{k=1}^{4} H_{A,k}(z).
+\label{eq:bibo}
+\end{equation}
+Verifikasi numerik pada presisi \texttt{float64} dan kuantisasi FPU ESP32-S3 \texttt{float32} (Tabel~\ref{tab:bibo} dan Gambar~\ref{fig:bode_pz}) membuktikan seluruh 14 pole stabil ketat dengan ekor impuls pada $100\;\mathrm{ms}$ meluruh hingga orde $10^{-24}$ sampai $10^{-42}$.
+
+\begin{table}[H]
+\centering
+\caption{Hasil Verifikasi Stabilitas BIBO Pole-Zero pada \texttt{float64} dan \texttt{float32} ESP32-S3}
+\label{tab:bibo}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Tahap / Kaskade} & \textbf{SOS} & \textbf{Pole} & \textbf{$\max|p|$ (f64)} & \textbf{$\max|p|$ (f32)} & \textbf{Margin f32} & \textbf{Ekor 100 ms} \\
+\midrule
+DC Blocker EMA (Orde-1) & 1 & 2 & $0{,}9995000$ & $0{,}9995000$ & $0{,}0005000$ & $7{,}75 \times 10^{-24}$ \\
+HPF 14 Hz Butterworth Orde-4 & 2 & 4 & $0{,}9992989$ & $0{,}9992990$ & $0{,}0007010$ & $2{,}90 \times 10^{-31}$ \\
+IEC 61672-1 Bobot-A (4 SOS) & 4 & 8 & $0{,}9973118$ & $0{,}9975042$ & $0{,}0024958$ & $1{,}31 \times 10^{-42}$ \\
+Kaskade Jalur Z (DC + HPF14) & 3 & 6 & $0{,}9995000$ & $0{,}9995000$ & $0{,}0005000$ & $4{,}39 \times 10^{-26}$ \\
+Kaskade Jalur A (DC + HPF14 + A) & 7 & 14 & $0{,}9995000$ & $0{,}9995000$ & $0{,}0005000$ & $1{,}40 \times 10^{-28}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{filter_stability_bode_pz.png}
+\caption{Peta Pole-Zero seluruh 14 pole kaskade di dalam lingkaran satuan $|z| = 1$ (kiri) serta respons magnitudo Jalur Z dan Jalur A total dibandingkan terhadap pita datar datasheet INMP441 ($60\;\mathrm{Hz}$ sampai $15\;\mathrm{kHz}$) dan kurva analitik IEC 61672-1 (kanan).}
+\label{fig:bode_pz}
+\end{figure}
+
+\subsection{Estimasi Baterai Perangkat Lunak 0 mW untuk Catu Powerbank USB 5 V}
+Konverter \textit{DC-DC boost} di dalam powerbank USB menjaga keluaran datar di $5{,}0\;\mathrm{V}$ dari kapasitas $100\%$ hingga mendekati habis, sehingga sensor tegangan tidak bisa membedakan kapasitas tersisa. Tanpa menambah perangkat keras yang mengonsumsi daya tambahan, ESP32-S3 mengintegrasikan daya terpakai sesuai subsistem yang aktif (Audio/DSP $0{,}55\;\mathrm{W}$, Wi-Fi $0{,}35\;\mathrm{W}$, Kamera $0{,}30\;\mathrm{W}$, OLED $0{,}05\;\mathrm{W}$, SD $0{,}05\;\mathrm{W}$) dan menyimpan \textit{state} energi ke NVS:
+\begin{equation}
+E_{\mathrm{used}}^{(j)} = E_{\mathrm{used}}^{(j-1)} + P_{\mathrm{mode},j}\,\frac{\Delta t_j}{3.600.000}\;\;[\mathrm{Wh}], \qquad \mathrm{SoC}_{\mathrm{est}} = 100 \times \left(1 - \frac{E_{\mathrm{used}}}{E_{\mathrm{usable}}}\right)\;\%.
+\label{eq:batt}
+\end{equation}
+
+\section{Manajemen Memori Dual-Core dan Anggaran Penyimpanan 62 Hari}
+
+\subsection{Alasan Intuitif Isolasi Core 0 dan Core 1}
+Operasi tulis SPI Flash (LittleFS) atau latensi kartu microSD pada ESP32-S3 dapat menahan eksekusi selama $10\;\mathrm{ms}$ hingga $100\;\mathrm{ms}$, sedangkan DMA I\textsuperscript{2}S mengisi 480 sampel baru setiap $10\;\mathrm{ms}$. Apabila tugas audio di Core 0 memanggil \texttt{malloc()/free()} atau menulis Flash langsung, akan terjadi \textit{buffer overrun} (kehilangan sampel audio) dan fragmentasi \textit{heap}. Oleh karena itu, seluruh buffer DSP dan FFT dialokasikan statis sekali saat boot (\texttt{initBuffers()}), Core 0 hanya mendorong rekaman $10\;\mathrm{s}$ ke \textit{Waiting Buffer} FreeRTOS 32-slot (cadangan $320\;\mathrm{s}$), dan Core 1 menulis secara asinkron ke LittleFS serta menyalin ke microSD tanpa pernah memblokir sampling suara.
+
+\begin{table}[H]
+\centering
+\caption{Peta Manajemen Memori Dual-Core Aktual pada ESP32-S3 WROOM N16R8}
+\label{tab:mem}
+\begin{tabular}{@{}p{2.9cm}p{4.3cm}p{7.8cm}@{}}
+\toprule
+\textbf{Tingkat Memori} & \textbf{Kapasitas \& Alokasi Aktual} & \textbf{Isi Data \& Kebijakan Manajemen} \\
+\midrule
+Internal DRAM & $91.060\;\mathrm{B} / 327.680\;\mathrm{B}$ ($27\%$ terpakai) & DMA I\textsuperscript{2}S stereo ($8 \times 480$ frame), state biquad SOS, buffer kerja FFT 4.096, FreeRTOS Queue 32-slot \\
+OPI PSRAM Eksternal & $8\;\mathrm{MiB}$ Octal PSRAM & Buffer kamera QVGA OV5640, tabel jendela Hann 4.096, akumulator PSD 10 s, trace RAM 125 ms ($240$ blok = $30\;\mathrm{s}$) \\
+NVS Non-Volatile & $20\;\mathrm{KiB}$ (partisi \texttt{nvs} \texttt{0x9000}) & Nomor sesi boot monotonik, kursor indeks rekaman dan sinkronisasi SD, profil mic, offset kalibrasi, Wh baterai \\
+LittleFS Primer (Flash) & $9{,}875\;\mathrm{MiB}$ partisi ($8{,}676\;\mathrm{MiB}$ bersih) & Ring-buffer biner \texttt{SNM1 v1} ($7{,}527\;\mathrm{MiB}$ untuk 62 hari, margin $+1{,}149\;\mathrm{MiB}$); larangan auto-format aktif \\
+microSDHC (Opsional) & $32\;\mathrm{GB}$ FAT32 (SDMMC 1-bit) & Salinan asinkron ter-deduplikasi dari LittleFS berdasarkan pasangan ID sesi boot dan ID rekaman \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Penurunan Anggaran Penyimpanan Biner 62 Hari (\texttt{SNM1 v1})}
+Setiap rekaman $10\;\mathrm{s}$ diserialisasi eksplisit (\textit{little-endian}, tanpa bergantung pada perataan memori struktur C) tepat $14\;\mathrm{B}$ (stempel waktu 32-bit $4\;\mathrm{B}$, $L_{A,\mathrm{eq}}$ dan $L_{Z,\mathrm{eq}}$ 16-bit centi-dB $4\;\mathrm{B}$, $\hat{f}_{\mathrm{dom}}$ 16-bit $2\;\mathrm{B}$, jumlah sampel 24-bit $3\;\mathrm{B}$, dan bendera status 8-bit $1\;\mathrm{B}$), dikemas $60$ rekaman per paket ($10\;\mathrm{menit}$) ditambah header $40\;\mathrm{B}$ dan CRC32 $4\;\mathrm{B}$:
+\begin{align}
+N_{\mathrm{rec},62\mathrm{d}} &= \frac{62 \times 86.400}{10} = 535.680\;\mathrm{rekaman}, \qquad S_{\mathrm{chunk}} = 40 + 60 \times 14 + 4 = 884\;\mathrm{B}, \label{eq:snm1_chunk} \\
+S_{\mathrm{total},62\mathrm{d}} &= \frac{535.680}{60} \times 884 = 8.928 \times 884 = 7.892.352\;\mathrm{B} = 7{,}527\;\mathrm{MiB} < 8{,}676\;\mathrm{MiB}. \label{eq:snm1_tot}
+\end{align}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{06_storage_recovery.png}
+\caption{Block Diagram Penyimpanan (Datapath Memori 62 Hari): alur dari sampling menuju Waiting Buffer RAM, penyimpanan primer LittleFS terverifikasi CRC32, salinan microSD, dan ekspor CSV.}
+\label{fig:storage}
+\end{figure}
+
+\section{Ringkasan Verifikasi Kuantitatif dan Batas Klaim Ilmiah}
+
+Tabel~\ref{tab:verify} memisahkan secara jujur hasil verifikasi matematis DSP, simulasi penyimpanan 62 hari, dan kompilasi perangkat keras dari pengujian akustik ruang anekoik. Meskipun galat filter digital SONOMETRI ($0{,}0043\;\mathrm{dB}$ murni dan $0{,}0240\;\mathrm{dB}$ kaskade pada pita datar $60\;\mathrm{Hz}$ sampai $15\;\mathrm{kHz}$) sangat kecil, sertifikasi resmi SLM Class 1 atau Class 2 menurut IEC 61672-2 dan IEC 61672-3 \cite{iec61672_23} mewajibkan evaluasi elektro-akustik penuh termasuk respons arah kapsul, suhu, kelembapan, dan imunitas EMC. Oleh karena itu, klaim akademis pada tahap ini adalah verifikasi matematis DSP dan prototipe PoC terverifikasi.
+
+\begin{table}[H]
+\centering
+\caption{Matriks Verifikasi Kuantitatif Lintas Lapisan SONOMETRI V1}
+\label{tab:verify}
+\begin{tabular}{@{}p{3.1cm}p{3.8cm}p{6.4cm}p{1.6cm}@{}}
+\toprule
+\textbf{Lapisan Verifikasi} & \textbf{Metode / Instrumen Uji} & \textbf{Hasil Terukur Aktual} & \textbf{Status} \\
+\midrule
+Unit Test C++17 & Suite uji firmware C++17 & 15/15 lulus: $1\;\mathrm{Pa} = 93{,}98\;\mathrm{dB}$, $-6{,}02\;\mathrm{dB}$, $67{,}40\;\mathrm{dB}$, parsial $80{,}00\;\mathrm{dB}$, noise = \texttt{UNKNOWN}, CRC32 $884\;\mathrm{B}$ & LULUS \\
+Verifikator SciPy & Pembanding independen Python/SciPy & 15/15 lulus: galat maks bobot-A $0{,}0043\;\mathrm{dB}$; galat nada $1 / 2{,}5 / 5\;\mathrm{kHz} \le 0{,}18\;\mathrm{Hz}$ & LULUS \\
+Stabilitas Pole-Zero & Analisis akar polinomial f64 \& f32 & 14/14 pole $|p| \le 0{,}9995 < 1$; deviasi Z $0{,}0197\;\mathrm{dB}$ dan galat A kaskade $0{,}0240\;\mathrm{dB}$ & LULUS \\
+Replay Storage 62d & Simulasi ketahanan 62 hari & $536.880$ rekaman ($7{,}53\;\mathrm{MiB}$), 4 restart, 800 fault SD, 0 duplikat ID & LULUS \\
+Kompilasi \& Upload & Target ESP32-S3 (UART COM13) & $1.106.655\;\mathrm{B}$ ($35\%$ flash), hash terverifikasi, boot stabil & LULUS \\
+SLM Acuan \& IP54 & Uji akustik fisik & Menunggu SLM acuan, IEC 60942, dan uji casing IEC 60529 & BELUM DIUJI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{14}
+\bibitem{iec61672_1} IEC 61672-1:2013, \textit{Electroacoustics: Sound level meters, Part 1: Specifications}, Geneva, Switzerland: International Electrotechnical Commission, 2013. \url{https://webstore.iec.ch/en/publication/5708}
+\bibitem{iec61672_23} IEC 61672-2:2013 and IEC 61672-3:2013, \textit{Electroacoustics: Sound level meters, Part 2: Pattern evaluation tests; Part 3: Periodic tests}, International Electrotechnical Commission, 2013. \url{https://webstore.iec.ch/en/publication/60360}
+\bibitem{iec60942} IEC 60942:2017, \textit{Electroacoustics: Sound calibrators}, International Electrotechnical Commission, 2017. \url{https://webstore.iec.ch/en/publication/30045}
+\bibitem{iec60529} IEC 60529:1989+AMD1:1999+AMD2:2013, \textit{Degrees of protection provided by enclosures (IP Code)}, International Electrotechnical Commission. \url{https://webstore.iec.ch/en/publication/2452}
+\bibitem{tdk_inmp441} TDK InvenSense, \textit{INMP441 Omnidirectional Microphone with Bottom Port and I\textsuperscript{2}S Digital Output}, Datasheet Rev. 1.1, 2014. \url{https://product.tdk.com/en/search/sw_piezo/mic/mems-mic/info?part_no=INMP441}
+\bibitem{nxp_i2s} NXP Semiconductors, \textit{UM11732: I\textsuperscript{2}S Bus Specification}, 2022. \url{https://www.nxp.com/docs/en/user-manual/UM11732.pdf}
+\bibitem{espressif_s3} Espressif Systems, \textit{ESP32-S3 Series Datasheet and ESP-IDF Programming Guide (I\textsuperscript{2}S Standard Mode and SDMMC Host Driver)}, 2024. \url{https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/}
+\bibitem{oppenheim} A. V. Oppenheim and R. W. Schafer, \textit{Discrete-Time Signal Processing}, 3rd ed., Upper Saddle River, NJ, USA: Pearson Prentice Hall, 2010.
+\bibitem{proakis} J. G. Proakis and D. G. Manolakis, \textit{Digital Signal Processing: Principles, Algorithms, and Applications}, 4th ed., Pearson, 2007.
+\bibitem{lyons} R. G. Lyons, \textit{Understanding Digital Signal Processing}, 3rd ed., Upper Saddle River, NJ, USA: Prentice Hall, 2011.
+\bibitem{harris} F. J. Harris, ``On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform,'' \textit{Proceedings of the IEEE}, vol. 66, no. 1, pp. 51--83, Jan. 1978.
+\bibitem{welch} P. D. Welch, ``The Use of Fast Fourier Transform for the Estimation of Power Spectra: A Method Based on Time Averaging Over Short, Modified Periodograms,'' \textit{IEEE Trans. Audio Electroacoust.}, vol. 15, no. 2, pp. 70--73, Jun. 1967.
+\bibitem{smith} J. O. Smith III, \textit{Spectral Audio Signal Processing}, W3K Publishing, CCRMA, Stanford University, 2011.
+\bibitem{iso226} ISO 226:2023, \textit{Acoustics: Normal equal-loudness-level contours}, International Organization for Standardization, Geneva, Switzerland, 2023.
+\end{thebibliography}
+
+\end{document}

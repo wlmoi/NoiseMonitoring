@@ -1406,45 +1406,45 @@
     </mxGraphModel>
   </diagram>
   <diagram id="page_10_04_timing_48khz" name="04_Timing_48kHz">
-    <mxGraphModel dx="1680" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="900">
+    <mxGraphModel dx="1740" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1740" pageHeight="900">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="title_10" value="04. Flowchart Alur Waktu Sampling 48 kHz, Waiting Buffer, Penyimpanan, dan Data Terpotong" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=16;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontStyle=1;fontSize=15;" vertex="1" parent="1">
-          <mxGeometry x="20" y="14" width="1640" height="56" as="geometry" />
+          <mxGeometry x="20" y="14" width="1700" height="56" as="geometry" />
         </mxCell>
         <mxCell id="n_10_t1" value="Lapisan Sampling 48.000 Sampel per Detik: Setiap 10 milidetik DMA membaca 480 sampel dan 16 blok pertama setelah menyala ditandai masa pemanasan." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCC99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="32" y="118" width="1616" height="84" as="geometry" />
+          <mxGeometry x="40" y="118" width="1660" height="84" as="geometry" />
         </mxCell>
         <mxCell id="n_10_t_start" value="Mulai" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#E6E6E6;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="32" y="268" width="104" height="56" as="geometry" />
+          <mxGeometry x="40" y="268" width="108" height="56" as="geometry" />
         </mxCell>
-        <mxCell id="n_10_blk0" value="Blok 0 (Sampel 0 sampai 5.999 dalam 125 ms)" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCC99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="172" y="250" width="214" height="92" as="geometry" />
+        <mxCell id="n_10_blk0" value="Blok 0: Sampel 0 sampai 5.999 dalam 125 ms" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCC99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="184" y="250" width="214" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="n_10_blk1" value="Blok 1 (Sampel 6.000 sampai 11.999 dalam 125 ms)" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCC99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="446" y="250" width="214" height="92" as="geometry" />
+        <mxCell id="n_10_blk1" value="Blok 1: Sampel 6.000 sampai 11.999 dalam 125 ms" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCC99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="458" y="250" width="214" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="n_10_blkn" value="Blok 2 sampai Blok 79 (Total 480.000 Sampel)" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCC99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="720" y="250" width="224" height="92" as="geometry" />
+        <mxCell id="n_10_blkn" value="Blok 2 sampai Blok 79: Total 480.000 Sampel" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCC99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="732" y="250" width="226" height="92" as="geometry" />
         </mxCell>
         <mxCell id="n_10_rec10" value="Rekaman 10 Detik Masuk Waiting Buffer" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=20;spacingLeft=18;spacingRight=18;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="1012" y="250" width="222" height="92" as="geometry" />
+          <mxGeometry x="1028" y="250" width="224" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="n_10_commit" value="Tersimpan Tiap 60 Rekaman (10 Menit)" style="shape=mxgraph.flowchart.direct_data;whiteSpace=wrap;html=1;spacingLeft=18;spacingRight=20;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="1304" y="250" width="206" height="92" as="geometry" />
+        <mxCell id="n_10_commit" value="Tersimpan Tiap 60 Rekaman atau 10 Menit" style="shape=mxgraph.flowchart.direct_data;whiteSpace=wrap;html=1;spacingLeft=18;spacingRight=20;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1326" y="250" width="218" height="92" as="geometry" />
         </mxCell>
         <mxCell id="n_10_t_end" value="Selesai" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#E6E6E6;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="1544" y="268" width="104" height="56" as="geometry" />
+          <mxGeometry x="1592" y="268" width="108" height="56" as="geometry" />
         </mxCell>
         <mxCell id="n_10_t_clk" value="Aturan Penanda Waktu: Sebelum jam terhubung ke NTP atau RTC, perangkat memakai waktu nyala monotonik dan tidak pernah menulis jam UTC palsu. Saat jam tersinkron, nomor urut data tetap naik tanpa duplikat." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#CC99FF;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="32" y="412" width="788" height="154" as="geometry" />
+          <mxGeometry x="40" y="412" width="810" height="154" as="geometry" />
         </mxCell>
-        <mxCell id="n_10_t_gap" value="Contoh Saat Data Terpotong: Jika perekaman berhenti pada 3,5 detik (168.000 sampel), rekaman ditandai SEBAGIAN dan TERPOTONG lalu dihitung dari 168.000 sampel nyata tanpa mengisi angka nol palsu." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCCCC;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="860" y="412" width="788" height="154" as="geometry" />
+        <mxCell id="n_10_t_gap" value="Contoh Saat Data Terpotong: Jika perekaman berhenti pada 3,5 detik atau 168.000 sampel, rekaman ditandai SEBAGIAN dan TERPOTONG lalu dihitung dari 168.000 sampel nyata tanpa mengisi angka nol palsu." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCCCC;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="890" y="412" width="810" height="154" as="geometry" />
         </mxCell>
-        <mxCell id="n_10_t_10m" value="Tolok Ukur Uji 10 Menit Ideal (600 Detik pada 48 kHz): Menghasilkan tepat 4.800 blok 125 milidetik, 60 rekaman 10 detik (1 paket biner penuh 884 byte), dan 28.800.000 sampel yang cocok identik di memori internal, kartu microSD, dan ekspor CSV." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
-          <mxGeometry x="32" y="614" width="1616" height="168" as="geometry" />
+        <mxCell id="n_10_t_10m" value="Tolok Ukur Uji 10 Menit Ideal pada 48 kHz: Menghasilkan tepat 4.800 blok 125 milidetik, 60 rekaman 10 detik sebesar 1 paket biner penuh 884 byte, dan 28.800.000 sampel yang cocok identik di memori internal, kartu microSD, dan ekspor CSV." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="614" width="1660" height="168" as="geometry" />
         </mxCell>
         <mxCell id="e_10_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_10_t_start" target="n_10_blk0">
           <mxGeometry relative="1" as="geometry" />

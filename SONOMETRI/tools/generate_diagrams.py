@@ -780,37 +780,38 @@ def make_diagrams() -> List[DiagramSpec]:
     diagrams.append(d3)
 
     # =========================================================================
-    # DIAGRAM 4: Timing Diagram 48 kHz (Explicit Mulai & Selesai!)
+    # DIAGRAM 4: Flowchart Alur Waktu 48 kHz (Explicit Mulai & Selesai, No Clip!)
     # =========================================================================
     d4 = DiagramSpec(
         slug="04_timing_48khz",
         page_name="04_Timing_48kHz",
         title="04. Flowchart Alur Waktu Sampling 48 kHz, Waiting Buffer, Penyimpanan, dan Data Terpotong",
         takeaway="",
-        width=1680,
+        width=1740,
         height=900,
         boxes=[
-            Box("t1", 32, 118, 1616, 84, "Lapisan Sampling 48.000 Sampel per Detik: Setiap 10 milidetik DMA membaca 480 sampel dan 16 blok pertama setelah menyala ditandai masa pemanasan.", "", "orange", "rect", False),
-            Box("t_start", 32, 268, 104, 56, "Mulai", "", "gray", "oval", False),
-            Box("blk0", 172, 250, 214, 92, "Blok 0 (Sampel 0 sampai 5.999 dalam 125 ms)", "", "orange", "process"),
-            Box("blk1", 446, 250, 214, 92, "Blok 1 (Sampel 6.000 sampai 11.999 dalam 125 ms)", "", "orange", "process"),
-            Box("blkn", 720, 250, 224, 92, "Blok 2 sampai Blok 79 (Total 480.000 Sampel)", "", "orange", "process"),
-            Box("rec10", 1012, 250, 222, 92, "Rekaman 10 Detik Masuk Waiting Buffer", "", "yellow", "io", False),
-            Box("commit", 1304, 250, 206, 92, "Tersimpan Tiap 60 Rekaman (10 Menit)", "", "yellow", "disk", False),
-            Box("t_end", 1544, 268, 104, 56, "Selesai", "", "gray", "oval", False),
+            Box("t1", 40, 118, 1660, 84, "Lapisan Sampling 48.000 Sampel per Detik: Setiap 10 milidetik DMA membaca 480 sampel dan 16 blok pertama setelah menyala ditandai masa pemanasan.", "", "orange", "rect", False),
+            Box("t_start", 40, 268, 108, 56, "Mulai", "", "gray", "oval", False),
+            Box("blk0", 184, 250, 214, 92, "Blok 0: Sampel 0 sampai 5.999 dalam 125 ms", "", "orange", "process"),
+            Box("blk1", 458, 250, 214, 92, "Blok 1: Sampel 6.000 sampai 11.999 dalam 125 ms", "", "orange", "process"),
+            Box("blkn", 732, 250, 226, 92, "Blok 2 sampai Blok 79: Total 480.000 Sampel", "", "orange", "process"),
+            Box("rec10", 1028, 250, 224, 92, "Rekaman 10 Detik Masuk Waiting Buffer", "", "yellow", "io", False),
+            Box("commit", 1326, 250, 218, 92, "Tersimpan Tiap 60 Rekaman atau 10 Menit", "", "yellow", "disk", False),
+            Box("t_end", 1592, 268, 108, 56, "Selesai", "", "gray", "oval", False),
 
-            Box("t_clk", 32, 412, 788, 154, "Aturan Penanda Waktu: Sebelum jam terhubung ke NTP atau RTC, perangkat memakai waktu nyala monotonik dan tidak pernah menulis jam UTC palsu. Saat jam tersinkron, nomor urut data tetap naik tanpa duplikat.", "", "purple", "rect", False),
-            Box("t_gap", 860, 412, 788, 154, "Contoh Saat Data Terpotong: Jika perekaman berhenti pada 3,5 detik (168.000 sampel), rekaman ditandai SEBAGIAN dan TERPOTONG lalu dihitung dari 168.000 sampel nyata tanpa mengisi angka nol palsu.", "", "red", "rect", False),
+            Box("t_clk", 40, 412, 810, 154, "Aturan Penanda Waktu: Sebelum jam terhubung ke NTP atau RTC, perangkat memakai waktu nyala monotonik dan tidak pernah menulis jam UTC palsu. Saat jam tersinkron, nomor urut data tetap naik tanpa duplikat.", "", "purple", "rect", False),
+            Box("t_gap", 890, 412, 810, 154, "Contoh Saat Data Terpotong: Jika perekaman berhenti pada 3,5 detik atau 168.000 sampel, rekaman ditandai SEBAGIAN dan TERPOTONG lalu dihitung dari 168.000 sampel nyata tanpa mengisi angka nol palsu.", "", "red", "rect", False),
 
-            Box("t_10m", 32, 614, 1616, 168, "Tolok Ukur Uji 10 Menit Ideal (600 Detik pada 48 kHz): Menghasilkan tepat 4.800 blok 125 milidetik, 60 rekaman 10 detik (1 paket biner penuh 884 byte), dan 28.800.000 sampel yang cocok identik di memori internal, kartu microSD, dan ekspor CSV.", "", "yellow", "rect", False),
+            Box("t_10m", 40, 614, 1660, 168, "Tolok Ukur Uji 10 Menit Ideal pada 48 kHz: Menghasilkan tepat 4.800 blok 125 milidetik, 60 rekaman 10 detik sebesar 1 paket biner penuh 884 byte, dan 28.800.000 sampel yang cocok identik di memori internal, kartu microSD, dan ekspor CSV.", "", "yellow", "rect", False),
         ],
         edges=[
-            Edge("t_start", "blk0", "", False, "#000000", [(136, 296), (172, 296)]),
-            Edge("blk0", "blk1", "6.000", False, "#000000", [(386, 296), (446, 296)], (416, 278)),
-            Edge("blk1", "blkn", "6.000", False, "#000000", [(660, 296), (720, 296)], (690, 278)),
-            Edge("blkn", "rec10", "80 blok", False, "#000000", [(944, 296), (1012, 296)], (978, 278)),
-            Edge("rec10", "commit", "Simpan", False, "#000000", [(1234, 296), (1304, 296)], (1269, 278)),
-            Edge("commit", "t_end", "", False, "#000000", [(1510, 296), (1544, 296)]),
+            Edge("t_start", "blk0", "", False, "#000000", [(148, 296), (184, 296)]),
+            Edge("blk0", "blk1", "6.000", False, "#000000", [(398, 296), (458, 296)], (428, 278)),
+            Edge("blk1", "blkn", "6.000", False, "#000000", [(672, 296), (732, 296)], (702, 278)),
+            Edge("blkn", "rec10", "80 blok", False, "#000000", [(958, 296), (1028, 296)], (993, 278)),
+            Edge("rec10", "commit", "Simpan", False, "#000000", [(1252, 296), (1328, 296)], (1288, 278)),
+            # Anchor directly onto concave right waist of disk shape (x = 1326 + 218 - 14 = 1530) -> ZERO gap!
+            Edge("commit", "t_end", "", False, "#000000", [(1530, 296), (1592, 296)]),
         ],
     )
     diagrams.append(d4)
