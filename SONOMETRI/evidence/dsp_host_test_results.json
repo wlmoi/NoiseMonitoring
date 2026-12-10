@@ -1,0 +1,144 @@
+{
+  "suite": "SONOMETRI_V1_PYTHON_REFERENCE_DSP",
+  "scope": "HOST_SYNTHETIC_VERIFICATION_ONLY (NOT_HARDWARE_SLM_CALIBRATION)",
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "results": [
+    {
+      "test_id": "R_AW_DIGITAL_CURVE",
+      "expected": "0.0000 dB max err",
+      "actual": "0.0043 dB",
+      "diff": "+0.0043 dB",
+      "tolerance": "0.05",
+      "rationale": "IEC 61672-1 digital 4-SOS A-weighting vs analytical 20 Hz..20 kHz (dB)",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_UNPACK_24BIT",
+      "expected": "8388607,-8388608",
+      "actual": "8388607,-8388608",
+      "diff": "0",
+      "tolerance": "0.0",
+      "rationale": "Bit-exact signed 24-bit extraction from 32-bit I2S frame",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_1PA_9398DB",
+      "expected": "93.98 dBA",
+      "actual": "93.9772 dBA",
+      "diff": "-0.0022 dB",
+      "tolerance": "0.1",
+      "rationale": "1 Pa RMS sine @ 1 kHz steady-state LAeq/LZeq vs 93.98 dB SPL (dB)",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_HALF_AMP_M602DB",
+      "expected": "-6.0206 dB",
+      "actual": "-6.0206 dB",
+      "diff": "+0.0000 dB",
+      "tolerance": "0.02",
+      "rationale": "Half-amplitude linearity delta vs -6.0206 dB (dB)",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_5S60_5S70_6740DB",
+      "expected": "67.4036 dBA",
+      "actual": "67.4012 dBA",
+      "diff": "-0.0024 dB",
+      "tolerance": "0.1",
+      "rationale": "Energy-averaged 5s 60 dB + 5s 70 dB vs 67.4036 dB (dB)",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_DC_REJECTION",
+      "expected": "<15.0 dBZ, UNKNOWN",
+      "actual": "-120.00 dBZ, UNKNOWN",
+      "diff": "-120.00 dBZ",
+      "tolerance": "15.0",
+      "rationale": "Max residual LZeq after DC EMA + HPF14 on 0.25 FS DC step (dBZ)",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_IMPULSE_ENERGY",
+      "expected": "57.15 dBZ",
+      "actual": "57.14 dBZ",
+      "diff": "-0.00 dB",
+      "tolerance": "0.5",
+      "rationale": "Parseval-consistent finite energy on single-sample impulse (dB)",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_FLOOR_SILENCE",
+      "expected": "<=-19 dBA, UNKNOWN",
+      "actual": "-120.00 dBA, UNKNOWN",
+      "diff": "0",
+      "tolerance": "-19.0",
+      "rationale": "Upper bound for silence floor and UNKNOWN dominant Hz",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_CLIPPING_DETECT",
+      "expected": "clips > 0",
+      "actual": "clips=340000",
+      "diff": "0",
+      "tolerance": "0.0",
+      "rationale": "Exact clipping flag detection for |s24| >= 8,388,000",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_TONE_1000HZ",
+      "expected": "1000 Hz, dA=+0.00 dB",
+      "actual": "1000.18 Hz, dA=+0.00 dB",
+      "diff": "0.18 Hz / 0.000 dB",
+      "tolerance": "12.0",
+      "rationale": "Dominant Hz within 1 FFT bin (11.72 Hz) & A-weight within 0.15 dB",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_TONE_2500HZ",
+      "expected": "2500 Hz, dA=+1.27 dB",
+      "actual": "2500.18 Hz, dA=+1.27 dB",
+      "diff": "0.18 Hz / 0.000 dB",
+      "tolerance": "12.0",
+      "rationale": "Dominant Hz within 1 FFT bin (11.72 Hz) & A-weight within 0.15 dB",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_TONE_5000HZ",
+      "expected": "5000 Hz, dA=+0.55 dB",
+      "actual": "4999.82 Hz, dA=+0.55 dB",
+      "diff": "0.18 Hz / 0.001 dB",
+      "tolerance": "12.0",
+      "rationale": "Dominant Hz within 1 FFT bin (11.72 Hz) & A-weight within 0.15 dB",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_MULTITONE",
+      "expected": "2500 Hz",
+      "actual": "2500.18 Hz",
+      "diff": "0.18 Hz",
+      "tolerance": "12.0",
+      "rationale": "Strongest A-weighted tone selected (2500 Hz, NOT mean 1750 Hz)",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_WHITE_NOISE",
+      "expected": "75.0 dBZ, UNKNOWN",
+      "actual": "74.99 dBZ, UNKNOWN",
+      "diff": "-0.01 dB",
+      "tolerance": "0.5",
+      "rationale": "Broadband white noise LZeq within 0.5 dB and dom_hz == UNKNOWN",
+      "status": "LULUS"
+    },
+    {
+      "test_id": "R_PINK_NOISE",
+      "expected": "UNKNOWN, LA<LZ",
+      "actual": "LA=72.06, LZ=74.98, UNKNOWN",
+      "diff": "d=-2.92 dB",
+      "tolerance": "0.8",
+      "rationale": "Broadband pink noise dom_hz == UNKNOWN and finite LAeq < LZeq",
+      "status": "LULUS"
+    }
+  ]
+}

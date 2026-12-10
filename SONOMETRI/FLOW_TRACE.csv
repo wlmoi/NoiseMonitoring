@@ -1,0 +1,30 @@
+diagram_id,step_id,label,path,fungsi,line,test_id,status
+02_flowchart_e2e,ACQ-001,Baca DMA I2S stereo dan pilih kanal aktif,firmware/SONOMETRI_V1/SONOMETRI_V1.ino,audioAcqDspTask,174,BOARD_10M_BENCH,BELUM_DIUJI_BOARD
+02_flowchart_e2e,ACQ-002,Bentuk blok audio 125 ms (6000 sampel),firmware/SONOMETRI_V1/sonometri_dsp.h,markGapOverrun,274,T_1PA_9398DB_1KHZ,LULUS_HOST
+02_flowchart_e2e,ACQ-003,Deteksi gap atau overrun akuisisi,firmware/SONOMETRI_V1/SONOMETRI_V1.ino,audioAcqDspTask,185,T_PARTIAL_NO_ZEROFILL,LULUS_HOST
+02_flowchart_e2e,BOOT-001,Inisialisasi hardware dan validasi pin,firmware/SONOMETRI_V1/SONOMETRI_V1.ino,setup,434,COMPILE_STATIC_ASSERT,LULUS_KOMPILASI
+02_flowchart_e2e,BOOT-002,Muat profil kalibrasi dan sesi NVS,firmware/SONOMETRI_V1/SONOMETRI_V1.ino,setup,443,STORAGE_REPLAY_62D,LULUS_HOST
+02_flowchart_e2e,BOOT-003,Mount LittleFS tanpa autoformat,firmware/SONOMETRI_V1/sonometri_storage.h,mountLittleFsNoFormat,110,COMPILE_NO_AUTOFORMAT,LULUS_KOMPILASI
+02_flowchart_e2e,BOOT-004,Inisialisasi I2S 48 kHz dan kamera OV5640,firmware/SONOMETRI_V1/SONOMETRI_V1.ino,setup,459,BOARD_10M_BENCH,BELUM_DIUJI_BOARD
+02_flowchart_e2e,DSP-001,Unpack PCM24 dan normalisasi skala penuh,firmware/SONOMETRI_V1/sonometri_dsp.h,markGapOverrun,231,T_UNPACK_POS_NEG,LULUS_HOST
+02_flowchart_e2e,DSP-002,"Koreksi DC, HPF 14 Hz, K_cal, dan bobot A/Z",firmware/SONOMETRI_V1/sonometri_dsp.h,markGapOverrun,241,R_AW_DIGITAL_CURVE,LULUS_HOST
+02_flowchart_e2e,DSP-003,Hitung energi blok 125 ms dan simpan trace RAM,firmware/SONOMETRI_V1/sonometri_dsp.h,extractDominantHz10s,569,T_1PA_9398DB_1KHZ,LULUS_HOST
+02_flowchart_e2e,DSP-004,Gabungkan energi 80 blok untuk interval 10 detik,firmware/SONOMETRI_V1/sonometri_dsp.h,finalizeBlock125ms,631,T_5S60_5S70_6740DB,LULUS_HOST
+02_flowchart_e2e,DSP-005,Agregasi spektrum FFT 4096 dan uji puncak dominan,firmware/SONOMETRI_V1/sonometri_dsp.h,runBlockFftAndAccumulate,470,T_WHITE_NOISE_UNKNOWN,LULUS_HOST
+02_flowchart_e2e,DSP-006,"Validasi interval penuh, parsial, atau tidak valid",firmware/SONOMETRI_V1/sonometri_dsp.h,finalizeInterval10s,637,T_PARTIAL_NO_ZEROFILL,LULUS_HOST
+02_flowchart_e2e,ERR-001,Tandai overflow saat antrean penuh tanpa blok audio,firmware/SONOMETRI_V1/SONOMETRI_V1.ino,audioAcqDspTask,228,COMPILE_BOTH_VARIANTS,LULUS_KOMPILASI
+02_flowchart_e2e,ERR-002,Pertahankan rekaman LittleFS saat microSD gagal atau penuh,firmware/SONOMETRI_V1/sonometri_storage.h,serviceSdMirror,282,STORAGE_REPLAY_62D,LULUS_HOST
+02_flowchart_e2e,ERR-003,Jalankan retry dan backfill saat microSD pulih,firmware/SONOMETRI_V1/sonometri_storage.h,serviceSdMirror,274,STORAGE_REPLAY_62D,LULUS_HOST
+02_flowchart_e2e,STO-001,Bentuk rekaman reguler 10 s dan enqueue ke penulis,firmware/SONOMETRI_V1/SONOMETRI_V1.ino,audioAcqDspTask,225,COMPILE_BOTH_VARIANTS,LULUS_KOMPILASI
+02_flowchart_e2e,STO-002,Serialisasi eksplisit payload 14 B dan header SNM1,firmware/SONOMETRI_V1/sonometri_codec.h,encodeRecord14,132,T_CODEC_SNM1_CRC32,LULUS_HOST
+02_flowchart_e2e,STO-003,Tulis chunk LittleFS dengan CRC32 dan rotasi 62 hari,firmware/SONOMETRI_V1/sonometri_storage.h,writeAndVerifyLittleFsSlot,357,STORAGE_REPLAY_62D,LULUS_HOST
+02_flowchart_e2e,STO-004,Salin asinkron deduplicated ke microSD FAT32,firmware/SONOMETRI_V1/sonometri_storage.h,mirrorNextPendingChunkToSd,396,STORAGE_REPLAY_62D,LULUS_HOST
+02_flowchart_e2e,STO-005,Verifikasi baca-balik CRC32 sebelum tandai tersimpan,firmware/SONOMETRI_V1/sonometri_storage.h,writeAndVerifyLittleFsSlot,372,STORAGE_REPLAY_62D,LULUS_HOST
+02_flowchart_e2e,STO-006,Tandai salinan microSD tersimpan pada kursor NVS,firmware/SONOMETRI_V1/sonometri_storage.h,mirrorNextPendingChunkToSd,475,STORAGE_REPLAY_62D,LULUS_HOST
+02_flowchart_e2e,UI-001,Perbarui OLED dan status kesehatan storage lokal,firmware/SONOMETRI_V1/sonometri_oled.h,begin,58,BOARD_OLED_CHECK,BELUM_DIUJI_BOARD
+02_flowchart_e2e,UI-002,Ekspor CSV 10 s dan trace 125 ms via Web lokal,firmware/SONOMETRI_V1/SONOMETRI_V1.ino,setupHttpEndpoints,337,BOARD_WEB_EXPORT,BELUM_DIUJI_BOARD
+02_flowchart_e2e,UI-003,Flush aman buffer parsial sebelum berhenti,firmware/SONOMETRI_V1/SONOMETRI_V1.ino,storageWriterTask,257,T_PARTIAL_NO_ZEROFILL,LULUS_HOST
+05_wiring_mic_modes,HW-001,"INMP441 I2S0 Baseline (SCK=40, WS=41, SD=1+100k)",firmware/SONOMETRI_V1/sonometri_pins.h,kPinMap (SDMMC=0),128,COMPILE_STATIC_ASSERT,LULUS_KOMPILASI
+05_wiring_mic_modes,HW-002,MicroSD 1-bit & SCK->GPIO42 PROVISIONAL,firmware/SONOMETRI_V1/sonometri_pins.h,kPinMap (SDMMC=1),128,PCB_CONTINUITY_CHECK,PROVISIONAL_BELUM_DIUJI
+05_wiring_mic_modes,HW-003,Head Eksternal Diferensial LVDS 1 m / 10 m,HARDWARE_AND_MIC_MODES.md,§3.2-§3.3 + BOM #7-10,70,SCOPE_TIMING_AND_SLM,BELUM_DIUJI_HW
+07_casing_power,HW-004,Box Bergasket + Tray 3D + Vent ePTFE (Target IP54),CAD_MECHANICAL.md,"§3-§4 + BOM #5,6,11",41,DRY_TISSUE_AND_ACOUSTIC_VENT,TARGET_BELUM_DIUJI

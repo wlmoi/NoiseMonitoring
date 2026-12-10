@@ -1,0 +1,13 @@
+metric,value
+records_generated,536880
+chunks_written_total,8951
+lfs_active_slots,8928
+lfs_active_records_readable,535500
+lfs_ring_bytes,7892352
+lfs_margin_bytes,1204864
+sd_mirror_records_readable,536880
+sd_absent_events_survived,500
+sd_write_fail_events_survived,300
+restarts_simulated,4
+partial_chunks_flushed,4
+status,LULUS

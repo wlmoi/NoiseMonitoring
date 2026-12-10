@@ -1,0 +1,25 @@
+# Ignore Arduino & host C++ build caches, object files, and baseline verification scratch build
+build_baseline_verify/
+build/test_dsp_and_codec_cpp.exe
+build/**/core/
+build/**/libraries/
+build/**/sketch/
+build/**/build.options.json
+build/**/compile_commands.json
+build/**/includes.cache
+build/**/libraries.cache
+build/**/file_opts
+build/**/build_opt.h
+build/**/flash_args
+build/**/sdkconfig
+build/**/boot_app0.bin
+build/**/*.o
+build/**/*.a
+build/**/*.d
+build/**/*.elf
+build/**/*.map
+build/**/*.bootloader.bin
+build/**/*.partitions.bin
+build/**/*.merged.bin
+**/__pycache__/
+*.pyc

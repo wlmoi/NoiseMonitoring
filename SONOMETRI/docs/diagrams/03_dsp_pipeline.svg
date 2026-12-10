@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+  </marker>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+  </marker>
+  <marker id="arr-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+  </marker>
+  <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#A16207"/>
+  </marker>
+</defs>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  .title { font-size: 22px; font-weight: 700; fill: #0F172A; }
+  .takeaway { font-size: 13.5px; font-weight: 500; fill: #334155; }
+  .grp-title { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
+  .box-title { font-size: 13.5px; font-weight: 700; }
+  .box-sub { font-size: 11.5px; font-weight: 400; fill: #1E293B; }
+  .badge-txt { font-size: 10px; font-weight: 700; fill: #FFFFFF; }
+  .edge-lbl { font-size: 11px; font-weight: 600; fill: #0F172A; }
+  .leg { font-size: 11px; fill: #334155; }
+</style>
+<rect x="0" y="0" width="1600" height="900" fill="#F8FAFC"/>
+<rect x="0" y="0" width="1600" height="90" fill="#FFFFFF"/>
+<line x1="0" y1="90" x2="1600" y2="90" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="32" y="38" class="title">03. Pipeline Pemrosesan Sinyal Akustik (DSP) 48 kHz — Simbol, Satuan &amp; Cabang FFT</text>
+<text x="32" y="68" class="takeaway">Energi A dan Z diakumulasi dalam domain tekanan kuadrat (Pa^2) dari 80 blok 125 ms ke 10 s; frekuensi dominan dipilih dari PSD 4096-pt teragregasi tanpa menyimpan pita 1/3 oktaf.</text>
+<polygon points="47,165 225,165 213,285 35,285" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8"/>
+<text x="53" y="188" class="box-title" fill="#7C2D12">Input I2S0 Stereo</text>
+<text x="53" y="207" class="box-sub">r[n] (int32 word)</text>
+<text x="53" y="223" class="box-sub">Fs = 48.000 Hz</text>
+<text x="53" y="239" class="box-sub">Kanal aktif: Left</text>
+<rect x="155" y="261" width="62" height="18" rx="4" fill="#C2410C"/>
+<text x="186" y="273.5" text-anchor="middle" class="badge-txt">AKTIF</text>
+<rect x="265" y="165" width="220" height="120" rx="7" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8"/>
+<text x="277" y="187" class="box-title" fill="#7C2D12">Unpack &amp; Norm (DSP-001)</text>
+<text x="277" y="206" class="box-sub">s[n] = r[n] &gt;&gt; 8 (PCM24)</text>
+<text x="277" y="222" class="box-sub">x[n] = s[n] / 2^23 (FS)</text>
+<text x="277" y="238" class="box-sub">Cek |s[n]| &gt;= 8.388.000</text>
+<rect x="415" y="261" width="62" height="18" rx="4" fill="#C2410C"/>
+<text x="446" y="273.5" text-anchor="middle" class="badge-txt">AKTIF</text>
+<rect x="525" y="165" width="235" height="120" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
+<text x="537" y="187" class="box-title" fill="#713F12">DC &amp; HPF14 (DSP-002)</text>
+<text x="537" y="206" class="box-sub">d[n]: EMA alpha=0.0005</text>
+<text x="537" y="222" class="box-sub">x_h[n] = HPF14{x[n]-d[n]}</text>
+<text x="537" y="238" class="box-sub">2-SOS Butterworth 14 Hz</text>
+<rect x="690" y="261" width="62" height="18" rx="4" fill="#A16207"/>
+<text x="721" y="273.5" text-anchor="middle" class="badge-txt">AKTIF</text>
+<rect x="800" y="165" width="225" height="120" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
+<text x="812" y="187" class="box-title" fill="#713F12">Skala Kalibrasi Pa</text>
+<text x="812" y="206" class="box-sub">p_z[n] = K_cal * x_h[n]</text>
+<text x="812" y="222" class="box-sub">Satuan: Pascal (Pa)</text>
+<text x="812" y="238" class="box-sub">K_cal = K_nom * 10^(off/20)</text>
+<rect x="955" y="261" width="62" height="18" rx="4" fill="#A16207"/>
+<text x="986" y="273.5" text-anchor="middle" class="badge-txt">AKTIF</text>
+<rect x="1075" y="130" width="220" height="100" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
+<text x="1087" y="152" class="box-title" fill="#713F12">Energi Blok Z (125 ms)</text>
+<text x="1087" y="171" class="box-sub">E_Z,b = Sum p_z[n]^2</text>
+<text x="1087" y="187" class="box-sub">N_b = 6.000 sampel</text>
+<text x="1087" y="203" class="box-sub">(Tanpa filter A/C)</text>
+<rect x="1225" y="206" width="62" height="18" rx="4" fill="#A16207"/>
+<text x="1256" y="218.5" text-anchor="middle" class="badge-txt">AKTIF</text>
+<polygon points="1347,130 1565,130 1553,230 1335,230" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<text x="1353" y="153" class="box-title" fill="#14532D">LZeq,10s (dBZ)</text>
+<text x="1353" y="172" class="box-sub">10*log10((Sum E_Z / N)/p0^2)</text>
+<text x="1353" y="188" class="box-sub">N = 480.000 (80 blok)</text>
+<text x="1353" y="204" class="box-sub">p0 = 20 uPa</text>
+<rect x="1487" y="206" width="70" height="18" rx="4" fill="#15803D"/>
+<text x="1522" y="218.5" text-anchor="middle" class="badge-txt">DISIMPAN</text>
+<rect x="800" y="345" width="225" height="110" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
+<text x="812" y="367" class="box-title" fill="#713F12">Filter A-Weight (IEC)</text>
+<text x="812" y="386" class="box-sub">p_A[n] = H_A{p_z[n]}</text>
+<text x="812" y="402" class="box-sub">4-SOS @ 48 kHz</text>
+<text x="812" y="418" class="box-sub">Galat maks 0.0043 dB</text>
+<rect x="955" y="431" width="62" height="18" rx="4" fill="#A16207"/>
+<text x="986" y="443.5" text-anchor="middle" class="badge-txt">AKTIF</text>
+<rect x="1075" y="345" width="220" height="110" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
+<text x="1087" y="367" class="box-title" fill="#713F12">Energi Blok A (125 ms)</text>
+<text x="1087" y="386" class="box-sub">E_A,b = Sum p_A[n]^2</text>
+<text x="1087" y="402" class="box-sub">Terpisah dari LAF</text>
+<text x="1087" y="418" class="box-sub">(tau=125 ms eksponensial)</text>
+<rect x="1225" y="431" width="62" height="18" rx="4" fill="#A16207"/>
+<text x="1256" y="443.5" text-anchor="middle" class="badge-txt">AKTIF</text>
+<polygon points="1347,345 1565,345 1553,455 1335,455" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<text x="1353" y="368" class="box-title" fill="#14532D">LAeq,10s (dBA)</text>
+<text x="1353" y="387" class="box-sub">10*log10((Sum E_A / N)/p0^2)</text>
+<text x="1353" y="403" class="box-sub">Agregasi energi Pa^2</text>
+<text x="1353" y="419" class="box-sub">BUKAN rata-rata dB!</text>
+<rect x="1487" y="431" width="70" height="18" rx="4" fill="#15803D"/>
+<text x="1522" y="443.5" text-anchor="middle" class="badge-txt">DISIMPAN</text>
+<rect x="265" y="535" width="250" height="120" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
+<text x="277" y="557" class="box-title" fill="#713F12">Buffer &amp; Window Hann</text>
+<text x="277" y="576" class="box-sub">4.096 sampel p_z[n]</text>
+<text x="277" y="592" class="box-sub">df = 48000/4096 = 11.72 Hz</text>
+<text x="277" y="608" class="box-sub">Zero-mean + w_Hann[n]</text>
+<rect x="445" y="631" width="62" height="18" rx="4" fill="#A16207"/>
+<text x="476" y="643.5" text-anchor="middle" class="badge-txt">AKTIF</text>
+<rect x="560" y="535" width="260" height="120" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
+<text x="572" y="557" class="box-title" fill="#713F12">FFT Radix-2 &amp; PSD 10 s</text>
+<text x="572" y="576" class="box-sub">X[k] -&gt; P_10s[k] = Avg|X[k]|^2</text>
+<text x="572" y="592" class="box-sub">Agregasi 80 frame FFT</text>
+<text x="572" y="608" class="box-sub">(DSP-005)</text>
+<rect x="750" y="631" width="62" height="18" rx="4" fill="#A16207"/>
+<text x="781" y="643.5" text-anchor="middle" class="badge-txt">AKTIF</text>
+<rect x="865" y="535" width="260" height="120" rx="7" fill="#FEF9C3" stroke="#A16207" stroke-width="1.8"/>
+<text x="877" y="557" class="box-title" fill="#713F12">Uji Prominence &amp; Parabolik</text>
+<text x="877" y="576" class="box-sub">Cek Global &gt;= 6 dB &amp;</text>
+<text x="877" y="592" class="box-sub">Local SNR &gt;= 6 dB</text>
+<text x="877" y="608" class="box-sub">Tolak white/pink noise!</text>
+<rect x="1055" y="631" width="62" height="18" rx="4" fill="#A16207"/>
+<text x="1086" y="643.5" text-anchor="middle" class="badge-txt">AKTIF</text>
+<polygon points="1182,535 1565,535 1553,655 1170,655" fill="#DCFCE7" stroke="#15803D" stroke-width="1.8"/>
+<text x="1188" y="558" class="box-title" fill="#14532D">Frekuensi Dominan 10 s (Hz)</text>
+<text x="1188" y="577" class="box-sub">Nada jelas -&gt; dom_hz (uint16, 20..20000 Hz)</text>
+<text x="1188" y="593" class="box-sub">Broadband/hening -&gt; UNKNOWN (0xFFFF, BUKAN 0 Hz!)</text>
+<rect x="1487" y="631" width="70" height="18" rx="4" fill="#15803D"/>
+<text x="1522" y="643.5" text-anchor="middle" class="badge-txt">DISIMPAN</text>
+<rect x="35" y="705" width="1530" height="95" rx="7" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.8"/>
+<text x="47" y="727" class="box-title" fill="#831843">BATAS KONTRAK DATA &amp; TRACE DIAGNOSTIK</text>
+<text x="47" y="746" class="box-sub">1) Trace 125 ms hanya disimpan di Ring RAM terbatas (240 blok = 30 s) untuk diagnostik, BUKAN histori 62 hari.   2) Raw PCM audio &amp; array 1/3 oktaf TIDAK PERNAH direkam ke storage persisten.</text>
+<rect x="1459" y="776" width="98" height="18" rx="4" fill="#BE185D"/>
+<text x="1508" y="788.5" text-anchor="middle" class="badge-txt">ATURAN WAJIB</text>
+<polyline points="225,225 265,225" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="207.5" y="214" width="75.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="245" y="226" text-anchor="middle" class="edge-lbl">r[n] int32</text>
+<polyline points="485,225 525,225" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="470.8" y="214" width="68.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="505" y="226" text-anchor="middle" class="edge-lbl">x[n] (FS)</text>
+<polyline points="760,225 800,225" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="755.5" y="214" width="49.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="780" y="226" text-anchor="middle" class="edge-lbl">x_h[n]</text>
+<polyline points="1025,225 1050,225 1050,180 1075,180" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1009.2" y="191" width="81.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1050" y="203" text-anchor="middle" class="edge-lbl">p_z[n] (Pa)</text>
+<polyline points="1295,180 1335,180" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1274.2" y="169" width="81.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1315" y="181" text-anchor="middle" class="edge-lbl">Sum 80 blok</text>
+<polyline points="912,285 912,345" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="871.2" y="304" width="81.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="912" y="316" text-anchor="middle" class="edge-lbl">p_z[n] (Pa)</text>
+<polyline points="1025,400 1075,400" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1009.2" y="389" width="81.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1050" y="401" text-anchor="middle" class="edge-lbl">p_A[n] (Pa)</text>
+<polyline points="1295,400 1335,400" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1274.2" y="389" width="81.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1315" y="401" text-anchor="middle" class="edge-lbl">Sum 80 blok</text>
+<polyline points="800,225 800,410 515,410 515,595" fill="none" stroke="#A16207" stroke-width="2" marker-end="url(#arr-amber)"/>
+<rect x="616.2" y="399" width="81.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="657" y="411" text-anchor="middle" class="edge-lbl">p_z[n] (Pa)</text>
+<polyline points="515,595 560,595" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="496.2" y="584" width="81.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="537" y="596" text-anchor="middle" class="edge-lbl">w[n]*p_z[n]</text>
+<polyline points="820,595 865,595" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="804.5" y="584" width="75.0" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="842" y="596" text-anchor="middle" class="edge-lbl">PSD_10s[k]</text>
+<polyline points="1125,595 1170,595" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1093.2" y="584" width="107.5" height="17" rx="3" fill="#FFFFFF" fill-opacity="0.92" stroke="#CBD5E1" stroke-width="0.8"/>
+<text x="1147" y="596" text-anchor="middle" class="edge-lbl">dom_hz / 0xFFFF</text>
+<rect x="0" y="832" width="1600" height="68" fill="#FFFFFF"/>
+<line x1="0" y1="832" x2="1600" y2="832" stroke="#CBD5E1" stroke-width="1.2"/>
+<rect x="32" y="846" width="16" height="14" rx="3" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.5"/>
+<text x="54" y="857" class="leg">Casing/Node</text>
+<rect x="164" y="846" width="16" height="14" rx="3" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.5"/>
+<text x="186" y="857" class="leg">Akuisisi</text>
+<rect x="296" y="846" width="16" height="14" rx="3" fill="#FEF9C3" stroke="#A16207" stroke-width="1.5"/>
+<text x="318" y="857" class="leg">DSP & Storage</text>
+<rect x="428" y="846" width="16" height="14" rx="3" fill="#DCFCE7" stroke="#15803D" stroke-width="1.5"/>
+<text x="450" y="857" class="leg">Komunikasi</text>
+<rect x="560" y="846" width="16" height="14" rx="3" fill="#F3E8FF" stroke="#7E22CE" stroke-width="1.5"/>
+<text x="582" y="857" class="leg">Daya/Fisik</text>
+<rect x="692" y="846" width="16" height="14" rx="3" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="714" y="857" class="leg">Pusat (Opsional)</text>
+<rect x="824" y="846" width="16" height="14" rx="3" fill="#F1F5F9" stroke="#475569" stroke-width="1.5"/>
+<text x="846" y="857" class="leg">Pengguna</text>
+<text x="32" y="882" class="leg">Garis solid = jalur aktif wajib | Garis putus-putus = opsional / provisional / pemulihan</text>
+<text x="1568" y="882" text-anchor="end" class="leg">SONOMETRI V1 — Editorial Offline SVG (16:9)</text>
+</svg>

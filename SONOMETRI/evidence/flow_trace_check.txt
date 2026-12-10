@@ -1,0 +1,6 @@
+=== SONOMETRI Bidirectional Flow Trace Audit ===
+Draw.io operational IDs : 25
+Firmware // FLOW[] IDs  : 25
+Hardware/Electrical IDs : 4
+Errors found            : 0
+RESULT: 100% VERBATIM MATCH (0 duplicates, 0 orphans, 0 label drift) — LULUS

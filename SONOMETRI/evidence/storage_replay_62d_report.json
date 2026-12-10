@@ -1,0 +1,42 @@
+{
+  "simulation_type": "HOST_REPLAY_62D_SNM1_V1",
+  "is_physical_62d_soak": false,
+  "note": "Proves schema, ring wrap, monotonic IDs, partial flush, clock sync jump, and deduplicated SD backfill in host replay; physical 62-day flash soak remains BELUM DIUJI.",
+  "records_generated": 536880,
+  "chunks_written_total": 8951,
+  "restarts_simulated": 4,
+  "partial_chunks_flushed": 4,
+  "clock_sync_jump_record_id": 181,
+  "littlefs_ring": {
+    "active_slots": 8928,
+    "crc32_verified_slots": 8928,
+    "active_records_readable": 535500,
+    "min_record_id": 1381,
+    "max_record_id": 536880,
+    "ring_file_bytes": 7892352,
+    "ring_file_mib": 7.5267,
+    "usable_littlefs_bytes": 9097216,
+    "margin_bytes": 1204864,
+    "fits_usable_littlefs": true,
+    "monotonic_zero_duplicates": true
+  },
+  "microsd_mirror": {
+    "chunks_mirrored": 8951,
+    "records_readable": 536880,
+    "dedup_exact_continuity": true,
+    "sd_absent_events_survived": 500,
+    "sd_write_fail_events_survived": 300,
+    "sd_backfill_chunks_transferred": 8951,
+    "mirror_bytes": 7912684,
+    "mirror_mib": 7.5461
+  },
+  "write_policy_and_power_loss": {
+    "batch_size_records": 60,
+    "batch_period_s": 600,
+    "max_unflushed_ram_loss_on_sudden_power_cut_s": 590,
+    "flash_writes_per_day": 144,
+    "flash_writes_62_days": 8928,
+    "estimated_nor_erase_cycles_per_block_62d": "< 3 cycles (vs 100,000 rated NOR endurance)"
+  },
+  "status": "LULUS"
+}

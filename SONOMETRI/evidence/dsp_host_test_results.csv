@@ -1,0 +1,16 @@
+test_id,expected,actual,diff,tolerance,rationale,status
+R_AW_DIGITAL_CURVE,0.0000 dB max err,0.0043 dB,+0.0043 dB,0.05,IEC 61672-1 digital 4-SOS A-weighting vs analytical 20 Hz..20 kHz (dB),LULUS
+R_UNPACK_24BIT,"8388607,-8388608","8388607,-8388608",0,0.0,Bit-exact signed 24-bit extraction from 32-bit I2S frame,LULUS
+R_1PA_9398DB,93.98 dBA,93.9772 dBA,-0.0022 dB,0.1,1 Pa RMS sine @ 1 kHz steady-state LAeq/LZeq vs 93.98 dB SPL (dB),LULUS
+R_HALF_AMP_M602DB,-6.0206 dB,-6.0206 dB,+0.0000 dB,0.02,Half-amplitude linearity delta vs -6.0206 dB (dB),LULUS
+R_5S60_5S70_6740DB,67.4036 dBA,67.4012 dBA,-0.0024 dB,0.1,Energy-averaged 5s 60 dB + 5s 70 dB vs 67.4036 dB (dB),LULUS
+R_DC_REJECTION,"<15.0 dBZ, UNKNOWN","-120.00 dBZ, UNKNOWN",-120.00 dBZ,15.0,Max residual LZeq after DC EMA + HPF14 on 0.25 FS DC step (dBZ),LULUS
+R_IMPULSE_ENERGY,57.15 dBZ,57.14 dBZ,-0.00 dB,0.5,Parseval-consistent finite energy on single-sample impulse (dB),LULUS
+R_FLOOR_SILENCE,"<=-19 dBA, UNKNOWN","-120.00 dBA, UNKNOWN",0,-19.0,Upper bound for silence floor and UNKNOWN dominant Hz,LULUS
+R_CLIPPING_DETECT,clips > 0,clips=340000,0,0.0,"Exact clipping flag detection for |s24| >= 8,388,000",LULUS
+R_TONE_1000HZ,"1000 Hz, dA=+0.00 dB","1000.18 Hz, dA=+0.00 dB",0.18 Hz / 0.000 dB,12.0,Dominant Hz within 1 FFT bin (11.72 Hz) & A-weight within 0.15 dB,LULUS
+R_TONE_2500HZ,"2500 Hz, dA=+1.27 dB","2500.18 Hz, dA=+1.27 dB",0.18 Hz / 0.000 dB,12.0,Dominant Hz within 1 FFT bin (11.72 Hz) & A-weight within 0.15 dB,LULUS
+R_TONE_5000HZ,"5000 Hz, dA=+0.55 dB","4999.82 Hz, dA=+0.55 dB",0.18 Hz / 0.001 dB,12.0,Dominant Hz within 1 FFT bin (11.72 Hz) & A-weight within 0.15 dB,LULUS
+R_MULTITONE,2500 Hz,2500.18 Hz,0.18 Hz,12.0,"Strongest A-weighted tone selected (2500 Hz, NOT mean 1750 Hz)",LULUS
+R_WHITE_NOISE,"75.0 dBZ, UNKNOWN","74.99 dBZ, UNKNOWN",-0.01 dB,0.5,Broadband white noise LZeq within 0.5 dB and dom_hz == UNKNOWN,LULUS
+R_PINK_NOISE,"UNKNOWN, LA<LZ","LA=72.06, LZ=74.98, UNKNOWN",d=-2.92 dB,0.8,Broadband pink noise dom_hz == UNKNOWN and finite LAeq < LZeq,LULUS

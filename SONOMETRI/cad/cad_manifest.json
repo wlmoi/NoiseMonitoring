@@ -1,0 +1,46 @@
+{
+  "unit": "mm (1:1)",
+  "status": "PROVISIONAL (verify against physical PCB & gasketed box caliper measurements)",
+  "parts": [
+    {
+      "file": "sonometri_internal_tray.stl",
+      "triangles": 2656,
+      "bytes": 132884,
+      "bbox_mm": {
+        "x": 142.0,
+        "y": 76.0,
+        "z": 14.0
+      }
+    },
+    {
+      "file": "sonometri_mic0m_vent_cap.stl",
+      "triangles": 1152,
+      "bytes": 57684,
+      "bbox_mm": {
+        "x": 24.0,
+        "y": 24.0,
+        "z": 10.0
+      }
+    },
+    {
+      "file": "sonometri_strain_relief_collar.stl",
+      "triangles": 368,
+      "bytes": 18484,
+      "bbox_mm": {
+        "x": 32.0,
+        "y": 22.0,
+        "z": 16.0
+      }
+    },
+    {
+      "file": "sonometri_mic_head_housing.stl",
+      "triangles": 132,
+      "bytes": 6684,
+      "bbox_mm": {
+        "x": 46.0,
+        "y": 26.0,
+        "z": 20.0
+      }
+    }
+  ]
+}

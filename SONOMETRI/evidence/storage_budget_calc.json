@@ -1,0 +1,180 @@
+{
+  "target_days": 62,
+  "interval_s": 10,
+  "records_62d": 535680,
+  "flash_device": {
+    "bytes": 16777216,
+    "MB": 16.777,
+    "MiB": 16.0,
+    "GB": 0.0168
+  },
+  "littlefs_partition_raw": {
+    "bytes": 10354688,
+    "MB": 10.355,
+    "MiB": 9.875,
+    "GB": 0.0104
+  },
+  "littlefs_usable_after_meta_and_wear": {
+    "bytes": 9097216,
+    "MB": 9.097,
+    "MiB": 8.676,
+    "GB": 0.0091
+  },
+  "littlefs_overhead_breakdown": {
+    "total_4k_blocks": 2528,
+    "metadata_blocks_reserved": 104,
+    "wear_and_rotation_blocks_reserved": 203,
+    "usable_data_blocks": 2221
+  },
+  "sd_32gb_fat32_usable": {
+    "bytes": 31138512896,
+    "MB": 31138.513,
+    "MiB": 29696.0,
+    "GB": 31.1385
+  },
+  "schemes": [
+    {
+      "scheme": "SNM1_14B_Chunked (SELECTED)",
+      "record_payload_B": 14,
+      "chunk_records": 60,
+      "chunk_size_B": 884,
+      "chunks_62d": 8928,
+      "effective_B_per_record": 14.733,
+      "raw_payload_62d": {
+        "bytes": 7499520,
+        "MB": 7.5,
+        "MiB": 7.152,
+        "GB": 0.0075
+      },
+      "logical_with_hdr_crc_62d": {
+        "bytes": 7892352,
+        "MB": 7.892,
+        "MiB": 7.527,
+        "GB": 0.0079
+      },
+      "littlefs_allocated_62d": {
+        "bytes": 7905280,
+        "MB": 7.905,
+        "MiB": 7.539,
+        "GB": 0.0079
+      },
+      "littlefs_usable_capacity": {
+        "bytes": 9097216,
+        "MB": 9.097,
+        "MiB": 8.676,
+        "GB": 0.0091
+      },
+      "fits_littlefs_62d": true,
+      "littlefs_margin_B": 1191936,
+      "littlefs_max_retention_days": 71.35,
+      "daily_logical_write_B": 127296.0,
+      "littlefs_physical_write_day_KiB": 1152.0,
+      "estimated_flash_pe_cycles_per_year": 41.58,
+      "sd_62d_bin_plus_csv": {
+        "bytes": 85800064,
+        "MB": 85.8,
+        "MiB": 81.825,
+        "GB": 0.0858
+      },
+      "sd_estimated_retention_years": 61.6
+    },
+    {
+      "scheme": "Candidate_16B_Chunked",
+      "record_payload_B": 16,
+      "chunk_records": 60,
+      "chunk_size_B": 1004,
+      "chunks_62d": 8928,
+      "effective_B_per_record": 16.733,
+      "raw_payload_62d": {
+        "bytes": 8570880,
+        "MB": 8.571,
+        "MiB": 8.174,
+        "GB": 0.0086
+      },
+      "logical_with_hdr_crc_62d": {
+        "bytes": 8963712,
+        "MB": 8.964,
+        "MiB": 8.548,
+        "GB": 0.009
+      },
+      "littlefs_allocated_62d": {
+        "bytes": 8978432,
+        "MB": 8.978,
+        "MiB": 8.562,
+        "GB": 0.009
+      },
+      "littlefs_usable_capacity": {
+        "bytes": 9097216,
+        "MB": 9.097,
+        "MiB": 8.676,
+        "GB": 0.0091
+      },
+      "fits_littlefs_62d": true,
+      "littlefs_margin_B": 118784,
+      "littlefs_max_retention_days": 62.82,
+      "daily_logical_write_B": 144576.0,
+      "littlefs_physical_write_day_KiB": 1152.0,
+      "estimated_flash_pe_cycles_per_year": 41.58,
+      "sd_62d_bin_plus_csv": {
+        "bytes": 87831680,
+        "MB": 87.832,
+        "MiB": 83.763,
+        "GB": 0.0878
+      },
+      "sd_estimated_retention_years": 60.2
+    },
+    {
+      "scheme": "Legacy_V7_96B_Flat (INFEASIBLE_10S)",
+      "record_payload_B": 96,
+      "chunk_records": 1,
+      "chunk_size_B": 96,
+      "chunks_62d": 0,
+      "effective_B_per_record": 96.0,
+      "raw_payload_62d": {
+        "bytes": 51425280,
+        "MB": 51.425,
+        "MiB": 49.043,
+        "GB": 0.0514
+      },
+      "logical_with_hdr_crc_62d": {
+        "bytes": 51425280,
+        "MB": 51.425,
+        "MiB": 49.043,
+        "GB": 0.0514
+      },
+      "littlefs_allocated_62d": {
+        "bytes": 51433472,
+        "MB": 51.433,
+        "MiB": 49.051,
+        "GB": 0.0514
+      },
+      "littlefs_usable_capacity": {
+        "bytes": 9097216,
+        "MB": 9.097,
+        "MiB": 8.676,
+        "GB": 0.0091
+      },
+      "fits_littlefs_62d": false,
+      "littlefs_margin_B": -42336256,
+      "littlefs_max_retention_days": 10.97,
+      "daily_logical_write_B": 829440.0,
+      "littlefs_physical_write_day_KiB": 69120.0,
+      "estimated_flash_pe_cycles_per_year": 2494.94,
+      "sd_62d_bin_plus_csv": {
+        "bytes": 130495616,
+        "MB": 130.496,
+        "MiB": 124.45,
+        "GB": 0.1305
+      },
+      "sd_estimated_retention_years": 40.5
+    }
+  ],
+  "power_loss_and_backfill": {
+    "ram_batch_max_records_unflushed": 60,
+    "max_power_loss_window_default_s": 600,
+    "max_power_loss_window_safe_flush_s": 60,
+    "note_safe_flush": "With 6-record (60 s) sub-flush or 1-minute LittleFS append commit, worst-case power-loss exposure drops to <=60 s while keeping wear <35 cycles/year.",
+    "sd_backfill_queue_depth_chunks": 8928,
+    "sd_backfill_time_62d_at_200kBps_s": 39.5
+  }
+}

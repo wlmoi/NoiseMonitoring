@@ -1,0 +1,703 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="SONOMETRI-Generator" modified="2026-12-10T12:00:00Z" version="24.0.0" type="device">
+  <diagram id="page_1_01_block_esp32s3" name="01_Block_ESP32S3">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_1" value="01. Block Diagram Arsitektur Node SONOMETRI (ESP32-S3 WROOM N16R8 CAM)&#10;Satu ESP32-S3 menjalankan akuisisi INMP441, DSP 125 ms ke 10 s, dan simpan lokal 62 hari tanpa prasyarat server; microSD di luar chip, HP di luar casing." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1560" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_casing" value="BATAS FISIK NODE / CASING SONOMETRI (Target IP54) [TARGET IP54]" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#BE185D;fontColor=#831843;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="30" y="110" width="1180" height="695" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_esp32" value="ESP32-S3 WROOM N16R8 (16 MiB Flash, 8 MiB OPI PSRAM) [AKTIF]&#10;Dual-Core FreeRTOS: Core 0 Audio/DSP | Core 1 Storage/Web/OLED" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;fontColor=#0F172A;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="265" y="165" width="650" height="455" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_pwr" value="Catu Daya Node [AKTIF]&#10;Powerbank / 5V USB -&gt; LDO 3.3V&#10;Common GND + Decoupling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="55" y="655" width="225" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_mic" value="INMP441 MEMS [AKTIF]&#10;MIC-0M (internal) /&#10;MIC-1M/10M (head)&#10;Fs=48 kHz, 24-bit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="55" y="210" width="175" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_cam" value="Kamera OV5640 [PROVISIONAL]&#10;DVP 8-bit + SCCB&#10;GPIO 4..18&#10;Dipertahankan V7" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="55" y="390" width="175" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_i2s" value="ACQ-001: I2S0 / DMA [AKTIF]&#10;Core 0: Baca DMA I2S&#10;48 kHz stereo&#10;SCK=40 / 42*" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="290" y="215" width="180" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_dsp" value="DSP-004: Engine 10 s [AKTIF]&#10;Core 0: 125 ms (6000) -&gt;&#10;80 blok (480k sampel)&#10;LAeq, LZeq, dom_hz" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="495" y="215" width="195" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_q10" value="STO-001: Antrean 10 s [AKTIF]&#10;FreeRTOS Queue 32&#10;Tanpa blok audio&#10;No raw PCM/octave" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="715" y="215" width="180" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_lfs" value="STO-003: LittleFS 62d [AKTIF]&#10;Core 1: SNM1 14 B/rec&#10;7.53 MiB / 8.68 MiB&#10;CRC32 + No Autoformat" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="715" y="365" width="180" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_psram" value="Cam DVP + PSRAM [PROVISIONAL]&#10;8 MiB OPI PSRAM&#10;Buffer JPEG QVGA&#10;On-demand snapshot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="290" y="390" width="180" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_web" value="UI-002: Web Lokal [AKTIF]&#10;Core 1: Wi-Fi SoftAP/STA&#10;Dashboard offline + CSV&#10;10 s &amp; trace 125 ms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="500" y="390" width="185" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_nvs" value="BOOT-002: NVS Monotonik &amp; Profil [AKTIF]&#10;boot_session_id, record_id, sd_sync_id, MIC-0M/1M/10M, kalibrasi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="500" y="515" width="395" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_sd" value="microSDHC 32 GB FAT32 [PROVISIONAL]&#10;Slot Onboard (LUAR CHIP!)&#10;SDMMC 1-bit: 39/38/40&#10;Salinan asinkron dedup" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="965" y="355" width="215" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_aux" value="AUX I2C (GPIO47/21) [AKTIF / OPT]&#10;UI-001: OLED 1.3&quot; SH1106&#10;Opsional: INA219 (0x40)&#10;&amp; RTC DS3231 (0x68)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="315" y="655" width="260" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_gnss" value="GNSS UART1 (GPIO14/2) [OPSIONAL]&#10;Opsional sinkron UTC&#10;&amp; koordinat lokasi&#10;Default nonaktif" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="610" y="655" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_user" value="HP / Laptop Pengguna [LUAR NODE]&#10;Di LUAR Node (Tanpa Internet)&#10;Konfigurasi profil, cek status,&#10;unduh CSV 10 s &amp; trace 125 ms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;fontColor=#0F172A;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1265" y="225" width="295" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="n_1_srv" value="Server / Cloud Pusat [OPSIONAL]&#10;BUKAN PRASYARAT UKUR!&#10;Hanya opsional bila jaringan&#10;tersedia di kemudian hari" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#1E3A8A;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1265" y="470" width="295" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_0" value="I2S 48 kHz" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_1_mic" target="n_1_i2s">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_1" value="PCM24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_1_i2s" target="n_1_dsp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_2" value="Rec 10 s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_1_dsp" target="n_1_q10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_3" value="Chunk 60 rec" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_1_q10" target="n_1_lfs">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_4" value="SDMMC 1-bit (STO-004)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#A16207;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_1_lfs" target="n_1_sd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_5" value="DVP 8-bit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#C2410C;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_1_cam" target="n_1_psram">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_6" value="JPEG" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#15803D;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_1_psram" target="n_1_web">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_7" value="CSV stream" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#15803D;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_1_lfs" target="n_1_web">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_8" value="Wi-Fi Lokal" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#15803D;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_1_web" target="n_1_user">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_9" value="Opsional" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1D4ED8;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_1_web" target="n_1_srv">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_10" value="I2C 400kHz" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#15803D;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_1_esp32" target="n_1_aux">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_11" value="NMEA UTC" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#15803D;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_1_gnss" target="n_1_esp32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_1_12" value="5V -&gt; 3.3V" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7E22CE;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_1_pwr" target="n_1_esp32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_2_02_flowchart_e2e" name="02_Flowchart_E2E">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_2" value="02. Flowchart End-to-End Firmware SONOMETRI_V1 (3 Swimlane &amp; Semua ID Jejak Kode)&#10;Setiap blok pada tiga swimlane terhubung verbatim ke komentar // FLOW[ID] di kode sumber dan diuji otomatis oleh check_flow_trace.py." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1560" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_lane_boot" value="SWIMLANE 1: Boot &amp; Konfigurasi (setup)" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="25" y="105" width="485" height="715" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_lane_acq" value="SWIMLANE 2: Akuisisi &amp; DSP (Core 0 Real-Time)" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="530" y="105" width="510" height="715" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_lane_sto" value="SWIMLANE 3: Penulis, Recovery &amp; UI (Core 1)" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="105" width="515" height="715" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_start" value="Mulai (Power-On / Reset)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;fontColor=#0F172A;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="170" y="145" width="195" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_b1" value="BOOT-001: Inisialisasi hardware dan validasi pin&#10;static_assert konflik GPIO40/42, flash, PSRAM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="215" width="445" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_b2" value="BOOT-002: Muat profil kalibrasi dan sesi NVS&#10;boot_session_id++, record_id monotonik, MIC/CAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="298" width="445" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_b3" value="BOOT-003: Mount LittleFS tanpa autoformat&#10;formatOnFail=false -&gt; lindungi data eksisting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="381" width="445" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_b4" value="BOOT-004: Inisialisasi I2S 48 kHz dan kamera OV5640&#10;I2S0 stereo + OV5640 opsional + SoftAP lokal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="464" width="445" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_ui1" value="UI-001: Perbarui OLED dan status kesehatan storage lokal&#10;SH1106 250 ms: LA10, LZ10, DOM, SEHAT/TERTUNDA/GAGAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="540" width="445" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_ui2" value="UI-002: Ekspor CSV 10 s dan trace 125 ms via Web lokal&#10;HTTP lokal tanpa internet (/api/export/10s.csv)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="610" width="445" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_ui3" value="UI-003: Flush aman buffer parsial sebelum berhenti&#10;Serial FLUSH/STOP atau POST /api/flush" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="45" y="680" width="445" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_stop" value="Selesai Aman" style="ellipse;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#475569;fontColor=#0F172A;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="170" y="755" width="195" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_a1" value="ACQ-001: Baca DMA I2S stereo dan pilih kanal aktif&#10;480 frame/10 ms; zero alloc &amp; zero flash I/O" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="550" y="145" width="470" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_a3" value="ACQ-003: Deteksi gap atau overrun akuisisi&#10;Tandai kFlagGapOverrun bila timeout / &gt;25 ms" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#B91C1C;fontColor=#7F1D1D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="550" y="218" width="470" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_d1" value="DSP-001: Unpack PCM24 dan normalisasi skala penuh&#10;s[n]=r[n]&gt;&gt;8; x[n]=s[n]/2^23; cek clipping" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="550" y="289" width="470" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_d2" value="DSP-002: Koreksi DC, HPF 14 Hz, K_cal, dan bobot A/Z&#10;EMA DC + HPF14 2-SOS + p_z(Pa) + A 4-SOS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="550" y="360" width="470" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_a2" value="ACQ-002: Bentuk blok audio 125 ms (6000 sampel)&#10;Terkunci indeks sampel (bukan delay UI)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="550" y="431" width="470" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_d3" value="DSP-003: Hitung energi blok 125 ms dan simpan trace RAM&#10;Ring RAM 240 blok (30 s) + FFT 4096 ke PSD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="550" y="502" width="470" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_dec80" value="Cukup 80 blok?&#10;Ya / Tidak" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;fontColor=#0F172A;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="660" y="572" width="250" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_d4" value="DSP-004: Gabungkan energi 80 blok untuk interval 10 detik&#10;LAeq,10s &amp; LZeq,10s dari jumlah Pa^2 / N" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="550" y="650" width="470" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_d5" value="DSP-005: Agregasi spektrum FFT 4096 dan uji puncak dominan&#10;UNKNOWN (0xFFFF) bila broadband/flat" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="550" y="712" width="470" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_d6" value="DSP-006: Validasi interval penuh, parsial, atau tidak valid&#10;Tanpa zero-fill; tandai PARTIAL/WARMUP/CLIP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="550" y="768" width="470" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_s1" value="STO-001: Bentuk rekaman reguler 10 s dan enqueue ke penulis&#10;Queue non-blocking 32 rekaman" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="145" width="475" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_e1" value="ERR-001: Tandai overflow saat antrean penuh tanpa blok audio&#10;Status OVERFLOW; task audio tetap lanjut" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#B91C1C;fontColor=#7F1D1D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="218" width="475" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_s2" value="STO-002: Serialisasi eksplisit payload 14 B dan header SNM1&#10;Little-endian 40 B hdr + 60x14 B + 4 B CRC32" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="289" width="475" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_s3" value="STO-003: Tulis chunk LittleFS dengan CRC32 dan rotasi 62 hari&#10;Slot tetap 884 B x 8.928 slot (7.53 MiB)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="360" width="475" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_s5" value="STO-005: Verifikasi baca-balik CRC32 sebelum tandai tersimpan&#10;Baca ulang slot &amp; cocokkan CRC32" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="431" width="475" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_decsd" value="microSD siap?&#10;Ya / Tidak" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;fontColor=#0F172A;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="502" width="255" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_s4" value="STO-004: Salin asinkron deduplicated ke microSD FAT32&#10;Cek record_id &gt; sd_synced_id sebelum append" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="580" width="475" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_s6" value="STO-006: Tandai salinan microSD tersimpan pada kursor NVS&#10;Simpan sd_sync_id &amp; sd_slot setelah CRC OK" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="646" width="475" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_e2" value="ERR-002: Pertahankan rekaman LittleFS saat microSD gagal atau penuh&#10;Health=TERTUNDA/GAGAL; data LFS utuh" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#B91C1C;fontColor=#7F1D1D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="710" width="475" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="n_2_e3" value="ERR-003: Jalankan retry dan backfill saat microSD pulih&#10;Backoff 5 s; salin tertunda secara dedup" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#B91C1C;fontColor=#7F1D1D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="768" width="475" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_start" target="n_2_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_b1" target="n_2_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_b2" target="n_2_b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_b3" target="n_2_b4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_4" value="Core 0" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_b4" target="n_2_a1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_a1" target="n_2_a3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_a3" target="n_2_d1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_d1" target="n_2_d2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_d2" target="n_2_a2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_a2" target="n_2_d3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_d3" target="n_2_dec80">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_11" value="Ya" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_dec80" target="n_2_d4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_d4" target="n_2_d5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_d5" target="n_2_d6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_14" value="Enqueue" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_d6" target="n_2_s1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_15" value="Penuh" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B91C1C;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_2_s1" target="n_2_e1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_16" value="OK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_s1" target="n_2_s2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_s2" target="n_2_s3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_s3" target="n_2_s5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_s5" target="n_2_decsd">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_20" value="Ya" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#15803D;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_2_decsd" target="n_2_s4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_21" value="CRC OK" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#15803D;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_2_s4" target="n_2_s6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_22" value="Tidak" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B91C1C;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_2_decsd" target="n_2_e2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_23" value="Retry 5s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B91C1C;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_2_e2" target="n_2_e3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_b4" target="n_2_ui1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_ui1" target="n_2_ui2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_ui2" target="n_2_ui3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_2_27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_2_ui3" target="n_2_stop">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_3_03_dsp_pipeline" name="03_DSP_Pipeline">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_3" value="03. Pipeline Pemrosesan Sinyal Akustik (DSP) 48 kHz — Simbol, Satuan &amp; Cabang FFT&#10;Energi A dan Z diakumulasi dalam domain tekanan kuadrat (Pa^2) dari 80 blok 125 ms ke 10 s; frekuensi dominan dipilih dari PSD 4096-pt teragregasi tanpa menyimpan pita 1/3 oktaf." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1560" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_n0" value="Input I2S0 Stereo [AKTIF]&#10;r[n] (int32 word)&#10;Fs = 48.000 Hz&#10;Kanal aktif: Left" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="165" width="190" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_n1" value="Unpack &amp; Norm (DSP-001) [AKTIF]&#10;s[n] = r[n] &gt;&gt; 8 (PCM24)&#10;x[n] = s[n] / 2^23 (FS)&#10;Cek |s[n]| &gt;= 8.388.000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="265" y="165" width="220" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_n2" value="DC &amp; HPF14 (DSP-002) [AKTIF]&#10;d[n]: EMA alpha=0.0005&#10;x_h[n] = HPF14{x[n]-d[n]}&#10;2-SOS Butterworth 14 Hz" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="525" y="165" width="235" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_n3" value="Skala Kalibrasi Pa [AKTIF]&#10;p_z[n] = K_cal * x_h[n]&#10;Satuan: Pascal (Pa)&#10;K_cal = K_nom * 10^(off/20)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="165" width="225" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_nz" value="Energi Blok Z (125 ms) [AKTIF]&#10;E_Z,b = Sum p_z[n]^2&#10;N_b = 6.000 sampel&#10;(Tanpa filter A/C)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="130" width="220" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_nz10" value="LZeq,10s (dBZ) [DISIMPAN]&#10;10*log10((Sum E_Z / N)/p0^2)&#10;N = 480.000 (80 blok)&#10;p0 = 20 uPa" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1335" y="130" width="230" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_na_flt" value="Filter A-Weight (IEC) [AKTIF]&#10;p_A[n] = H_A{p_z[n]}&#10;4-SOS @ 48 kHz&#10;Galat maks 0.0043 dB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="800" y="345" width="225" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_na" value="Energi Blok A (125 ms) [AKTIF]&#10;E_A,b = Sum p_A[n]^2&#10;Terpisah dari LAF&#10;(tau=125 ms eksponensial)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="345" width="220" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_na10" value="LAeq,10s (dBA) [DISIMPAN]&#10;10*log10((Sum E_A / N)/p0^2)&#10;Agregasi energi Pa^2&#10;BUKAN rata-rata dB!" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1335" y="345" width="230" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_fft1" value="Buffer &amp; Window Hann [AKTIF]&#10;4.096 sampel p_z[n]&#10;df = 48000/4096 = 11.72 Hz&#10;Zero-mean + w_Hann[n]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="265" y="535" width="250" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_fft2" value="FFT Radix-2 &amp; PSD 10 s [AKTIF]&#10;X[k] -&gt; P_10s[k] = Avg|X[k]|^2&#10;Agregasi 80 frame FFT&#10;(DSP-005)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="560" y="535" width="260" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_fft3" value="Uji Prominence &amp; Parabolik [AKTIF]&#10;Cek Global &gt;= 6 dB &amp;&#10;Local SNR &gt;= 6 dB&#10;Tolak white/pink noise!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="865" y="535" width="260" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_dom" value="Frekuensi Dominan 10 s (Hz) [DISIMPAN]&#10;Nada jelas -&gt; dom_hz (uint16, 20..20000 Hz)&#10;Broadband/hening -&gt; UNKNOWN (0xFFFF, BUKAN 0 Hz!)" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="535" width="395" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_3_note_no_oct" value="BATAS KONTRAK DATA &amp; TRACE DIAGNOSTIK [ATURAN WAJIB]&#10;1) Trace 125 ms hanya disimpan di Ring RAM terbatas (240 blok = 30 s) untuk diagnostik, BUKAN histori 62 hari.   2) Raw PCM audio &amp; array 1/3 oktaf TIDAK PERNAH direkam ke storage persisten." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#BE185D;fontColor=#831843;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="705" width="1530" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_0" value="r[n] int32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_n0" target="n_3_n1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_1" value="x[n] (FS)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_n1" target="n_3_n2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_2" value="x_h[n]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_n2" target="n_3_n3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_3" value="p_z[n] (Pa)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_n3" target="n_3_nz">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_4" value="Sum 80 blok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_nz" target="n_3_nz10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_5" value="p_z[n] (Pa)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_n3" target="n_3_na_flt">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_6" value="p_A[n] (Pa)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_na_flt" target="n_3_na">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_7" value="Sum 80 blok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_na" target="n_3_na10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_8" value="p_z[n] (Pa)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#A16207;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_n3" target="n_3_fft1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_9" value="w[n]*p_z[n]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_fft1" target="n_3_fft2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_10" value="PSD_10s[k]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_fft2" target="n_3_fft3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_3_11" value="dom_hz / 0xFFFF" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_3_fft3" target="n_3_dom">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_4_04_timing_48khz" name="04_Timing_48kHz">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_4" value="04. Timing Diagram Akuisisi 48 kHz, Batas Sampel, Antrean, Commit &amp; Penanganan Gap&#10;Batas blok 125 ms dan rekaman 10 s dikunci ke kontinuitas indeks sampel (480.000 sampel), memisahkan waktu akuisisi, waktu antre, dan waktu commit persisten; gap ditandai PARTIAL tanpa zero-fill." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1560" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n_4_t1" value="LAPISAN 1 — WAKTU AKUISISI (Core 0, Terkunci Jam I2S 48.000 Hz = 20.833 us/sampel) [CORE 0]&#10;DMA Read: 480 sampel stereo / 10 ms  |  Blok 125 ms = 6.000 sampel eksak (bukan delay()!)  |  Warm-up boot: 16 blok pertama (2.0 s) ditandai kFlagWarmup" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="125" width="1520" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="n_4_blk0" value="Blok #0 (0..125 ms)&#10;Sampel 0..5.999&#10;E_A,0 &amp; E_Z,0 + FFT #0" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="55" y="270" width="260" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="n_4_blk1" value="Blok #1 (125..250 ms)&#10;Sampel 6.000..11.999&#10;E_A,1 &amp; E_Z,1 + FFT #1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="340" y="270" width="260" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="n_4_blkn" value="... Blok #2 .. #79 ...&#10;Akumulasi energi Pa^2&#10;hingga 80 blok = 480.000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="625" y="270" width="290" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="n_4_rec10" value="Rekaman 10 s Terbentuk [t_antre]&#10;t_acq selesai @ 10.000 s&#10;record_id monotonik&#10;Enqueue (non-blocking)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="955" y="270" width="280" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="n_4_commit" value="Commit Persisten (SNM1) [t_persist]&#10;Batch 60 rekaman = 10 mnt&#10;Tulis 884 B + Baca CRC32&#10;(atau flush parsial aman)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1275" y="270" width="285" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="n_4_t_clk" value="ATURAN TIMESTAMP &amp; LOMPATAN JAM (UTC vs Uptime Monotonik) [ANTI DUPLIKAT]&#10;- Saat belum sinkron NTP/RTC/GNSS: time_source=UPTIME_MONO, interval_start_s=uptime.&#10;- DILARANG menulis UTC palsu sebelum epoch &gt;= 1.700.000.000 tervalidasi.&#10;- Saat jam sinkron / lompat: record_id tetap naik +1 (NVS), batas 480k sampel tidak bergeser." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="400" width="745" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n_4_t_gap" value="CONTOH KASUS GAP / OVERRUN AKUISISI (Tanpa Zero-Fill!) [PARTIAL]&#10;Skenario: DMA delay &gt; 25 ms atau stop pada 3.500 s (N = 168.000 sampel, bukan 480.000).&#10;Hasil kontrak rekaman:&#10;  sample_count = 168000 | effective_duration_s = 3.500 | flags |= PARTIAL (0x02) | GAP (0x10)&#10;  LAeq/LZeq dihitung dari 168.000 sampel aktual -&gt; TIDAK di-zero-fill &amp; TIDAK menahan nilai lama!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#B91C1C;fontColor=#7F1D1D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="815" y="400" width="745" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="n_4_t_10m" value="TARGET BENCHMARK 10 MENIT IDEAL @ 48 kHz (Skenario Uji Hardware §9.2) [TOLOK UKUR]&#10;Durasi = 600 detik  =&gt;  4.800 blok 125 ms  =&gt;  60 rekaman reguler 10 s (1 chunk SNM1 penuh = 884 B)  =&gt;  28.800.000 sampel.&#10;Verifikasi lintas media: cocokkan record_id, sample_count, time_source, LAeq,10s, LZeq,10s, dan dom_hz yang IDENTIK antara LittleFS, microSD, dan CSV ekspor Web.&#10;Batas kehilangan data daya putus mendadak (worst-case): maks 59 rekaman (9 mnt 50 dtk) di buffer RAM sebelum flush 10-menitan." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="595" width="1520" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="e_4_0" value="6000" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_4_blk0" target="n_4_blk1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_4_1" value="6000" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_4_blk1" target="n_4_blkn">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_4_2" value="80 blok" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_4_blkn" target="n_4_rec10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_4_3" value="Queue -&gt; Flash" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_4_rec10" target="n_4_commit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_5_05_wiring_mic_modes" name="05_Wiring_Mic_Modes">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_5" value="05. Wiring Pinout, Penyelesaian Konflik GPIO40-&gt;GPIO42 &amp; Profil Mikrofon (0 m / 1 m / 10 m)&#10;Satu kepala diferensial LVDS/RS-422 melayani 1 m dan 10 m tanpa ESP32 kedua; pin SCK dipindah ke GPIO42 hanya saat microSD 1-bit aktif (status PROVISIONAL, cek kontinuitas PCB dulu)." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1560" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p0m" value="PANEL 1 — MIC-0M (Internal, Single-Ended &lt;= 10 cm) [AKTIF]" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="295" width="470" height="495" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p1m" value="PANEL 2 — MIC-1M (Head Eksternal 1 m, Diferensial) [BELUM DIUJI]" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="535" y="295" width="505" height="495" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p10m" value="PANEL 3 — MIC-10M (Head Eksternal 10 m, Diferensial) [BELUM DIUJI]" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="295" width="495" height="495" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_conf_a" value="PROFIL A: Tanpa MicroSD (Baseline V7 Aktif) [TERVERIFIKASI V7]&#10;Build: -DSONOMETRI_ENABLE_SDMMC=0&#10;INMP441: SCK=GPIO40 | WS=GPIO41 | SD=GPIO1 (+100k)&#10;MicroSD slot: WAJIB KOSONG!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="115" width="470" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_conf_b" value="PROFIL B: Dengan MicroSD Onboard (ESP-0100) [PROVISIONAL]&#10;Build: -DSONOMETRI_ENABLE_SDMMC=1&#10;PINDAH HANYA SCK -&gt; GPIO42 | WS=41 | SD=1 | OV5640 tetap&#10;MicroSD 1-bit: CLK=GPIO39 | CMD=GPIO38 | D0=GPIO40" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="565" y="115" width="515" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_conf_c" value="Syarat Wajib Sebelum Profil B &amp; Baseboard [WAJIB CEK PCB]&#10;1. Cek kontinuitas slot SD (daya MATI) ke 38/39/40.&#10;2. Cek GPIO42 bebas dari JTAG/pull eksternal.&#10;3. Cek 38-pin baseboard (5V/3V3/GND) daya MATI.&#10;4. JANGAN masukkan 5 V ke GPIO / INMP441!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#B91C1C;fontColor=#7F1D1D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="115" width="445" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p0_esp" value="ESP32-S3 I2S0&#10;SCK (40 atau 42*)&#10;WS  (GPIO41)&#10;SD  (GPIO1)&#10;3.3V &amp; GND" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="355" width="180" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p0_mic" value="INMP441 Internal&#10;L/R -&gt; GND (Left)&#10;VDD -&gt; 3.3V + 10uF/100nF&#10;SD + 100k pull-down&#10;Di balik vent ePTFE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="295" y="355" width="185" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p0_note" value="Karakteristik MIC-0M&#10;- Tanpa kabel eksternal &amp; tanpa IC transceiver.&#10;- Cocok untuk uji baseline &amp; casing kompak.&#10;- Wajib kalibrasi akustik dengan vent terpasang.&#10;- Label NVS sesi: MIC-0M.&#10;- Status: V7 jalan; SONOMETRI 10 s BELUM DIUJI." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;fontColor=#0F172A;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="540" width="420" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p1_node" value="Sisi Node (LVDS)&#10;TX: BCLK-&gt;Pair1&#10;TX: WS  -&gt;Pair2&#10;RX: Pair3-&gt;SD (100R)&#10;Kirim 5V+GND Pair4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="560" y="355" width="200" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p1_head" value="Head Tunggal (1 m)&#10;RX: Pair1/2 (100R)&#10;INMP441 + 100k PD&#10;TX: SD-&gt;Pair3&#10;LDO 5V-&gt;3.3V lokal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="820" y="355" width="195" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p1_note" value="Batas Single-Ended &lt;-&gt; Diferensial (1 m)&#10;- Kabel STP Cat5e/6 (shield GND di sisi node saja).&#10;- Satu rancangan head identik untuk 1 m &amp; 10 m.&#10;- Tidak ada ESP32/SBC kedua pada kepala mic.&#10;- Round-trip delay ~25 ns (margin sangat lega).&#10;- Status: Rancangan siap; hardware BELUM DIUJI." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;fontColor=#0F172A;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="560" y="550" width="455" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p10_node" value="Sisi Node (LVDS)&#10;SN65LVDS31 / 32&#10;BCLK 3.072 MHz out&#10;WS 48 kHz out&#10;SD return + 100R" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="355" width="200" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p10_head" value="Head Sama (10 m)&#10;Cat6 STP low-skew&#10;Terminasi 100R 1%&#10;LDO 3.3V lokal&#10;INMP441 + ePTFE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1345" y="355" width="195" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="n_5_p10_note" value="Anggaran Timing 10 m (AN-1177 &amp; UM11732)&#10;- T_BCLK = 325.5 ns | T_half = 162.8 ns.&#10;- Round-trip 10 m: tipikal 138 ns, worst-case 187 ns.&#10;- Jika skew &gt; margin: pakai Cat6 NVP&gt;=0.72 atau&#10;  atur inversi fase sampling setelah uji osiloskop.&#10;- Status: BELUM DIUJI (wajib pola bit + SLM acuan)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#B91C1C;fontColor=#7F1D1D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="550" width="445" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="e_5_0" value="Aktifkan SD -&gt; pindah SCK=42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#A16207;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_5_conf_a" target="n_5_conf_b">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_5_1" value="Verifikasi fisik" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B91C1C;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_5_conf_b" target="n_5_conf_c">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_5_2" value="BCLK/WS -&gt; | &lt;- SD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_5_p0_esp" target="n_5_p0_mic">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_5_3" value="STP 1m (3 diff + 5V)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_5_p1_node" target="n_5_p1_head">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_5_4" value="STP 10m (3 diff + 5V)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7E22CE;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_5_p10_node" target="n_5_p10_head">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_6_06_storage_recovery" name="06_Storage_Recovery">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_6" value="06. Arsitektur Penyimpanan 62 Hari (Tanpa SD vs Dengan SD), CRC32 &amp; Alur Pemulihan&#10;LittleFS (7.53 MiB / 8.68 MiB efektif) adalah sumber primer 62 hari yang terverifikasi CRC32; microSD 32 GB adalah salinan asinkron deduplicated tanpa panah ACK server pusat." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1560" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n_6_st1" value="1. Terukur (10 s) [CORE 0]&#10;record_id monotonik&#10;LAeq, LZeq, dom_hz,&#10;sample_count, flags" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="130" width="225" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_6_st2" value="2. Antre RAM [NON-BLOCK]&#10;Queue 32 + Buffer 60 rec&#10;(maks 10 mnt sebelum flush)&#10;Overflow -&gt; OVERFLOW" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="305" y="130" width="225" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_6_st3" value="3. Tersimpan Lokal (LittleFS) [SUMBER PRIMER]&#10;Format SNM1 v1 (884 B/chunk)&#10;Baca-balik CRC32 WAJIB OK&#10;Rotasi ring 8.928 slot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="575" y="130" width="285" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_6_st4" value="4. Disalin SD / Tertunda [ASINKRON]&#10;Salin asinkron ke FAT32&#10;Dedup via sd_synced_id (NVS)&#10;SD gagal -&gt; TERTUNDA/GAGAL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="915" y="130" width="295" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_6_st5" value="5. Ekspor Lokal Mandiri [OFFLINE]&#10;HP/Laptop via HTTP lokal&#10;CSV 10 s + header sesi&#10;ZERO ACK server pusat!" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1265" y="130" width="295" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_6_cmp_no" value="MODE TANPA SD (Flash Internal ESP32-S3 — 16 MB Partisi app3M_fat9M_16MB) [LULUS REPLAY]&#10;Partisi ffat bruto = 9.875 MiB (10.354.688 B)  |  Kapasitas efektif bersih = 8.676 MiB (9.097.216 B)&#10;- Payload teoritis 14 B x 535.680 rec       = 7.499.520 B (7.152 MiB)&#10;- File ring SNM1 aktual (884 B x 8.928)    = 7.892.352 B (7.527 MiB) -&gt; MARGIN +1.149 MiB (71.35 hari!)&#10;- Pembanding 16 B/rec = 8.562 MiB (ketat)  |  Pembanding 96 B/rec = 49.051 MiB (GAGAL -40.37 MiB)&#10;- Lokasi CRC32: 4 byte terakhir tiap chunk (menutupi 40 B header + N x 14 B payload)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="305" width="745" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="n_6_cmp_sd" value="MODE DENGAN SD (MicroSDHC 32 GB FAT32 — Salinan Deduplicated) [PROVISIONAL HW]&#10;Kapasitas efektif FAT32 ~27.8 GiB -&gt; 62 hari biner (7.53 MiB) + CSV (74.3 MiB) = 81.8 MiB (&lt;0.3% kartu!)&#10;- LittleFS tetap menjadi sumber tulis primer agar audio kebal terhadap latency/lepasnya kartu SD.&#10;- Kursor NVS (sd_synced_id) memastikan rekaman yang sama tidak pernah terduplikasi saat retry.&#10;- SD dilepas / penuh / error tulis: LittleFS tetap menyimpan utuh, UI menampilkan TERTUNDA / GAGAL.&#10;- SD dipasang kembali: retry backoff 5 s menyalin otomatis seluruh chunk tertunda (teruji 800 fault)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="815" y="305" width="745" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="n_6_recov" value="KEBIJAKAN KEAMANAN DATA &amp; PEMULIHAN (Terbukti pada Replay 536.880 Rekaman) [ZERO AUTOFORMAT]&#10;1. NO AUTO-FORMAT: LittleFS.begin(false) &amp; SD_MMC.begin(..., false) -&gt; data tidak pernah terhapus diam-diam saat mount error.&#10;2. RESTART &amp; PARTIAL CHUNK: Flush aman (UI-003) menandai kChunkFlagPartialFlush; boot_session_id naik monotonik di NVS.&#10;3. DAYA PUTUS MENDADAK: Worst-case kehilangan buffer RAM belum flush = maks 59 rekaman (9 mnt 50 dtk); slot sebelumnya aman terverifikasi CRC32.&#10;4. BATAS KLAIM: Replay 536.880 rekaman LULUS di host; soak fisik 62 hari pada flash ESP32-S3 &amp; microSD tetap berstatus BELUM DIUJI." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#BE185D;fontColor=#831843;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="600" width="1525" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="e_6_0" value="Enqueue" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_6_st1" target="n_6_st2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_6_1" value="SNM1 + CRC32" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_6_st2" target="n_6_st3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_6_2" value="Backfill dedup" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_6_st3" target="n_6_st4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_6_3" value="CSV lokal" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_6_st3" target="n_6_st5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_6_4" value="Salinan SD" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_6_st4" target="n_6_st5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_6_5" value="Retry 5 s bila gagal" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B91C1C;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_6_st4" target="n_6_recov">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_7_07_casing_power" name="07_Casing_Power">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_7" value="07. Potongan Mekanik Casing Bergasket, Jalur Daya &amp; Titik Risiko Masuk Air/Debu (Target IP54)&#10;Opsi utama memakai box ABS/PC bergasket + tray 3D-print PETG; IP54 (IEC 60529) adalah target rakitan lengkap termasuk vent ePTFE, jendela kamera, dan cable gland—bukan rating yang sudah diperoleh." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1560" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_box_out" value="BOX ABS/PC BERGASKET EPDM (Provisional ~158 x 90 x 60 mm — Non-Logam untuk RF 2.4 GHz) [TARGET IP54]" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#BE185D;fontColor=#831843;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="960" height="665" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_tray" value="INTERNAL TRAY CETAK 3D PETG/ASA (sonometri_internal_tray.stl — 142 x 76 x 14 mm) [PROVISIONAL]" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="75" y="415" width="890" height="210" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_lid" value="Tutup Box + Alur Gasket EPDM Pabrikan (Titik Risiko #1: kompresi baut penutup harus merata) [CEK SEAL]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="75" y="170" width="890" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_camw" value="Jendela Kamera OV5640 [PROVISIONAL]&#10;Akrilik bening 2 mm + sealant&#10;Titik Risiko #2: celah tepi lensa&#10;(Uji tisu kering tanpa daya)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="75" y="265" width="250" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_vent" value="Port Vent MIC-0M (ePTFE) [BELUM DIUJI]&#10;sonometri_mic0m_vent_cap.stl&#10;Bore 4 mm + membran hidrofobik&#10;Titik Risiko #3 + uji akustik!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="355" y="265" width="285" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_ant" value="Zona Antena Wi-Fi 2.4 GHz [RF CLEAR]&#10;Keep-out &gt;= 12 mm bebas logam&#10;&amp; baterai agar SoftAP/STA stabil&#10;Arahkan ujung PCB ke dinding atas" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="670" y="265" width="295" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_pcb" value="ESP32-S3 CAM + Standoff M3&#10;Akses bebas slot microSD &amp; USB-C&#10;OLED 1.3&quot; terpisah di atas&#10;INMP441 + 100k pull-down" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="105" y="470" width="325" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_bat" value="Kompartemen Daya / Powerbank&#10;Dipisahkan dinding sekat 2.4 mm&#10;Tali velcro pengunci + radius kabel&#10;5V USB -&gt; 3.3V LDO + decoupling" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="465" y="470" width="260" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_sr" value="Strain Relief Collar&#10;Klem kabel STP&#10;MIC-1M / MIC-10M&#10;Anti tarik solder" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="755" y="470" width="185" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_gl1" value="Cable Gland PG7 (Daya 5 V Eksternal) [RISIKO AIR]&#10;Titik Risiko #4: diameter kabel harus pas&#10;3..6.5 mm + mur gasket rapat (posisi bawah!)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="130" y="660" width="340" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_gl2" value="Cable Gland PG9 (Kabel STP MIC-1M/10M) [BELUM DIUJI]&#10;Titik Risiko #5: jalur keluar kepala mic&#10;+ head housing (sonometri_mic_head_housing.stl)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="545" y="660" width="370" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_pwr_blk" value="JALUR DAYA &amp; ISOLASI NOISE [KESELAMATAN]&#10;1. Sumber: Powerbank 5V / Adaptor 5V USB / LiFePO4+Buck.&#10;2. Rel 3.3 V: Jaga &gt;= 3.10 V saat Wi-Fi + OV5640 + SD aktif.&#10;3. Pemisahan fisik: Kompartemen baterai dipisah sekat dari&#10;   ESP32-S3 &amp; jalur I2S untuk menekan gangguan EMI.&#10;4. Head MIC-1M/10M: kirim 5V via Pair 4 -&gt; LDO 3.3V lokal&#10;   low-noise + 10 uF/100 nF tepat di VDD INMP441.&#10;5. JANGAN pernah menghubungkan 5 V ke GPIO atau INMP441." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="120" width="520" height="305" as="geometry" />
+        </mxCell>
+        <mxCell id="n_7_ip_blk" value="VERIFIKASI IP54 (IEC 60529) &amp; BATAS KLAIM [TARGET IP54]&#10;- STATUS SAAT INI: TARGET DESAIN (BELUM DIUJI).&#10;- Label IP65 box kosong / gland BUKAN bukti rating rakitan.&#10;- Urutan verifikasi mekanik yang aman:&#10;   a) Ukur PCB/box fisik -&gt; finalisasi parameter STL.&#10;   b) Uji kebocoran mekanik HANYA dengan kertas tisu&#10;      kering (ELEKTRONIK DIKELUARKAN!).&#10;   c) Uji akustik vent ePTFE sebelum &amp; sesudah pasang.&#10;- DILARANG uji cipratan air pada elektronik hidup!" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#B91C1C;fontColor=#7F1D1D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="460" width="520" height="325" as="geometry" />
+        </mxCell>
+        <mxCell id="e_7_0" value="5V USB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_7_gl1" target="n_7_bat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_7_1" value="5V -&gt; 3.3V" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_7_bat" target="n_7_pcb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_7_2" value="MIC-0M" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_7_vent" target="n_7_pcb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_7_3" value="STP 1m/10m" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_7_gl2" target="n_7_sr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_7_4" value="LVDS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_7_sr" target="n_7_pcb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_7_5" value="OV5640" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_7_camw" target="n_7_pcb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_8_08_verification_matrix" name="08_Verification_Matrix">
+    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title_8" value="08. Arsitektur Verifikasi SONOMETRI: Sintetis, Storage 62 Hari, Akustik SLM &amp; Traceability ID&#10;Verifikasi host sintetis (DSP C++/Python) dan replay storage 62 hari telah LULUS; uji board 10 menit, link 10 m, soak fisik, dan perbandingan SLM acuan tetap ditandai BELUM DIUJI." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="1560" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v1" value="PILAR 1 — STIMULUS SINTETIS (HOST) [LULUS]" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="130" width="480" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v2" value="PILAR 2 — REPLAY STORAGE 62 HARI (HOST) [LULUS REPLAY]" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="560" y="130" width="480" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v3" value="PILAR 3 — BOARD FISIK &amp; SLM ACUAN [BELUM DIUJI]" style="rounded=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontStyle=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#B91C1C;fontColor=#7F1D1D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1085" y="130" width="480" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v1_in" value="Vektor Uji Deterministik (Seeded)&#10;Unpack +/-, DC, impuls, floor, clip, 1 Pa (93.98 dB),&#10;-6.02 dB, 5s 60+5s 70 (67.40), 1/2.5/5kHz, white/pink" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="185" width="430" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v1_run" value="Dua Eksekutor Independen&#10;1) Native C++17 (test_dsp_and_codec_cpp.cpp): 15/15 PASS&#10;2) Python/SciPy (dsp_reference_verify.py): 15/15 LULUS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="285" width="430" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v1_ev" value="Bukti Tersimpan (evidence/) [LULUS]&#10;cpp_host_unit_tests.txt&#10;dsp_host_test_results.csv &amp; .json" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="60" y="385" width="430" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v2_in" value="Skenario 536.880 Rekaman (8.951 Chunk)&#10;Wrap &gt; 62 hari, 4 restart (partial chunk),&#10;lompatan jam UPTIME-&gt;UTC, 800 fault SD" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="585" y="185" width="430" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v2_run" value="Eksekutor Skema SNM1 Aktual&#10;storage_replay_62d.py + storage_budget_calc.py&#10;LFS 7.527 MiB (+1.149 MiB margin), 0 duplikat" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#A16207;fontColor=#713F12;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="585" y="285" width="430" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v2_ev" value="Bukti Tersimpan (evidence/) [HOST LULUS]&#10;storage_replay_62d_report.json &amp; .csv&#10;(CATATAN: Soak fisik 62d = BELUM DIUJI)" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontColor=#14532D;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="585" y="385" width="430" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v3_in" value="Uji Board 10 Menit &amp; 3 Mode Mic&#10;4.800 blok / 60 rekaman / 28.800.000 sampel&#10;Tanpa/dengan kamera+Wi-Fi+SD | 0 m, 1 m, 10 m" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#C2410C;fontColor=#7C2D12;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="185" width="430" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v3_run" value="Konsistensi SLM Acuan Terkalibrasi&#10;Min 3 ulangan/titik PoC, jendela setara (LAeq,10s)&#10;Pisahkan bias, repeatability, noise floor, drift" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7E22CE;fontColor=#581C87;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="285" width="430" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_v3_ev" value="Blocker Fisik &amp; Batas Klaim [BELUM DIUJI]&#10;Alat SLM acuan + board + kartu SD belum di-bench.&#10;DILARANG mengklaim hasil akustik / Class 1/2!" style="shape=parallelogram;perimeter=parallelogramPerimeter;fixedSize=1;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#B91C1C;fontColor=#7F1D1D;strokeWidth=2;dashed=1;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="385" width="430" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n_8_pair" value="CARA MENEMUKAN PASANGAN REKAMAN YANG SAMA LINTAS MEDIA &amp; AUDIT JEJAK KODE [TRACEABILITY]&#10;1. Kunci Primer Rekaman: pasangan (node_id, boot_session_id, record_id) yang monotonik di NVS -&gt; memastikan rekaman ke-k di LittleFS (/snm1_ring.bin), salinan microSD (/sonometri/snm1_mirror.bin), tampilan OLED/Web, dan ekspor CSV (/api/export/10s.csv) menunjuk ke interval 480.000 sampel yang IDENTIK.&#10;2. Kompilasi Dual-Profil Firmware: build_sonometri.ps1 -&gt; firmware_compile_no_sd.txt (LULUS) &amp; firmware_compile_with_sd.txt (LULUS) di direktori build terpisah.&#10;3. Audit Jejak Diagram &lt;-&gt; Kode: check_flow_trace.py memeriksa 25 ID (BOOT/ACQ/DSP/STO/ERR/UI) antara SONOMETRI.drawio, kode C++, dan FLOW_TRACE.csv (0 duplikat, 0 yatim)." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#1D4ED8;fontColor=#1E3A8A;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+          <mxGeometry x="35" y="535" width="1530" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e_8_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_8_v1_in" target="n_8_v1_run">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_8_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_8_v1_run" target="n_8_v1_ev">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_8_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_8_v2_in" target="n_8_v2_run">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_8_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_8_v2_run" target="n_8_v2_ev">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_8_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B91C1C;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_8_v3_in" target="n_8_v3_run">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_8_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B91C1C;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_8_v3_run" target="n_8_v3_ev">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_8_6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_8_v1_ev" target="n_8_pair">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_8_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;dashed=0;" edge="1" parent="1" source="n_8_v2_ev" target="n_8_pair">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_8_8" value="Menunggu bench" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B91C1C;strokeWidth=2;dashed=1;" edge="1" parent="1" source="n_8_v3_ev" target="n_8_pair">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

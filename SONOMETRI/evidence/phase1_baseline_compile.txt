@@ -1,0 +1,11 @@
+=== PHASE 1 EVIDENCE: SEPARATE BASELINE COMPILE ===
+Date: 2026-12-10
+Input: D:\NoiseMonitoring\NoiseMonitoring\ESP32\arduino\SUARA_ESP32S3_V7\SUARA_ESP32S3_V7.ino (read-only, untouched)
+Output Dir: D:\NoiseMonitoring\NoiseMonitoring\SONOMETRI\build_baseline_verify
+FQBN: esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashMode=qio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi,CPUFreq=240
+Core: esp32:esp32 3.3.12
+Result: PASS (exit code 0)
+Program Storage: 1285055 bytes (40%) / 3145728 bytes max
+Global Variables (DRAM): 87932 bytes (26%) / 327680 bytes max (239748 bytes free)
+ESP32/ Modified: NO (0 files touched)
+Blocker: None for compilation; board flashing intentionally not executed per authorization rule.
