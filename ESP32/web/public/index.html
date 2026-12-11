@@ -1003,7 +1003,7 @@ body.auth-locked{overflow:hidden}
   box-shadow:0 8px 22px rgba(0,84,166,.3);transition:transform .15s,filter .15s;
 }
 .login-submit:hover{transform:translateY(-1px);filter:brightness(1.06)}
-.login-foot{margin-top:14px;text-align:center;font-family:var(--mono);font-size:.67rem;color:var(--ink3)}
+.login-foot{margin-top:14px;text-align:center;font-size:.71rem;line-height:1.45;color:var(--ink3);border-top:1px solid var(--surf3);padding-top:11px}
 .btn-logout{
   display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;
   border:1px solid #fca5a5;background:#fff5f5;color:var(--red);font-size:.72rem;font-weight:800;
@@ -1294,8 +1294,7 @@ body.auth-locked{overflow:hidden}
       <img src="/assets/itb-logo.png" alt="Logo ITB">
       <img src="/assets/stei-itb-logo.jpg" alt="Logo STEI ITB">
     </div>
-    <div class="login-kicker">Autentikasi Dasbor • TA22 STEI ITB</div>
-    <h2 class="login-title">Masuk ke SONOMETRI</h2>
+    <h2 class="login-title">SONOMETRI</h2>
     <p class="login-sub">Masukkan username dan password untuk mengakses pemantauan kebisingan real-time.</p>
     <div class="login-err" id="loginErr">Username atau password salah.</div>
     <form id="loginGateForm" autocomplete="on">
@@ -1312,7 +1311,7 @@ body.auth-locked{overflow:hidden}
       </div>
       <button class="login-submit" type="submit">Masuk Dasbor</button>
     </form>
-    <div class="login-foot">SONOMETRI Cloud • https://sonometri.vercel.app</div>
+    <div class="login-foot">Dengan masuk, Anda menyetujui Syarat dan Ketentuan (Terms and Conditions) penggunaan sistem SONOMETRI.</div>
   </div>
 </div>
 
@@ -1458,7 +1457,6 @@ body.auth-locked{overflow:hidden}
               <div class="lbl" id="heroModeLabel" data-i18n="laeq_label">Tingkat Kebisingan Setara LAeq</div>
               <div class="slm-mode-sw" id="slmWeightSw" role="group" aria-label="Pilih Pembobotan SLM">
                 <button class="slm-mode-btn active" type="button" data-slm-mode="laeq">LAeq</button>
-                <button class="slm-mode-btn" type="button" data-slm-mode="lceq">LCeq</button>
                 <button class="slm-mode-btn" type="button" data-slm-mode="lzeq">LZeq</button>
               </div>
             </div>
@@ -1498,19 +1496,6 @@ body.auth-locked{overflow:hidden}
             <div class="kpi-note" data-i18n="laeq_note">Rata energi kuadrat tekanan berbobot A sesuai telinga manusia</div>
           </div>
 
-          <div class="kpi clickable" id="kpiCardLceq" data-slm-card="lceq">
-            <div class="kpi-top">
-              <span class="kpi-k">LCeq</span>
-              <span class="kpi-ic cyn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              </span>
-            </div>
-            <div class="kpi-v" id="vLceq">0.0 dBC</div>
-            <div class="kpi-s" data-i18n="lceq_sub">Bobot Frekuensi C</div>
-            <div class="kpi-tex" id="texLceq" aria-label="Rumus Matematis LCeq"></div>
-            <div class="kpi-note" data-i18n="lceq_note">Rata energi kuadrat tekanan berbobot C dengan acuan p0 20 uPa</div>
-          </div>
-
           <div class="kpi clickable" id="kpiCardLzeq" data-slm-card="lzeq">
             <div class="kpi-top">
               <span class="kpi-k">LZeq</span>
@@ -1537,7 +1522,7 @@ body.auth-locked{overflow:hidden}
             <div class="kpi-note" data-i18n="dom_note">Interpolasi log parabolik 3 titik sekitar bin puncak FFT 4096</div>
           </div>
 
-          <div class="kpi">
+          <div class="kpi" style="grid-column:1 / -1">
             <div class="kpi-top">
               <span class="kpi-k">LCpeak</span>
               <span class="kpi-ic red">
@@ -1563,7 +1548,6 @@ body.auth-locked{overflow:hidden}
         <div class="oct-ctrl-row">
           <div class="ts-series-sw" id="tsSeriesSw" role="group" aria-label="Pilih Garis Time Series">
             <button class="ts-sbtn active" type="button" data-ts-s="laeq"><span class="sdot" style="background:#0054a6"></span>LAeq</button>
-            <button class="ts-sbtn" type="button" data-ts-s="lceq"><span class="sdot" style="background:#169bd7"></span>LCeq</button>
             <button class="ts-sbtn" type="button" data-ts-s="lzeq"><span class="sdot" style="background:#1b2a6b"></span>LZeq</button>
           </div>
           <div class="rng-grp" id="rangeGroup">
@@ -1586,7 +1570,6 @@ body.auth-locked{overflow:hidden}
       </div>
       <div class="legend-row">
         <span class="leg-item" id="legTsLaeq"><span class="leg-dot" style="background:#0054a6"></span>LAeq (dBA)</span>
-        <span class="leg-item" id="legTsLceq" style="display:none"><span class="leg-dot" style="background:#169bd7"></span>LCeq (dBC)</span>
         <span class="leg-item" id="legTsLzeq" style="display:none"><span class="leg-dot" style="background:#1b2a6b"></span>LZeq (dBZ)</span>
         <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="ref_55">Batas Permukiman 55 dBA</span></span>
         <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span><span data-i18n="ref_70">Batas Bising Intens 70 dBA</span></span>
@@ -1626,10 +1609,10 @@ body.auth-locked{overflow:hidden}
           </span>
           <div class="oct-ctrl-row">
             <div class="oct-sw" id="octModeSw" role="group" aria-label="Pilih Jumlah Pita Oktaf">
-              <button class="oct-btn active" type="button" data-oct-mode="22" data-i18n="oct_m22">22 Bands (63 Hz hingga 8 kHz)</button>
+              <button class="oct-btn active" type="button" data-oct-mode="22" data-i18n="oct_m22">22 Bands</button>
               <button class="oct-btn" type="button" data-oct-mode="31" data-i18n="oct_m31">31 Bands</button>
             </div>
-            <span class="lbl" id="octHoverReadout">OLED 63 Hz hingga 8 kHz</span>
+            <span class="lbl" id="octHoverReadout"></span>
           </div>
         </div>
         <div class="chart-box sm" id="octWrap">
@@ -1953,7 +1936,6 @@ body.auth-locked{overflow:hidden}
             <tr>
               <th data-i18n="th_time">Waktu</th>
               <th>LAeq</th>
-              <th>LCeq</th>
               <th>LZeq</th>
               <th>L10</th>
               <th>L50</th>
@@ -1963,7 +1945,7 @@ body.auth-locked{overflow:hidden}
             </tr>
           </thead>
           <tbody id="logTbody">
-            <tr><td colspan="9" style="text-align:center;color:var(--ink3)">Memuat data</td></tr>
+            <tr><td colspan="8" style="text-align:center;color:var(--ink3)">Memuat data</td></tr>
           </tbody>
         </table>
       </div>
@@ -2108,7 +2090,6 @@ body.auth-locked{overflow:hidden}
         </div>
         <div class="sim-pills" id="simWeightBtns">
           <button class="sim-btn active" type="button" data-sim-w="A">LAeq (A)</button>
-          <button class="sim-btn" type="button" data-sim-w="C">LCeq (C)</button>
           <button class="sim-btn" type="button" data-sim-w="Z">LZeq (Z)</button>
         </div>
       </div>
@@ -2126,13 +2107,13 @@ body.auth-locked{overflow:hidden}
         </button>
         <button class="sim-step" type="button" data-sim-step="3">
           <div class="sim-step-n">03 IEC 61672</div>
-          <div class="sim-step-t" data-i18n="sim_s3_t">Pembobotan A C Z</div>
+          <div class="sim-step-t" data-i18n="sim_s3_t">Pembobotan A dan Z</div>
           <div class="sim-step-s" data-i18n="sim_s3_s">Kurva kepekaan telinga manusia</div>
         </button>
         <button class="sim-step" type="button" data-sim-step="4">
           <div class="sim-step-n">04 INTEGRASI</div>
           <div class="sim-step-t" data-i18n="sim_s4_t">Nilai Akhir LAeq</div>
-          <div class="sim-step-s" data-i18n="sim_s4_s">Rata energi logaritmik dBA dBC dBZ</div>
+          <div class="sim-step-s" data-i18n="sim_s4_s">Rata energi logaritmik dBA dan dBZ</div>
         </button>
       </div>
 
@@ -2184,7 +2165,7 @@ body.auth-locked{overflow:hidden}
             <span class="sim-eq-name" id="simEqName">Konversi Sampel ADC 24 Bit ke Tekanan Pascal</span>
           </div>
           <div class="sim-eq-math" id="simStageTex" aria-label="Rumus Tahap Simulator Aktif"></div>
-          <div class="sim-eq-live" id="simEqLive">f = 1000 Hz, A(f) = 0.0 dB, C(f) = 0.0 dB, Z(f) = 0.0 dB</div>
+          <div class="sim-eq-live" id="simEqLive">f = 1000 Hz, A(f) = 0.0 dB, Z(f) = 0.0 dB</div>
           <p class="sim-eq-desc" id="simEqDesc">Setiap 20.8 mikrodetik kapsul INMP441 mengirim bilangan bulat 24 bit yang diskalakan menjadi tekanan suara sesaat dalam Pascal sebelum masuk filter DSP.</p>
         </div>
 
@@ -2197,11 +2178,6 @@ body.auth-locked{overflow:hidden}
             <span class="sim-bar-k">LAeq</span>
             <div class="sim-bar-trk"><div class="sim-bar-fg" id="simBarA" style="width:70%;background:#38bdf8"></div></div>
             <span class="sim-bar-v" id="simValA">94.0 dBA</span>
-          </div>
-          <div class="sim-bar-row">
-            <span class="sim-bar-k">LCeq</span>
-            <div class="sim-bar-trk"><div class="sim-bar-fg" id="simBarC" style="width:70%;background:#0284c7"></div></div>
-            <span class="sim-bar-v" id="simValC">94.0 dBC</span>
           </div>
           <div class="sim-bar-row">
             <span class="sim-bar-k">LZeq</span>
@@ -2217,7 +2193,7 @@ body.auth-locked{overflow:hidden}
             <span class="sim-dom-k" data-i18n="sim_dom_k">Frekuensi Dominan (Parabolik FFT)</span>
             <span class="sim-dom-v" id="simValDom">1000 Hz</span>
           </div>
-          <p class="sim-insight" id="simInsight">Pada 1000 Hz seluruh bobot A, C, dan Z bernilai 0 dB sehingga LAeq, LCeq, dan LZeq sama persis (titik acuan kalibrator IEC).</p>
+          <p class="sim-insight" id="simInsight">Pada 1000 Hz seluruh bobot A dan Z bernilai 0 dB sehingga LAeq dan LZeq sama persis (titik acuan kalibrator IEC).</p>
         </div>
       </div>
     </div>
@@ -2305,7 +2281,7 @@ body.auth-locked{overflow:hidden}
                   <span class="hcard-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></span>
                 </div>
                 <h4 class="hcard-h" data-i18n="hc1_h">Akuisisi MEMS INMP441 dan DSP Kelas 1</h4>
-                <p class="hcard-p" data-i18n="hc1_p">ESP32 S3 dan Raspberry Pi 4 menangkap audio digital 48 kHz 24 bit secara kontinu, menghitung LAeq, LCeq, LZeq, LCpeak, 31 pita sepertiga oktaf, serta FFT 4096 titik dengan interpolasi parabolik presisi sub Hz.</p>
+                <p class="hcard-p" data-i18n="hc1_p">ESP32 S3 dan Raspberry Pi 4 menangkap audio digital 48 kHz 24 bit secara kontinu, menghitung LAeq, LZeq, 31 pita sepertiga oktaf, serta FFT 4096 titik dengan interpolasi parabolik presisi sub Hz.</p>
               </div>
               <div class="hcard-tags">
                 <span class="hcard-tag">48 kHz 24 Bit</span>
@@ -2464,8 +2440,8 @@ body.auth-locked{overflow:hidden}
             <p class="learn-p" data-i18n="lc1_p">LAeq adalah rata rata energi suara dalam rentang waktu tertentu dengan pembobotan A yang meniru kepekaan telinga manusia. Setiap kenaikan 3 dB berarti energi suara menjadi dua kali lipat.</p>
           </div>
           <div class="learn-card cyn">
-            <div class="learn-h" data-i18n="lc2_h">Bedanya dBC (LCeq) dan dBZ (LZeq)</div>
-            <p class="learn-p" data-i18n="lc2_p">dBC menangkap dentuman bass dan mesin berat yang sering melemah di dBA. Bila nilai LCeq jauh lebih tinggi dari LAeq, artinya lingkungan sedang didominasi suara berfrekuensi rendah.</p>
+            <div class="learn-h" data-i18n="lc2_h">Bedanya dBA (LAeq) dan dBZ (LZeq)</div>
+            <p class="learn-p" data-i18n="lc2_p">dBZ mengukur respons datar tanpa pembobotan dari 20 Hz hingga 20 kHz, sedangkan dBA memboboti suara sesuai kepekaan telinga manusia. Bila nilai LZeq jauh lebih tinggi dari LAeq, artinya lingkungan didominasi suara berfrekuensi rendah.</p>
           </div>
           <div class="learn-card amb">
             <div class="learn-h" data-i18n="lc3_h">FFT 4096 Titik vs Sepertiga Oktaf 31 Pita</div>
@@ -3009,7 +2985,7 @@ body.auth-locked{overflow:hidden}
                 <td data-i18n="lat_r6_d">TLS Keep Alive ke Vercel dan Neon PostgreSQL, jarak kedatangan riil 0.80 hingga 1.28 detik</td>
               </tr>
               <tr>
-                <td><b data-i18n="lat_r7_n">Web Cloud Angka LAeq LCeq LZeq</b></td>
+                <td><b data-i18n="lat_r7_n">Web Cloud Angka LAeq dan LZeq</b></td>
                 <td class="mono">Poll 1.000 ms (CDN 1 s)</td>
                 <td class="mono" style="color:var(--amber)">1.5 hingga 2.5 detik</td>
                 <td data-i18n="lat_r7_d">Total dari suara nyata melewati POST 1 detik, tulis Neon DB, cache Edge 1 detik, dan fetch browser</td>
@@ -3362,7 +3338,6 @@ const I18N = {
     slm_title: 'Sound Level Meter dan Spektrum FFT',
     slm_card_meter: 'Pengukur Tingkat Kebisingan Live',
     laeq_label: 'Tingkat Kebisingan Setara LAeq',
-    lceq_label: 'Tingkat Kebisingan Setara LCeq',
     lzeq_label: 'Tingkat Kebisingan Setara LZeq',
     laeq_sub: 'Bobot Frekuensi A (Default)',
     laeq_note: 'Rata energi kuadrat tekanan berbobot A sesuai telinga manusia',
@@ -3370,10 +3345,7 @@ const I18N = {
     eq_active_tag: 'RUMUS AKTIF',
     eq_active_short: 'AKTIF',
     eq_sub_laeq: 'Bobot Frekuensi A (Standar Telinga Manusia)',
-    eq_sub_lceq: 'Bobot Frekuensi C (Bass dan Mesin)',
     eq_sub_lzeq: 'Respons Datar Z (20 Hz hingga 20 kHz)',
-    lceq_sub: 'Bobot Frekuensi C',
-    lceq_note: 'Rata energi kuadrat tekanan berbobot C dengan acuan p0 20 uPa',
     lzeq_sub: 'Respons Datar Z',
     lzeq_note: 'Rata energi kuadrat tekanan datar 20 Hz hingga 20 kHz tanpa bobot',
     dom_label: 'Frekuensi Dominan',
@@ -3399,7 +3371,7 @@ const I18N = {
     bes_l6: 'Riset Backend (william.md)',
     sim_kicker: 'SIMULATOR INTERAKTIF ALUR SINYAL DSP (REAL TIME)',
     sim_title: 'Dari Sinyal ADC 24 Bit Menjadi Domain Frekuensi FFT hingga LAeq',
-    sim_sub: 'Ubah frekuensi, amplitudo, atau pilih skenario suara untuk melihat langsung bagaimana sampel ADC diubah lewat FFT 4096 titik, diboboti kurva IEC 61672 (A, C, Z), dan diintegrasikan menjadi dBA, dBC, dBZ, serta Frekuensi Dominan.',
+    sim_sub: 'Ubah frekuensi, amplitudo, atau pilih skenario suara untuk melihat langsung bagaimana sampel ADC diubah lewat FFT 4096 titik, diboboti kurva IEC 61672 (A dan Z), dan diintegrasikan menjadi dBA, dBZ, serta Frekuensi Dominan.',
     sim_pause: 'Jeda Animasi',
     sim_play: 'Putar Animasi',
     sim_tour: 'Tur Otomatis',
@@ -3413,10 +3385,10 @@ const I18N = {
     sim_s1_s: 'I2S 48 kHz ke tekanan Pascal',
     sim_s2_t: 'Domain Frekuensi',
     sim_s2_s: 'Jendela Hann dan puncak dominan',
-    sim_s3_t: 'Pembobotan A C Z',
+    sim_s3_t: 'Pembobotan A dan Z',
     sim_s3_s: 'Kurva kepekaan telinga manusia',
     sim_s4_t: 'Nilai Akhir LAeq',
-    sim_s4_s: 'Rata energi logaritmik dBA dBC dBZ',
+    sim_s4_s: 'Rata energi logaritmik dBA dan dBZ',
     sim_sl_f: 'Frekuensi Utama (f)',
     sim_sl_a: 'Level Suara Sumber',
     sim_sl_n: 'Noise Latar Lingkungan',
@@ -3430,7 +3402,7 @@ const I18N = {
     hs_hint: 'Scroll ke bawah untuk menggeser kartu',
     hc1_s: '01 NODE SENSOR',
     hc1_h: 'Akuisisi MEMS INMP441 dan DSP Kelas 1',
-    hc1_p: 'ESP32 S3 dan Raspberry Pi 4 menangkap audio digital 48 kHz 24 bit secara kontinu, menghitung LAeq, LCeq, LZeq, LCpeak, 31 pita sepertiga oktaf, serta FFT 4096 titik dengan interpolasi parabolik presisi sub Hz.',
+    hc1_p: 'ESP32 S3 dan Raspberry Pi 4 menangkap audio digital 48 kHz 24 bit secara kontinu, menghitung LAeq, LZeq, 31 pita sepertiga oktaf, serta FFT 4096 titik dengan interpolasi parabolik presisi sub Hz.',
     hc2_s: '02 PENGIRIMAN HTTPS',
     hc2_h: 'Streaming 1.0 Detik dan Ring Lokal 62 Hari',
     hc2_p: 'Setiap 1 detik node mengirim paket JSON terenkripsi HTTPS POST TLS Keep Alive ke /api/ingest dengan failover Wi Fi prioritas (Hotspot utama lalu Eduroam ITB). Bila internet putus, ring buffer LittleFS 62 hari tetap merekam aman.',
@@ -3463,10 +3435,10 @@ const I18N = {
     fft_leg_pk: 'Penanda Puncak Frekuensi Dominan',
     hover_hint: 'Arahkan kursor ke grafik untuk membaca nilai eksak',
     oct_title: 'Spektrum Sepertiga Oktaf',
-    oct_m22: '22 Bands (63 Hz hingga 8 kHz)',
+    oct_m22: '22 Bands',
     oct_m31: '31 Bands',
-    oct_lbl_22: 'OLED 63 Hz hingga 8 kHz',
-    oct_lbl_31: 'Penuh 20 Hz hingga 20 kHz',
+    oct_lbl_22: '',
+    oct_lbl_31: '',
     oct_leg_norm: 'Di bawah 55 dBA',
     oct_leg_mod: '55 hingga 70 dBA',
     oct_leg_high: 'Intens di atas 70 dBA',
@@ -3488,8 +3460,8 @@ const I18N = {
     lg_s5: 'Truk Berat dan Klakson Intens (Bahaya)',
     lc1_h: 'Apa Itu LAeq (dBA)?',
     lc1_p: 'LAeq adalah rata rata energi suara dalam rentang waktu tertentu dengan pembobotan A yang meniru kepekaan telinga manusia. Setiap kenaikan 3 dB berarti energi suara menjadi dua kali lipat.',
-    lc2_h: 'Bedanya dBC (LCeq) dan dBZ (LZeq)',
-    lc2_p: 'dBC menangkap dentuman bass dan mesin berat yang sering melemah di dBA. Bila nilai LCeq jauh lebih tinggi dari LAeq, artinya lingkungan sedang didominasi suara berfrekuensi rendah.',
+    lc2_h: 'Bedanya dBA (LAeq) dan dBZ (LZeq)',
+    lc2_p: 'dBZ mengukur respons datar tanpa pembobotan dari 20 Hz hingga 20 kHz, sedangkan dBA memboboti suara sesuai kepekaan telinga manusia. Bila nilai LZeq jauh lebih tinggi dari LAeq, artinya lingkungan didominasi suara berfrekuensi rendah.',
     lc3_h: 'FFT 4096 Titik vs Sepertiga Oktaf 31 Pita',
     lc3_p: 'FFT memperlihatkan garis frekuensi sempit untuk menemukan nada dominan secara presisi (misalnya 1000 Hz), sedangkan 31 pita sepertiga oktaf mengelompokkan energi suara seperti persepsi pendengaran manusia.',
     lc4_h: 'Cara Membaca Tabel Persentil L10, L50, L90',
@@ -3623,7 +3595,7 @@ const I18N = {
     lat_r5_d: 'Buka alamat IP lokal pada halaman 2 OLED saat satu jaringan Wi Fi tanpa lewat cloud',
     lat_r6_n: 'Cloud Ingest Skalar (HTTPS POST)',
     lat_r6_d: 'TLS Keep Alive ke Vercel dan Neon PostgreSQL, jarak kedatangan riil 0.80 hingga 1.28 detik',
-    lat_r7_n: 'Web Cloud Angka LAeq LCeq LZeq',
+    lat_r7_n: 'Web Cloud Angka LAeq dan LZeq',
     lat_r7_d: 'Total dari suara nyata melewati POST 1 detik, tulis Neon DB, cache Edge 1 detik, dan fetch browser',
     lat_r8_n: 'Web Cloud Spektrum FFT dan Wave',
     lat_r8_d: 'Array oct31, fft96, dan wave64 dikirim setiap 5 detik demi menghemat storage dan egress 98.9%',
@@ -3772,7 +3744,6 @@ const I18N = {
     slm_title: 'Sound Level Meter and FFT Spectrum',
     slm_card_meter: 'Live Sound Level Meter',
     laeq_label: 'Equivalent Continuous Sound Level LAeq',
-    lceq_label: 'Equivalent Continuous Sound Level LCeq',
     lzeq_label: 'Equivalent Continuous Sound Level LZeq',
     laeq_sub: 'A Frequency Weighting (Default)',
     laeq_note: 'Mean square energy of A weighted pressure matching human hearing',
@@ -3780,10 +3751,7 @@ const I18N = {
     eq_active_tag: 'ACTIVE EQUATION',
     eq_active_short: 'ACTIVE',
     eq_sub_laeq: 'A Frequency Weighting (Human Ear Curve)',
-    eq_sub_lceq: 'C Frequency Weighting (Bass and Engines)',
     eq_sub_lzeq: 'Flat Z Weighting (20 Hz to 20 kHz)',
-    lceq_sub: 'C Frequency Weighting',
-    lceq_note: 'Mean square energy of C weighted pressure referenced to p0 20 uPa',
     lzeq_sub: 'Flat Z Weighting',
     lzeq_note: 'Flat unweighted mean square pressure from 20 Hz to 20 kHz',
     dom_label: 'Dominant Frequency',
@@ -3809,7 +3777,7 @@ const I18N = {
     bes_l6: 'Backend Research (william.md)',
     sim_kicker: 'INTERACTIVE REAL TIME DSP SIGNAL FLOW SIMULATOR',
     sim_title: 'From 24 Bit ADC Signal to FFT Frequency Domain and Final LAeq',
-    sim_sub: 'Adjust frequency, amplitude, or choose a sound preset to watch live how 24 bit ADC samples transform through 4096 point FFT, IEC 61672 weighting curves (A, C, Z), and energy integration into dBA, dBC, dBZ, and Dominant Frequency.',
+    sim_sub: 'Adjust frequency, amplitude, or choose a sound preset to watch live how 24 bit ADC samples transform through 4096 point FFT, IEC 61672 weighting curves (A and Z), and energy integration into dBA, dBZ, and Dominant Frequency.',
     sim_pause: 'Pause Animation',
     sim_play: 'Play Animation',
     sim_tour: 'Auto Tour',
@@ -3823,10 +3791,10 @@ const I18N = {
     sim_s1_s: '48 kHz I2S to Pascal pressure',
     sim_s2_t: 'Frequency Domain',
     sim_s2_s: 'Hann window and peak tone',
-    sim_s3_t: 'A C Z Weighting',
+    sim_s3_t: 'A and Z Weighting',
     sim_s3_s: 'Human ear sensitivity curves',
     sim_s4_t: 'Final LAeq Output',
-    sim_s4_s: 'Log energy average dBA dBC dBZ',
+    sim_s4_s: 'Log energy average dBA and dBZ',
     sim_sl_f: 'Primary Frequency (f)',
     sim_sl_a: 'Source Sound Level',
     sim_sl_n: 'Ambient Noise Floor',
@@ -3840,7 +3808,7 @@ const I18N = {
     hs_hint: 'Scroll down to slide cards horizontally',
     hc1_s: '01 SENSOR NODE',
     hc1_h: 'INMP441 MEMS Acquisition and Class 1 DSP',
-    hc1_p: 'ESP32 S3 and Raspberry Pi 4 capture continuous 48 kHz 24 bit digital audio, computing LAeq, LCeq, LZeq, LCpeak, 31 one third octave bands, and 4096 point FFT with sub Hz parabolic peak accuracy.',
+    hc1_p: 'ESP32 S3 and Raspberry Pi 4 capture continuous 48 kHz 24 bit digital audio, computing LAeq, LZeq, 31 one third octave bands, and 4096 point FFT with sub Hz parabolic peak accuracy.',
     hc2_s: '02 HTTPS DELIVERY',
     hc2_h: '1.0 Second Streaming and 62 Day Local Ring',
     hc2_p: 'Every second the node sends encrypted HTTPS POST TLS Keep Alive JSON packets to /api/ingest with priority Wi Fi failover (primary hotspot then ITB Eduroam). When offline, the 62 day LittleFS ring buffer keeps recording safely.',
@@ -3873,10 +3841,10 @@ const I18N = {
     fft_leg_pk: 'Dominant Frequency Peak Marker',
     hover_hint: 'Hover over any chart to inspect exact values',
     oct_title: 'One Third Octave Spectrum',
-    oct_m22: '22 Bands (63 Hz to 8 kHz)',
+    oct_m22: '22 Bands',
     oct_m31: '31 Bands',
-    oct_lbl_22: 'OLED 63 Hz to 8 kHz',
-    oct_lbl_31: 'Full 20 Hz to 20 kHz',
+    oct_lbl_22: '',
+    oct_lbl_31: '',
     oct_leg_norm: 'Below 55 dBA',
     oct_leg_mod: '55 to 70 dBA',
     oct_leg_high: 'Intense above 70 dBA',
@@ -3898,8 +3866,8 @@ const I18N = {
     lg_s5: 'Heavy Trucks and Intense Horns (Alert)',
     lc1_h: 'What Is LAeq (dBA)?',
     lc1_p: 'LAeq is the energy average sound level over time using A weighting that mimics human ear sensitivity. Every 3 dB increase represents a doubling of acoustic energy.',
-    lc2_h: 'Difference Between dBC (LCeq) and dBZ (LZeq)',
-    lc2_p: 'dBC captures low frequency rumble from engines and bass that A weighting attenuates. When LCeq is much higher than LAeq, low frequency noise dominates the environment.',
+    lc2_h: 'Difference Between dBA (LAeq) and dBZ (LZeq)',
+    lc2_p: 'dBZ measures flat unweighted sound from 20 Hz to 20 kHz while dBA weights sound like human hearing. When LZeq is much higher than LAeq, low frequency noise dominates the environment.',
     lc3_h: '4096 Point FFT vs 31 Band One Third Octave',
     lc3_p: 'FFT reveals narrow frequency peaks to pinpoint exact dominant tones (such as 1000 Hz), whereas 31 one third octave bands group sound energy like human hearing.',
     lc4_h: 'How to Read the L10, L50, L90 Percentile Table',
@@ -4033,7 +4001,7 @@ const I18N = {
     lat_r5_d: 'Open the local IP shown on OLED page 2 on the same Wi Fi network without cloud transit',
     lat_r6_n: 'Scalar Cloud Ingest (HTTPS POST)',
     lat_r6_d: 'TLS Keep Alive to Vercel and Neon PostgreSQL, measured arrival spacing 0.80 to 1.28 seconds',
-    lat_r7_n: 'Cloud Web LAeq LCeq LZeq Readout',
+    lat_r7_n: 'Cloud Web LAeq and LZeq Readout',
     lat_r7_d: 'End to end from sound through 1 s POST, Neon DB write, 1 s Edge cache, and browser fetch',
     lat_r8_n: 'Cloud Web FFT and Waveform Arrays',
     lat_r8_d: 'oct31, fft96, and wave64 arrays sent every 5 seconds to save 98.9% storage and egress',
@@ -4528,10 +4496,9 @@ function drawTimeSeries(points) {
     ctx.fillText(fmtShortTs(ts), x, h - pad.b + 5);
   }
 
-  const vis = window.tsVisible || { laeq: true, lceq: false, lzeq: false };
+  const vis = window.tsVisible || { laeq: true, lzeq: false };
   const allSeries = [
-    { id: 'lzeq', key: 'lzeq_db', col: '#1b2a6b', lw: 1.6, fill: !vis.laeq && !vis.lceq },
-    { id: 'lceq', key: 'lceq_db', col: '#169bd7', lw: 1.9, fill: !vis.laeq },
+    { id: 'lzeq', key: 'lzeq_db', col: '#1b2a6b', lw: 1.6, fill: !vis.laeq },
     { id: 'laeq', key: 'laeq_db', col: '#0054a6', lw: 2.3, fill: true }
   ];
   const series = allSeries.filter(s => vis[s.id]);
@@ -4575,7 +4542,7 @@ function drawTimeSeries(points) {
   if (tsHoverIdx >= 0 && tsHoverIdx < points.length) {
     const hp = points[tsHoverIdx];
     const hx = xOf(hp.ts_ms);
-    const hyVal = vis.laeq ? hp.laeq_db : (vis.lceq ? hp.lceq_db : hp.lzeq_db);
+    const hyVal = vis.laeq ? hp.laeq_db : hp.lzeq_db;
     const hy = yOf(hyVal);
     ctx.save();
     ctx.setLineDash([3, 3]);
@@ -4584,7 +4551,7 @@ function drawTimeSeries(points) {
     ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ph); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(pad.l, hy); ctx.lineTo(w - pad.r, hy); ctx.stroke();
     ctx.restore();
-    [['lzeq', 'lzeq_db', '#1b2a6b'], ['lceq', 'lceq_db', '#169bd7'], ['laeq', 'laeq_db', '#dc2626']].forEach(([id, k, c]) => {
+    [['lzeq', 'lzeq_db', '#1b2a6b'], ['laeq', 'laeq_db', '#dc2626']].forEach(([id, k, c]) => {
       if (vis[id] && Number.isFinite(hp[k])) {
         ctx.fillStyle = c;
         ctx.beginPath(); ctx.arc(hx, yOf(hp[k]), 3.8, 0, Math.PI * 2); ctx.fill();
@@ -5264,13 +5231,12 @@ function renderAll(data) {
   }
 
   if (latest) {
-    const mode = window.currentSlmMode || 'laeq';
-    const lc = Number(latest.lceq_db) || 0;
+    const mode = window.currentSlmMode === 'lzeq' ? 'lzeq' : 'laeq';
     const lz = Number(latest.lzeq_db) || 0;
     const domHz = Math.round(Number(latest.dom_hz) || 0);
-    const activeVal = mode === 'lceq' ? lc : (mode === 'lzeq' ? lz : la);
-    const activeUnit = mode === 'lceq' ? 'dBC' : (mode === 'lzeq' ? 'dBZ' : 'dBA');
-    const lblKey = mode === 'lceq' ? 'lceq_label' : (mode === 'lzeq' ? 'lzeq_label' : 'laeq_label');
+    const activeVal = mode === 'lzeq' ? lz : la;
+    const activeUnit = mode === 'lzeq' ? 'dBZ' : 'dBA';
+    const lblKey = mode === 'lzeq' ? 'lzeq_label' : 'laeq_label';
 
     document.getElementById('heroModeLabel').textContent = tr(lblKey);
     document.getElementById('vLaeq').textContent = fmtNum(activeVal, 1);
@@ -5280,12 +5246,13 @@ function renderAll(data) {
 
     const laCard = document.getElementById('vLaeqCard');
     if (laCard) laCard.textContent = fmtNum(la, 1) + ' dBA';
-    document.getElementById('vLceq').textContent = fmtNum(lc, 1) + ' dBC';
-    document.getElementById('vLzeq').textContent = fmtNum(lz, 1) + ' dBZ';
+    const lzEl = document.getElementById('vLzeq');
+    if (lzEl) lzEl.textContent = fmtNum(lz, 1) + ' dBZ';
     document.getElementById('vDom').textContent = domHz + ' Hz';
     const heroDom = document.getElementById('heroDomVal');
     if (heroDom) heroDom.textContent = domHz + ' Hz';
-    document.getElementById('vLcpk').textContent = fmtNum(latest.lc_peak_db, 1) + ' dBC';
+    const lcpkEl = document.getElementById('vLcpk');
+    if (lcpkEl) lcpkEl.textContent = fmtNum(latest.lc_peak_db, 1) + ' dBC';
     document.getElementById('deviceIdTxt').textContent = latest.device_id || 'sonometri-esp32s3-01';
     document.getElementById('lastUpdateTxt').textContent = tr('updated_at') + ' ' + fmtTime(latest.ts_ms);
 
@@ -5355,13 +5322,12 @@ function renderAll(data) {
   const pts = rawList.slice(-25).reverse();
   const tb = document.getElementById('logTbody');
   if (pts.length === 0) {
-    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--ink3)">' + tr('waiting_data') + '</td></tr>';
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--ink3)">' + tr('waiting_data') + '</td></tr>';
   } else {
     tb.innerHTML = pts.map(p => (
       '<tr>' +
       '<td class="mono">' + fmtTime(p.ts_ms) + '</td>' +
       '<td class="mono" style="color:' + ((Number(p.laeq_db) >= 70) ? '#dc2626' : '#0054a6') + '">' + fmtNum(p.laeq_db, 1) + '</td>' +
-      '<td class="mono">' + fmtNum(p.lceq_db, 1) + '</td>' +
       '<td class="mono">' + fmtNum(p.lzeq_db, 1) + '</td>' +
       '<td class="mono">' + fmtNum(p.l10_db, 1) + '</td>' +
       '<td class="mono">' + fmtNum(p.l50_db, 1) + '</td>' +
@@ -5388,17 +5354,15 @@ function pointerX(canvasEl, e) {
 }
 
 // 1. Time Series hover
-window.tsVisible = { laeq: true, lceq: false, lzeq: false };
+window.tsVisible = { laeq: true, lzeq: false };
 function syncTsSeriesUi() {
   const vis = window.tsVisible;
   document.querySelectorAll('#tsSeriesSw .ts-sbtn').forEach(b => {
     b.classList.toggle('active', Boolean(vis[b.dataset.tsS]));
   });
   const laL = document.getElementById('legTsLaeq');
-  const lcL = document.getElementById('legTsLceq');
   const lzL = document.getElementById('legTsLzeq');
   if (laL) laL.style.display = vis.laeq ? '' : 'none';
-  if (lcL) lcL.style.display = vis.lceq ? '' : 'none';
   if (lzL) lzL.style.display = vis.lzeq ? '' : 'none';
   if (lastData) drawTimeSeries(lastData.points || []);
 }
@@ -5433,14 +5397,13 @@ function onTsMove(e) {
   }
   const best = points[bestIdx];
   if (tsHoverIdx !== bestIdx) { tsHoverIdx = bestIdx; if (lastData) drawTimeSeries(lastData.points || []); }
-  const vis = window.tsVisible || { laeq: true, lceq: false, lzeq: false };
+  const vis = window.tsVisible || { laeq: true, lzeq: false };
   const rangeLine = (vis.laeq && best.min_laeq !== undefined && best.max_laeq !== undefined && best.cnt > 1)
     ? ('<div style="opacity:.85">' + (currentLang === 'en' ? 'Range ' : 'Rentang ') + fmtNum(best.min_laeq, 1) + (currentLang === 'en' ? ' to ' : ' hingga ') + fmtNum(best.max_laeq, 1) + ' dBA (' + best.cnt + ' pkt)</div>')
     : '';
   tsTipEl.innerHTML =
     '<div><b>' + fmtTime(best.ts_ms) + '</b></div>' +
     (vis.laeq ? ('<div>LAeq <b>' + fmtNum(best.laeq_db, 1) + ' dBA</b></div>' + rangeLine) : '') +
-    (vis.lceq ? ('<div>LCeq <b>' + fmtNum(best.lceq_db, 1) + ' dBC</b></div>') : '') +
     (vis.lzeq ? ('<div>LZeq <b>' + fmtNum(best.lzeq_db, 1) + ' dBZ</b></div>') : '') +
     '<div>' + tr('th_dom') + ' ' + Math.round(Number(best.dom_hz) || 0) + ' Hz</div>';
   placeTip(tsTipEl, rect.width, mx, 180);
@@ -5488,7 +5451,7 @@ const octCanvasEl = document.getElementById('octCanvas');
 const octTipEl = document.getElementById('octTip');
 const octReadoutEl = document.getElementById('octHoverReadout');
 function octDefaultLbl() {
-  return tr(window.currentOctMode === '31' ? 'oct_lbl_31' : 'oct_lbl_22');
+  return '';
 }
 window.setOctMode = function setOctMode(mode) {
   window.currentOctMode = (mode === '31') ? '31' : '22';
@@ -6862,10 +6825,6 @@ window.KPI_LATEX_DEFS = {
     tex: 'L_{A\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_A^2[n]}{p_0^2}\\right)',
     fallback: 'L_Aeq = 10 log10((1/N) Sum (p_A[n]^2 / p_0^2))'
   },
-  lceq: {
-    tex: 'L_{C\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_C^2[n]}{p_0^2}\\right)',
-    fallback: 'L_Ceq = 10 log10((1/N) Sum (p_C[n]^2 / p_0^2))'
-  },
   lzeq: {
     tex: 'L_{Z\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_Z^2[n]}{p_0^2}\\right)',
     fallback: 'L_Zeq = 10 log10((1/N) Sum (p_Z[n]^2 / p_0^2))'
@@ -6892,12 +6851,12 @@ function renderLatexInto(el, def) {
 }
 
 window.setSlmMode = function setSlmMode(mode) {
-  const m = (mode === 'lceq' || mode === 'lzeq') ? mode : 'laeq';
+  const m = (mode === 'lzeq') ? 'lzeq' : 'laeq';
   window.currentSlmMode = m;
   document.querySelectorAll('#slmWeightSw .slm-mode-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.slmMode === m);
   });
-  ['laeq', 'lceq', 'lzeq'].forEach(k => {
+  ['laeq', 'lzeq'].forEach(k => {
     const c = document.getElementById('kpiCard' + k.charAt(0).toUpperCase() + k.slice(1));
     if (c) {
       c.classList.toggle('is-in-hero', k === m);
@@ -6906,13 +6865,15 @@ window.setSlmMode = function setSlmMode(mode) {
   });
   const subEl = document.getElementById('heroEqSub');
   if (subEl) subEl.textContent = tr('eq_sub_' + m);
+  const eqBox = document.getElementById('heroEqBox');
+  if (eqBox) eqBox.style.display = 'block';
   renderLatexInto(document.getElementById('texHeroActive'), window.KPI_LATEX_DEFS[m]);
   if (lastData) renderAll(lastData);
   else {
     const lblEl = document.getElementById('heroModeLabel');
     if (lblEl) lblEl.textContent = tr(m + '_label');
     const unitEl = document.getElementById('heroUnit');
-    if (unitEl) unitEl.textContent = m === 'lceq' ? 'dBC' : (m === 'lzeq' ? 'dBZ' : 'dBA');
+    if (unitEl) unitEl.textContent = m === 'lzeq' ? 'dBZ' : 'dBA';
   }
 };
 
@@ -6925,13 +6886,24 @@ document.querySelectorAll('[data-slm-card]').forEach(c => {
 
 window.renderKpiLatex = function renderKpiLatex() {
   renderLatexInto(document.getElementById('texLaeq'), window.KPI_LATEX_DEFS.laeq);
-  renderLatexInto(document.getElementById('texLceq'), window.KPI_LATEX_DEFS.lceq);
   renderLatexInto(document.getElementById('texLzeq'), window.KPI_LATEX_DEFS.lzeq);
   renderLatexInto(document.getElementById('texDom'), window.KPI_LATEX_DEFS.dom);
   renderLatexInto(document.getElementById('texLcpk'), window.KPI_LATEX_DEFS.lcpk);
-  renderLatexInto(document.getElementById('texHeroActive'), window.KPI_LATEX_DEFS[window.currentSlmMode || 'laeq']);
+  renderLatexInto(document.getElementById('texHeroActive'), window.KPI_LATEX_DEFS[window.currentSlmMode === 'lzeq' ? 'lzeq' : 'laeq']);
   if (window.renderSimLatex) window.renderSimLatex();
 };
+(function ensureKatexRendered() {
+  let tries = 0;
+  function tick() {
+    window.renderKpiLatex();
+    if ((!window.katex || typeof window.katex.render !== 'function') && tries < 25) {
+      tries++;
+      setTimeout(tick, 200);
+    }
+  }
+  window.addEventListener('load', () => window.renderKpiLatex());
+  setTimeout(tick, 120);
+})();
 
 // SCROLL-DRIVEN HORIZONTAL SLIDING CARDS IN ABOUT TAB
 (function initAboutHScrollDeck() {
@@ -7075,14 +7047,14 @@ window.renderKpiLatex = function renderKpiLatex() {
       fallback: 'X[k] = Sum w[n] p[n] exp(-j 2 pi k n / N), df = 11.72 Hz'
     },
     3: {
-      id: { badge: 'TAHAP 03 AKTIF', name: 'Pembobotan Frekuensi IEC 61672 (Kurva A, C, atau Z)', desc: 'Setiap komponen frekuensi dikalikan kurva bobot telinga manusia. Bobot A meredam bass rendah secara drastis (minus 26 dB di 63 Hz), Bobot C mempertahankan bass, dan Bobot Z datar 0 dB.' },
-      en: { badge: 'STAGE 03 ACTIVE', name: 'IEC 61672 Frequency Weighting (A, C, or Z Curve)', desc: 'Each frequency component is scaled by the weighting curve. A weighting strongly attenuates low bass (minus 26 dB at 63 Hz), C weighting keeps bass, and Z is completely flat at 0 dB.' },
+      id: { badge: 'TAHAP 03 AKTIF', name: 'Pembobotan Frekuensi IEC 61672 (Kurva A atau Z)', desc: 'Setiap komponen frekuensi dikalikan kurva bobot telinga manusia. Bobot A meredam bass rendah secara drastis (minus 26 dB di 63 Hz) dan Bobot Z datar 0 dB.' },
+      en: { badge: 'STAGE 03 ACTIVE', name: 'IEC 61672 Frequency Weighting (A or Z Curve)', desc: 'Each frequency component is scaled by the weighting curve. A weighting strongly attenuates low bass (minus 26 dB at 63 Hz) and Z is completely flat at 0 dB.' },
       tex: 'L_W(f) = L_Z(f) + W_{\\mathrm{IEC}}(f), \\quad W_A(1\\,\\mathrm{kHz}) = 0\\,\\mathrm{dB}',
       fallback: 'L_W(f) = L_Z(f) + W_IEC(f), W_A(1 kHz) = 0 dB'
     },
     4: {
-      id: { badge: 'TAHAP 04 AKTIF', name: 'Integrasi Energi Akhir Menjadi LAeq, LCeq, dan LZeq', desc: 'Energi tekanan kuadrat terbobot dijumlahkan selama 1 detik (48.000 sampel) lalu diubah ke skala logaritmik dB terhadap acuan ambang dengar manusia p0 = 20 mikropascal.' },
-      en: { badge: 'STAGE 04 ACTIVE', name: 'Final Energy Integration into LAeq, LCeq, and LZeq', desc: 'Weighted squared pressure energy is averaged over 1 second (48,000 samples) and converted to logarithmic decibels referenced to human hearing threshold p0 = 20 micropascals.' },
+      id: { badge: 'TAHAP 04 AKTIF', name: 'Integrasi Energi Akhir Menjadi LAeq dan LZeq', desc: 'Energi tekanan kuadrat terbobot dijumlahkan selama 10 detik (480.000 sampel) lalu diubah ke skala logaritmik dB terhadap acuan ambang dengar manusia p0 = 20 mikropascal.' },
+      en: { badge: 'STAGE 04 ACTIVE', name: 'Final Energy Integration into LAeq and LZeq', desc: 'Weighted squared pressure energy is averaged over 10 seconds (480,000 samples) and converted to logarithmic decibels referenced to human hearing threshold p0 = 20 micropascals.' },
       tex: 'L_{W\\mathrm{eq}} = 10\\log_{10}\\!\\left(\\frac{1}{N}\\sum_{n=1}^{N}\\frac{p_W^2[n]}{p_0^2}\\right), \\quad p_0 = 20\\,\\mu\\mathrm{Pa}',
       fallback: 'L_Weq = 10 log10((1/N) Sum (p_W[n]^2 / p_0^2)), p_0 = 20 uPa'
     }
@@ -7116,13 +7088,12 @@ window.renderKpiLatex = function renderKpiLatex() {
 
     let eqDef = def;
     if (simStep === 4) {
-      const k = simWeight === 'C' ? 'lceq' : (simWeight === 'Z' ? 'lzeq' : 'laeq');
+      const k = simWeight === 'Z' ? 'lzeq' : 'laeq';
       eqDef = window.KPI_LATEX_DEFS[k] || def;
     }
     renderLatexInto(document.getElementById('simStageTex'), eqDef);
 
     const wa = iecWeightDb(p.f0, 'A');
-    const wc = iecWeightDb(p.f0, 'C');
     const paRms = 20e-6 * Math.pow(10, p.lvl / 20);
     if (liveEl) {
       if (simStep === 1) {
@@ -7130,7 +7101,7 @@ window.renderKpiLatex = function renderKpiLatex() {
       } else if (simStep === 2) {
         liveEl.textContent = 'f_dom = ' + Math.round(p.f0) + ' Hz, Bin k* = ' + Math.round(p.f0 / (48000 / 4096)) + ', df = 11.72 Hz';
       } else {
-        liveEl.textContent = 'f = ' + Math.round(p.f0) + ' Hz, W_A = ' + wa.toFixed(1) + ' dB, W_C = ' + wc.toFixed(1) + ' dB, W_Z = 0.0 dB';
+        liveEl.textContent = 'f = ' + Math.round(p.f0) + ' Hz, W_A = ' + wa.toFixed(1) + ' dB, W_Z = 0.0 dB';
       }
     }
 
@@ -7227,22 +7198,21 @@ window.renderKpiLatex = function renderKpiLatex() {
     };
     const colA = laeq >= 70 ? '#ef4444' : (laeq >= 55 ? '#f59e0b' : '#38bdf8');
     setBar('simBarA', 'simValA', laeq, 'dBA', colA);
-    setBar('simBarC', 'simValC', lceq, 'dBC', '#0ea5e9');
     setBar('simBarZ', 'simValZ', lzeq, 'dBZ', '#818cf8');
     setBar('simBarPk', 'simValPk', lcpeak, 'dBC', '#f97316');
     const domEl = document.getElementById('simValDom');
     if (domEl) domEl.textContent = Math.round(p.f0) + ' Hz';
 
-    const diffCA = lceq - laeq;
+    const diffZA = lzeq - laeq;
     const insEl = document.getElementById('simInsight');
     if (insEl) {
       if (currentLang === 'en') {
-        if (diffCA > 6) insEl.textContent = 'Low frequency bass detected: LCeq is ' + diffCA.toFixed(1) + ' dB higher than LAeq because A weighting attenuates low frequencies like human hearing.';
-        else if (Math.abs(p.f0 - 1000) < 90) insEl.textContent = 'Near 1000 Hz all IEC curves meet at 0 dB so LAeq, LCeq, and LZeq read nearly identical (IEC calibrator reference point).';
+        if (diffZA > 6) insEl.textContent = 'Low frequency bass detected: LZeq is ' + diffZA.toFixed(1) + ' dB higher than LAeq because A weighting attenuates low frequencies like human hearing.';
+        else if (Math.abs(p.f0 - 1000) < 90) insEl.textContent = 'Near 1000 Hz both A and Z curves meet at 0 dB so LAeq and LZeq read nearly identical (IEC calibrator reference point).';
         else insEl.textContent = 'Active weighting ' + simWeight + ' integrates energy across all 4096 FFT bins while tracking the dominant tone at ' + Math.round(p.f0) + ' Hz.';
       } else {
-        if (diffCA > 6) insEl.textContent = 'Dominasi bass frekuensi rendah: LCeq lebih tinggi ' + diffCA.toFixed(1) + ' dB dari LAeq karena bobot A meredam suara bass seperti telinga manusia.';
-        else if (Math.abs(p.f0 - 1000) < 90) insEl.textContent = 'Di sekitar 1000 Hz seluruh kurva IEC bertemu di 0 dB sehingga LAeq, LCeq, dan LZeq hampir sama persis (titik acuan kalibrator IEC).';
+        if (diffZA > 6) insEl.textContent = 'Dominasi bass frekuensi rendah: LZeq lebih tinggi ' + diffZA.toFixed(1) + ' dB dari LAeq karena bobot A meredam suara bass seperti telinga manusia.';
+        else if (Math.abs(p.f0 - 1000) < 90) insEl.textContent = 'Di sekitar 1000 Hz kurva A dan Z bertemu di 0 dB sehingga LAeq dan LZeq hampir sama persis (titik acuan kalibrator IEC).';
         else insEl.textContent = 'Bobot ' + simWeight + ' aktif mengintegrasikan energi seluruh bin FFT sambil mengunci puncak frekuensi dominan di ' + Math.round(p.f0) + ' Hz.';
       }
     }

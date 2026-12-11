@@ -126,7 +126,7 @@ static const char kDashboardHtml[] PROGMEM = R"HTML(<!doctype html>
 <!-- 1. INTRO SCREEN -->
 <section id="introView">
   <div class="logo-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-  <div class="intro-tag">TA22 • Institut Teknologi Bandung</div>
+  <div class="intro-tag">TA22 Institut Teknologi Bandung</div>
   <h1 class="intro-title">SONOMETRI V1</h1>
   <p class="intro-sub">Sistem Pemantauan Kebisingan Lingkungan Mandiri berbasis ESP32-S3 dan Mikrofon MEMS INMP441 (48 kHz, Pembobotan IEC 61672-1).</p>
   <div class="prog-track"><div class="prog-fill"></div></div>
@@ -137,8 +137,7 @@ static const char kDashboardHtml[] PROGMEM = R"HTML(<!doctype html>
 <section id="loginView" class="hidden">
   <div class="login-card">
     <div class="login-head">
-      <div class="intro-tag" style="margin-bottom:4px">Autentikasi Akses Node</div>
-      <h2>Masuk ke SONOMETRI</h2>
+      <h2>SONOMETRI</h2>
       <p>Masukkan username dan password untuk mengakses dasbor lokal</p>
     </div>
     <div id="loginErr" class="login-err hidden"></div>
@@ -156,7 +155,7 @@ static const char kDashboardHtml[] PROGMEM = R"HTML(<!doctype html>
       </div>
       <button type="submit" class="btn-full" id="loginBtn">Masuk Dasbor</button>
     </form>
-    <div class="login-foot">SONOMETRI V1 • Akses Lokal Offline 192.168.4.1</div>
+    <div class="login-foot">Dengan masuk, Anda menyetujui Syarat dan Ketentuan (Terms and Conditions) penggunaan sistem SONOMETRI.</div>
   </div>
 </section>
 
@@ -165,7 +164,7 @@ static const char kDashboardHtml[] PROGMEM = R"HTML(<!doctype html>
   <div class="topbar">
     <div>
       <h1>SONOMETRI V1 — Dasbor Lokal Mandiri</h1>
-      <div class="sub">Sampling 48 kHz • Interval 10 s (80 × 125 ms) • Kamera OFF • microSD OFF • Login Aktif</div>
+      <div class="sub">Sampling 48 kHz, Interval 10 s (80 x 125 ms), Kamera OFF, microSD OFF, Login Aktif</div>
     </div>
     <div class="row" style="margin-top:0">
       <span id="micBadge" class="badge b-SEHAT">INMP441 AKTIF</span>
