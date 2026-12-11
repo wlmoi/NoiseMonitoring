@@ -41,7 +41,7 @@
 <polyline points="1840,532 2216,532" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
 <text x="1856" y="520" text-anchor="start" class="edge-lbl" style="font-size:15px">Status perangkat, memori, dan estimasi baterai</text>
 <polyline points="1840,716 2216,716" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
-<text x="1856" y="704" text-anchor="start" class="edge-lbl" style="font-size:15px">Tampilan lokal OLED dan ekspor CSV</text>
+<text x="1856" y="704" text-anchor="start" class="edge-lbl" style="font-size:15px">Tampilan layar lokal dan ekspor CSV</text>
 <rect x="0" y="872" width="2240" height="68" fill="#FFFFFF"/>
 <line x1="0" y1="872" x2="2240" y2="872" stroke="#CBD5E1" stroke-width="1.2"/>
 <rect x="32" y="886" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>

@@ -56,7 +56,7 @@
             <mxPoint x="2216" y="532" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_1_9" value="Tampilan lokal OLED dan ekspor CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_1_sys0">
+        <mxCell id="e_1_9" value="Tampilan layar lokal dan ekspor CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_1_sys0">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="2216" y="716" as="targetPoint" />
           </mxGeometry>
@@ -93,7 +93,7 @@
         <mxCell id="n_2_sub_srv" value="Sistem Pusat Web" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=24;fillColor=#99CCFF;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1548" y="186" width="274" height="424" as="geometry" />
         </mxCell>
-        <mxCell id="n_2_sub_loc" value="Antarmuka Lokal" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=22;fillColor=#BDBDBD;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="n_2_sub_loc" value="Tampilan Layar Lokal" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=22;fillColor=#BDBDBD;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1548" y="646" width="274" height="140" as="geometry" />
         </mxCell>
         <mxCell id="e_2_0" value="Gelombang suara lalu lintas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" target="n_2_sub_acq">
@@ -195,7 +195,7 @@
             <mxPoint x="2216" y="532" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_2_20" value="Tampilan lokal OLED dan ekspor CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_2_sub_loc">
+        <mxCell id="e_2_20" value="Tampilan layar lokal dan ekspor CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_2_sub_loc">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="2216" y="716" as="targetPoint" />
           </mxGeometry>
@@ -265,7 +265,7 @@
         <mxCell id="n_3_web" value="Halaman Web Lokal Wi-Fi Core 1" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#99FF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1282" y="222" width="170" height="218" as="geometry" />
         </mxCell>
-        <mxCell id="n_3_oled" value="Driver Layar OLED dan AUX I2C" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#99FF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="n_3_oled" value="Driver Tampilan Layar Lokal dan AUX I2C" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#99FF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1282" y="490" width="170" height="84" as="geometry" />
         </mxCell>
         <mxCell id="n_3_pwr_in" value="Powerbank 5 V dan Regulator 3,3 V" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#CC99FF;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
@@ -280,7 +280,7 @@
         <mxCell id="n_3_srv_ui" value="Dasbor Web dan Rekap Kendaraan" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#99CCFF;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1564" y="376" width="242" height="206" as="geometry" />
         </mxCell>
-        <mxCell id="n_3_user" value="Antarmuka Lokal" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=22;fillColor=#BDBDBD;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="n_3_user" value="Tampilan Layar Lokal" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=22;fillColor=#BDBDBD;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1548" y="646" width="274" height="140" as="geometry" />
         </mxCell>
         <mxCell id="e_3_0" value="Gelombang suara lalu lintas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" target="n_3_mic">
@@ -380,7 +380,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_3_23" value="OLED" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_3_oled" target="n_3_user">
+        <mxCell id="e_3_23" value="Layar" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_3_oled" target="n_3_user">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1498" y="532" />
@@ -416,7 +416,7 @@
             <mxPoint x="2216" y="532" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_3_29" value="Tampilan lokal OLED dan ekspor CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_3_user">
+        <mxCell id="e_3_29" value="Tampilan layar lokal dan ekspor CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_3_user">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="2216" y="716" as="targetPoint" />
           </mxGeometry>
@@ -453,7 +453,7 @@
         <mxCell id="n_4_srv3_grp" value="Sistem Pusat Web" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontStyle=1;fontSize=13;fillColor=#CCE5FF;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1548" y="186" width="274" height="424" as="geometry" />
         </mxCell>
-        <mxCell id="n_4_loc3_grp" value="Antarmuka Lokal" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontStyle=1;fontSize=13;fillColor=#D4D4D4;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="n_4_loc3_grp" value="Tampilan Layar Lokal" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=8;fontStyle=1;fontSize=13;fillColor=#D4D4D4;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1548" y="646" width="274" height="140" as="geometry" />
         </mxCell>
         <mxCell id="n_4_c0_dma" value="DMA I2S Stereo 48 kHz Core 0" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCC99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
@@ -486,7 +486,7 @@
         <mxCell id="n_4_c1_sd" value="Core 1: Salinan microSD 32 GB" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1070" y="472" width="138" height="114" as="geometry" />
         </mxCell>
-        <mxCell id="n_4_ui_web" value="Server Web Lokal Wi-Fi Dasbor dan CSV" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#99FF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="n_4_ui_web" value="Server Web Lokal Wi-Fi Login dan CSV" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#99FF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1282" y="222" width="170" height="218" as="geometry" />
         </mxCell>
         <mxCell id="n_4_ui_oled" value="Driver Layar OLED SH1106 LAeq dan Status" style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#99FF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
@@ -667,7 +667,7 @@
             <mxPoint x="2216" y="532" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e_4_32" value="Tampilan lokal OLED dan ekspor CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_4_loc3_usr">
+        <mxCell id="e_4_32" value="Tampilan layar lokal dan ekspor CSV" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_4_loc3_usr">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="2216" y="716" as="targetPoint" />
           </mxGeometry>
@@ -719,7 +719,7 @@
         <mxCell id="n_5_d1" value="DSP-001: Ubah data suara 24-bit menjadi angka skala penuh dan cek suara pecah" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="760" y="452" width="560" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="n_5_d2" value="DSP-002: Terapkan DC Blocker dan HPF 14 Hz, ubah ke Pascal, lalu terapkan Filter Bobot A IEC 61672-1 dan jalur Z" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="n_5_d2" value="DSP-002: Terapkan DC Blocker dan HPF 14 Hz, ubah ke Pascal dengan offset kalibrasi dB, lalu terapkan Filter Bobot A IEC 61672-1 dan jalur Z" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="760" y="536" width="560" height="68" as="geometry" />
         </mxCell>
         <mxCell id="n_5_a2" value="ACQ-002: Kumpulkan hasil sampling per blok 125 milidetik (6.000 sampel)" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCC99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
@@ -785,7 +785,7 @@
         <mxCell id="n_5_ui1" value="UI-001: Tampilkan hasil ukur dan kondisi memori di layar OLED" style="shape=display;whiteSpace=wrap;html=1;spacingLeft=22;spacingRight=18;fontStyle=1;fontSize=13;fillColor=#99FF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1690" y="1126" width="560" height="62" as="geometry" />
         </mxCell>
-        <mxCell id="n_5_ui2" value="UI-002: Kirim laporan CSV ke HP atau laptop lewat halaman web lokal" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=20;spacingLeft=18;spacingRight=18;fontStyle=1;fontSize=13;fillColor=#99FF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="n_5_ui2" value="UI-002: Verifikasi login web lokal lalu kirim laporan CSV ke HP atau laptop" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=20;spacingLeft=18;spacingRight=18;fontStyle=1;fontSize=13;fillColor=#99FF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1690" y="1216" width="560" height="60" as="geometry" />
         </mxCell>
         <mxCell id="n_5_doc_csv" value="Laporan Data Kebisingan CSV" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=0.18;spacingLeft=12;spacingRight=12;fontStyle=1;fontSize=13;fillColor=#99FF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
@@ -1308,7 +1308,7 @@
         <mxCell id="n_9_n2" value="Terapkan DC Blocker dan Filter Lolos Atas 14 Hz" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="724" y="150" width="210" height="92" as="geometry" />
         </mxCell>
-        <mxCell id="n_9_n3" value="Kalikan Konstanta Kalibrasi ke Satuan Pascal" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="n_9_n3" value="Terapkan Konstanta dan Offset Kalibrasi dB ke Pascal" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1006" y="150" width="200" height="92" as="geometry" />
         </mxCell>
         <mxCell id="n_9_nz" value="Jumlahkan Energi Blok Z 125 Milidetik" style="rounded=0;whiteSpace=wrap;html=1;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFFF99;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
@@ -1341,7 +1341,7 @@
         <mxCell id="n_9_d3_end" value="Selesai" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#E6E6E6;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="1532" y="538" width="196" height="56" as="geometry" />
         </mxCell>
-        <mxCell id="n_9_note_no_oct" value="Aturan Kontrak Data: Trace 125 milidetik hanya disimpan sementara di RAM 30 detik, sedangkan audio mentah dan pita sepertiga oktaf tidak pernah disimpan ke memori permanen." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCCCC;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
+        <mxCell id="n_9_note_no_oct" value="Aturan Kontrak Data dan Kalibrasi: Offset kalibrasi baseline dB diterapkan sebelum pembobotan (L_hasil = L_mentah + offset dB). Trace 125 milidetik hanya di RAM 30 detik, sedangkan audio mentah dan pita sepertiga oktaf tidak disimpan permanen." style="rounded=0;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontStyle=1;fontSize=13;fillColor=#FFCCCC;strokeColor=#000000;fontColor=#000000;strokeWidth=2;dashed=0;shadow=0;" vertex="1" parent="1">
           <mxGeometry x="32" y="688" width="1696" height="102" as="geometry" />
         </mxCell>
         <mxCell id="e_9_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;strokeWidth=2;dashed=0;fontSize=12;fontStyle=1;labelBackgroundColor=#FFFFFF;fontColor=#000000;" edge="1" parent="1" source="n_9_d3_start" target="n_9_n0">

@@ -40,7 +40,8 @@
 <rect x="1548" y="186" width="274" height="424" rx="0" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
 <text x="1685" y="404" text-anchor="middle" style="font-size:24px;font-weight:700" fill="#000000">Sistem Pusat Web</text>
 <rect x="1548" y="646" width="274" height="140" rx="0" fill="#BDBDBD" stroke="#000000" stroke-width="2.0"/>
-<text x="1685" y="721" text-anchor="middle" style="font-size:22px;font-weight:700" fill="#000000">Antarmuka Lokal</text>
+<text x="1685" y="707" text-anchor="middle" style="font-size:22px;font-weight:700" fill="#000000">Tampilan Layar</text>
+<text x="1685" y="736" text-anchor="middle" style="font-size:22px;font-weight:700" fill="#000000">Lokal</text>
 <polyline points="24,264 356,264" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
 <text x="30" y="252" text-anchor="start" class="edge-lbl" style="font-size:13px">Gelombang suara lalu lintas</text>
 <polyline points="24,398 356,398" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
@@ -93,7 +94,7 @@
 <polyline points="1822,532 2216,532" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
 <text x="1856" y="520" text-anchor="start" class="edge-lbl" style="font-size:13px">Status perangkat, memori, dan estimasi baterai</text>
 <polyline points="1822,716 2216,716" fill="none" stroke="#000000" stroke-width="2.0" marker-end="url(#arr)"/>
-<text x="1856" y="704" text-anchor="start" class="edge-lbl" style="font-size:13px">Tampilan lokal OLED dan ekspor CSV</text>
+<text x="1856" y="704" text-anchor="start" class="edge-lbl" style="font-size:13px">Tampilan layar lokal dan ekspor CSV</text>
 <rect x="0" y="872" width="2240" height="68" fill="#FFFFFF"/>
 <line x1="0" y1="872" x2="2240" y2="872" stroke="#CBD5E1" stroke-width="1.2"/>
 <rect x="32" y="886" width="16" height="14" rx="3" fill="#FFCCCC" stroke="#000000" stroke-width="1.6"/>
@@ -112,6 +113,6 @@
 <text x="930" y="897" class="leg">Error/Recovery</text>
 <rect x="1054" y="886" width="16" height="14" rx="3" fill="#E6E6E6" stroke="#000000" stroke-width="1.6"/>
 <text x="1076" y="897" class="leg">Terminator/User</text>
-<text x="32" y="923" class="leg">Penurunan Level 0 ke Level 1: Kotak abu terbuka menjadi Node Pemantauan Pink, Sistem Pusat Web Biru, dan Antarmuka Lokal Abu Gelap</text>
+<text x="32" y="923" class="leg">Penurunan Level 0 ke Level 1: Kotak abu terbuka menjadi Node Pemantauan Pink, Sistem Pusat Web Biru, dan Tampilan Layar Lokal Abu Gelap</text>
 <text x="2208" y="923" text-anchor="end" class="leg">SONOMETRI V1 — ISO Flowchart &amp; Editorial Offline SVG</text>
 </svg>

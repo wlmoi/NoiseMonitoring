@@ -138,7 +138,7 @@ def make_diagrams() -> List[DiagramSpec]:
     OUT_2 = "Rekap jumlah kendaraan per jenis format JSON"
     OUT_3 = "Koordinat GPS lintang dan bujur titik pantau"
     OUT_4 = "Status perangkat, memori, dan estimasi baterai"
-    OUT_5 = "Tampilan lokal OLED dan ekspor CSV"
+    OUT_5 = "Tampilan layar lokal dan ekspor CSV"
 
     # =========================================================================
     # DIAGRAM 1a: Block Diagram LEVEL 0 (Gray Full System — Locked Coordinates!)
@@ -183,7 +183,7 @@ def make_diagrams() -> List[DiagramSpec]:
         takeaway="",
         width=2240,
         height=940,
-        legend_note="Penurunan Level 0 ke Level 1: Kotak abu terbuka menjadi Node Pemantauan Pink, Sistem Pusat Web Biru, dan Antarmuka Lokal Abu Gelap",
+        legend_note="Penurunan Level 0 ke Level 1: Kotak abu terbuka menjadi Node Pemantauan Pink, Sistem Pusat Web Biru, dan Tampilan Layar Lokal Abu Gelap",
         boxes=[
             # Outer Gray Full-System Boundary — EXACT SAME (320, 108, 1520, 728) as Level 0!
             Box("sys1_frame", 320, 108, 1520, 728, "Sistem Monitoring Kebisingan Lingkungan SONOMETRI", "", "gray", "group", False),
@@ -198,7 +198,7 @@ def make_diagrams() -> List[DiagramSpec]:
 
             # Right inside Gray Full System: Blue Sistem Pusat Web + Local Output Interface (Darker Gray!)
             Box("sub_srv", 1548, 186, 274, 424, "Sistem Pusat Web", "", "blue", "rect", False, "", 24),
-            Box("sub_loc", 1548, 646, 274, 140, "Antarmuka Lokal", "", "darkgray", "rect", False, "", 22),
+            Box("sub_loc", 1548, 646, 274, 140, "Tampilan Layar Lokal", "", "darkgray", "rect", False, "", 22),
         ],
         edges=[
             # 5 Exact External Input Arrows (identical y positions to Level 0!)
@@ -269,7 +269,7 @@ def make_diagrams() -> List[DiagramSpec]:
             # Green Komunikasi Lokal — LOCKED (1268, 186, 198, 424)
             Box("grp_comm", 1268, 186, 198, 424, "Sistem Komunikasi Lokal", "", "green", "group", False),
             Box("web",  1282, 222, 170, 218, "Halaman Web Lokal Wi-Fi Core 1", "", "green", "rect", False),
-            Box("oled", 1282, 490, 170, 84,  "Driver Layar OLED dan AUX I2C", "", "green", "rect", False),
+            Box("oled", 1282, 490, 170, 84,  "Driver Tampilan Layar Lokal dan AUX I2C", "", "green", "rect", False),
 
             # Purple Sumber Daya — LOCKED (600, 646, 622, 140)
             Box("grp_pwr", 600, 646, 622, 140, "Sistem Sumber Daya", "", "purple", "group", False),
@@ -282,7 +282,7 @@ def make_diagrams() -> List[DiagramSpec]:
             Box("srv_ui", 1564, 376, 242, 206, "Dasbor Web dan Rekap Kendaraan", "", "blue", "rect", False),
 
             # Local Output Interface — LOCKED (1548, 646, 274, 140) Darker Gray!
-            Box("user", 1548, 646, 274, 140, "Antarmuka Lokal", "", "darkgray", "rect", False, "", 22),
+            Box("user", 1548, 646, 274, 140, "Tampilan Layar Lokal", "", "darkgray", "rect", False, "", 22),
         ],
         edges=[
             # 5 Exact External Input Arrows (identical y positions to Level 0 & 1!)
@@ -319,7 +319,7 @@ def make_diagrams() -> List[DiagramSpec]:
             Edge("web",    "srv_db", "Kirim JSON", False, "#000000", [(1452, 281), (1564, 281)], (1508, 265)),
             Edge("srv_db", "srv_ui", "",           False, "#000000", [(1685, 338), (1685, 376)]),
             Edge("web",    "user",   "Wi-Fi",      False, "#000000", [(1452, 360), (1522, 360), (1522, 686), (1548, 686)], (1522, 466)),
-            Edge("oled",   "user",   "OLED",       False, "#000000", [(1452, 532), (1498, 532), (1498, 728), (1548, 728)], (1498, 626)),
+            Edge("oled",   "user",   "Layar",      False, "#000000", [(1452, 532), (1498, 532), (1498, 728), (1548, 728)], (1498, 626)),
             Edge("user",   "web",    "Kueri",      False, "#000000", [(1548, 762), (1474, 762), (1474, 418), (1452, 418)], (1474, 668)),
 
             # 5 Exact External Output Arrows (identical y positions to Level 0 & 1!)
@@ -369,7 +369,7 @@ def make_diagrams() -> List[DiagramSpec]:
 
             # Green Komunikasi Lokal — LOCKED (1268, 186, 198, 424)
             Box("ui_grp", 1268, 186, 198, 424, "Sistem Komunikasi Lokal", "", "green", "group", False),
-            Box("ui_web",  1282, 222, 170, 218, "Server Web Lokal Wi-Fi Dasbor dan CSV", "", "green", "rect", False),
+            Box("ui_web",  1282, 222, 170, 218, "Server Web Lokal Wi-Fi Login dan CSV", "", "green", "rect", False),
             Box("ui_oled", 1282, 490, 170, 84,  "Driver Layar OLED SH1106 LAeq dan Status", "", "green", "rect", False),
 
             # Purple Sumber Daya — LOCKED (600, 646, 622, 140)
@@ -383,7 +383,7 @@ def make_diagrams() -> List[DiagramSpec]:
             Box("srv3_ui",  1564, 376, 242, 206, "Dasbor Web dan Rekap Kendaraan", "", "blue", "rect", False),
 
             # Local Output Split — LOCKED (1548, 646, 274, 140) Darker Gray opens into OLED + HP/Laptop!
-            Box("loc3_grp",  1548, 646, 274, 140, "Antarmuka Lokal", "", "darkgray", "group", False),
+            Box("loc3_grp",  1548, 646, 274, 140, "Tampilan Layar Lokal", "", "darkgray", "group", False),
             Box("loc3_oled", 1560, 682, 116, 90, "Layar OLED 1,3 Inci", "", "darkgray", "rect", False),
             Box("loc3_usr",  1692, 682, 116, 90, "HP atau Laptop Wi-Fi", "", "darkgray", "rect", False),
         ],
@@ -477,7 +477,7 @@ def make_diagrams() -> List[DiagramSpec]:
             Box("dec_gap", 790, 326, 300, 92, "Apakah data suara terpotong atau terlambat?", "", "blue", "diamond"),
             Box("a3", 1126, 338, 290, 68, "ACQ-003: Tandai data suara terpotong atau terlambat", "", "red", "process"),
             Box("d1", 760, 452, 560, 58, "DSP-001: Ubah data suara 24-bit menjadi angka skala penuh dan cek suara pecah", "", "yellow", "process"),
-            Box("d2", 760, 536, 560, 68, "DSP-002: Terapkan DC Blocker dan HPF 14 Hz, ubah ke Pascal, lalu terapkan Filter Bobot A IEC 61672-1 dan jalur Z", "", "yellow", "process"),
+            Box("d2", 760, 536, 560, 68, "DSP-002: Terapkan DC Blocker dan HPF 14 Hz, ubah ke Pascal dengan offset kalibrasi dB, lalu terapkan Filter Bobot A IEC 61672-1 dan jalur Z", "", "yellow", "process"),
             Box("a2", 760, 628, 560, 56, "ACQ-002: Kumpulkan hasil sampling per blok 125 milidetik (6.000 sampel)", "", "orange", "process"),
             Box("dec_6k", 880, 710, 320, 88, "Apakah sampel sudah cukup 6.000?", "", "blue", "diamond"),
             Box("d3", 760, 830, 560, 60, "DSP-003: Hitung energi blok 125 milidetik dan simpan trace sementara di RAM", "", "yellow", "process"),
@@ -501,7 +501,7 @@ def make_diagrams() -> List[DiagramSpec]:
             Box("e2", 1986, 900, 336, 72, "ERR-002: Pertahankan data di memori internal saat kartu microSD bermasalah", "", "red", "process"),
             Box("e3", 1986, 1000, 336, 72, "ERR-003: Coba sambung ulang dan salin data tertunda saat kartu microSD pulih", "", "red", "predef"),
             Box("ui1", 1690, 1126, 560, 62, "UI-001: Tampilkan hasil ukur dan kondisi memori di layar OLED", "", "green", "display"),
-            Box("ui2", 1690, 1216, 560, 60, "UI-002: Kirim laporan CSV ke HP atau laptop lewat halaman web lokal", "", "green", "io"),
+            Box("ui2", 1690, 1216, 560, 60, "UI-002: Verifikasi login web lokal lalu kirim laporan CSV ke HP atau laptop", "", "green", "io"),
             Box("doc_csv", 1775, 1304, 390, 56, "Laporan Data Kebisingan CSV", "", "green", "document"),
             Box("dec_alive", 1790, 1388, 360, 96, "Apakah mikroprosesor masih hidup dan terus mengukur?", "", "blue", "diamond"),
             Box("ui3", 1690, 1516, 560, 58, "UI-003: Simpan sisa data terakhir dengan aman sebelum berhenti", "", "purple", "process"),
@@ -736,7 +736,7 @@ def make_diagrams() -> List[DiagramSpec]:
             Box("n0", 190, 150, 194, 92, "Data Suara Mikrofon I2S 48 kHz", "", "orange", "io", False),
             Box("n1", 456, 150, 196, 92, "Ambil 24-Bit dan Ubah ke Skala Penuh", "", "orange", "process", False),
             Box("n2", 724, 150, 210, 92, "Terapkan DC Blocker dan Filter Lolos Atas 14 Hz", "", "yellow", "process", False),
-            Box("n3", 1006, 150, 200, 92, "Kalikan Konstanta Kalibrasi ke Satuan Pascal", "", "yellow", "process", False),
+            Box("n3", 1006, 150, 200, 92, "Terapkan Konstanta dan Offset Kalibrasi dB ke Pascal", "", "yellow", "process", False),
 
             Box("nz", 1278, 150, 186, 92, "Jumlahkan Energi Blok Z 125 Milidetik", "", "yellow", "process", False),
             Box("nz10", 1532, 150, 196, 92, "Hitung LZeq 10 Detik dalam Satuan dBZ", "", "green", "io", False),
@@ -752,7 +752,7 @@ def make_diagrams() -> List[DiagramSpec]:
 
             Box("d3_end", 1532, 538, 196, 56, "Selesai", "", "gray", "oval", False),
 
-            Box("note_no_oct", 32, 688, 1696, 102, "Aturan Kontrak Data: Trace 125 milidetik hanya disimpan sementara di RAM 30 detik, sedangkan audio mentah dan pita sepertiga oktaf tidak pernah disimpan ke memori permanen.", "", "pink", "rect", False),
+            Box("note_no_oct", 32, 688, 1696, 102, "Aturan Kontrak Data dan Kalibrasi: Offset kalibrasi baseline dB diterapkan sebelum pembobotan (L_hasil = L_mentah + offset dB). Trace 125 milidetik hanya di RAM 30 detik, sedangkan audio mentah dan pita sepertiga oktaf tidak disimpan permanen.", "", "pink", "rect", False),
         ],
         edges=[
             Edge("d3_start", "n0", "", False, "#000000", [(150, 196), (190, 196)]),

@@ -40,6 +40,9 @@ static constexpr size_t kTraceRingCapacity  = 240u;            // 240 * 125 ms =
 static constexpr float  kDomProminenceMinDb = 6.0f;            // Minimum tonal prominence over spectral median
 static constexpr float  kDomMinToneSplDb    = 25.0f;           // Reject silence/numerical floor peaks
 static constexpr size_t kWavePoints         = 64u;             // Live oscilloscope only (never logged)
+static constexpr size_t kNumOctave22        = 22u;             // Live 63 Hz..8 kHz 1/3-octave OLED display only (never logged)
+static constexpr size_t kNumOctave31        = 31u;             // Live 20 Hz..20 kHz 1/3-octave Web display only (never logged)
+static constexpr size_t kNumFftLogPts       = 96u;             // Live 96-pt log FFT Web display only (never logged)
 
 struct BiquadSosF32 {
     float b0, b1, b2, a1, a2;
@@ -67,6 +70,7 @@ struct LiveDisplaySnapshot {
     float    last_lzeq_10s_dbz = 0.0f;
     uint16_t last_dom_hz_10s   = sonometri::kSentinelUnknownDomHz;
     uint16_t live_dom_hz       = sonometri::kSentinelUnknownDomHz;
+    float    live_peak_hz      = 0.0f; // Always-responsive live A-weighted spectral peak for OLED/Web
     uint32_t blocks_in_window  = 0u;
     uint32_t samples_in_window = 0u;
     float    cal_offset_db     = 0.0f;
@@ -74,6 +78,9 @@ struct LiveDisplaySnapshot {
     bool     clipping_now      = false;
     bool     signal_ok         = false;
     int8_t   wave64[kWavePoints]{};
+    float    oct22_db[kNumOctave22]{};
+    float    oct31_db[kNumOctave31]{};
+    float    fft96_db[kNumFftLogPts]{};
 };
 
 class AcousticEngine10s {
@@ -238,7 +245,7 @@ public:
             }
             const float x_norm = static_cast<float>(s24) * norm24;
 
-            // FLOW[DSP-002]: Terapkan DC Blocker dan HPF 14 Hz, ubah ke Pascal, lalu terapkan Filter Bobot A IEC 61672-1 dan jalur Z
+            // FLOW[DSP-002]: Terapkan DC Blocker dan HPF 14 Hz, ubah ke Pascal dengan offset kalibrasi dB, lalu terapkan Filter Bobot A IEC 61672-1 dan jalur Z
             if (!dc_est_init_) {
                 dc_est_ = x_norm;
                 dc_est_init_ = true;
@@ -456,13 +463,92 @@ private:
         }
         ++int_fft_frames_;
 
+        // Live 31-band 1/3-octave spectrum (20 Hz .. 20 kHz) + 22-band OLED subset + 96-pt log FFT
+        // Strictly RAM-only for real-time OLED & Web display (NEVER persisted to flash/SD!)
+        static constexpr float kOct31Fc[kNumOctave31] = {
+            20.0f, 25.0f, 31.5f, 40.0f, 50.0f,
+            63.0f, 80.0f, 100.0f, 125.0f, 160.0f, 200.0f, 250.0f, 315.0f,
+            400.0f, 500.0f, 630.0f, 800.0f, 1000.0f, 1250.0f, 1600.0f, 2000.0f,
+            2500.0f, 3150.0f, 4000.0f, 5000.0f, 6300.0f, 8000.0f,
+            10000.0f, 12500.0f, 16000.0f, 20000.0f
+        };
+        const float df = static_cast<float>(sonometri::kSampleRateHz) / static_cast<float>(kFftSize);
+        for (size_t bi = 0u; bi < kNumOctave31; ++bi) {
+            const float f_lo = kOct31Fc[bi] * 0.8908987f; // 2^(-1/6)
+            const float f_hi = kOct31Fc[bi] * 1.1224620f; // 2^(+1/6)
+            size_t b0 = static_cast<size_t>(floorf(f_lo / df));
+            size_t b1 = static_cast<size_t>(ceilf(f_hi / df));
+            if (b0 < 2u) b0 = 2u;
+            if (b1 > bin_max) b1 = bin_max;
+            if (b1 < b0) b1 = b0;
+            double band_pa2 = 0.0;
+            for (size_t b = b0; b <= b1; ++b) {
+                const float p2 = (fft_re_[b] * fft_re_[b] + fft_im_[b] * fft_im_[b]) * scale_sq;
+                band_pa2 += static_cast<double>(p2 * a_weight_lin2_[b]);
+            }
+            float band_db = static_cast<float>(10.0 * log10((band_pa2 / kRefPressureSqPa2) + 1e-12));
+            if (band_db < 20.0f) band_db = 20.0f;
+            if (band_db > 125.0f) band_db = 125.0f;
+            live_.oct31_db[bi] = (live_.oct31_db[bi] < 1.0f)
+                                     ? band_db
+                                     : (0.45f * live_.oct31_db[bi] + 0.55f * band_db);
+            if (bi >= 5u && bi < 5u + kNumOctave22) {
+                live_.oct22_db[bi - 5u] = live_.oct31_db[bi];
+            }
+        }
+        // Live 96-point log-spaced FFT spectrum (20 Hz .. 20 kHz) for Web UI
+        for (size_t fi = 0u; fi < kNumFftLogPts; ++fi) {
+            const float t0 = static_cast<float>(fi) / static_cast<float>(kNumFftLogPts);
+            const float t1 = static_cast<float>(fi + 1u) / static_cast<float>(kNumFftLogPts);
+            const float f0 = 20.0f * powf(1000.0f, t0);
+            const float f1 = 20.0f * powf(1000.0f, t1);
+            size_t b0 = static_cast<size_t>(floorf(f0 / df));
+            size_t b1 = static_cast<size_t>(ceilf(f1 / df));
+            if (b0 < 2u) b0 = 2u;
+            if (b1 > bin_max) b1 = bin_max;
+            if (b1 < b0) b1 = b0;
+            float max_pa2 = 0.0f;
+            for (size_t b = b0; b <= b1; ++b) {
+                const float p2 = (fft_re_[b] * fft_re_[b] + fft_im_[b] * fft_im_[b]) * scale_sq * a_weight_lin2_[b];
+                if (p2 > max_pa2) max_pa2 = p2;
+            }
+            float f_db = static_cast<float>(10.0 * log10((static_cast<double>(max_pa2) / kRefPressureSqPa2) + 1e-12));
+            if (f_db < 15.0f) f_db = 15.0f;
+            if (f_db > 125.0f) f_db = 125.0f;
+            live_.fft96_db[fi] = (live_.fft96_db[fi] < 1.0f)
+                                     ? f_db
+                                     : (0.45f * live_.fft96_db[fi] + 0.55f * f_db);
+        }
+
+        // Responsive live dominant peak frequency (with 3-point parabolic refinement) for OLED & live Web UI
+        if (blk_best_bin >= 2u && blk_best_bin < bin_max) {
+            const float p_m = (fft_re_[blk_best_bin - 1u] * fft_re_[blk_best_bin - 1u] +
+                               fft_im_[blk_best_bin - 1u] * fft_im_[blk_best_bin - 1u]) * scale_sq * a_weight_lin2_[blk_best_bin - 1u];
+            const float p_0 = blk_best_score;
+            const float p_p = (fft_re_[blk_best_bin + 1u] * fft_re_[blk_best_bin + 1u] +
+                               fft_im_[blk_best_bin + 1u] * fft_im_[blk_best_bin + 1u]) * scale_sq * a_weight_lin2_[blk_best_bin + 1u];
+            const float lm = logf(p_m + 1e-24f);
+            const float l0 = logf(p_0 + 1e-24f);
+            const float lp = logf(p_p + 1e-24f);
+            const float den = lm - 2.0f * l0 + lp;
+            float delta = 0.0f;
+            if (fabsf(den) > 1e-6f) {
+                delta = 0.5f * (lm - lp) / den;
+                if (delta >  0.5f) delta =  0.5f;
+                if (delta < -0.5f) delta = -0.5f;
+            }
+            const float tone_spl_live = static_cast<float>(10.0 * log10((blk_best_score / kRefPressureSqPa2) + 1e-12));
+            live_.live_peak_hz = (tone_spl_live >= 15.0f) ? ((static_cast<float>(blk_best_bin) + delta) * df) : 0.0f;
+        } else {
+            live_.live_peak_hz = 0.0f;
+        }
+
         // Lightweight block-level tonal indicator for 125 ms trace (prominence over mean)
         const double mean_sa = blk_sum_score / static_cast<double>(bin_max - 1u);
         const float prom_db  = (mean_sa > 0.0) ? static_cast<float>(10.0 * log10((blk_best_score / mean_sa) + 1e-12)) : 0.0f;
         const float tone_spl = static_cast<float>(10.0 * log10((blk_best_score / kRefPressureSqPa2) + 1e-12));
-        if (blk_best_bin >= 2u && prom_db >= 10.0f && tone_spl >= kDomMinToneSplDb) {
-            const float df = static_cast<float>(sonometri::kSampleRateHz) / static_cast<float>(kFftSize);
-            return sonometri_codec::hzToU16(static_cast<float>(blk_best_bin) * df, true);
+        if (blk_best_bin >= 2u && prom_db >= 6.0f && tone_spl >= kDomMinToneSplDb) {
+            return sonometri_codec::hzToU16(live_.live_peak_hz > 0.0f ? live_.live_peak_hz : (static_cast<float>(blk_best_bin) * df), true);
         }
         return sonometri::kSentinelUnknownDomHz;
     }

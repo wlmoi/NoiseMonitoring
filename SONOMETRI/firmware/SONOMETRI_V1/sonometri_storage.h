@@ -53,12 +53,25 @@ struct StorageStats {
     uint32_t sd_synced_chunks   = 0u;
     uint32_t sd_pending_chunks  = 0u;
     uint32_t sd_retry_count     = 0u;
+    uint64_t cloud_synced_rec_id = 0u;
     uint32_t verify_failures    = 0u;
     uint32_t lfs_total_bytes    = 0u;
     uint32_t lfs_used_bytes     = 0u;
     uint64_t sd_total_bytes     = 0u;
     uint64_t sd_used_bytes      = 0u;
     sonometri::StorageHealth health = sonometri::StorageHealth::kHealthy;
+};
+
+struct FlashRecordView {
+    uint32_t boot_session_id  = 0u;
+    uint64_t record_id        = 0u;
+    uint32_t interval_start_s = 0u;
+    uint32_t sample_count     = 0u;
+    float    laeq_db          = -120.0f;
+    float    lzeq_db          = -120.0f;
+    uint16_t dom_hz           = sonometri::kSentinelUnknownDomHz;
+    uint8_t  flags            = 0u;
+    bool     from_flash       = false;
 };
 
 struct PersistedConfig {
@@ -69,6 +82,7 @@ struct PersistedConfig {
     uint64_t sd_synced_id    = 0u;
     uint32_t sd_synced_slot  = 0u;
     uint32_t sd_synced_cnt   = 0u;
+    uint64_t cloud_synced_id = 0u;
     uint8_t  mic_profile_id  = static_cast<uint8_t>(sonometri::MicProfile::kMic0m);
     uint8_t  cal_profile_id  = static_cast<uint8_t>(sonometri::CalProfile::kNominalInmp441);
     int16_t  cal_offset_cdb  = 0;
@@ -94,6 +108,7 @@ public:
         cfg_.sd_synced_id    = prefs_.getULong64("sd_sync_id", 0ULL);
         cfg_.sd_synced_slot  = prefs_.getUInt("sd_slot", 0u) % sonometri::kMaxRingChunks62Days;
         cfg_.sd_synced_cnt   = prefs_.getUInt("sd_cnt", 0u);
+        cfg_.cloud_synced_id = prefs_.getULong64("cld_sync_id", 0ULL);
         cfg_.mic_profile_id  = prefs_.getUChar("mic_prof", static_cast<uint8_t>(sonometri::MicProfile::kMic0m));
         cfg_.cal_profile_id  = prefs_.getUChar("cal_prof", static_cast<uint8_t>(sonometri::CalProfile::kNominalInmp441));
         cfg_.cal_offset_cdb  = static_cast<int16_t>(prefs_.getShort("cal_off", 0));
@@ -121,6 +136,36 @@ public:
         }
         refreshStats();
         return lfs_mounted_;
+    }
+
+    // Explicit user-confirmed LittleFS format/mount (NEVER called automatically on boot!)
+    bool formatAndMountLittleFsExplicit() {
+        LittleFS.end();
+        lfs_mounted_ = LittleFS.begin(true, "/littlefs", 10, kLfsPartitionLabel);
+        if (lfs_mounted_) {
+            lfs_total_bytes_ = static_cast<uint32_t>(LittleFS.totalBytes());
+            lfs_used_bytes_  = static_cast<uint32_t>(LittleFS.usedBytes());
+            File f = LittleFS.open(kLfsRingPath, FILE_WRITE);
+            if (f) f.close();
+            cfg_.next_ring_slot = 0u;
+            cfg_.total_chunks   = 0u;
+            if (nvs_ready_) {
+                prefs_.putUInt("next_slot", 0u);
+                prefs_.putUInt("tot_chk", 0u);
+            }
+        }
+        refreshStats();
+        return lfs_mounted_;
+    }
+
+    void acknowledgeCloudSync(uint64_t up_to_record_id) {
+        if (up_to_record_id > cfg_.cloud_synced_id) {
+            cfg_.cloud_synced_id = up_to_record_id;
+            if (nvs_ready_) {
+                prefs_.putULong64("cld_sync_id", cfg_.cloud_synced_id);
+            }
+            refreshStats();
+        }
     }
 
     bool tryMountSdCardNoFormat() {
@@ -353,6 +398,121 @@ public:
         return emitted;
     }
 
+    // Read the most recent records directly from LittleFS flash (/snm1_ring.bin) + RAM buffer
+    size_t readRecentRecords(FlashRecordView* out, size_t max_count) {
+        if (!out || max_count == 0u) return 0u;
+        size_t count = 0u;
+
+        auto pushRow = [&](const sonometri::ChunkHeader& h, const sonometri::RegularRecord10s& r, bool from_flash) {
+            FlashRecordView v{};
+            v.boot_session_id  = h.boot_session_id;
+            v.record_id        = r.record_id;
+            v.interval_start_s = r.interval_start_s;
+            v.sample_count     = r.sample_count;
+            v.laeq_db          = (r.laeq_10s_cdb != sonometri::kSentinelInvalidCentiDb)
+                                     ? (static_cast<float>(r.laeq_10s_cdb) * 0.01f)
+                                     : -120.0f;
+            v.lzeq_db          = (r.lzeq_10s_cdb != sonometri::kSentinelInvalidCentiDb)
+                                     ? (static_cast<float>(r.lzeq_10s_cdb) * 0.01f)
+                                     : -120.0f;
+            v.dom_hz           = r.dom_hz;
+            v.flags            = r.flags;
+            v.from_flash       = from_flash;
+            if (count < max_count) {
+                out[count++] = v;
+            } else {
+                memmove(out, out + 1, (max_count - 1u) * sizeof(FlashRecordView));
+                out[max_count - 1u] = v;
+            }
+        };
+
+        if (lfs_mounted_ && cfg_.total_chunks > 0u) {
+            const uint32_t stored_chunks = (cfg_.total_chunks < sonometri::kMaxRingChunks62Days)
+                                               ? cfg_.total_chunks
+                                               : sonometri::kMaxRingChunks62Days;
+            const uint32_t oldest_slot = (cfg_.total_chunks < sonometri::kMaxRingChunks62Days)
+                                             ? 0u
+                                             : cfg_.next_ring_slot;
+            const uint32_t max_chunks_needed = (static_cast<uint32_t>(max_count) + sonometri::kRecordsPerChunk - 1u)
+                                                   / sonometri::kRecordsPerChunk + 1u;
+            const uint32_t skip_chunks = (stored_chunks > max_chunks_needed) ? (stored_chunks - max_chunks_needed) : 0u;
+
+            File f = LittleFS.open(kLfsRingPath, FILE_READ);
+            if (f) {
+                sonometri::ChunkHeader hdr{};
+                sonometri::RegularRecord10s recs[sonometri::kRecordsPerChunk];
+                for (uint32_t i = skip_chunks; i < stored_chunks; ++i) {
+                    const uint32_t slot = (oldest_slot + i) % sonometri::kMaxRingChunks62Days;
+                    const size_t offset = static_cast<size_t>(slot) * sonometri::kFullChunkBytes;
+                    if (!f.seek(offset, SeekSet)) continue;
+                    const size_t rd = f.read(read_buf_, sonometri::kFullChunkBytes);
+                    if (rd < sonometri::kChunkHeaderBytes + sonometri::kRecordPayloadBytes + sonometri::kChunkCrcBytes) continue;
+                    if (!sonometri_codec::decodeChunk(read_buf_, rd, hdr, recs, sonometri::kRecordsPerChunk)) continue;
+                    for (uint8_t r = 0u; r < hdr.record_count; ++r) {
+                        pushRow(hdr, recs[r], true);
+                    }
+                }
+                f.close();
+            }
+        }
+
+        if (buf_count_ > 0u) {
+            sonometri::ChunkHeader ram_hdr{};
+            ram_hdr.boot_session_id = cfg_.boot_session_id;
+            for (uint8_t r = 0u; r < buf_count_; ++r) {
+                pushRow(ram_hdr, buf_recs_[r], false);
+            }
+        }
+        return count;
+    }
+
+    // Read unsynced flash records (record_id > after_rec_id) in chronological order for cloud backfill
+    size_t readUnsyncedFlashRecords(uint64_t after_rec_id, FlashRecordView* out, size_t max_count) {
+        if (!out || max_count == 0u || !lfs_mounted_ || cfg_.total_chunks == 0u) return 0u;
+        size_t count = 0u;
+        const uint32_t stored_chunks = (cfg_.total_chunks < sonometri::kMaxRingChunks62Days)
+                                           ? cfg_.total_chunks
+                                           : sonometri::kMaxRingChunks62Days;
+        const uint32_t oldest_slot = (cfg_.total_chunks < sonometri::kMaxRingChunks62Days)
+                                         ? 0u
+                                         : cfg_.next_ring_slot;
+        File f = LittleFS.open(kLfsRingPath, FILE_READ);
+        if (!f) return 0u;
+
+        sonometri::ChunkHeader hdr{};
+        sonometri::RegularRecord10s recs[sonometri::kRecordsPerChunk];
+        for (uint32_t i = 0u; i < stored_chunks && count < max_count; ++i) {
+            const uint32_t slot = (oldest_slot + i) % sonometri::kMaxRingChunks62Days;
+            const size_t offset = static_cast<size_t>(slot) * sonometri::kFullChunkBytes;
+            if (!f.seek(offset, SeekSet)) continue;
+            const size_t rd = f.read(read_buf_, sonometri::kFullChunkBytes);
+            if (rd < sonometri::kChunkHeaderBytes + sonometri::kRecordPayloadBytes + sonometri::kChunkCrcBytes) continue;
+            if (!sonometri_codec::decodeChunk(read_buf_, rd, hdr, recs, sonometri::kRecordsPerChunk)) continue;
+            const uint64_t last_in_chunk = hdr.first_record_id + static_cast<uint64_t>(hdr.record_count) - 1ULL;
+            if (last_in_chunk <= after_rec_id) continue;
+            for (uint8_t r = 0u; r < hdr.record_count && count < max_count; ++r) {
+                if (recs[r].record_id <= after_rec_id) continue;
+                FlashRecordView v{};
+                v.boot_session_id  = hdr.boot_session_id;
+                v.record_id        = recs[r].record_id;
+                v.interval_start_s = recs[r].interval_start_s;
+                v.sample_count     = recs[r].sample_count;
+                v.laeq_db          = (recs[r].laeq_10s_cdb != sonometri::kSentinelInvalidCentiDb)
+                                         ? (static_cast<float>(recs[r].laeq_10s_cdb) * 0.01f)
+                                         : -120.0f;
+                v.lzeq_db          = (recs[r].lzeq_10s_cdb != sonometri::kSentinelInvalidCentiDb)
+                                         ? (static_cast<float>(recs[r].lzeq_10s_cdb) * 0.01f)
+                                         : -120.0f;
+                v.dom_hz           = recs[r].dom_hz;
+                v.flags            = recs[r].flags;
+                v.from_flash       = true;
+                out[count++] = v;
+            }
+        }
+        f.close();
+        return count;
+    }
+
     StorageStats stats() const { return stats_; }
 
 private:
@@ -554,6 +714,7 @@ private:
         stats_.sd_synced_rec_id   = cfg_.sd_synced_id;
         stats_.sd_synced_chunks   = cfg_.sd_synced_cnt;
         stats_.sd_retry_count     = sd_retry_count_;
+        stats_.cloud_synced_rec_id = cfg_.cloud_synced_id;
         stats_.verify_failures    = verify_failures_;
         stats_.lfs_total_bytes    = lfs_total_bytes_;
         stats_.lfs_used_bytes     = lfs_used_bytes_;

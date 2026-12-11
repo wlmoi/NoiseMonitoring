@@ -51,8 +51,8 @@
 <text x="1040" y="475" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">DSP-001: Ubah data suara 24-bit menjadi angka skala penuh dan cek suara</text>
 <text x="1040" y="492" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">pecah</text>
 <rect x="760" y="536" width="560" height="68" rx="0" fill="#FFFF99" stroke="#000000" stroke-width="2.0"/>
-<text x="1040" y="564" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">DSP-002: Terapkan DC Blocker dan HPF 14 Hz, ubah ke Pascal, lalu terapkan</text>
-<text x="1040" y="581" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Filter Bobot A IEC 61672-1 dan jalur Z</text>
+<text x="1040" y="564" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">DSP-002: Terapkan DC Blocker dan HPF 14 Hz, ubah ke Pascal dengan offset</text>
+<text x="1040" y="581" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">kalibrasi dB, lalu terapkan Filter Bobot A IEC 61672-1 dan jalur Z</text>
 <rect x="760" y="628" width="560" height="56" rx="0" fill="#FFCC99" stroke="#000000" stroke-width="2.0"/>
 <text x="1040" y="658" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">ACQ-002: Kumpulkan hasil sampling per blok 125 milidetik (6.000 sampel)</text>
 <polygon points="1040,710 1200,754 1040,798 880,754" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>
@@ -116,7 +116,8 @@
 <path d="M 1714,1126 L 2232,1126 Q 2250,1126 2250,1157 Q 2250,1188 2232,1188 L 1714,1188 Q 1690,1157 1714,1126 Z" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
 <text x="1970" y="1159" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">UI-001: Tampilkan hasil ukur dan kondisi memori di layar OLED</text>
 <polygon points="1710,1216 2250,1216 2230,1276 1690,1276" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
-<text x="1970" y="1248" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">UI-002: Kirim laporan CSV ke HP atau laptop lewat halaman web lokal</text>
+<text x="1970" y="1240" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">UI-002: Verifikasi login web lokal lalu kirim laporan CSV ke HP atau</text>
+<text x="1970" y="1257" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">laptop</text>
 <path d="M 1775,1304 L 2165,1304 L 2165,1350 Q 2067.5,1336.0 1970.0,1350.0 Q 1872.5,1366.0 1775,1350.0 Z" fill="#99FF99" stroke="#000000" stroke-width="2.0"/>
 <text x="1970" y="1330" text-anchor="middle" style="font-size:13px;font-weight:700" fill="#000000">Laporan Data Kebisingan CSV</text>
 <polygon points="1970,1388 2150,1436 1970,1484 1790,1436" fill="#99CCFF" stroke="#000000" stroke-width="2.0"/>

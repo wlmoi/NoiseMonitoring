@@ -949,6 +949,68 @@ tbody tr:hover td{background:var(--surf2)}
   .intro-emblem{width:64px;height:64px}
 }
 
+/* AUTH LOGIN GATE (SHOWN AFTER INTRO SPLASH) */
+body.auth-locked{overflow:hidden}
+.login-gate{
+  position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;
+  padding:20px;
+  background:radial-gradient(circle at 22% 18%,rgba(22,155,215,.32),transparent 52%),
+             radial-gradient(circle at 80% 82%,rgba(0,84,166,.38),transparent 56%),
+             linear-gradient(145deg,#09122e 0%,#122354 48%,#003e7e 100%);
+  transition:opacity .38s ease,transform .38s ease;
+}
+.login-gate.hidden{display:none}
+.login-gate.leaving{opacity:0;transform:scale(1.02);pointer-events:none}
+.login-card{
+  width:100%;max-width:410px;border-radius:20px;padding:28px 24px 24px;
+  background:rgba(255,255,255,.97);border:1px solid rgba(191,209,234,.9);
+  box-shadow:0 24px 64px rgba(2,6,23,.48);color:var(--ink);
+}
+.login-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px}
+.login-brand img{height:38px;width:auto;object-fit:contain;border-radius:8px;background:#fff;padding:2px;border:1px solid var(--bdr)}
+.login-kicker{
+  text-align:center;font-family:var(--mono);font-size:.69rem;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:4px;
+}
+.login-title{text-align:center;margin:0 0 6px;font-size:1.38rem;font-weight:900;color:var(--navy)}
+.login-sub{text-align:center;margin:0 0 18px;font-size:.8rem;color:var(--ink2);line-height:1.45}
+.login-err{
+  display:none;margin-bottom:13px;padding:9px 12px;border-radius:10px;
+  background:var(--red-bg);border:1px solid #fca5a5;color:var(--red);
+  font-size:.78rem;font-weight:700;text-align:center;
+}
+.login-err.show{display:block}
+.login-field{margin-bottom:13px}
+.login-field label{display:block;font-size:.74rem;font-weight:800;color:var(--navy);margin-bottom:6px;letter-spacing:.02em}
+.login-field input{
+  width:100%;padding:11px 13px;border-radius:11px;border:1.5px solid var(--bdr2);
+  background:var(--surf2);color:var(--ink);font-size:.88rem;font-weight:600;outline:none;
+  transition:border-color .16s,box-shadow .16s,background .16s;
+}
+.login-field input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(0,84,166,.14)}
+.login-pw-wrap{position:relative}
+.login-pw-wrap input{padding-right:64px}
+.login-pw-btn{
+  position:absolute;right:7px;top:50%;transform:translateY(-50%);
+  border:none;background:transparent;color:var(--blue);font-size:.73rem;font-weight:800;
+  padding:5px 8px;border-radius:7px;cursor:pointer;
+}
+.login-pw-btn:hover{background:var(--blue-bg)}
+.login-submit{
+  width:100%;margin-top:4px;padding:12px 16px;border:none;border-radius:12px;cursor:pointer;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 58%,var(--cyan) 100%);
+  color:#ffffff;font-size:.88rem;font-weight:900;letter-spacing:.02em;
+  box-shadow:0 8px 22px rgba(0,84,166,.3);transition:transform .15s,filter .15s;
+}
+.login-submit:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.login-foot{margin-top:14px;text-align:center;font-family:var(--mono);font-size:.67rem;color:var(--ink3)}
+.btn-logout{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;
+  border:1px solid #fca5a5;background:#fff5f5;color:var(--red);font-size:.72rem;font-weight:800;
+  cursor:pointer;transition:all .15s;
+}
+.btn-logout:hover{background:var(--red);color:#fff;border-color:var(--red)}
+
 /* INTERACTIVE 3D HARDWARE STUDIO IN ABOUT */
 .studio3d-card{
   background:linear-gradient(145deg,#0b1536 0%,#122354 55%,#0a193f 100%);
@@ -1225,6 +1287,35 @@ tbody tr:hover td{background:var(--surf2)}
   <button class="intro-skip" id="introSkipBtn" type="button" data-i18n="intro_skip">Lewati</button>
 </div>
 
+<!-- AUTH LOGIN GATE (SHOWN RIGHT AFTER INTRO SPLASH) -->
+<div class="login-gate hidden" id="loginGate" role="dialog" aria-modal="true" aria-label="Login SONOMETRI">
+  <div class="login-card">
+    <div class="login-brand">
+      <img src="/assets/itb-logo.png" alt="Logo ITB">
+      <img src="/assets/stei-itb-logo.jpg" alt="Logo STEI ITB">
+    </div>
+    <div class="login-kicker">Autentikasi Dasbor • TA22 STEI ITB</div>
+    <h2 class="login-title">Masuk ke SONOMETRI</h2>
+    <p class="login-sub">Masukkan username dan password untuk mengakses pemantauan kebisingan real-time.</p>
+    <div class="login-err" id="loginErr">Username atau password salah.</div>
+    <form id="loginGateForm" autocomplete="on">
+      <div class="login-field">
+        <label for="loginUser">Username</label>
+        <input id="loginUser" name="username" type="text" placeholder="Masukkan username" autocomplete="username" required>
+      </div>
+      <div class="login-field">
+        <label for="loginPass">Password</label>
+        <div class="login-pw-wrap">
+          <input id="loginPass" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+          <button class="login-pw-btn" id="loginPwToggle" type="button">Lihat</button>
+        </div>
+      </div>
+      <button class="login-submit" type="submit">Masuk Dasbor</button>
+    </form>
+    <div class="login-foot">SONOMETRI Cloud • https://sonometri.vercel.app</div>
+  </div>
+</div>
+
 <header class="hdr">
   <div class="hdr-in">
     <div class="brand">
@@ -1318,6 +1409,9 @@ tbody tr:hover td{background:var(--surf2)}
         <span class="be-dot" aria-hidden="true"></span>
         <span data-i18n="hdr_backend">BACKEND LIVE</span>
       </a>
+
+      <!-- LOGOUT BUTTON -->
+      <button class="btn-logout" id="btnLogout" type="button" title="Keluar dan kunci kembali dasbor">Keluar</button>
 
       <!-- ITB & STEI ITB LOGOS (TOP RIGHT WITH OFFICIAL LINKS) -->
       <div class="inst-logos" aria-label="Institusi">
@@ -5570,17 +5664,91 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) fetchHistoryOnce();
 });
 
-// 3-SECOND CINEMATIC INTRO SPLASH CONTROLLER
-(function initIntroSplash() {
+// 3-SECOND CINEMATIC INTRO SPLASH + LOGIN GATE CONTROLLER (Username: TA22, Password: password)
+(function initIntroAndLoginGate() {
+  const AUTH_KEY = 'sonometri_auth_ok_v1';
+  const EXPECTED_USER = 'TA22';
+  const EXPECTED_PASS = 'password';
+
   const splash = document.getElementById('introSplash');
   const skipBtn = document.getElementById('introSkipBtn');
-  if (!splash) return;
+  const gate = document.getElementById('loginGate');
+  const form = document.getElementById('loginGateForm');
+  const userInp = document.getElementById('loginUser');
+  const passInp = document.getElementById('loginPass');
+  const pwToggle = document.getElementById('loginPwToggle');
+  const errEl = document.getElementById('loginErr');
+  const logoutBtn = document.getElementById('btnLogout');
+
+  function isAuthed() {
+    try { return sessionStorage.getItem(AUTH_KEY) === '1'; } catch { return false; }
+  }
+  function showLoginGate() {
+    if (!gate) return;
+    gate.classList.remove('hidden', 'leaving');
+    document.body.classList.add('auth-locked');
+    if (errEl) errEl.classList.remove('show');
+    setTimeout(() => { if (userInp) userInp.focus(); }, 60);
+  }
+  function unlockDashboard() {
+    try { sessionStorage.setItem(AUTH_KEY, '1'); } catch {}
+    document.body.classList.remove('auth-locked');
+    if (gate) {
+      gate.classList.add('leaving');
+      setTimeout(() => { gate.classList.add('hidden'); gate.classList.remove('leaving'); }, 380);
+    }
+  }
+
+  // Keep dashboard locked underneath intro until authenticated
+  if (!isAuthed() && gate) {
+    gate.classList.remove('hidden');
+    document.body.classList.add('auth-locked');
+  }
+
+  if (pwToggle && passInp) {
+    pwToggle.addEventListener('click', () => {
+      const show = passInp.type === 'password';
+      passInp.type = show ? 'text' : 'password';
+      pwToggle.textContent = show ? 'Sembunyi' : 'Lihat';
+    });
+  }
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = (userInp ? userInp.value : '').trim();
+      const p = passInp ? passInp.value : '';
+      if (u === EXPECTED_USER && p === EXPECTED_PASS) {
+        if (errEl) errEl.classList.remove('show');
+        if (passInp) passInp.value = '';
+        unlockDashboard();
+      } else {
+        if (errEl) {
+          errEl.textContent = 'Username atau password salah. Silakan coba lagi.';
+          errEl.classList.add('show');
+        }
+      }
+    });
+  }
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      try { sessionStorage.removeItem(AUTH_KEY); } catch {}
+      showLoginGate();
+    });
+  }
+
+  if (!splash) {
+    if (!isAuthed()) showLoginGate();
+    return;
+  }
   let closed = false;
   function dismissSplash() {
     if (closed) return;
     closed = true;
     splash.classList.add('leaving');
-    setTimeout(() => { splash.classList.add('gone'); }, 560);
+    setTimeout(() => {
+      splash.classList.add('gone');
+      if (!isAuthed()) showLoginGate();
+    }, 560);
   }
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const totalMs = reduceMotion ? 600 : 2550;

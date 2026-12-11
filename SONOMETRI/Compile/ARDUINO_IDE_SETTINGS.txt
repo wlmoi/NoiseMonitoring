@@ -17,12 +17,14 @@ Folder Sketch Siap Buka Langsung:
    - Port               : COM13 (terdeteksi saat ini: USB-Enhanced-SERIAL CH343 COM13)
                           atau COM10 bila tersambung lewat port USB-OTG native ESP32-S3
 
-3. Pemetaan Pin Default (Profil A — Baseline V7 Terverifikasi, SDMMC=0):
+3. Pemetaan Pin Default (Profil A — Baseline V7 Terverifikasi, Kamera=OFF, SDMMC=OFF):
    - INMP441 I2S0  : SCK=GPIO40, WS=GPIO41, SD=GPIO1 (+ 100k pull-down)
    - OLED 1.3" I2C : SDA=GPIO47, SCL=GPIO21 (SH1106 0x3C)
-   - Kamera OV5640 : XCLK=15, SIOD=4, SIOC=5, PCLK=13, VSYNC=6, HREF=7,
-                     D0..D7 = 11, 9, 8, 10, 12, 18, 17, 16
+   - Kamera OV5640 : OFF default (`SONOMETRI_ENABLE_CAMERA 0`)
+   - microSD       : OFF default (`SONOMETRI_ENABLE_SDMMC 0`)
    - GNSS (ops.)   : RX=14, TX=2 (default nonaktif)
+   - Kalibrasi     : Konstanta baseline `kDefaultCalOffsetDb = 0.0f` di SONOMETRI_V1.ino
+                     (Rumus: L_hasil = L_mentah + offset dB; dapat diubah live lewat Web UI & NVS)
    - Baterai       : Option 1 Software Mode-Aware Estimator (0 mW hardware, NVS)
                      Reset 100% lewat Web UI atau perintah Serial "BATRESET"
 
@@ -31,9 +33,12 @@ Folder Sketch Siap Buka Langsung:
      lalu ubah `#define SONOMETRI_ENABLE_SDMMC 1` di sonometri_pins.h.
 
 5. Setelah upload selesai:
-   - Buka Serial Monitor @ 115200 baud untuk melihat ringkasan boot & pinout.
+   - Buka Serial Monitor @ 115200 baud untuk melihat ringkasan boot, pinout, & log [LIVE] 2 detik.
    - Hubungkan HP/Laptop ke Wi-Fi SoftAP:
-       SSID : SONOMETRI-ESP32S3
-       Pass : sonometri1234
-       URL  : http://192.168.4.1/
+       SSID     : SONOMETRI-ESP32S3
+       Pass     : sonometri1234
+       URL      : http://192.168.4.1/
+   - Setelah layar Intro selesai, login ke halaman web lokal:
+       Username : TA22_NoiseMonitoring
+       Password : password123
 ===============================================================================
