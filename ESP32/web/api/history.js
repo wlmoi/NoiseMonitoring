@@ -23,11 +23,11 @@ export default async function handler(req, res) {
     const tzParam = url.searchParams.get('tz') || 'WIB';
     const deviceId = url.searchParams.get('device_id') || '';
 
-    // Mode 1: Ultra-lightweight live tick (~1.8 KB, 1s Edge CDN cache for true real-time 1s streaming)
+    // Mode 1: Ultra-lightweight live tick (~1.8 KB, no-store for true real-time 1s streaming)
     if (mode === 'live') {
       const latest = await queryLatestEnrichedFast(true, deviceId);
       const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=1, stale-while-revalidate=2');
+      res.setHeader('Cache-Control', 'no-store, max-age=0');
       return res.status(200).json({
         ok: true,
         mode: 'live',

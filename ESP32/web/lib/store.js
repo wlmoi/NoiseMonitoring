@@ -907,7 +907,8 @@ export async function queryRecentScalar(limit = 25, deviceId = '') {
   const maxRows = Math.min(Math.max(Number(limit) || 25, 1), 100);
   const devList = deviceFilterList(deviceId);
   const cacheKey = `recent:scalar:${devList ? devList[0] : 'all'}:${maxRows}`;
-  return cachedQuery(cacheKey, 2000, async () => {
+  const ttlMs = (maxRows <= 1) ? 800 : 2000;
+  return cachedQuery(cacheKey, ttlMs, async () => {
     const pg = await getPg();
     if (pg) {
       const res = devList
@@ -969,11 +970,11 @@ export async function queryRecentScalar(limit = 25, deviceId = '') {
   });
 }
 
-// Single newest spectrum row ONLY (1.2 KB, cached 4s) instead of fetching JSONB across 40-60 rows
+// Single newest spectrum row ONLY (1.2 KB, cached 0.8s for true real-time 1s live updates)
 export async function queryLatestSpectrumOnly(deviceId = '') {
   const devList = deviceFilterList(deviceId);
   const cacheKey = `latest:spec:${devList ? devList[0] : 'all'}`;
-  return cachedQuery(cacheKey, 4000, async () => {
+  return cachedQuery(cacheKey, 800, async () => {
     const pg = await getPg();
     if (pg) {
       const res = devList

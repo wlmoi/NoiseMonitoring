@@ -5613,6 +5613,13 @@ async function fetchLiveTick() {
             merged.points = [...pts.slice(-599), d.latest];
           }
         }
+        if (Array.isArray(lastData.recent_rows)) {
+          const rr = lastData.recent_rows;
+          const rtail = rr.length > 0 ? rr[rr.length - 1] : null;
+          if (!rtail || d.latest.ts_ms > rtail.ts_ms) {
+            merged.recent_rows = [...rr.slice(-24), d.latest];
+          }
+        }
         renderAll(merged);
       }
     }
@@ -5660,6 +5667,10 @@ document.addEventListener('visibilitychange', () => {
       gate.classList.add('leaving');
       setTimeout(() => { gate.classList.add('hidden'); gate.classList.remove('leaving'); }, 380);
     }
+    requestAnimationFrame(() => {
+      if (lastData) drawVisibleCharts(lastData);
+      fetchHistoryOnce();
+    });
   }
 
   // Keep dashboard locked underneath intro until authenticated
@@ -5721,7 +5732,8 @@ document.addEventListener('visibilitychange', () => {
 })();
 
 // INTERACTIVE 3D HARDWARE EXPLORER — FULLY DONE SONOMETRI RASPBERRY PI 4 (HEATPROOF/WATERPROOF IP65 + TRANSPARENT X-RAY)
-let node3dCtl = null;
+var node3dCtl = null;
+var cad3dCtl = null;
 (function initNode3D() {
   const stage = document.getElementById('node3dStage');
   const canvas = document.getElementById('node3dCanvas');
@@ -6245,7 +6257,6 @@ let node3dCtl = null;
 })();
 
 // REAL WEBGL THREE.JS 3D CAD VIEWER (LOADS PRODUCTION PRO RPI4, DUAL-KIT RPI4+ESP32, & ORIGINAL HARDWARE CAD GLBs)
-let cad3dCtl = null;
 (function initRealCad3D() {
   const host = document.getElementById('cad3dHost');
   const stage = document.getElementById('node3dStage');
