@@ -23,9 +23,12 @@ export default async function handler(req, res) {
     const tzParam = url.searchParams.get('tz') || 'WIB';
     const deviceId = url.searchParams.get('device_id') || '';
 
-    // Mode 1: Ultra-lightweight live tick (~1.8 KB, no-store for true real-time 1s streaming)
+    // Mode 1: Ultra-lightweight live tick (~2.4 KB, no-store) returning latest + latest 10s batch rows
     if (mode === 'live') {
-      const latest = await queryLatestEnrichedFast(true, deviceId);
+      const [latest, recentBatch] = await Promise.all([
+        queryLatestEnrichedFast(true, deviceId),
+        queryRecentScalar(10, deviceId).catch(() => [])
+      ]);
       const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
       res.setHeader('Cache-Control', 'no-store, max-age=0');
       return res.status(200).json({
@@ -34,7 +37,8 @@ export default async function handler(req, res) {
         device_id: deviceId || 'all',
         backend: getStorageBackendName(),
         online,
-        latest
+        latest,
+        recent_batch: recentBatch
       });
     }
 

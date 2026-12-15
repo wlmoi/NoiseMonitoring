@@ -5606,18 +5606,21 @@ async function fetchLiveTick() {
       const d = await res.json();
       if (d && d.ok && d.latest) {
         const merged = { ...lastData, online: d.online, backend: d.backend || lastData.backend, latest: d.latest };
+        const incoming = (Array.isArray(d.recent_batch) && d.recent_batch.length > 0) ? d.recent_batch : [d.latest];
         if (currentRange === '1h' && Array.isArray(lastData.points)) {
           const pts = lastData.points;
-          const tail = pts.length > 0 ? pts[pts.length - 1] : null;
-          if (!tail || d.latest.ts_ms > tail.ts_ms) {
-            merged.points = [...pts.slice(-599), d.latest];
+          const tailTs = pts.length > 0 ? pts[pts.length - 1].ts_ms : 0;
+          const freshPts = incoming.filter(p => p && p.ts_ms > tailTs);
+          if (freshPts.length > 0) {
+            merged.points = [...pts, ...freshPts].slice(-600);
           }
         }
         if (Array.isArray(lastData.recent_rows)) {
           const rr = lastData.recent_rows;
-          const rtail = rr.length > 0 ? rr[rr.length - 1] : null;
-          if (!rtail || d.latest.ts_ms > rtail.ts_ms) {
-            merged.recent_rows = [...rr.slice(-24), d.latest];
+          const rtailTs = rr.length > 0 ? rr[rr.length - 1].ts_ms : 0;
+          const freshRows = incoming.filter(p => p && p.ts_ms > rtailTs);
+          if (freshRows.length > 0) {
+            merged.recent_rows = [...rr, ...freshRows].slice(-25);
           }
         }
         renderAll(merged);

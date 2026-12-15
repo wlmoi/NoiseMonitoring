@@ -25,17 +25,26 @@ export default async function handler(req, res) {
       ? await resolveDeviceLocation(firstAps, headerGeo, firstDevId)
       : { ...headerGeo, geo_source: 'IP Geolocation Gateway ISP', geo_accuracy_m: 8000 };
 
-    const enriched = rawItems.map(item => ({
-      ...item,
-      client_ip: item?.client_ip || resolvedGeo.client_ip,
-      geo_lat: item?.geo_lat ?? resolvedGeo.geo_lat,
-      geo_lon: item?.geo_lon ?? resolvedGeo.geo_lon,
-      geo_city: item?.geo_city || resolvedGeo.geo_city,
-      geo_region: item?.geo_region || resolvedGeo.geo_region,
-      geo_country: item?.geo_country || resolvedGeo.geo_country,
-      geo_source: item?.geo_source || resolvedGeo.geo_source,
-      geo_accuracy_m: item?.geo_accuracy_m ?? resolvedGeo.geo_accuracy_m
-    }));
+    const batchNowMs = Date.now();
+    const enriched = rawItems.map(item => {
+      const hasExplicitTs = Boolean(item?.recorded_at) || (Number.isFinite(Number(item?.ts_ms)) && Number(item?.ts_ms) > 1700000000000);
+      const offS = Number(item?.offset_s);
+      const fallbackIso = (!hasExplicitTs && Number.isFinite(offS))
+        ? new Date(batchNowMs + Math.round(offS * 1000)).toISOString()
+        : undefined;
+      return {
+        ...item,
+        ...(fallbackIso ? { recorded_at: fallbackIso } : {}),
+        client_ip: item?.client_ip || resolvedGeo.client_ip,
+        geo_lat: item?.geo_lat ?? resolvedGeo.geo_lat,
+        geo_lon: item?.geo_lon ?? resolvedGeo.geo_lon,
+        geo_city: item?.geo_city || resolvedGeo.geo_city,
+        geo_region: item?.geo_region || resolvedGeo.geo_region,
+        geo_country: item?.geo_country || resolvedGeo.geo_country,
+        geo_source: item?.geo_source || resolvedGeo.geo_source,
+        geo_accuracy_m: item?.geo_accuracy_m ?? resolvedGeo.geo_accuracy_m
+      };
+    });
     const inserted = await insertReadings(enriched);
     return res.status(200).json({ ok: true, inserted, geo: resolvedGeo, ts: new Date().toISOString() });
   } catch (err) {
