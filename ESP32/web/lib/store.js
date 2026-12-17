@@ -663,6 +663,15 @@ async function getPg() {
         source TEXT DEFAULT 'Kalibrasi GPS HP dan BSSID',
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+      CREATE TABLE IF NOT EXISTS suara_live_spectrum (
+        device_id TEXT PRIMARY KEY,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        ts_ms BIGINT NOT NULL DEFAULT 0,
+        laeq_db REAL,
+        lzeq_db REAL,
+        dom_hz REAL,
+        oct31 JSONB
+      );
     `);
     try {
       const tsCheck = await pgPool.query(`SELECT extname FROM pg_extension WHERE extname = 'timescaledb' LIMIT 1`);
@@ -970,6 +979,39 @@ export async function queryRecentScalar(limit = 25, deviceId = '') {
   });
 }
 
+const liveSpecMem = new Map();
+
+export async function upsertLiveSpectrum(body = {}) {
+  const devId = cleanDeviceId(body.device_id || DEFAULT_DEVICE_ID);
+  const rawOct = Array.isArray(body.oct31) ? body.oct31.slice(0, 31).map(v => numOrNull(v) ?? 0) : null;
+  if (!rawOct || rawOct.length < 22) return false;
+  const tsMs = Date.now();
+  const rec = {
+    device_id: devId,
+    ts_ms: tsMs,
+    laeq_db: numOrNull(body.laeq_db),
+    lzeq_db: numOrNull(body.lzeq_db),
+    dom_hz: numOrNull(body.dom_hz),
+    oct31: rawOct
+  };
+  liveSpecMem.set(devId, rec);
+  const pg = await getPg();
+  if (pg) {
+    await pg.query(
+      `INSERT INTO suara_live_spectrum (device_id, updated_at, ts_ms, laeq_db, lzeq_db, dom_hz, oct31)
+       VALUES ($1, NOW(), $2, $3, $4, $5, $6)
+       ON CONFLICT (device_id) DO UPDATE SET
+         updated_at = NOW(), ts_ms = EXCLUDED.ts_ms,
+         laeq_db = EXCLUDED.laeq_db, lzeq_db = EXCLUDED.lzeq_db,
+         dom_hz = EXCLUDED.dom_hz, oct31 = EXCLUDED.oct31`,
+      [devId, tsMs, rec.laeq_db, rec.lzeq_db, rec.dom_hz, JSON.stringify(rawOct)]
+    );
+  }
+  queryCache.delete(`latest:spec:${devId}`);
+  queryCache.delete('latest:spec:all');
+  return true;
+}
+
 // Single newest spectrum row ONLY (1.2 KB, cached 0.8s for true real-time 1s live updates)
 export async function queryLatestSpectrumOnly(deviceId = '') {
   const devList = deviceFilterList(deviceId);
@@ -977,6 +1019,27 @@ export async function queryLatestSpectrumOnly(deviceId = '') {
   return cachedQuery(cacheKey, 800, async () => {
     const pg = await getPg();
     if (pg) {
+      // 1) Prefer fresh real-time 2s live 1/3-octave spectrum (< 30s old) without polluting 1-minute suara_readings!
+      try {
+        const liveRes = devList
+          ? await pg.query(
+              `SELECT ts_ms, oct31 FROM suara_live_spectrum
+                WHERE oct31 IS NOT NULL AND device_id = ANY($1::text[])
+                  AND updated_at >= NOW() - INTERVAL '30 seconds'
+                ORDER BY updated_at DESC LIMIT 1`,
+              [devList]
+            )
+          : await pg.query(
+              `SELECT ts_ms, oct31 FROM suara_live_spectrum
+                WHERE oct31 IS NOT NULL
+                  AND updated_at >= NOW() - INTERVAL '30 seconds'
+                ORDER BY updated_at DESC LIMIT 1`
+            );
+        if (liveRes.rows[0] && Array.isArray(liveRes.rows[0].oct31)) {
+          return { oct31: liveRes.rows[0].oct31, fft96: null, wave64: null, live_ts_ms: Number(liveRes.rows[0].ts_ms) };
+        }
+      } catch {}
+
       const res = devList
         ? await pg.query(
             `SELECT oct31, fft96, wave64
@@ -994,6 +1057,13 @@ export async function queryLatestSpectrumOnly(deviceId = '') {
               LIMIT 1`
           );
       return res.rows[0] || null;
+    }
+    const nowMs = Date.now();
+    for (const [k, v] of liveSpecMem.entries()) {
+      if (devList && !devList.includes(k)) continue;
+      if ((nowMs - v.ts_ms) < 30000 && Array.isArray(v.oct31)) {
+        return { oct31: v.oct31, fft96: null, wave64: null, live_ts_ms: v.ts_ms };
+      }
     }
     if (sqliteDb) {
       const r = sqliteDb.prepare(
@@ -1027,6 +1097,7 @@ export async function queryLatestEnrichedFast(includeSpectrum = true, deviceId =
     latest.oct31 = spec.oct31 || null;
     latest.fft96 = spec.fft96 || null;
     latest.wave64 = spec.wave64 || null;
+    if (spec.live_ts_ms) latest.live_ts_ms = spec.live_ts_ms;
   }
   return latest;
 }

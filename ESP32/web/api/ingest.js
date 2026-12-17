@@ -1,4 +1,4 @@
-import { insertReadings, verifyIngestToken, extractGeoFromHeaders, resolveDeviceLocation } from '../lib/store.js';
+import { insertReadings, upsertLiveSpectrum, verifyIngestToken, extractGeoFromHeaders, resolveDeviceLocation } from '../lib/store.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -15,6 +15,10 @@ export default async function handler(req, res) {
   }
   try {
     const payload = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    if (payload && payload.live_only === true && Array.isArray(payload.oct31)) {
+      await upsertLiveSpectrum(payload);
+      return res.status(200).json({ ok: true, live_only: true, ts: new Date().toISOString() });
+    }
     const rawItems = Array.isArray(payload?.records) ? payload.records : [payload];
     const headerGeo = extractGeoFromHeaders(req.headers);
 

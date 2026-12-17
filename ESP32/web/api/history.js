@@ -46,7 +46,7 @@ export default async function handler(req, res) {
         queryLatestEnrichedFast(true, deviceId),
         queryRecentScalar(10, deviceId).catch(() => [])
       ]);
-      const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
+      const online = latest ? (Date.now() - Math.max(latest.ts_ms || 0, latest.live_ts_ms || 0)) < 180000 : false;
       res.setHeader('Cache-Control', 'no-store, max-age=0');
       return res.status(200).json({
         ok: true,
@@ -68,7 +68,7 @@ export default async function handler(req, res) {
         getLatestLocationFull(deviceId || 'all').catch(() => null)
       ]);
       const latest = recent.length > 0 ? recent[recent.length - 1] : null;
-      const online = latest ? (Date.now() - latest.ts_ms) < 180000 : false;
+      const online = latest ? (Date.now() - Math.max(latest.ts_ms || 0, latest.live_ts_ms || 0)) < 180000 : false;
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=1, stale-while-revalidate=2');
       return res.status(200).json({
         ok: true,
