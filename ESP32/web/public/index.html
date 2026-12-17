@@ -25,11 +25,11 @@
   --cyan-bg:#e3f5fd;
   --amber:#d97706;
   --amber-bg:#fef3c7;
-  --green:#0f766e;
-  --green-bg:#ccfbf1;
-  --red:#dc2626;
-  --red-deep:#991b1b;
-  --red-bg:#fee2e2;
+  --green:#457B9D;
+  --green-bg:#e6f0f7;
+  --red:#9B1B30;
+  --red-deep:#7f1d1d;
+  --red-bg:#fde8ec;
   --rad:18px;
   --rad-sm:13px;
   --sh:0 1px 2px rgba(15,23,42,.03),0 8px 24px rgba(15,23,42,.05);
@@ -154,12 +154,12 @@ button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.
   border:1px solid var(--bdr);background:var(--surf);color:var(--ink2);
 }
 .pill .dot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
-.pill.ok{background:var(--blue-bg);border-color:#93c5fd;color:var(--blue)}
-.pill.ok .dot{background:var(--cyan);box-shadow:0 0 0 3px rgba(22,155,215,.22)}
-.pill.warn{background:var(--amber-bg);border-color:#fcd34d;color:var(--amber)}
-.pill.warn .dot{background:var(--amber)}
-.pill.alert{background:var(--red-bg);border-color:#fca5a5;color:var(--red)}
-.pill.alert .dot{background:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.25)}
+.pill.ok{background:#e6f0f7;border-color:#457B9D;color:#1B3A57}
+.pill.ok .dot{background:#457B9D;box-shadow:0 0 0 3px rgba(69,123,157,.22)}
+.pill.warn{background:#f1f5f9;border-color:#cbd5e1;color:#475569}
+.pill.warn .dot{background:#94a3b8}
+.pill.alert{background:#fde8ec;border-color:#9B1B30;color:#9B1B30}
+.pill.alert .dot{background:#9B1B30;box-shadow:0 0 0 3px rgba(155,27,48,.22)}
 
 /* MAIN & SECTIONS */
 .wrap{max-width:1200px;margin:0 auto;padding:18px 16px 28px}
@@ -523,7 +523,7 @@ button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.
   font-family:var(--mono);font-size:.71rem;font-weight:800;
   background:var(--blue-bg);color:var(--blue);border:1px solid #93c5fd;
 }
-.diurnal-badge.full{background:#dcfce7;color:#15803d;border-color:#86efac}
+.diurnal-badge.full{background:#e6f0f7;color:#1B3A57;border-color:#457B9D}
 .diurnal-badge.warn{background:var(--amber-bg);color:var(--amber);border-color:#fcd34d}
 
 /* CHARTS */
@@ -1380,17 +1380,17 @@ body.auth-locked{overflow:hidden}
         <button class="lang-btn" id="langEn" type="button" data-lang="en">EN</button>
       </div>
 
-      <!-- MULTI-NODE SOURCE SELECTOR (Node-1 Terpasang / Node-2 Pembanding) -->
-      <select id="nodeSel" class="sel-pill" aria-label="Pilih Sumber Node Sensor" style="max-width:225px">
-        <option value="sonometri-esp32s3-01">Node-1 (Terpasang Aktif)</option>
-        <option value="sonometri-rpi4-01">Node-2 (Pembanding)</option>
+      <!-- MULTI-NODE SOURCE SELECTOR -->
+      <select id="nodeSel" class="sel-pill" aria-label="Pilih Node Sensor" style="max-width:190px">
+        <option value="sonometri-esp32s3-01">Node-1</option>
+        <option value="sonometri-rpi4-01">Node-2</option>
         <option value="all">Semua Node</option>
       </select>
 
-      <!-- LIVE STATUS PILL -->
+      <!-- NODE ON/OFF STATUS PILL -->
       <div class="pill warn" id="livePill">
         <span class="dot"></span>
-        <span id="livePillTxt">STANDBY</span>
+        <span id="livePillTxt">OFF</span>
       </div>
 
       <!-- DIRECT BACKEND LIVE LINK (HIGHLIGHTED) -->
@@ -1422,16 +1422,15 @@ body.auth-locked{overflow:hidden}
   <section id="sec-slm" class="sec active">
     <div class="sec-head">
       <div>
-        <div class="lbl" data-i18n="slm_kicker">01 Pengukuran Akustik B200 (60 Detik UTC &amp; 22 Pita 1/3 Oktaf)</div>
         <h1 class="sec-title" data-i18n="slm_title">Sound Level Meter dan Spektrum 1/3 Oktaf</h1>
       </div>
       <div class="btn-grp">
-        <span class="diurnal-badge" id="nodeActiveBadge" style="background:#dcfce7;color:#166534;border-color:#86efac">Node-1 ● TERPASANG AKTIF</span>
+        <span class="diurnal-badge" id="nodeActiveBadge" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1">Node-1 · OFF</span>
         <span class="lbl" id="lastUpdateTxt">Menunggu data</span>
       </div>
     </div>
 
-    <!-- 24 HOUR BAR CHART (LAeq, LZeq, FREKUENSI DOMINAN PER JAM) & SLM KPIS -->
+    <!-- 24 HOUR BAR CHART (LAeq & LZeq PER JAM, 00 hingga 24) -->
     <div class="card">
       <div class="card-hdr">
         <span class="card-t">
@@ -1448,33 +1447,15 @@ body.auth-locked{overflow:hidden}
             <option value="WIT">WIT</option>
             <option value="UTC">UTC</option>
           </select>
-          <div class="oct-sw" id="slmSourceSw" role="group" aria-label="Mode SLM LIVE atau Mean Periode">
-            <button class="oct-btn active" type="button" data-slm-src="live">LIVE</button>
-            <button class="oct-btn" type="button" data-slm-src="mean">Mean Periode (1 Jam)</button>
-          </div>
-          <span class="lbl" id="deviceIdTxt">Node-1 (sonometri-esp32s3-01)</span>
         </div>
-      </div>
-      <div id="slmMeanBar" class="diurnal-meta" style="display:none;margin-bottom:10px;gap:8px;flex-wrap:wrap">
-        <label style="font-size:.76rem;font-weight:600">Awal: <input id="slmMeanFrom" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
-        <label style="font-size:.76rem;font-weight:600">Akhir: <input id="slmMeanTo" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
-        <button class="btn" id="btnSlmDefault1h" type="button" style="padding:4px 9px;font-size:.75rem">Default 1 Jam Hari Ini</button>
-        <button class="btn primary" id="btnSlmCalcMean" type="button" style="padding:4px 10px;font-size:.75rem">Terapkan Mean</button>
-        <span class="diurnal-badge" id="slmMeanSummary">Mean Energi: 0 rekaman</span>
       </div>
 
       <!-- 2 REAL 24-HOUR BAR CHARTS: LAeq & LZeq PER JAM (00 hingga 24) -->
-      <div class="diurnal-meta" id="slm24Meta" style="margin-bottom:10px;gap:10px;flex-wrap:wrap">
-        <span id="slm24DateInfo">Menyiapkan 24 Hour Bar Chart (WIB)...</span>
-        <span class="diurnal-badge" id="vLaeqPill" style="background:#e0f2fe;color:#075985;border-color:#7dd3fc">LAeq: 0.0 dBA</span>
-        <span class="diurnal-badge" id="vLzeqPill" style="background:#ede9fe;color:#4c1d95;border-color:#c4b5fd">LZeq: 0.0 dBZ</span>
-        <span class="diurnal-badge" id="slm24CovBadge">Jam 00 hingga 24</span>
-      </div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
         <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdff">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
             <strong style="font-size:.86rem;color:var(--navy)">LAeq per Jam (dBA)</strong>
-            <span class="lbl" id="bar24LaeqMeta">Jam 00 hingga 24</span>
+            <span class="lbl" id="bar24LaeqMeta">00 – 24</span>
           </div>
           <div class="chart-box sm" style="height:210px">
             <canvas id="bar24LaeqCanvas"></canvas>
@@ -1484,7 +1465,7 @@ body.auth-locked{overflow:hidden}
         <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdff">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
             <strong style="font-size:.86rem;color:var(--navy)">LZeq per Jam (dBZ)</strong>
-            <span class="lbl" id="bar24LzeqMeta">Jam 00 hingga 24</span>
+            <span class="lbl" id="bar24LzeqMeta">00 – 24</span>
           </div>
           <div class="chart-box sm" style="height:210px">
             <canvas id="bar24LzeqCanvas"></canvas>
@@ -1501,46 +1482,47 @@ body.auth-locked{overflow:hidden}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
           <span data-i18n="ts_title">Grafik Tren Time Series</span>
         </span>
-        <div class="oct-ctrl-row">
+        <div class="oct-ctrl-row" style="flex-wrap:wrap">
           <div class="ts-series-sw" id="tsSeriesSw" role="group" aria-label="Pilih Garis Time Series">
-            <button class="ts-sbtn active" type="button" data-ts-s="laeq"><span class="sdot" style="background:#0054a6"></span>LAeq</button>
-            <button class="ts-sbtn" type="button" data-ts-s="lzeq"><span class="sdot" style="background:#1b2a6b"></span>LZeq</button>
+            <button class="ts-sbtn active" type="button" data-ts-s="laeq"><span class="sdot" style="background:#457B9D"></span>LAeq</button>
+            <button class="ts-sbtn" type="button" data-ts-s="lzeq"><span class="sdot" style="background:#1B3A57"></span>LZeq</button>
           </div>
           <div class="rng-grp" id="rangeGroup">
-            <button class="rng-btn active" data-range="1h" type="button">1H</button>
+            <button class="rng-btn" data-range="1h" type="button">1H</button>
             <button class="rng-btn" data-range="6h" type="button">6H</button>
             <button class="rng-btn" data-range="24h" type="button">24H</button>
             <button class="rng-btn" data-range="7d" type="button">7D</button>
             <button class="rng-btn" data-range="31d" type="button">31D</button>
-            <button class="rng-btn" data-range="all" type="button">ALL</button>
+            <button class="rng-btn active" data-range="all" type="button">ALL</button>
+            <button class="rng-btn" data-range="custom" type="button">Custom</button>
           </div>
         </div>
       </div>
-      <div class="diurnal-meta" id="tsRangeBar" style="margin-bottom:9px">
-        <span id="tsWindowTxt">Rentang Waktu: Memuat data...</span>
-        <span class="diurnal-badge" id="tsGranBadge">60 data/jam (1 menit/titik)</span>
-        <span class="diurnal-badge" id="tsBoundsBadge">LAeq 0.0 hingga 0.0 dBA</span>
+      <div id="tsCustomBar" class="diurnal-meta" style="display:none;margin-bottom:9px;gap:8px;flex-wrap:wrap">
+        <label style="font-size:.76rem;font-weight:600">Dari: <input id="tsFromInp" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <label style="font-size:.76rem;font-weight:600">Sampai: <input id="tsToInp" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <button class="btn primary" id="btnTsApplyCustom" type="button" style="padding:4px 10px;font-size:.75rem">Terapkan</button>
       </div>
       <div class="chart-box" id="tsWrap">
         <canvas id="tsCanvas"></canvas>
         <div class="chart-tip" id="tsTip"></div>
       </div>
       <div class="legend-row">
-        <span class="leg-item" id="legTsLaeq"><span class="leg-dot" style="background:#0054a6"></span>LAeq (dBA)</span>
-        <span class="leg-item" id="legTsLzeq" style="display:none"><span class="leg-dot" style="background:#1b2a6b"></span>LZeq (dBZ)</span>
+        <span class="leg-item" id="legTsLaeq"><span class="leg-dot" style="background:#457B9D"></span>LAeq (dBA)</span>
+        <span class="leg-item" id="legTsLzeq" style="display:none"><span class="leg-dot" style="background:#1B3A57"></span>LZeq (dBZ)</span>
         <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="ref_55">Batas Permukiman 55 dBA</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span><span data-i18n="ref_70">Batas Bising Intens 70 dBA</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#9B1B30"></span><span data-i18n="ref_70">Batas Bising Intens 70 dBA</span></span>
       </div>
     </div>
 
-    <!-- 1/3 OCTAVE FULL WIDTH (LIVE / HISTORIS; FFT & WAVEFORM REMOVED) -->
+    <!-- 1/3 OCTAVE FULL WIDTH (LIVE / HISTORIS) -->
     <div class="card">
       <div class="card-hdr">
         <span class="card-t">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="17" y="9" width="4" height="11" rx="1"/></svg>
           <span data-i18n="oct_title">Spektrum Sepertiga Oktaf (63 Hz – 8 kHz)</span>
         </span>
-        <div class="oct-ctrl-row">
+        <div class="oct-ctrl-row" style="flex-wrap:wrap">
           <div class="oct-sw" id="octSourceSw" role="group" aria-label="Mode Spektrum LIVE atau Historis">
             <button class="oct-btn active" type="button" data-oct-src="live">LIVE</button>
             <button class="oct-btn" type="button" data-oct-src="hist">Historis</button>
@@ -1552,14 +1534,23 @@ body.auth-locked{overflow:hidden}
           <span class="lbl" id="octHoverReadout"></span>
         </div>
       </div>
+      <div id="octHistBar" class="diurnal-meta" style="display:none;margin-bottom:9px;gap:8px;flex-wrap:wrap">
+        <select id="octHistRecSel" class="sel-pill" aria-label="Pilih Data Historis 1/3 Oktaf" style="max-width:300px">
+          <option value="avg">Memuat data historis...</option>
+        </select>
+        <label style="font-size:.75rem;font-weight:600">Dari: <input id="octHistFrom" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <label style="font-size:.75rem;font-weight:600">Sampai: <input id="octHistTo" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <button class="btn primary" id="btnOctHistLoad" type="button" style="padding:4px 10px;font-size:.75rem">Muat</button>
+        <span class="lbl" id="octHistStatus" style="color:var(--ink2)"></span>
+      </div>
       <div class="chart-box sm" id="octWrap">
         <canvas id="octCanvas"></canvas>
         <div class="chart-tip" id="octTip"></div>
       </div>
       <div class="legend-row">
-        <span class="leg-item"><span class="leg-dot" style="background:#0054a6"></span><span data-i18n="oct_leg_norm">Di bawah 55 dBA</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#457B9D"></span><span data-i18n="oct_leg_norm">Di bawah 55 dBA</span></span>
         <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="oct_leg_mod">55 hingga 70 dBA</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span><span data-i18n="oct_leg_high">Intens di atas 70 dBA</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#9B1B30"></span><span data-i18n="oct_leg_high">Intens di atas 70 dBA</span></span>
       </div>
     </div>
   </section>
@@ -1568,7 +1559,6 @@ body.auth-locked{overflow:hidden}
   <section id="sec-data" class="sec">
     <div class="sec-head">
       <div>
-        <div class="lbl" data-i18n="data_kicker">02 Statistik Persentil, Peta Lokasi IP, Memori, dan CSV</div>
         <h2 class="sec-title" data-i18n="data_title">Analitik Data, Lokasi Alat, dan Unduhan Permanen</h2>
       </div>
       <div class="btn-grp">
@@ -1918,7 +1908,6 @@ body.auth-locked{overflow:hidden}
   <section id="sec-about" class="sec">
     <div class="sec-head">
       <div>
-        <div class="lbl" data-i18n="about_kicker">03 Dokumentasi Teknis End to End, Memori, Lokasi, dan Referensi</div>
         <h2 class="sec-title" data-i18n="about_title">Tentang Instrumen Pemantau Kebisingan SONOMETRI</h2>
       </div>
     </div>
@@ -4119,7 +4108,9 @@ const NAV_META = {
 
 let currentLang = localStorage.getItem('sonometri_lang') === 'en' ? 'en' : 'id';
 let currentSec = 'slm';
-let currentRange = '1h';
+let currentRange = 'all';
+let tsCustomFromMs = 0;
+let tsCustomToMs = 0;
 let lastData = null;
 let lastMapKey = '';
 let tsGeom = null, fftGeom = null, octGeom = null, waveGeom = null, diurnalGeom = null;
@@ -4194,9 +4185,41 @@ document.querySelectorAll('.rng-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     currentRange = btn.dataset.range;
     document.querySelectorAll('.rng-btn').forEach(b => b.classList.toggle('active', b === btn));
-    document.getElementById('pctRangeBadge').textContent = tr('range_prefix') + ' ' + currentRange.toUpperCase();
-    fetchHistoryOnce();
+    const pctEl = document.getElementById('pctRangeBadge');
+    if (pctEl) pctEl.textContent = tr('range_prefix') + ' ' + currentRange.toUpperCase();
+    const cbar = document.getElementById('tsCustomBar');
+    if (cbar) cbar.style.display = (currentRange === 'custom') ? 'flex' : 'none';
+    if (currentRange === 'custom') {
+      const fInp = document.getElementById('tsFromInp');
+      const tInp = document.getElementById('tsToInp');
+      if (fInp && tInp && !fInp.value) {
+        const now = Date.now();
+        fInp.value = toLocalDatetimeInput(now - 24 * 3600000);
+        tInp.value = toLocalDatetimeInput(now);
+      }
+      const fMs = fInp?.value ? Date.parse(fInp.value) : 0;
+      const tMs = tInp?.value ? Date.parse(tInp.value) : 0;
+      if (Number.isFinite(fMs) && Number.isFinite(tMs) && tMs > fMs) {
+        tsCustomFromMs = fMs;
+        tsCustomToMs = tMs;
+        fetchHistoryOnce(true);
+      }
+      return;
+    }
+    fetchHistoryOnce(true);
   });
+});
+document.getElementById('btnTsApplyCustom')?.addEventListener('click', () => {
+  const fInp = document.getElementById('tsFromInp');
+  const tInp = document.getElementById('tsToInp');
+  const fMs = fInp?.value ? Date.parse(fInp.value) : 0;
+  const tMs = tInp?.value ? Date.parse(tInp.value) : 0;
+  if (Number.isFinite(fMs) && Number.isFinite(tMs) && tMs > fMs) {
+    currentRange = 'custom';
+    tsCustomFromMs = fMs;
+    tsCustomToMs = tMs;
+    fetchHistoryOnce(true);
+  }
 });
 
 function fmtNum(v, dec = 1) {
@@ -4225,7 +4248,7 @@ if (nodeSelEl) {
     selectedDiurnalDate = '';
     lastMapKey = '';
     updateCsvLinks();
-    fetchHistoryOnce();
+    fetchHistoryOnce(true);
   });
 }
 function updateCsvLinks() {
@@ -4376,15 +4399,11 @@ function drawTimeSeries(points) {
 
   drawAxisFrame(ctx, pad, w, h, 'dB', tr('ax_time') + ' (' + currentTz + ')');
 
-  const winEl = document.getElementById('tsWindowTxt');
-  const bndEl = document.getElementById('tsBoundsBadge');
   if (!points || points.length === 0) {
     ctx.fillStyle = '#64748b';
     ctx.textAlign = 'center';
     ctx.font = '600 12px system-ui,sans-serif';
-    ctx.fillText(tr('waiting_data'), pad.l + pw / 2, pad.t + ph / 2);
-    if (winEl) winEl.textContent = tr('waiting_data');
-    if (bndEl) bndEl.textContent = currentLang === 'en' ? 'LAeq 0.0 to 0.0 dBA' : 'LAeq 0.0 hingga 0.0 dBA';
+    ctx.fillText(currentLang === 'en' ? 'No data in selected range' : 'Tidak ada data pada rentang ini', pad.l + pw / 2, pad.t + ph / 2);
     tsGeom = null;
     return;
   }
@@ -4393,51 +4412,6 @@ function drawTimeSeries(points) {
   const tMin = points[0].ts_ms;
   const tMax = Math.max(tMin + 1000, points[n - 1].ts_ms);
   const xOf = ts => n === 1 ? pad.l + pw / 2 : pad.l + pw * ((ts - tMin) / (tMax - tMin));
-
-  // Compute end-to-end LAeq min & max bounds
-  let laMin = 999, laMax = -999;
-  points.forEach(p => {
-    const v = Number(p.laeq_db);
-    if (Number.isFinite(v) && v > 0) {
-      if (v < laMin) laMin = v;
-      if (v > laMax) laMax = v;
-    }
-  });
-  const hasRange = laMin < 999 && laMax > -999;
-
-  if (winEl) {
-    const tzOpt = TZ_IANA_MAP[currentTz] || 'Asia/Jakarta';
-    const fmtFull = ms => {
-      const d = new Date(ms);
-      const dt = d.toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'id-ID', { timeZone: tzOpt, day: '2-digit', month: 'short' });
-      const tm = d.toLocaleTimeString(currentLang === 'en' ? 'en-GB' : 'id-ID', { timeZone: tzOpt, hour: '2-digit', minute: '2-digit', hour12: false });
-      return dt + ' ' + tm;
-    };
-    winEl.textContent = (currentLang === 'en' ? 'Range: ' : 'Rentang: ') + fmtFull(tMin) + (currentLang === 'en' ? ' to ' : ' hingga ') + fmtFull(tMax) + ' ' + currentTz + ' (' + n + (currentLang === 'en' ? ' pts)' : ' titik)');
-  }
-  if (bndEl && hasRange) {
-    bndEl.className = laMax >= 70 ? 'diurnal-badge warn' : 'diurnal-badge';
-    bndEl.textContent = (currentLang === 'en' ? 'LAeq Bounds ' : 'Batas LAeq ') + fmtNum(laMin, 1) + (currentLang === 'en' ? ' to ' : ' hingga ') + fmtNum(laMax, 1) + ' dBA';
-  }
-
-  // Draw subtle data Min & Max horizontal guide bounds
-  if (hasRange) {
-    const maxLbl = (currentLang === 'en' ? 'Max ' : 'Maks ') + fmtNum(laMax, 1);
-    [[laMax, maxLbl], [laMin, 'Min ' + fmtNum(laMin, 1)]].forEach(([val, lbl], idx) => {
-      const y = yOf(val);
-      ctx.save();
-      ctx.setLineDash([2, 3]);
-      ctx.strokeStyle = 'rgba(27,42,107,0.45)';
-      ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-      ctx.restore();
-      ctx.fillStyle = '#1b2a6b';
-      ctx.font = '700 8.5px ui-monospace,monospace';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = idx === 0 ? 'bottom' : 'top';
-      ctx.fillText(lbl, pad.l + 4, idx === 0 ? y - 2 : y + 2);
-    });
-  }
 
   ctx.fillStyle = '#475569';
   ctx.textAlign = 'center';
@@ -4456,8 +4430,8 @@ function drawTimeSeries(points) {
 
   const vis = window.tsVisible || { laeq: true, lzeq: false };
   const allSeries = [
-    { id: 'lzeq', key: 'lzeq_db', col: '#1b2a6b', lw: 1.6, fill: !vis.laeq },
-    { id: 'laeq', key: 'laeq_db', col: '#0054a6', lw: 2.3, fill: true }
+    { id: 'lzeq', key: 'lzeq_db', col: '#1B3A57', lw: 1.7, fill: !vis.laeq },
+    { id: 'laeq', key: 'laeq_db', col: '#457B9D', lw: 2.3, fill: true }
   ];
   const series = allSeries.filter(s => vis[s.id]);
   series.forEach(s => {
@@ -4484,9 +4458,9 @@ function drawTimeSeries(points) {
     }
   });
 
-  // Highlight intense red points >= 70 dBA when LAeq is active
+  // Highlight intense crimson points >= 70 dBA when LAeq is active
   if (vis.laeq) {
-    ctx.fillStyle = '#dc2626';
+    ctx.fillStyle = '#9B1B30';
     points.forEach(p => {
       if (Number.isFinite(p.laeq_db) && p.laeq_db >= 70) {
         ctx.beginPath();
@@ -4728,7 +4702,7 @@ function drawOctave(latest) {
       ctx.fillRect(pad.l + i * bw, pad.t, bw, ph);
     }
 
-    ctx.fillStyle = isHov ? '#1b2a6b' : (v >= 70 ? '#dc2626' : (v >= 55 ? '#d97706' : '#0054a6'));
+    ctx.fillStyle = isHov ? '#1B3A57' : (v >= 70 ? '#9B1B30' : (v >= 55 ? '#d97706' : '#457B9D'));
     ctx.fillRect(x, y, barW, bh);
 
     if (isHov) {
@@ -4925,7 +4899,7 @@ function drawDiurnal(hourly) {
     if (v !== null && Number.isFinite(v)) {
       const y = yOf(v);
       const bh = Math.max(4, pad.t + ph - y);
-      ctx.fillStyle = isHov ? '#1b2a6b' : (v >= 70 ? '#dc2626' : (v >= 55 ? '#d97706' : '#0054a6'));
+      ctx.fillStyle = isHov ? '#1B3A57' : (v >= 70 ? '#9B1B30' : (v >= 55 ? '#d97706' : '#457B9D'));
       ctx.fillRect(x, y, Math.max(3, bw - 4), bh);
     } else {
       ctx.fillStyle = '#dbe5f2';
@@ -5097,11 +5071,11 @@ function drawSlm24BarCharts(data) {
 
   drawSingle24Bar('bar24LaeqCanvas', hLa, hCnt, {
     minV: 20, maxV: 100, unit: 'dBA', label: 'LAeq',
-    colorFn: v => v >= 70 ? '#dc2626' : (v >= 55 ? '#d97706' : '#0054a6')
+    colorFn: v => v >= 70 ? '#9B1B30' : (v >= 55 ? '#d97706' : '#457B9D')
   });
   drawSingle24Bar('bar24LzeqCanvas', hLz, hCnt, {
     minV: 20, maxV: 105, unit: 'dBZ', label: 'LZeq',
-    colorFn: v => v >= 75 ? '#9b1b30' : '#1b3a57'
+    colorFn: v => v >= 75 ? '#9B1B30' : '#1B3A57'
   });
 }
 
@@ -5144,13 +5118,13 @@ document.getElementById('slm24DateSel')?.addEventListener('change', e => {
   selectedDiurnalDate = e.target.value;
   localStorage.setItem('sonometri_diurnal_date', selectedDiurnalDate);
   if (diurnalDateSelEl) diurnalDateSelEl.value = selectedDiurnalDate;
-  fetchHistoryOnce();
+  fetchHistoryOnce(true);
 });
 document.getElementById('slm24TzSel')?.addEventListener('change', e => {
   currentTz = TZ_IANA_MAP[e.target.value] ? e.target.value : 'WIB';
   localStorage.setItem('sonometri_tz', currentTz);
   if (tzSelEl) tzSelEl.value = currentTz;
-  fetchHistoryOnce();
+  fetchHistoryOnce(true);
 });
 
 function drawVisibleCharts(data) {
@@ -5346,33 +5320,23 @@ function renderAll(data) {
   const pillTxt = document.getElementById('livePillTxt');
   if (data.online) {
     pill.className = la >= 70 ? 'pill alert' : 'pill ok';
-    pillTxt.textContent = tr('status_online');
+    pillTxt.textContent = 'ON';
   } else {
     pill.className = 'pill warn';
-    pillTxt.textContent = tr('status_standby');
+    pillTxt.textContent = 'OFF';
+  }
+
+  const isNode1 = (currentNode === 'sonometri-esp32s3-01' || currentNode === 'Node-1' || (!currentNode && ((latest && latest.device_id) || '').includes('esp32')));
+  const nodeName = isNode1 ? 'Node-1' : (currentNode === 'all' ? (currentLang === 'en' ? 'All Nodes' : 'Semua Node') : 'Node-2');
+  const nb = document.getElementById('nodeActiveBadge');
+  if (nb) {
+    nb.textContent = nodeName + ' · ' + (data.online ? 'ON' : 'OFF');
+    nb.style.background = data.online ? '#e6f0f7' : '#f1f5f9';
+    nb.style.color = data.online ? '#1B3A57' : '#475569';
+    nb.style.borderColor = data.online ? '#457B9D' : '#cbd5e1';
   }
 
   if (latest) {
-    const meanStats = window.currentSlmSource === 'mean' ? window.computeSlmPeriodMean(data) : null;
-    const effLa = meanStats && meanStats.laeq !== null ? meanStats.laeq : la;
-    const lz = meanStats && meanStats.lzeq !== null ? meanStats.lzeq : (Number(latest.lzeq_db) || 0);
-    const modeTag = meanStats ? ('Mean ' + meanStats.count + ' data') : 'LIVE';
-
-    const laPill = document.getElementById('vLaeqPill');
-    if (laPill) laPill.textContent = 'LAeq (' + modeTag + '): ' + fmtNum(effLa, 1) + ' dBA';
-    const lzPill = document.getElementById('vLzeqPill');
-    if (lzPill) lzPill.textContent = 'LZeq (' + modeTag + '): ' + fmtNum(lz, 1) + ' dBZ';
-
-    const isNode1 = (currentNode === 'sonometri-esp32s3-01' || currentNode === 'Node-1' || (!currentNode && (latest.device_id || '').includes('esp32')));
-    const nodeName = isNode1 ? 'Node-1' : (currentNode === 'all' ? 'Semua Node' : 'Node-2');
-    const devEl = document.getElementById('deviceIdTxt');
-    if (devEl) devEl.textContent = nodeName + ' (' + (latest.device_id || 'sonometri-esp32s3-01') + ')';
-    const nb = document.getElementById('nodeActiveBadge');
-    if (nb) {
-      nb.textContent = isNode1 ? 'Node-1 ● TERPASANG AKTIF' : (currentNode === 'all' ? 'SEMUA NODE' : 'Node-2 ○ PEMBANDING');
-      nb.style.background = isNode1 ? '#dcfce7' : '#e2e8f0';
-      nb.style.color = isNode1 ? '#166534' : '#334155';
-    }
     const luEl = document.getElementById('lastUpdateTxt');
     if (luEl) luEl.textContent = tr('updated_at') + ' ' + fmtTime(latest.ts_ms);
 
@@ -5381,7 +5345,7 @@ function renderAll(data) {
     const smEl = document.getElementById('sMem');
     if (smEl) smEl.textContent = sramKib + ' KiB SRAM';
     const soEl = document.getElementById('sOled');
-    if (soEl) soEl.textContent = 'PSRAM ' + psramMib + ' MiB OLED ' + (latest.oled_ok ? 'OK' : 'Standby');
+    if (soEl) soEl.textContent = 'PSRAM ' + psramMib + ' MiB OLED ' + (latest.oled_ok ? 'OK' : 'OFF');
   }
 
   // Percentile Table (L10 L50 L90)
@@ -5399,10 +5363,10 @@ function renderAll(data) {
     if (nodeSelEl.dataset.sig !== sig) {
       nodeSelEl.dataset.sig = sig;
       const opts = data.devices.map(d => {
-        const st = d.online ? 'LIVE' : 'Standby';
+        const st = d.online ? 'ON' : 'OFF';
         const friendly = d.device_id === 'sonometri-esp32s3-01'
-          ? 'Node-1 (Terpasang Aktif)'
-          : (d.device_id === 'sonometri-rpi4-01' ? 'Node-2 (Pembanding)' : d.label);
+          ? 'Node-1'
+          : (d.device_id === 'sonometri-rpi4-01' ? 'Node-2' : d.label);
         return '<option value="' + d.device_id + '">' + friendly + ' · ' + st + '</option>';
       });
       opts.push('<option value="all">' + (currentLang === 'en' ? 'All Nodes' : 'Semua Node') + '</option>');
@@ -5601,23 +5565,73 @@ document.querySelectorAll('#slmSourceSw .oct-btn').forEach(b => {
 document.getElementById('btnSlmDefault1h')?.addEventListener('click', () => { setDefaultSlm1hToday(); if (lastData) renderAll(lastData); });
 document.getElementById('btnSlmCalcMean')?.addEventListener('click', () => { if (lastData) renderAll(lastData); });
 
+window.octHistPayload = { count: 0, avg_oct31: null, records: [] };
+
+async function loadHistoricalOctave() {
+  const sel = document.getElementById('octHistRecSel');
+  const stEl = document.getElementById('octHistStatus');
+  const fInp = document.getElementById('octHistFrom');
+  const tInp = document.getElementById('octHistTo');
+  if (stEl) stEl.textContent = currentLang === 'en' ? 'Loading...' : 'Memuat...';
+  try {
+    let url = '/api/history?mode=octhist&limit=60';
+    if (currentNode && currentNode !== 'all') url += '&device_id=' + encodeURIComponent(currentNode);
+    const fMs = fInp?.value ? Date.parse(fInp.value) : 0;
+    const tMs = tInp?.value ? Date.parse(tInp.value) : 0;
+    if (Number.isFinite(fMs) && fMs > 0) url += '&from=' + encodeURIComponent(String(fMs));
+    if (Number.isFinite(tMs) && tMs > 0) url += '&to=' + encodeURIComponent(String(tMs));
+    const res = await fetch(url);
+    const d = res.ok ? await res.json() : null;
+    if (d && d.ok && d.count > 0) {
+      window.octHistPayload = d;
+      if (sel) {
+        const opts = ['<option value="avg">' + (currentLang === 'en' ? ('Energy Mean (' + d.count + ' records)') : ('Rata-rata Energi (' + d.count + ' rekaman)')) + '</option>'];
+        d.records.forEach((r, idx) => {
+          opts.push('<option value="' + idx + '">' + fmtTime(r.ts_ms) + ' · LAeq ' + fmtNum(r.laeq_db, 1) + ' dBA</option>');
+        });
+        sel.innerHTML = opts.join('');
+        sel.value = 'avg';
+      }
+      window.histOct31 = Array.isArray(d.avg_oct31) ? d.avg_oct31 : (d.records[0]?.oct31 || null);
+      if (stEl) stEl.textContent = d.count + (currentLang === 'en' ? ' spectra loaded' : ' spektrum dimuat');
+    } else {
+      window.octHistPayload = { count: 0, avg_oct31: null, records: [] };
+      window.histOct31 = (lastData && lastData.latest && Array.isArray(lastData.latest.oct31)) ? lastData.latest.oct31.map(Number) : null;
+      if (sel) sel.innerHTML = '<option value="avg">' + (currentLang === 'en' ? 'No historical spectra in range' : 'Tidak ada spektrum pada rentang ini') + '</option>';
+      if (stEl) stEl.textContent = currentLang === 'en' ? '0 records' : '0 rekaman';
+    }
+  } catch (_) {
+    if (stEl) stEl.textContent = currentLang === 'en' ? 'Failed to load' : 'Gagal memuat';
+  }
+  drawOctave(lastData ? lastData.latest : null);
+}
+
 document.querySelectorAll('#octSourceSw .oct-btn').forEach(b => {
   b.addEventListener('click', () => {
     window.currentOctSource = b.dataset.octSrc === 'hist' ? 'hist' : 'live';
     document.querySelectorAll('#octSourceSw .oct-btn').forEach(x => x.classList.toggle('active', x.dataset.octSrc === window.currentOctSource));
-    if (window.currentOctSource === 'hist' && lastData) {
-      const withOct = (lastData.points || []).concat(lastData.recent_rows || []).filter(p => Array.isArray(p.oct31) && p.oct31.length >= 27);
-      if (withOct.length) {
-        const avg = [];
-        for (let i = 0; i < 31; i++) avg.push(calcEnergyMean(withOct.map(p => Number(p.oct31[i]))) ?? 0);
-        window.histOct31 = avg;
-      } else if (lastData.latest && Array.isArray(lastData.latest.oct31)) {
-        window.histOct31 = lastData.latest.oct31.map(Number);
-      }
+    const hbar = document.getElementById('octHistBar');
+    if (hbar) hbar.style.display = (window.currentOctSource === 'hist') ? 'flex' : 'none';
+    if (window.currentOctSource === 'hist') {
+      loadHistoricalOctave();
+    } else {
+      drawOctave(lastData ? lastData.latest : null);
     }
-    if (lastData && lastData.latest) drawOctave(lastData.latest);
   });
 });
+
+document.getElementById('octHistRecSel')?.addEventListener('change', e => {
+  const val = e.target.value;
+  const p = window.octHistPayload || { avg_oct31: null, records: [] };
+  if (val === 'avg') {
+    window.histOct31 = p.avg_oct31;
+  } else {
+    const rec = p.records[Number(val)];
+    if (rec && Array.isArray(rec.oct31)) window.histOct31 = rec.oct31;
+  }
+  drawOctave(lastData ? lastData.latest : null);
+});
+document.getElementById('btnOctHistLoad')?.addEventListener('click', () => loadHistoricalOctave());
 
 function rowBucketKey(tsMs, gran) {
   const d = new Date(Number(tsMs));
@@ -5840,23 +5854,31 @@ diurnalCanvasEl.addEventListener('mouseleave', () => {
 });
 
 let pollingBusy = false;
+let fetchSeq = 0;
 let liveBusy = false;
-async function fetchHistoryOnce() {
-  if (pollingBusy) return;
+async function fetchHistoryOnce(force = false) {
+  if (pollingBusy && !force) return;
   pollingBusy = true;
+  const mySeq = ++fetchSeq;
   try {
     let url = '/api/history?mode=full&range=' + encodeURIComponent(currentRange) + '&tz=' + encodeURIComponent(currentTz);
+    if (currentRange === 'custom' && tsCustomFromMs > 0 && tsCustomToMs > tsCustomFromMs) {
+      url += '&from=' + encodeURIComponent(String(tsCustomFromMs)) + '&to=' + encodeURIComponent(String(tsCustomToMs));
+    }
     if (currentNode && currentNode !== 'all') url += '&device_id=' + encodeURIComponent(currentNode);
     if (selectedDiurnalDate) url += '&date=' + encodeURIComponent(selectedDiurnalDate);
     const res = await fetch(url);
-    if (res.ok) {
+    if (res.ok && mySeq === fetchSeq) {
       const data = await res.json();
-      if (data && data.ok) renderAll(data);
+      if (data && data.ok) {
+        renderAll(data);
+        if (window.currentOctSource === 'hist' && force) loadHistoricalOctave();
+      }
     }
   } catch (err) {
     // Retry on next cycle
   } finally {
-    pollingBusy = false;
+    if (mySeq === fetchSeq) pollingBusy = false;
   }
 }
 
@@ -6321,9 +6343,9 @@ var cad3dCtl = null;
     addBox(faces, -95, gasketY, 0, 5, 5, 130, '#f97316', 0.96, 'case', '#fed7aa');
     addBox(faces, 95, gasketY, 0, 5, 5, 130, '#f97316', 0.96, 'case', '#fed7aa');
 
-    // === LAYER 3: FULL EMERALD-GREEN RASPBERRY PI 4 MODEL B PCB ===
+    // === LAYER 3: NAVY PCB BOARD (PALETTE CONSISTENT) ===
     const piY = 0;
-    addBox(faces, 0, piY, 0, 152, 5, 96, '#15803d', 0.99, 'rpi4', 'rgba(134,239,172,0.55)');
+    addBox(faces, 0, piY, 0, 152, 5, 96, '#1B3A57', 0.99, 'rpi4', 'rgba(168,218,220,0.55)');
     // Broadcom BCM2711 Quad-Core SoC + Finned Silver Aluminum Heatsink
     addBox(faces, -14, piY + 7, 2, 34, 9, 34, '#cbd5e1', 0.99, 'rpi4', '#ffffff');
     addBox(faces, -14, piY + 13, -10, 34, 4, 4, '#e2e8f0', 0.99, 'rpi4');

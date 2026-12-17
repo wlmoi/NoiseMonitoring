@@ -1031,7 +1031,104 @@ export async function queryLatestEnrichedFast(includeSpectrum = true, deviceId =
   return latest;
 }
 
-export async function queryTimeSeriesBucketed(rangeKey = '24h', deviceId = '') {
+export async function queryHistoricalOctave(fromMs = 0, toMs = 0, deviceId = '', limit = 60) {
+  const devList = deviceFilterList(deviceId);
+  const fMs = Number.isFinite(Number(fromMs)) && Number(fromMs) > 0 ? Number(fromMs) : 0;
+  const tMs = Number.isFinite(Number(toMs)) && Number(toMs) > 0 ? Number(toMs) : 0;
+  const maxRows = Math.min(120, Math.max(5, Number(limit) || 60));
+  const cacheKey = `octhist:${devList ? devList[0] : 'all'}:${fMs}:${tMs}:${maxRows}`;
+
+  return cachedQuery(cacheKey, 15000, async () => {
+    let rows = [];
+    const pg = await getPg();
+    if (pg) {
+      const conds = ['oct31 IS NOT NULL'];
+      const params = [];
+      if (devList) {
+        params.push(devList);
+        conds.push(`device_id = ANY($${params.length}::text[])`);
+      }
+      if (fMs > 0) {
+        params.push(fMs);
+        conds.push(`recorded_at >= TO_TIMESTAMP($${params.length} / 1000.0)`);
+      }
+      if (tMs > 0) {
+        params.push(tMs);
+        conds.push(`recorded_at <= TO_TIMESTAMP($${params.length} / 1000.0)`);
+      }
+      params.push(maxRows);
+      const res = await pg.query(
+        `SELECT EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
+                laeq_db, lzeq_db, oct31
+           FROM suara_readings
+          WHERE ${conds.join(' AND ')}
+          ORDER BY recorded_at DESC
+          LIMIT $${params.length}`,
+        params
+      );
+      rows = res.rows.map(r => ({
+        ts_ms: Math.round(Number(r.ts_ms)),
+        recorded_at: r.recorded_at instanceof Date ? r.recorded_at.toISOString() : r.recorded_at,
+        laeq_db: r.laeq_db != null ? Number(r.laeq_db) : null,
+        lzeq_db: r.lzeq_db != null ? Number(r.lzeq_db) : null,
+        oct31: Array.isArray(r.oct31) ? r.oct31.map(Number) : null
+      })).filter(r => Array.isArray(r.oct31) && r.oct31.length >= 22);
+    } else if (sqliteDb) {
+      const conds = ['oct31 IS NOT NULL'];
+      const params = [];
+      if (fMs > 0) { conds.push('ts_ms >= ?'); params.push(fMs); }
+      if (tMs > 0) { conds.push('ts_ms <= ?'); params.push(tMs); }
+      params.push(maxRows * 2);
+      const raw = sqliteDb.prepare(
+        `SELECT device_id, ts_ms, recorded_at, laeq_db, lzeq_db, oct31
+           FROM suara_readings
+          WHERE ${conds.join(' AND ')}
+          ORDER BY ts_ms DESC
+          LIMIT ?`
+      ).all(...params);
+      rows = raw
+        .filter(r => !devList || devList.includes(cleanDeviceId(r.device_id)))
+        .slice(0, maxRows)
+        .map(r => ({
+          ts_ms: Number(r.ts_ms),
+          recorded_at: r.recorded_at,
+          laeq_db: r.laeq_db != null ? Number(r.laeq_db) : null,
+          lzeq_db: r.lzeq_db != null ? Number(r.lzeq_db) : null,
+          oct31: r.oct31 ? JSON.parse(r.oct31).map(Number) : null
+        })).filter(r => Array.isArray(r.oct31) && r.oct31.length >= 22);
+    } else {
+      rows = memRows
+        .filter(r => Array.isArray(r.oct31) && r.oct31.length >= 22)
+        .filter(r => !devList || devList.includes(cleanDeviceId(r.device_id)))
+        .filter(r => (!fMs || r.ts_ms >= fMs) && (!tMs || r.ts_ms <= tMs))
+        .slice(-maxRows)
+        .reverse()
+        .map(r => ({
+          ts_ms: Number(r.ts_ms),
+          recorded_at: r.recorded_at,
+          laeq_db: r.laeq_db != null ? Number(r.laeq_db) : null,
+          lzeq_db: r.lzeq_db != null ? Number(r.lzeq_db) : null,
+          oct31: r.oct31.map(Number)
+        }));
+    }
+
+    let avg_oct31 = null;
+    if (rows.length > 0) {
+      const bandLen = rows[0].oct31.length;
+      avg_oct31 = Array.from({ length: bandLen }, (_, i) => {
+        let eSum = 0, cnt = 0;
+        for (const r of rows) {
+          const v = Number(r.oct31[i]);
+          if (Number.isFinite(v) && v > 0) { eSum += Math.pow(10, v / 10); cnt++; }
+        }
+        return cnt > 0 ? Number((10 * Math.log10(eSum / cnt)).toFixed(2)) : 0;
+      });
+    }
+    return { count: rows.length, avg_oct31, records: rows };
+  });
+}
+
+export async function queryTimeSeriesBucketed(rangeKey = '24h', deviceId = '', fromMs = 0, toMs = 0) {
   const cfg = {
     '1h':  { spanMs: 3600e3,             bucketSec: 10,   ttlMs: 10000 },
     '6h':  { spanMs: 6 * 3600e3,         bucketSec: 60,   ttlMs: 30000 },
@@ -1040,52 +1137,51 @@ export async function queryTimeSeriesBucketed(rangeKey = '24h', deviceId = '') {
     '31d': { spanMs: 31 * 24 * 3600e3,   bucketSec: 7200, ttlMs: 180000 },
     'all': { spanMs: null,               bucketSec: 3600, ttlMs: 180000 }
   };
-  const keyNorm = (rangeKey in cfg) ? rangeKey : '24h';
-  const { spanMs, bucketSec, ttlMs } = cfg[keyNorm];
+  const isCustom = rangeKey === 'custom' && Number(fromMs) > 0 && Number(toMs) > Number(fromMs);
+  const keyNorm = isCustom ? 'custom' : ((rangeKey in cfg) ? rangeKey : '24h');
+  let spanMs = isCustom ? (Number(toMs) - Number(fromMs)) : cfg[keyNorm].spanMs;
+  let bucketSec = isCustom
+    ? (spanMs <= 2 * 3600e3 ? 60 : (spanMs <= 12 * 3600e3 ? 60 : (spanMs <= 48 * 3600e3 ? 240 : (spanMs <= 10 * 24 * 3600e3 ? 1800 : 3600))))
+    : cfg[keyNorm].bucketSec;
+  const ttlMs = isCustom ? 15000 : cfg[keyNorm].ttlMs;
   const devList = deviceFilterList(deviceId);
-  const cacheKey = `series:${devList ? devList[0] : 'all'}:${keyNorm}`;
+  const cacheKey = isCustom
+    ? `series:${devList ? devList[0] : 'all'}:custom:${Math.floor(Number(fromMs) / 60000)}:${Math.floor(Number(toMs) / 60000)}`
+    : `series:${devList ? devList[0] : 'all'}:${keyNorm}`;
 
   return cachedQuery(cacheKey, ttlMs, async () => {
-    const sinceMs = spanMs ? (Date.now() - spanMs) : 0;
+    const sinceMs = isCustom ? Number(fromMs) : (spanMs ? (Date.now() - spanMs) : 0);
+    const untilMs = isCustom ? Number(toMs) : 0;
     const pg = await getPg();
     if (pg) {
-      const res = devList
-        ? await pg.query(
-            `SELECT
-               (FLOOR(EXTRACT(EPOCH FROM recorded_at) / $2) * $2)::bigint * 1000 AS ts_ms,
-               COUNT(*)::int AS cnt,
-               ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 2) AS laeq_db,
-               ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lceq_db, laeq_db) / 10.0))))::numeric, 2) AS lceq_db,
-               ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lzeq_db, laeq_db) / 10.0))))::numeric, 2) AS lzeq_db,
-               ROUND(MIN(laeq_db)::numeric, 1) AS min_laeq,
-               ROUND(MAX(laeq_db)::numeric, 1) AS max_laeq,
-               ROUND(AVG(dom_hz)::numeric, 1) AS dom_hz,
-               MAX(source_mode) AS source_mode
-             FROM suara_readings
-             WHERE laeq_db > 0 AND recorded_at >= TO_TIMESTAMP($1 / 1000.0) AND device_id = ANY($3::text[])
-             GROUP BY 1
-             ORDER BY 1 ASC
-             LIMIT 600`,
-            [sinceMs, bucketSec, devList]
-          )
-        : await pg.query(
-            `SELECT
-               (FLOOR(EXTRACT(EPOCH FROM recorded_at) / $2) * $2)::bigint * 1000 AS ts_ms,
-               COUNT(*)::int AS cnt,
-               ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 2) AS laeq_db,
-               ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lceq_db, laeq_db) / 10.0))))::numeric, 2) AS lceq_db,
-               ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lzeq_db, laeq_db) / 10.0))))::numeric, 2) AS lzeq_db,
-               ROUND(MIN(laeq_db)::numeric, 1) AS min_laeq,
-               ROUND(MAX(laeq_db)::numeric, 1) AS max_laeq,
-               ROUND(AVG(dom_hz)::numeric, 1) AS dom_hz,
-               MAX(source_mode) AS source_mode
-             FROM suara_readings
-             WHERE laeq_db > 0 AND recorded_at >= TO_TIMESTAMP($1 / 1000.0)
-             GROUP BY 1
-             ORDER BY 1 ASC
-             LIMIT 600`,
-            [sinceMs, bucketSec]
-          );
+      const conds = ['laeq_db > 0', 'recorded_at >= TO_TIMESTAMP($1 / 1000.0)'];
+      const params = [sinceMs, bucketSec];
+      if (untilMs > 0) {
+        params.push(untilMs);
+        conds.push(`recorded_at <= TO_TIMESTAMP($${params.length} / 1000.0)`);
+      }
+      if (devList) {
+        params.push(devList);
+        conds.push(`device_id = ANY($${params.length}::text[])`);
+      }
+      const res = await pg.query(
+        `SELECT
+           (FLOOR(EXTRACT(EPOCH FROM recorded_at) / $2) * $2)::bigint * 1000 AS ts_ms,
+           COUNT(*)::int AS cnt,
+           ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 2) AS laeq_db,
+           ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lceq_db, laeq_db) / 10.0))))::numeric, 2) AS lceq_db,
+           ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lzeq_db, laeq_db) / 10.0))))::numeric, 2) AS lzeq_db,
+           ROUND(MIN(laeq_db)::numeric, 1) AS min_laeq,
+           ROUND(MAX(laeq_db)::numeric, 1) AS max_laeq,
+           ROUND(AVG(dom_hz)::numeric, 1) AS dom_hz,
+           MAX(source_mode) AS source_mode
+         FROM suara_readings
+         WHERE ${conds.join(' AND ')}
+         GROUP BY 1
+         ORDER BY 1 ASC
+         LIMIT 600`,
+        params
+      );
       return res.rows.map(r => ({
         ts_ms: Number(r.ts_ms),
         recorded_at: new Date(Number(r.ts_ms)).toISOString(),
@@ -1100,7 +1196,8 @@ export async function queryTimeSeriesBucketed(rangeKey = '24h', deviceId = '') {
       }));
     }
 
-    return queryReadings(keyNorm, 600, deviceId);
+    const baseRows = await queryReadings(isCustom ? 'all' : keyNorm, 2000, deviceId);
+    return isCustom ? baseRows.filter(r => r.ts_ms >= sinceMs && r.ts_ms <= untilMs).slice(-600) : baseRows.slice(-600);
   });
 }
 
