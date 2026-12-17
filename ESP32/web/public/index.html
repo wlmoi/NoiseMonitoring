@@ -1463,114 +1463,32 @@ body.auth-locked{overflow:hidden}
         <span class="diurnal-badge" id="slmMeanSummary">Mean Energi: 0 rekaman</span>
       </div>
 
-      <!-- 3 REAL 24-HOUR BAR CHARTS: LAeq, LZeq, FREKUENSI DOMINAN PER JAM (01..24) -->
-      <div class="diurnal-meta" id="slm24Meta" style="margin-bottom:10px">
+      <!-- 2 REAL 24-HOUR BAR CHARTS: LAeq & LZeq PER JAM (00 hingga 24) -->
+      <div class="diurnal-meta" id="slm24Meta" style="margin-bottom:10px;gap:10px;flex-wrap:wrap">
         <span id="slm24DateInfo">Menyiapkan 24 Hour Bar Chart (WIB)...</span>
-        <span class="diurnal-badge" id="slm24CovBadge">Jam 01 hingga 24</span>
+        <span class="diurnal-badge" id="vLaeqPill" style="background:#e0f2fe;color:#075985;border-color:#7dd3fc">LAeq: 0.0 dBA</span>
+        <span class="diurnal-badge" id="vLzeqPill" style="background:#ede9fe;color:#4c1d95;border-color:#c4b5fd">LZeq: 0.0 dBZ</span>
+        <span class="diurnal-badge" id="slm24CovBadge">Jam 00 hingga 24</span>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-bottom:14px">
-        <div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdff">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
+        <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdff">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <strong style="font-size:.82rem;color:var(--navy)">LAeq per Jam (dBA)</strong>
-            <span class="lbl" id="bar24LaeqMeta">Jam 01–24</span>
+            <strong style="font-size:.86rem;color:var(--navy)">LAeq per Jam (dBA)</strong>
+            <span class="lbl" id="bar24LaeqMeta">Jam 00 hingga 24</span>
           </div>
-          <div class="chart-box sm" style="height:175px">
+          <div class="chart-box sm" style="height:210px">
             <canvas id="bar24LaeqCanvas"></canvas>
             <div class="chart-tip" id="bar24LaeqTip"></div>
           </div>
         </div>
-        <div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdff">
+        <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdff">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <strong style="font-size:.82rem;color:var(--navy)">LZeq per Jam (dBZ)</strong>
-            <span class="lbl" id="bar24LzeqMeta">Jam 01–24</span>
+            <strong style="font-size:.86rem;color:var(--navy)">LZeq per Jam (dBZ)</strong>
+            <span class="lbl" id="bar24LzeqMeta">Jam 00 hingga 24</span>
           </div>
-          <div class="chart-box sm" style="height:175px">
+          <div class="chart-box sm" style="height:210px">
             <canvas id="bar24LzeqCanvas"></canvas>
             <div class="chart-tip" id="bar24LzeqTip"></div>
-          </div>
-        </div>
-        <div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdff">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <strong style="font-size:.82rem;color:var(--navy)">Frekuensi Dominan per Jam (Hz)</strong>
-            <span class="lbl" id="bar24DomMeta">Jam 01–24</span>
-          </div>
-          <div class="chart-box sm" style="height:175px">
-            <canvas id="bar24DomCanvas"></canvas>
-            <div class="chart-tip" id="bar24DomTip"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-grid">
-        <div class="hero-box" id="heroBox">
-          <div>
-            <div class="slm-mode-row">
-              <div class="lbl" id="heroModeLabel" data-i18n="laeq_label">Tingkat Kebisingan Setara LAeq</div>
-              <div class="slm-mode-sw" id="slmWeightSw" role="group" aria-label="Pilih Pembobotan SLM">
-                <button class="slm-mode-btn active" type="button" data-slm-mode="laeq">LAeq</button>
-                <button class="slm-mode-btn" type="button" data-slm-mode="lzeq">LZeq</button>
-              </div>
-            </div>
-            <div class="hero-val-row">
-              <div class="hero-num" id="vLaeq">0.0</div>
-              <div class="hero-unit" id="heroUnit">dBA</div>
-            </div>
-            <div class="hero-badge" id="splClassBadge">Menunggu pembacaan</div>
-
-            <div class="hero-eq-box" id="heroEqBox">
-              <div class="hero-eq-hdr">
-                <span class="hero-eq-tag" data-i18n="eq_active_tag">RUMUS AKTIF</span>
-                <span class="hero-eq-sub" id="heroEqSub">Bobot Frekuensi A (Standar Telinga Manusia)</span>
-              </div>
-              <div class="hero-eq-tex" id="texHeroActive" aria-label="Rumus Matematis Aktif"></div>
-            </div>
-          </div>
-          <div>
-            <div class="meter-bar"><div class="meter-fill" id="splBar"></div></div>
-            <div class="meter-scale" id="heroMeterScale">
-              <span>30</span><span>55 dBA</span><span>70 dBA</span><span>85</span><span>110 dBA</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="g2" style="gap:10px">
-          <div class="kpi clickable is-in-hero" id="kpiCardLaeq" data-slm-card="laeq">
-            <div class="kpi-top">
-              <span class="kpi-k">LAeq</span>
-              <span class="kpi-ic">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
-              </span>
-            </div>
-            <div class="kpi-v" id="vLaeqCard">0.0 dBA</div>
-            <div class="kpi-s" data-i18n="laeq_sub">Bobot Frekuensi A (Default)</div>
-            <div class="kpi-tex" id="texLaeq" aria-label="Rumus Matematis LAeq"></div>
-            <div class="kpi-note" data-i18n="laeq_note">Rata energi kuadrat tekanan berbobot A sesuai telinga manusia</div>
-          </div>
-
-          <div class="kpi clickable" id="kpiCardLzeq" data-slm-card="lzeq">
-            <div class="kpi-top">
-              <span class="kpi-k">LZeq</span>
-              <span class="kpi-ic nvy">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/></svg>
-              </span>
-            </div>
-            <div class="kpi-v" id="vLzeq">0.0 dBZ</div>
-            <div class="kpi-s" data-i18n="lzeq_sub">Respons Datar Z</div>
-            <div class="kpi-tex" id="texLzeq" aria-label="Rumus Matematis LZeq"></div>
-            <div class="kpi-note" data-i18n="lzeq_note">Rata energi kuadrat tekanan datar 20 Hz hingga 20 kHz tanpa bobot</div>
-          </div>
-
-          <div class="kpi dom-always" style="grid-column:1 / -1">
-            <div class="kpi-top">
-              <span class="kpi-k" data-i18n="dom_label">Frekuensi Dominan</span>
-              <span class="kpi-ic cyn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h3l3-8 4 16 3-8h5"/></svg>
-              </span>
-            </div>
-            <div class="kpi-v" id="vDom">0 Hz</div>
-            <div class="kpi-s" data-i18n="dom_sub">Frekuensi Dominan (Detail)</div>
-            <div class="kpi-tex" id="texDom" aria-label="Rumus Matematis Frekuensi Dominan"></div>
-            <div class="kpi-note" data-i18n="dom_note">Frekuensi puncak energi dominan pada jendela pengukuran aktif</div>
           </div>
         </div>
       </div>
@@ -1615,52 +1533,33 @@ body.auth-locked{overflow:hidden}
       </div>
     </div>
 
-    <!-- 1/3 OCTAVE (LIVE / HISTORIS) & SOUNDWAVE (FFT REMOVED) -->
-    <div class="g2">
-      <div class="card">
-        <div class="card-hdr">
-          <span class="card-t">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="17" y="9" width="4" height="11" rx="1"/></svg>
-            <span data-i18n="oct_title">Spektrum Sepertiga Oktaf (63 Hz – 8 kHz)</span>
-          </span>
-          <div class="oct-ctrl-row">
-            <div class="oct-sw" id="octSourceSw" role="group" aria-label="Mode Spektrum LIVE atau Historis">
-              <button class="oct-btn active" type="button" data-oct-src="live">LIVE</button>
-              <button class="oct-btn" type="button" data-oct-src="hist">Historis</button>
-            </div>
-            <div class="oct-sw" id="octModeSw" role="group" aria-label="Pilih Jumlah Pita Oktaf">
-              <button class="oct-btn active" type="button" data-oct-mode="22" data-i18n="oct_m22">22 Bands</button>
-              <button class="oct-btn" type="button" data-oct-mode="31" data-i18n="oct_m31">31 Bands</button>
-            </div>
-            <span class="lbl" id="octHoverReadout"></span>
+    <!-- 1/3 OCTAVE FULL WIDTH (LIVE / HISTORIS; FFT & WAVEFORM REMOVED) -->
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="17" y="9" width="4" height="11" rx="1"/></svg>
+          <span data-i18n="oct_title">Spektrum Sepertiga Oktaf (63 Hz – 8 kHz)</span>
+        </span>
+        <div class="oct-ctrl-row">
+          <div class="oct-sw" id="octSourceSw" role="group" aria-label="Mode Spektrum LIVE atau Historis">
+            <button class="oct-btn active" type="button" data-oct-src="live">LIVE</button>
+            <button class="oct-btn" type="button" data-oct-src="hist">Historis</button>
           </div>
-        </div>
-        <div class="chart-box sm" id="octWrap">
-          <canvas id="octCanvas"></canvas>
-          <div class="chart-tip" id="octTip"></div>
-        </div>
-        <div class="legend-row">
-          <span class="leg-item"><span class="leg-dot" style="background:#0054a6"></span><span data-i18n="oct_leg_norm">Di bawah 55 dBA</span></span>
-          <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="oct_leg_mod">55 hingga 70 dBA</span></span>
-          <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span><span data-i18n="oct_leg_high">Intens di atas 70 dBA</span></span>
+          <div class="oct-sw" id="octModeSw" role="group" aria-label="Pilih Jumlah Pita Oktaf">
+            <button class="oct-btn active" type="button" data-oct-mode="22" data-i18n="oct_m22">22 Bands</button>
+            <button class="oct-btn" type="button" data-oct-mode="31" data-i18n="oct_m31">31 Bands</button>
+          </div>
+          <span class="lbl" id="octHoverReadout"></span>
         </div>
       </div>
-
-      <div class="card">
-        <div class="card-hdr">
-          <span class="card-t">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/></svg>
-            <span data-i18n="wave_title">Gelombang Audio Waktu Nyata (ADC 0 hingga 100)</span>
-          </span>
-          <span class="lbl" id="waveHoverReadout">25 Bit/Div, 16 Sample/Div</span>
-        </div>
-        <div class="chart-box sm" id="waveWrap">
-          <canvas id="waveCanvas"></canvas>
-          <div class="chart-tip" id="waveTip"></div>
-        </div>
-        <div class="legend-row">
-          <span class="leg-item"><span class="leg-dot" style="background:#169bd7"></span><span data-i18n="wave_leg_amp">Skala ADC Digital 0 hingga 100 (25 Bit/Div vertikal, 16 Sample/Div horizontal, satuan Bit digital I2S 24 Bit bukan Volt analog)</span></span>
-        </div>
+      <div class="chart-box sm" id="octWrap">
+        <canvas id="octCanvas"></canvas>
+        <div class="chart-tip" id="octTip"></div>
+      </div>
+      <div class="legend-row">
+        <span class="leg-item"><span class="leg-dot" style="background:#0054a6"></span><span data-i18n="oct_leg_norm">Di bawah 55 dBA</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="oct_leg_mod">55 hingga 70 dBA</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span><span data-i18n="oct_leg_high">Intens di atas 70 dBA</span></span>
       </div>
     </div>
   </section>
@@ -2004,12 +1903,11 @@ body.auth-locked{overflow:hidden}
               <th>L10</th>
               <th>L50</th>
               <th>L90</th>
-              <th data-i18n="th_dom">Dominan</th>
               <th data-i18n="th_src">Sumber</th>
             </tr>
           </thead>
           <tbody id="logTbody">
-            <tr><td colspan="9" style="text-align:center;color:var(--ink3)">Memuat data</td></tr>
+            <tr><td colspan="8" style="text-align:center;color:var(--ink3)">Memuat data</td></tr>
           </tbody>
         </table>
       </div>
@@ -5111,24 +5009,23 @@ function updateDiurnalControls(diurnal) {
   }
 }
 
-// 3 Real 24-Hour Bar Charts (LAeq, LZeq, Dominant Frequency) ordered 01..22, 23, 24
-const BAR24_HOURS = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0];
+// 2 Real 24-Hour Bar Charts (LAeq & LZeq) from 00 to 24 (bars 00-01 .. 23-24, axis labels 00..24)
+const BAR24_HOURS = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23];
 const bar24Geoms = {};
-const bar24Hovers = { bar24LaeqCanvas: -1, bar24LzeqCanvas: -1, bar24DomCanvas: -1 };
+const bar24Hovers = { bar24LaeqCanvas: -1, bar24LzeqCanvas: -1 };
 
 function drawSingle24Bar(canvasId, valuesByHr, countsByHr, opts) {
   const canvas = document.getElementById(canvasId);
   if (!canvas || !canvas.offsetParent) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { l: 42, r: 10, t: 16, b: 30 };
+  const pad = { l: 40, r: 16, t: 16, b: 30 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
 
   const vals = BAR24_HOURS.map(hr => (valuesByHr && valuesByHr[hr] != null && Number.isFinite(Number(valuesByHr[hr]))) ? Number(valuesByHr[hr]) : null);
   const cnts = BAR24_HOURS.map(hr => (countsByHr && countsByHr[hr]) ? Number(countsByHr[hr]) : 0);
-  const finite = vals.filter(v => v !== null);
   const minV = opts.minV;
-  const maxV = opts.dynamicMax ? Math.max(opts.minMaxV || 2000, ...(finite.length ? finite.map(v => Math.ceil(v / 500) * 500) : [2000])) : opts.maxV;
+  const maxV = opts.maxV;
   const yOf = v => pad.t + ph * (1 - Math.max(0, Math.min(1, (v - minV) / Math.max(1, maxV - minV))));
 
   ctx.font = '600 9px ui-monospace,monospace';
@@ -5142,14 +5039,12 @@ function drawSingle24Bar(canvasId, valuesByHr, countsByHr, opts) {
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
     ctx.fillStyle = '#475569';
-    ctx.fillText(opts.fmtY ? opts.fmtY(v) : String(Math.round(v)), pad.l - 5, y);
+    ctx.fillText(String(Math.round(v)), pad.l - 5, y);
   }
 
   const bw = pw / 24;
   const hov = bar24Hovers[canvasId] ?? -1;
   vals.forEach((v, idx) => {
-    const hr = BAR24_HOURS[idx];
-    const lbl = hr === 0 ? '24' : String(hr).padStart(2, '0');
     const x = pad.l + idx * bw + 1.5;
     const wBar = Math.max(3, bw - 3);
     if (idx === hov) {
@@ -5165,14 +5060,19 @@ function drawSingle24Bar(canvasId, valuesByHr, countsByHr, opts) {
       ctx.fillStyle = '#e2eaf4';
       ctx.fillRect(x, pad.t + ph - 3, wBar, 3);
     }
-    if (idx % 2 === 1 || idx === 0 || idx >= 21) {
-      ctx.fillStyle = v !== null ? '#0f172a' : '#64748b';
-      ctx.font = (v !== null ? '700 ' : '500 ') + '8.5px ui-monospace,monospace';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText(lbl, x + wBar / 2, h - pad.b + 5);
-    }
   });
+
+  // Explicit 00 .. 24 hour boundary ticks along bottom axis
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (let hrMark = 0; hrMark <= 24; hrMark += 2) {
+    const x = pad.l + hrMark * bw;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.beginPath(); ctx.moveTo(x, pad.t + ph); ctx.lineTo(x, pad.t + ph + 4); ctx.stroke();
+    ctx.fillStyle = (hrMark === 0 || hrMark === 24 || hrMark === 22) ? '#0f172a' : '#475569';
+    ctx.font = (hrMark === 0 || hrMark === 24) ? '700 9px ui-monospace,monospace' : '600 8.5px ui-monospace,monospace';
+    ctx.fillText(String(hrMark).padStart(2, '0'), x, pad.t + ph + 6);
+  }
   bar24Geoms[canvasId] = { pad, pw, bw, vals, cnts, opts };
 }
 
@@ -5180,24 +5080,19 @@ function drawSlm24BarCharts(data) {
   const d = data && data.diurnal ? data.diurnal : null;
   let hLa = d && Array.isArray(d.hourly) ? d.hourly : Array(24).fill(null);
   let hLz = d && Array.isArray(d.hourly_lzeq) ? d.hourly_lzeq : Array(24).fill(null);
-  let hDom = d && Array.isArray(d.hourly_dom_hz) ? d.hourly_dom_hz : Array(24).fill(null);
   let hCnt = d && Array.isArray(d.hourly_counts) ? d.hourly_counts : Array(24).fill(0);
 
   const pts = (data && Array.isArray(data.points) && data.points.length) ? data.points : (data?.recent_rows || []);
   const needLz = !hLz.some(v => v !== null);
-  const needDom = !hDom.some(v => v !== null);
-  if ((needLz || needDom) && pts.length) {
+  if (needLz && pts.length) {
     const offMin = d && Number.isFinite(d.offset_min) ? d.offset_min : (currentTz === 'UTC' ? 0 : (currentTz === 'WITA' ? 480 : (currentTz === 'WIT' ? 540 : 420)));
-    const ez = Array(24).fill(0), cz = Array(24).fill(0), sd = Array(24).fill(0), cd = Array(24).fill(0);
+    const ez = Array(24).fill(0), cz = Array(24).fill(0);
     for (const p of pts) {
       const hr = new Date(Number(p.ts_ms) + offMin * 60000).getUTCHours();
       const vz = Number(p.lzeq_db);
-      const vd = Number(p.dom_hz);
       if (Number.isFinite(vz) && vz > 0) { ez[hr] += Math.pow(10, vz / 10); cz[hr]++; }
-      if (Number.isFinite(vd) && vd > 0 && vd <= 20000) { sd[hr] += vd; cd[hr]++; }
     }
-    if (needLz) hLz = cz.map((c, i) => c > 0 ? Number((10 * Math.log10(ez[i] / c)).toFixed(1)) : null);
-    if (needDom) hDom = cd.map((c, i) => c > 0 ? Number((sd[i] / c).toFixed(1)) : null);
+    hLz = cz.map((c, i) => c > 0 ? Number((10 * Math.log10(ez[i] / c)).toFixed(1)) : null);
   }
 
   drawSingle24Bar('bar24LaeqCanvas', hLa, hCnt, {
@@ -5207,11 +5102,6 @@ function drawSlm24BarCharts(data) {
   drawSingle24Bar('bar24LzeqCanvas', hLz, hCnt, {
     minV: 20, maxV: 105, unit: 'dBZ', label: 'LZeq',
     colorFn: v => v >= 75 ? '#9b1b30' : '#1b3a57'
-  });
-  drawSingle24Bar('bar24DomCanvas', hDom, hCnt, {
-    minV: 0, dynamicMax: true, minMaxV: 2000, unit: 'Hz', label: 'Frekuensi Dominan',
-    fmtY: v => v >= 1000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v)),
-    colorFn: () => '#0f766e'
   });
 }
 
@@ -5231,11 +5121,12 @@ function wire24BarHover(canvasId, tipId) {
     const idx = Math.min(23, Math.max(0, Math.floor((mx - g.pad.l) / g.bw)));
     if (bar24Hovers[canvasId] !== idx) { bar24Hovers[canvasId] = idx; if (lastData) drawSlm24BarCharts(lastData); }
     const hr = BAR24_HOURS[idx];
-    const hrDisp = hr === 0 ? '24 (00:00–00:59)' : (String(hr).padStart(2, '0') + ':00–' + String(hr).padStart(2, '0') + ':59');
+    const nextHr = String(hr + 1).padStart(2, '0');
+    const hrDisp = String(hr).padStart(2, '0') + ':00–' + nextHr + ':00';
     const v = g.vals[idx];
     const c = g.cnts[idx];
     tip.innerHTML = '<div><b>Jam ' + hrDisp + ' ' + currentTz + '</b></div>' +
-      '<div>' + g.opts.label + ': <b>' + (v !== null ? (fmtNum(v, g.opts.unit === 'Hz' ? 0 : 1) + ' ' + g.opts.unit) : 'Belum ada data') + '</b></div>' +
+      '<div>' + g.opts.label + ': <b>' + (v !== null ? (fmtNum(v, 1) + ' ' + g.opts.unit) : 'Belum ada data') + '</b></div>' +
       (c > 0 ? '<div style="opacity:.85">' + c + ' sampel tercatat</div>' : '');
     placeTip(tip, rect.width, mx, 175);
   };
@@ -5248,7 +5139,6 @@ function wire24BarHover(canvasId, tipId) {
 }
 wire24BarHover('bar24LaeqCanvas', 'bar24LaeqTip');
 wire24BarHover('bar24LzeqCanvas', 'bar24LzeqTip');
-wire24BarHover('bar24DomCanvas', 'bar24DomTip');
 
 document.getElementById('slm24DateSel')?.addEventListener('change', e => {
   selectedDiurnalDate = e.target.value;
@@ -5269,7 +5159,6 @@ function drawVisibleCharts(data) {
     drawSlm24BarCharts(data);
     drawTimeSeries(data.points || []);
     drawOctave(data.latest);
-    drawWaveform(data.latest);
   } else if (currentSec === 'data') {
     const hArr = (data.diurnal && Array.isArray(data.diurnal.hourly)) ? data.diurnal.hourly : (data.summary ? data.summary.hourly : []);
     drawDiurnal(hArr);
@@ -5464,64 +5353,35 @@ function renderAll(data) {
   }
 
   if (latest) {
-    const mode = window.currentSlmMode === 'lzeq' ? 'lzeq' : 'laeq';
     const meanStats = window.currentSlmSource === 'mean' ? window.computeSlmPeriodMean(data) : null;
     const effLa = meanStats && meanStats.laeq !== null ? meanStats.laeq : la;
     const lz = meanStats && meanStats.lzeq !== null ? meanStats.lzeq : (Number(latest.lzeq_db) || 0);
-    const domHz = Math.round(Number(latest.dom_hz) || 0);
-    const activeVal = mode === 'lzeq' ? lz : effLa;
-    const activeUnit = mode === 'lzeq' ? 'dBZ' : 'dBA';
-    const lblKey = mode === 'lzeq' ? 'lzeq_label' : 'laeq_label';
+    const modeTag = meanStats ? ('Mean ' + meanStats.count + ' data') : 'LIVE';
 
-    document.getElementById('heroModeLabel').textContent = tr(lblKey) + (meanStats ? ' (Mean Periode · ' + meanStats.count + ' data)' : '');
-    document.getElementById('vLaeq').textContent = fmtNum(activeVal, 1);
-    document.getElementById('heroUnit').textContent = activeUnit;
-    const scaleEl = document.getElementById('heroMeterScale');
-    if (scaleEl) scaleEl.innerHTML = '<span>30</span><span>55 ' + activeUnit + '</span><span>70 ' + activeUnit + '</span><span>85</span><span>110 ' + activeUnit + '</span>';
+    const laPill = document.getElementById('vLaeqPill');
+    if (laPill) laPill.textContent = 'LAeq (' + modeTag + '): ' + fmtNum(effLa, 1) + ' dBA';
+    const lzPill = document.getElementById('vLzeqPill');
+    if (lzPill) lzPill.textContent = 'LZeq (' + modeTag + '): ' + fmtNum(lz, 1) + ' dBZ';
 
-    const laCard = document.getElementById('vLaeqCard');
-    if (laCard) laCard.textContent = fmtNum(effLa, 1) + ' dBA';
-    const lzEl = document.getElementById('vLzeq');
-    if (lzEl) lzEl.textContent = fmtNum(lz, 1) + ' dBZ';
-    document.getElementById('vDom').textContent = domHz + ' Hz';
-    const heroDom = document.getElementById('heroDomVal');
-    if (heroDom) heroDom.textContent = domHz + ' Hz';
-    const lcpkEl = document.getElementById('vLcpk');
-    if (lcpkEl) lcpkEl.textContent = fmtNum(latest.lc_peak_db, 1) + ' dBC';
     const isNode1 = (currentNode === 'sonometri-esp32s3-01' || currentNode === 'Node-1' || (!currentNode && (latest.device_id || '').includes('esp32')));
     const nodeName = isNode1 ? 'Node-1' : (currentNode === 'all' ? 'Semua Node' : 'Node-2');
-    document.getElementById('deviceIdTxt').textContent = nodeName + ' (' + (latest.device_id || 'sonometri-esp32s3-01') + ')';
+    const devEl = document.getElementById('deviceIdTxt');
+    if (devEl) devEl.textContent = nodeName + ' (' + (latest.device_id || 'sonometri-esp32s3-01') + ')';
     const nb = document.getElementById('nodeActiveBadge');
     if (nb) {
       nb.textContent = isNode1 ? 'Node-1 ● TERPASANG AKTIF' : (currentNode === 'all' ? 'SEMUA NODE' : 'Node-2 ○ PEMBANDING');
       nb.style.background = isNode1 ? '#dcfce7' : '#e2e8f0';
       nb.style.color = isNode1 ? '#166534' : '#334155';
     }
-    document.getElementById('lastUpdateTxt').textContent = tr('updated_at') + ' ' + fmtTime(latest.ts_ms);
-
-    const pctBar = Math.max(0, Math.min(100, ((activeVal - 30) / 80) * 100));
-    document.getElementById('splBar').style.width = pctBar.toFixed(1) + '%';
-
-    const heroBox = document.getElementById('heroBox');
-    const badge = document.getElementById('splClassBadge');
-    if (activeVal >= 70) {
-      heroBox.className = 'hero-box intense';
-      badge.className = 'hero-badge high';
-      badge.textContent = tr('spl_high');
-    } else if (activeVal >= 55) {
-      heroBox.className = 'hero-box moderate';
-      badge.className = 'hero-badge mod';
-      badge.textContent = tr('spl_mod');
-    } else {
-      heroBox.className = 'hero-box';
-      badge.className = 'hero-badge safe';
-      badge.textContent = tr('spl_quiet');
-    }
+    const luEl = document.getElementById('lastUpdateTxt');
+    if (luEl) luEl.textContent = tr('updated_at') + ' ' + fmtTime(latest.ts_ms);
 
     const sramKib = latest.sram_free ? Math.round(latest.sram_free / 1024) : 0;
     const psramMib = latest.psram_free ? (latest.psram_free / (1024 * 1024)).toFixed(2) : '0.00';
-    document.getElementById('sMem').textContent = sramKib + ' KiB SRAM';
-    document.getElementById('sOled').textContent = 'PSRAM ' + psramMib + ' MiB OLED ' + (latest.oled_ok ? 'OK' : 'Standby');
+    const smEl = document.getElementById('sMem');
+    if (smEl) smEl.textContent = sramKib + ' KiB SRAM';
+    const soEl = document.getElementById('sOled');
+    if (soEl) soEl.textContent = 'PSRAM ' + psramMib + ' MiB OLED ' + (latest.oled_ok ? 'OK' : 'Standby');
   }
 
   // Percentile Table (L10 L50 L90)
@@ -5633,8 +5493,7 @@ function onTsMove(e) {
   tsTipEl.innerHTML =
     '<div><b>' + fmtTime(best.ts_ms) + '</b></div>' +
     (vis.laeq ? ('<div>LAeq <b>' + fmtNum(best.laeq_db, 1) + ' dBA</b></div>' + rangeLine) : '') +
-    (vis.lzeq ? ('<div>LZeq <b>' + fmtNum(best.lzeq_db, 1) + ' dBZ</b></div>') : '') +
-    '<div>' + tr('th_dom') + ' ' + Math.round(Number(best.dom_hz) || 0) + ' Hz</div>';
+    (vis.lzeq ? ('<div>LZeq <b>' + fmtNum(best.lzeq_db, 1) + ' dBZ</b></div>') : '');
   placeTip(tsTipEl, rect.width, mx, 180);
 }
 tsCanvasEl.addEventListener('mousemove', onTsMove);
@@ -5812,7 +5671,7 @@ window.updateDataStatisticsAndTable = function(rawList) {
   const tb = document.getElementById('logTbody');
   if (!tb) return;
   if (rows.length === 0) {
-    tb.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--ink3)">' + tr('waiting_data') + '</td></tr>';
+    tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--ink3)">' + tr('waiting_data') + '</td></tr>';
     return;
   }
   tb.innerHTML = rows.map(p => {
@@ -5826,7 +5685,6 @@ window.updateDataStatisticsAndTable = function(rawList) {
       '<td class="mono">' + fmtNum(p.l10_db, 1) + '</td>' +
       '<td class="mono">' + fmtNum(p.l50_db, 1) + '</td>' +
       '<td class="mono">' + fmtNum(p.l90_db, 1) + '</td>' +
-      '<td class="mono">' + Math.round(Number(p.dom_hz) || 0) + ' Hz</td>' +
       '<td class="mono">' + String(p.source_mode || '1_esp32s3') + '</td>' +
       '</tr>';
   }).join('');
@@ -5911,37 +5769,33 @@ octCanvasEl.addEventListener('mouseleave', () => {
   if (octHoverIdx !== -1) { octHoverIdx = -1; if (lastData) drawOctave(lastData.latest); }
 });
 
-// 4. Waveform hover (ADC 0 to 100, Bit/Div and Sample/Div)
+// 4. Waveform hover (Waveform card removed from Web UI; guarded)
 const waveCanvasEl = document.getElementById('waveCanvas');
 const waveTipEl = document.getElementById('waveTip');
 const waveReadoutEl = document.getElementById('waveHoverReadout');
-function onWaveMove(e) {
-  if (!waveGeom || !waveGeom.wv || waveGeom.wv.length === 0) return;
-  const { rect, mx } = pointerX(waveCanvasEl, e);
-  const { pad, pw, wv } = waveGeom;
-  if (mx < pad.l || mx > pad.l + pw) {
-    waveTipEl.style.display = 'none';
-    waveReadoutEl.textContent = '25 Bit/Div, 16 Sample/Div';
-    if (waveHoverIdx !== -1) { waveHoverIdx = -1; if (lastData) drawWaveform(lastData.latest); }
-    return;
+if (waveCanvasEl && waveTipEl && waveReadoutEl) {
+  function onWaveMove(e) {
+    if (!waveGeom || !waveGeom.wv || waveGeom.wv.length === 0) return;
+    const { rect, mx } = pointerX(waveCanvasEl, e);
+    const { pad, pw, wv } = waveGeom;
+    if (mx < pad.l || mx > pad.l + pw) {
+      waveTipEl.style.display = 'none';
+      if (waveHoverIdx !== -1) { waveHoverIdx = -1; if (lastData) drawWaveform(lastData.latest); }
+      return;
+    }
+    const u = Math.max(0, Math.min(1, (mx - pad.l) / pw));
+    const idx = Math.min(wv.length - 1, Math.max(0, Math.round(u * (wv.length - 1))));
+    if (waveHoverIdx !== idx) { waveHoverIdx = idx; if (lastData) drawWaveform(lastData.latest); }
+    placeTip(waveTipEl, rect.width, mx, 175);
   }
-  const u = Math.max(0, Math.min(1, (mx - pad.l) / pw));
-  const idx = Math.min(wv.length - 1, Math.max(0, Math.round(u * (wv.length - 1))));
-  if (waveHoverIdx !== idx) { waveHoverIdx = idx; if (lastData) drawWaveform(lastData.latest); }
-  waveReadoutEl.textContent = tr('sample_lbl') + ' ' + idx + ' ADC ' + fmtNum(wv[idx], 1) + ' Bit';
-  waveTipEl.innerHTML =
-    '<div><b>' + tr('sample_lbl') + ' ' + idx + ' (16 Sample/Div)</b></div>' +
-    '<div>ADC <b>' + fmtNum(wv[idx], 1) + ' Bit</b> (25 Bit/Div)</div>';
-  placeTip(waveTipEl, rect.width, mx, 175);
+  waveCanvasEl.addEventListener('mousemove', onWaveMove);
+  waveCanvasEl.addEventListener('touchstart', onWaveMove, { passive: true });
+  waveCanvasEl.addEventListener('touchmove', onWaveMove, { passive: true });
+  waveCanvasEl.addEventListener('mouseleave', () => {
+    waveTipEl.style.display = 'none';
+    if (waveHoverIdx !== -1) { waveHoverIdx = -1; if (lastData) drawWaveform(lastData.latest); }
+  });
 }
-waveCanvasEl.addEventListener('mousemove', onWaveMove);
-waveCanvasEl.addEventListener('touchstart', onWaveMove, { passive: true });
-waveCanvasEl.addEventListener('touchmove', onWaveMove, { passive: true });
-waveCanvasEl.addEventListener('mouseleave', () => {
-  waveTipEl.style.display = 'none';
-  waveReadoutEl.textContent = '25 Bit/Div, 16 Sample/Div';
-  if (waveHoverIdx !== -1) { waveHoverIdx = -1; if (lastData) drawWaveform(lastData.latest); }
-});
 
 // 5. Diurnal 24h hover
 const diurnalCanvasEl = document.getElementById('diurnalCanvas');
