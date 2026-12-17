@@ -1431,14 +1431,23 @@ body.auth-locked{overflow:hidden}
       </div>
     </div>
 
-    <!-- HERO METER & LIVE KPIS -->
+    <!-- 24 HOUR BAR CHART (LAeq, LZeq, FREKUENSI DOMINAN PER JAM) & SLM KPIS -->
     <div class="card">
       <div class="card-hdr">
         <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
-          <span data-i18n="slm_card_meter">Pengukur Tingkat Kebisingan</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="6" width="4" height="14" rx="1"/><rect x="17" y="9" width="4" height="11" rx="1"/></svg>
+          <span data-i18n="slm_card_meter">24 Hour Bar Chart</span>
         </span>
-        <div class="oct-ctrl-row">
+        <div class="oct-ctrl-row" style="flex-wrap:wrap">
+          <select id="slm24DateSel" class="sel-pill" aria-label="Pilih Hari 24 Hour Bar Chart" style="max-width:210px">
+            <option value="">Memuat tanggal...</option>
+          </select>
+          <select id="slm24TzSel" class="sel-pill" aria-label="Pilih Zona Waktu">
+            <option value="WIB">WIB</option>
+            <option value="WITA">WITA</option>
+            <option value="WIT">WIT</option>
+            <option value="UTC">UTC</option>
+          </select>
           <div class="oct-sw" id="slmSourceSw" role="group" aria-label="Mode SLM LIVE atau Mean Periode">
             <button class="oct-btn active" type="button" data-slm-src="live">LIVE</button>
             <button class="oct-btn" type="button" data-slm-src="mean">Mean Periode (1 Jam)</button>
@@ -1452,6 +1461,44 @@ body.auth-locked{overflow:hidden}
         <button class="btn" id="btnSlmDefault1h" type="button" style="padding:4px 9px;font-size:.75rem">Default 1 Jam Hari Ini</button>
         <button class="btn primary" id="btnSlmCalcMean" type="button" style="padding:4px 10px;font-size:.75rem">Terapkan Mean</button>
         <span class="diurnal-badge" id="slmMeanSummary">Mean Energi: 0 rekaman</span>
+      </div>
+
+      <!-- 3 REAL 24-HOUR BAR CHARTS: LAeq, LZeq, FREKUENSI DOMINAN PER JAM (01..24) -->
+      <div class="diurnal-meta" id="slm24Meta" style="margin-bottom:10px">
+        <span id="slm24DateInfo">Menyiapkan 24 Hour Bar Chart (WIB)...</span>
+        <span class="diurnal-badge" id="slm24CovBadge">Jam 01 hingga 24</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin-bottom:14px">
+        <div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdff">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <strong style="font-size:.82rem;color:var(--navy)">LAeq per Jam (dBA)</strong>
+            <span class="lbl" id="bar24LaeqMeta">Jam 01–24</span>
+          </div>
+          <div class="chart-box sm" style="height:175px">
+            <canvas id="bar24LaeqCanvas"></canvas>
+            <div class="chart-tip" id="bar24LaeqTip"></div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdff">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <strong style="font-size:.82rem;color:var(--navy)">LZeq per Jam (dBZ)</strong>
+            <span class="lbl" id="bar24LzeqMeta">Jam 01–24</span>
+          </div>
+          <div class="chart-box sm" style="height:175px">
+            <canvas id="bar24LzeqCanvas"></canvas>
+            <div class="chart-tip" id="bar24LzeqTip"></div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdff">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <strong style="font-size:.82rem;color:var(--navy)">Frekuensi Dominan per Jam (Hz)</strong>
+            <span class="lbl" id="bar24DomMeta">Jam 01–24</span>
+          </div>
+          <div class="chart-box sm" style="height:175px">
+            <canvas id="bar24DomCanvas"></canvas>
+            <div class="chart-tip" id="bar24DomTip"></div>
+          </div>
+        </div>
       </div>
 
       <div class="hero-grid">
@@ -1513,7 +1560,7 @@ body.auth-locked{overflow:hidden}
             <div class="kpi-note" data-i18n="lzeq_note">Rata energi kuadrat tekanan datar 20 Hz hingga 20 kHz tanpa bobot</div>
           </div>
 
-          <div class="kpi dom-always">
+          <div class="kpi dom-always" style="grid-column:1 / -1">
             <div class="kpi-top">
               <span class="kpi-k" data-i18n="dom_label">Frekuensi Dominan</span>
               <span class="kpi-ic cyn">
@@ -1521,22 +1568,9 @@ body.auth-locked{overflow:hidden}
               </span>
             </div>
             <div class="kpi-v" id="vDom">0 Hz</div>
-            <div class="kpi-s" data-i18n="dom_sub">Puncak Parabolik FFT</div>
+            <div class="kpi-s" data-i18n="dom_sub">Frekuensi Dominan (Detail)</div>
             <div class="kpi-tex" id="texDom" aria-label="Rumus Matematis Frekuensi Dominan"></div>
-            <div class="kpi-note" data-i18n="dom_note">Interpolasi log parabolik 3 titik sekitar bin puncak FFT 4096</div>
-          </div>
-
-          <div class="kpi" style="grid-column:1 / -1">
-            <div class="kpi-top">
-              <span class="kpi-k">LCpeak</span>
-              <span class="kpi-ic red">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              </span>
-            </div>
-            <div class="kpi-v" id="vLcpk">0.0 dBC</div>
-            <div class="kpi-s" data-i18n="lcpk_sub">Puncak Impuls Sesaat</div>
-            <div class="kpi-tex" id="texLcpk" aria-label="Rumus Matematis LCpeak"></div>
-            <div class="kpi-note" data-i18n="lcpk_note">Amplitudo maksimum sesaat sinyal berbobot C terhadap p0 20 uPa</div>
+            <div class="kpi-note" data-i18n="dom_note">Frekuensi puncak energi dominan pada jendela pengukuran aktif</div>
           </div>
         </div>
       </div>
@@ -3362,7 +3396,7 @@ const I18N = {
     nav_about_sub: 'Cara Kerja, Referensi, Memori, Tim',
     slm_kicker: '01 Pengukuran Akustik B200 (60 Detik UTC & 22 Pita 1/3 Oktaf)',
     slm_title: 'Sound Level Meter dan Spektrum 1/3 Oktaf',
-    slm_card_meter: 'Pengukur Tingkat Kebisingan Live',
+    slm_card_meter: '24 Hour Bar Chart',
     laeq_label: 'Tingkat Kebisingan Setara LAeq',
     lzeq_label: 'Tingkat Kebisingan Setara LZeq',
     laeq_sub: 'Bobot Frekuensi A (Default)',
@@ -3768,7 +3802,7 @@ const I18N = {
     nav_about_sub: 'How It Works, References, Memory, Team',
     slm_kicker: '01 B200 Acoustic Measurement (60s UTC & 22-Band 1/3 Octave)',
     slm_title: 'Sound Level Meter and 1/3-Octave Spectrum',
-    slm_card_meter: 'Live Sound Level Meter',
+    slm_card_meter: '24 Hour Bar Chart',
     laeq_label: 'Equivalent Continuous Sound Level LAeq',
     lzeq_label: 'Equivalent Continuous Sound Level LZeq',
     laeq_sub: 'A Frequency Weighting (Default)',
@@ -5056,13 +5090,184 @@ function updateDiurnalControls(diurnal) {
         : (hrs + ' dari 24 Jam Tercatat (' + currentTz + ')');
     }
   }
+
+  // Sync SLM 24 Hour Bar Chart date/tz controls with diurnal controls
+  const slmDateSel = document.getElementById('slm24DateSel');
+  if (slmDateSel && sel) {
+    if (slmDateSel.dataset.sig !== sel.dataset.sig) {
+      slmDateSel.dataset.sig = sel.dataset.sig;
+      slmDateSel.innerHTML = sel.innerHTML;
+    }
+    if (slmDateSel.value !== sel.value) slmDateSel.value = sel.value;
+  }
+  const slmTzSel = document.getElementById('slm24TzSel');
+  if (slmTzSel && slmTzSel.value !== currentTz) slmTzSel.value = currentTz;
+  const slmInfo = document.getElementById('slm24DateInfo');
+  if (slmInfo && info) slmInfo.textContent = info.textContent;
+  const slmBadge = document.getElementById('slm24CovBadge');
+  if (slmBadge && badge) {
+    slmBadge.className = badge.className;
+    slmBadge.textContent = badge.textContent;
+  }
 }
+
+// 3 Real 24-Hour Bar Charts (LAeq, LZeq, Dominant Frequency) ordered 01..22, 23, 24
+const BAR24_HOURS = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0];
+const bar24Geoms = {};
+const bar24Hovers = { bar24LaeqCanvas: -1, bar24LzeqCanvas: -1, bar24DomCanvas: -1 };
+
+function drawSingle24Bar(canvasId, valuesByHr, countsByHr, opts) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || !canvas.offsetParent) return;
+  const { ctx, w, h } = prepCanvas(canvas);
+  const pad = { l: 42, r: 10, t: 16, b: 30 };
+  const pw = w - pad.l - pad.r;
+  const ph = h - pad.t - pad.b;
+
+  const vals = BAR24_HOURS.map(hr => (valuesByHr && valuesByHr[hr] != null && Number.isFinite(Number(valuesByHr[hr]))) ? Number(valuesByHr[hr]) : null);
+  const cnts = BAR24_HOURS.map(hr => (countsByHr && countsByHr[hr]) ? Number(countsByHr[hr]) : 0);
+  const finite = vals.filter(v => v !== null);
+  const minV = opts.minV;
+  const maxV = opts.dynamicMax ? Math.max(opts.minMaxV || 2000, ...(finite.length ? finite.map(v => Math.ceil(v / 500) * 500) : [2000])) : opts.maxV;
+  const yOf = v => pad.t + ph * (1 - Math.max(0, Math.min(1, (v - minV) / Math.max(1, maxV - minV))));
+
+  ctx.font = '600 9px ui-monospace,monospace';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  const steps = 4;
+  for (let s = 0; s <= steps; s++) {
+    const v = minV + ((maxV - minV) * s) / steps;
+    const y = yOf(v);
+    ctx.strokeStyle = '#e5edf7';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = '#475569';
+    ctx.fillText(opts.fmtY ? opts.fmtY(v) : String(Math.round(v)), pad.l - 5, y);
+  }
+
+  const bw = pw / 24;
+  const hov = bar24Hovers[canvasId] ?? -1;
+  vals.forEach((v, idx) => {
+    const hr = BAR24_HOURS[idx];
+    const lbl = hr === 0 ? '24' : String(hr).padStart(2, '0');
+    const x = pad.l + idx * bw + 1.5;
+    const wBar = Math.max(3, bw - 3);
+    if (idx === hov) {
+      ctx.fillStyle = 'rgba(0,84,166,0.10)';
+      ctx.fillRect(pad.l + idx * bw, pad.t, bw, ph);
+    }
+    if (v !== null) {
+      const y = yOf(v);
+      const bh = Math.max(3, pad.t + ph - y);
+      ctx.fillStyle = idx === hov ? '#1b2a6b' : opts.colorFn(v);
+      ctx.fillRect(x, y, wBar, bh);
+    } else {
+      ctx.fillStyle = '#e2eaf4';
+      ctx.fillRect(x, pad.t + ph - 3, wBar, 3);
+    }
+    if (idx % 2 === 1 || idx === 0 || idx >= 21) {
+      ctx.fillStyle = v !== null ? '#0f172a' : '#64748b';
+      ctx.font = (v !== null ? '700 ' : '500 ') + '8.5px ui-monospace,monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(lbl, x + wBar / 2, h - pad.b + 5);
+    }
+  });
+  bar24Geoms[canvasId] = { pad, pw, bw, vals, cnts, opts };
+}
+
+function drawSlm24BarCharts(data) {
+  const d = data && data.diurnal ? data.diurnal : null;
+  let hLa = d && Array.isArray(d.hourly) ? d.hourly : Array(24).fill(null);
+  let hLz = d && Array.isArray(d.hourly_lzeq) ? d.hourly_lzeq : Array(24).fill(null);
+  let hDom = d && Array.isArray(d.hourly_dom_hz) ? d.hourly_dom_hz : Array(24).fill(null);
+  let hCnt = d && Array.isArray(d.hourly_counts) ? d.hourly_counts : Array(24).fill(0);
+
+  const pts = (data && Array.isArray(data.points) && data.points.length) ? data.points : (data?.recent_rows || []);
+  const needLz = !hLz.some(v => v !== null);
+  const needDom = !hDom.some(v => v !== null);
+  if ((needLz || needDom) && pts.length) {
+    const offMin = d && Number.isFinite(d.offset_min) ? d.offset_min : (currentTz === 'UTC' ? 0 : (currentTz === 'WITA' ? 480 : (currentTz === 'WIT' ? 540 : 420)));
+    const ez = Array(24).fill(0), cz = Array(24).fill(0), sd = Array(24).fill(0), cd = Array(24).fill(0);
+    for (const p of pts) {
+      const hr = new Date(Number(p.ts_ms) + offMin * 60000).getUTCHours();
+      const vz = Number(p.lzeq_db);
+      const vd = Number(p.dom_hz);
+      if (Number.isFinite(vz) && vz > 0) { ez[hr] += Math.pow(10, vz / 10); cz[hr]++; }
+      if (Number.isFinite(vd) && vd > 0 && vd <= 20000) { sd[hr] += vd; cd[hr]++; }
+    }
+    if (needLz) hLz = cz.map((c, i) => c > 0 ? Number((10 * Math.log10(ez[i] / c)).toFixed(1)) : null);
+    if (needDom) hDom = cd.map((c, i) => c > 0 ? Number((sd[i] / c).toFixed(1)) : null);
+  }
+
+  drawSingle24Bar('bar24LaeqCanvas', hLa, hCnt, {
+    minV: 20, maxV: 100, unit: 'dBA', label: 'LAeq',
+    colorFn: v => v >= 70 ? '#dc2626' : (v >= 55 ? '#d97706' : '#0054a6')
+  });
+  drawSingle24Bar('bar24LzeqCanvas', hLz, hCnt, {
+    minV: 20, maxV: 105, unit: 'dBZ', label: 'LZeq',
+    colorFn: v => v >= 75 ? '#9b1b30' : '#1b3a57'
+  });
+  drawSingle24Bar('bar24DomCanvas', hDom, hCnt, {
+    minV: 0, dynamicMax: true, minMaxV: 2000, unit: 'Hz', label: 'Frekuensi Dominan',
+    fmtY: v => v >= 1000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v)),
+    colorFn: () => '#0f766e'
+  });
+}
+
+function wire24BarHover(canvasId, tipId) {
+  const cv = document.getElementById(canvasId);
+  const tip = document.getElementById(tipId);
+  if (!cv || !tip) return;
+  const onMove = e => {
+    const g = bar24Geoms[canvasId];
+    if (!g) return;
+    const { rect, mx } = pointerX(cv, e);
+    if (mx < g.pad.l || mx > g.pad.l + g.pw) {
+      tip.style.display = 'none';
+      if (bar24Hovers[canvasId] !== -1) { bar24Hovers[canvasId] = -1; if (lastData) drawSlm24BarCharts(lastData); }
+      return;
+    }
+    const idx = Math.min(23, Math.max(0, Math.floor((mx - g.pad.l) / g.bw)));
+    if (bar24Hovers[canvasId] !== idx) { bar24Hovers[canvasId] = idx; if (lastData) drawSlm24BarCharts(lastData); }
+    const hr = BAR24_HOURS[idx];
+    const hrDisp = hr === 0 ? '24 (00:00–00:59)' : (String(hr).padStart(2, '0') + ':00–' + String(hr).padStart(2, '0') + ':59');
+    const v = g.vals[idx];
+    const c = g.cnts[idx];
+    tip.innerHTML = '<div><b>Jam ' + hrDisp + ' ' + currentTz + '</b></div>' +
+      '<div>' + g.opts.label + ': <b>' + (v !== null ? (fmtNum(v, g.opts.unit === 'Hz' ? 0 : 1) + ' ' + g.opts.unit) : 'Belum ada data') + '</b></div>' +
+      (c > 0 ? '<div style="opacity:.85">' + c + ' sampel tercatat</div>' : '');
+    placeTip(tip, rect.width, mx, 175);
+  };
+  cv.addEventListener('mousemove', onMove);
+  cv.addEventListener('touchstart', onMove, { passive: true });
+  cv.addEventListener('mouseleave', () => {
+    tip.style.display = 'none';
+    if (bar24Hovers[canvasId] !== -1) { bar24Hovers[canvasId] = -1; if (lastData) drawSlm24BarCharts(lastData); }
+  });
+}
+wire24BarHover('bar24LaeqCanvas', 'bar24LaeqTip');
+wire24BarHover('bar24LzeqCanvas', 'bar24LzeqTip');
+wire24BarHover('bar24DomCanvas', 'bar24DomTip');
+
+document.getElementById('slm24DateSel')?.addEventListener('change', e => {
+  selectedDiurnalDate = e.target.value;
+  localStorage.setItem('sonometri_diurnal_date', selectedDiurnalDate);
+  if (diurnalDateSelEl) diurnalDateSelEl.value = selectedDiurnalDate;
+  fetchHistoryOnce();
+});
+document.getElementById('slm24TzSel')?.addEventListener('change', e => {
+  currentTz = TZ_IANA_MAP[e.target.value] ? e.target.value : 'WIB';
+  localStorage.setItem('sonometri_tz', currentTz);
+  if (tzSelEl) tzSelEl.value = currentTz;
+  fetchHistoryOnce();
+});
 
 function drawVisibleCharts(data) {
   if (!data) return;
   if (currentSec === 'slm') {
+    drawSlm24BarCharts(data);
     drawTimeSeries(data.points || []);
-    drawFft(data.latest);
     drawOctave(data.latest);
     drawWaveform(data.latest);
   } else if (currentSec === 'data') {

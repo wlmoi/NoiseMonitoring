@@ -1125,6 +1125,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
     laeq_day: null,
     complete_24h: false,
     hourly: Array(24).fill(null),
+    hourly_lzeq: Array(24).fill(null),
+    hourly_dom_hz: Array(24).fill(null),
     hourly_counts: Array(24).fill(0),
     hourly_min: Array(24).fill(null),
     hourly_max: Array(24).fill(null),
@@ -1180,6 +1182,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
                EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
                COUNT(*)::bigint AS cnt,
                ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+               ROUND((10 * LOG(AVG(POWER(10.0, lzeq_db / 10.0)) FILTER (WHERE lzeq_db > 0)))::numeric, 1) AS lzeq_avg,
+               ROUND((AVG(dom_hz) FILTER (WHERE dom_hz > 0 AND dom_hz <= 20000))::numeric, 1) AS dom_avg,
                ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
                ROUND(MAX(laeq_db)::numeric, 1) AS max_db
              FROM suara_readings
@@ -1193,6 +1197,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
                EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
                COUNT(*)::bigint AS cnt,
                ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+               ROUND((10 * LOG(AVG(POWER(10.0, lzeq_db / 10.0)) FILTER (WHERE lzeq_db > 0)))::numeric, 1) AS lzeq_avg,
+               ROUND((AVG(dom_hz) FILTER (WHERE dom_hz > 0 AND dom_hz <= 20000))::numeric, 1) AS dom_avg,
                ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
                ROUND(MAX(laeq_db)::numeric, 1) AS max_db
              FROM suara_readings
@@ -1208,6 +1214,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
                EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
                COUNT(*)::bigint AS cnt,
                ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+               ROUND((10 * LOG(AVG(POWER(10.0, lzeq_db / 10.0)) FILTER (WHERE lzeq_db > 0)))::numeric, 1) AS lzeq_avg,
+               ROUND((AVG(dom_hz) FILTER (WHERE dom_hz > 0 AND dom_hz <= 20000))::numeric, 1) AS dom_avg,
                ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
                ROUND(MAX(laeq_db)::numeric, 1) AS max_db
              FROM suara_readings
@@ -1223,6 +1231,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
                EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
                COUNT(*)::bigint AS cnt,
                ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+               ROUND((10 * LOG(AVG(POWER(10.0, lzeq_db / 10.0)) FILTER (WHERE lzeq_db > 0)))::numeric, 1) AS lzeq_avg,
+               ROUND((AVG(dom_hz) FILTER (WHERE dom_hz > 0 AND dom_hz <= 20000))::numeric, 1) AS dom_avg,
                ROUND(MIN(laeq_db)::numeric, 1) AS min_db,
                ROUND(MAX(laeq_db)::numeric, 1) AS max_db
              FROM suara_readings
@@ -1235,6 +1245,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
     }
 
     const hourly = Array(24).fill(null);
+    const hourly_lzeq = Array(24).fill(null);
+    const hourly_dom_hz = Array(24).fill(null);
     const hourly_counts = Array(24).fill(0);
     const hourly_min = Array(24).fill(null);
     const hourly_max = Array(24).fill(null);
@@ -1246,6 +1258,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
         const val = Number(r.laeq_avg);
         const cnt = Number(r.cnt || 0);
         hourly[h] = val;
+        hourly_lzeq[h] = r.lzeq_avg != null ? Number(r.lzeq_avg) : null;
+        hourly_dom_hz[h] = r.dom_avg != null ? Number(r.dom_avg) : null;
         hourly_counts[h] = cnt;
         hourly_min[h] = r.min_db != null ? Number(r.min_db) : null;
         hourly_max[h] = r.max_db != null ? Number(r.max_db) : null;
@@ -1267,6 +1281,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
       laeq_day: laeqDay,
       complete_24h: hoursRecorded >= 24,
       hourly,
+      hourly_lzeq,
+      hourly_dom_hz,
       hourly_counts,
       hourly_min,
       hourly_max,
@@ -1276,13 +1292,15 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
 
   // Fallback for local SQLite or memory
   const rows = sqliteDb
-    ? sqliteDb.prepare(`SELECT ts_ms, laeq_db FROM suara_readings WHERE laeq_db > 0 ORDER BY ts_ms DESC LIMIT 200000`).all()
+    ? sqliteDb.prepare(`SELECT ts_ms, laeq_db, lzeq_db, dom_hz FROM suara_readings WHERE laeq_db > 0 ORDER BY ts_ms DESC LIMIT 200000`).all()
     : memRows;
 
   const byDay = new Map();
   for (const r of rows) {
     const v = Number(r.laeq_db);
     if (!Number.isFinite(v) || v <= 0) continue;
+    const vz = Number(r.lzeq_db);
+    const vd = Number(r.dom_hz);
     const localMs = Number(r.ts_ms) + tz.offsetMin * 60000;
     const d = new Date(localMs);
     const dayStr = d.toISOString().slice(0, 10);
@@ -1291,6 +1309,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
       byDay.set(dayStr, {
         eSum: 0, cnt: 0,
         hE: Array(24).fill(0), hC: Array(24).fill(0),
+        hEZ: Array(24).fill(0), hCZ: Array(24).fill(0),
+        hDomS: Array(24).fill(0), hDomC: Array(24).fill(0),
         hMin: Array(24).fill(999), hMax: Array(24).fill(-999)
       });
     }
@@ -1298,6 +1318,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
     const e = Math.pow(10, v / 10);
     b.eSum += e; b.cnt++;
     b.hE[hr] += e; b.hC[hr]++;
+    if (Number.isFinite(vz) && vz > 0) { b.hEZ[hr] += Math.pow(10, vz / 10); b.hCZ[hr]++; }
+    if (Number.isFinite(vd) && vd > 0 && vd <= 20000) { b.hDomS[hr] += vd; b.hDomC[hr]++; }
     if (v < b.hMin[hr]) b.hMin[hr] = v;
     if (v > b.hMax[hr]) b.hMax[hr] = v;
   }
@@ -1318,12 +1340,16 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
     : (validDate && byDay.has(validDate) ? validDate : available_dates[0].date);
 
   const hE = Array(24).fill(0), hC = Array(24).fill(0);
+  const hEZ = Array(24).fill(0), hCZ = Array(24).fill(0);
+  const hDomS = Array(24).fill(0), hDomC = Array(24).fill(0);
   const hMin = Array(24).fill(999), hMax = Array(24).fill(-999);
   const pickDays = selectedDate === 'all' ? Array.from(byDay.values()) : [byDay.get(selectedDate)];
   for (const b of pickDays) {
     if (!b) continue;
     for (let h = 0; h < 24; h++) {
       hE[h] += b.hE[h]; hC[h] += b.hC[h];
+      hEZ[h] += b.hEZ[h]; hCZ[h] += b.hCZ[h];
+      hDomS[h] += b.hDomS[h]; hDomC[h] += b.hDomC[h];
       if (b.hC[h] > 0) {
         if (b.hMin[h] < hMin[h]) hMin[h] = b.hMin[h];
         if (b.hMax[h] > hMax[h]) hMax[h] = b.hMax[h];
@@ -1331,6 +1357,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
     }
   }
   const hourly = hC.map((c, h) => c > 0 ? Number((10 * Math.log10(hE[h] / c)).toFixed(1)) : null);
+  const hourly_lzeq = hCZ.map((c, h) => c > 0 ? Number((10 * Math.log10(hEZ[h] / c)).toFixed(1)) : null);
+  const hourly_dom_hz = hDomC.map((c, h) => c > 0 ? Number((hDomS[h] / c).toFixed(1)) : null);
   const totalSamples = hC.reduce((a, b) => a + b, 0);
   const eTot = hE.reduce((a, b) => a + b, 0);
   const hoursRecorded = hC.filter(c => c > 0).length;
@@ -1344,6 +1372,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
     laeq_day: totalSamples > 0 ? Number((10 * Math.log10(eTot / totalSamples)).toFixed(1)) : null,
     complete_24h: hoursRecorded >= 24,
     hourly,
+    hourly_lzeq,
+    hourly_dom_hz,
     hourly_counts: hC,
     hourly_min: hC.map((c, h) => c > 0 ? Number(hMin[h].toFixed(1)) : null),
     hourly_max: hC.map((c, h) => c > 0 ? Number(hMax[h].toFixed(1)) : null),
