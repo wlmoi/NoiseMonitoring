@@ -1548,9 +1548,9 @@ body.auth-locked{overflow:hidden}
         <div class="chart-tip" id="octTip"></div>
       </div>
       <div class="legend-row">
-        <span class="leg-item"><span class="leg-dot" style="background:#457B9D"></span><span data-i18n="oct_leg_norm">Di bawah 55 dBA</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="oct_leg_mod">55 hingga 70 dBA</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:#9B1B30"></span><span data-i18n="oct_leg_high">Intens di atas 70 dBA</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#457B9D"></span><span data-i18n="oct_leg_norm">Di bawah 55 dBZ</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="oct_leg_mod">55 hingga 70 dBZ</span></span>
+        <span class="leg-item"><span class="leg-dot" style="background:#9B1B30"></span><span data-i18n="oct_leg_high">Intens di atas 70 dBZ</span></span>
       </div>
     </div>
   </section>
@@ -3386,9 +3386,9 @@ const I18N = {
     oct_m31: '31 Bands',
     oct_lbl_22: '',
     oct_lbl_31: '',
-    oct_leg_norm: 'Di bawah 55 dBA',
-    oct_leg_mod: '55 hingga 70 dBA',
-    oct_leg_high: 'Intens di atas 70 dBA',
+    oct_leg_norm: 'Di bawah 55 dBZ',
+    oct_leg_mod: '55 hingga 70 dBZ',
+    oct_leg_high: 'Intens di atas 70 dBZ',
     wave_title: 'Gelombang Audio Waktu Nyata (ADC 0 hingga 100)',
     wave_leg_amp: 'Skala ADC Digital 0 hingga 100 (25 Bit/Div vertikal, 16 Sample/Div horizontal, satuan Bit digital I2S 24 Bit bukan Volt analog)',
     data_kicker: '02 Statistik Persentil, Peta Lokasi IP, Memori, dan CSV',
@@ -3792,9 +3792,9 @@ const I18N = {
     oct_m31: '31 Bands',
     oct_lbl_22: '',
     oct_lbl_31: '',
-    oct_leg_norm: 'Below 55 dBA',
-    oct_leg_mod: '55 to 70 dBA',
-    oct_leg_high: 'Intense above 70 dBA',
+    oct_leg_norm: 'Below 55 dBZ',
+    oct_leg_mod: '55 to 70 dBZ',
+    oct_leg_high: 'Intense above 70 dBZ',
     wave_title: 'Real Time Audio Waveform (ADC 0 to 100)',
     wave_leg_amp: 'Digital ADC Scale 0 to 100 (25 Bit/Div vertical, 16 Sample/Div horizontal, digital 24 Bit I2S units not analog Volts)',
     data_kicker: '02 Percentile Statistics, IP Location Map, Storage, and CSV',
@@ -4667,7 +4667,7 @@ function drawOctave(latest) {
     ctx.fillText(txt, w - pad.r + 3, y);
   });
 
-  drawAxisFrame(ctx, pad, w, h, 'dBA', tr('ax_band'));
+  drawAxisFrame(ctx, pad, w, h, 'dBZ', tr('ax_band'));
 
   const octZ = (window.currentOctSource === 'hist' && window.histOct31 && window.histOct31.length)
     ? window.histOct31
@@ -4681,8 +4681,8 @@ function drawOctave(latest) {
     return;
   }
 
-  // Convert Z-weighted 1/3-octave band levels to A-weighted dBA
-  const fullOct = octZ.map((vz, i) => Math.max(0, vz + (OCT_A_WEIGHT[i] || 0)));
+  // Standard IEC 61260-1 default: Z-weighted (unweighted / flat dBZ) 1/3-octave band levels
+  const fullOct = octZ.map(vz => Math.max(0, vz));
   const is22 = (window.currentOctMode !== '31') && fullOct.length >= 27;
   const oct = is22 ? fullOct.slice(5, 27) : fullOct;
   const octZView = is22 ? octZ.slice(5, 27) : octZ;
@@ -5766,12 +5766,12 @@ function onOctMove(e) {
   const val = oct[idx];
   const valZ = octGeom.octZ ? octGeom.octZ[idx] : val;
   if (octHoverIdx !== idx) { octHoverIdx = idx; if (lastData) drawOctave(lastData.latest); }
-  octReadoutEl.textContent = fmtHz(freq) + ' ' + fmtNum(val, 1) + ' dBA';
+  octReadoutEl.textContent = fmtHz(freq) + ' ' + fmtNum(val, 1) + ' dBZ';
   octTipEl.innerHTML =
     '<div><b>' + tr('band_lbl') + ' ' + (idx + 1) + ' ' + tr('of_lbl') + ' ' + oct.length + '</b></div>' +
     '<div>' + tr('freq_lbl') + ' ' + fmtHz(freq) + '</div>' +
-    '<div>' + tr('level_lbl') + ' <b>' + fmtNum(val, 1) + ' dBA</b></div>' +
-    '<div style="opacity:.8">Flat ' + fmtNum(valZ, 1) + ' dBZ</div>';
+    '<div>' + tr('level_lbl') + ' <b>' + fmtNum(val, 1) + ' dBZ</b></div>' +
+    '<div style="opacity:.8">Z-weighted (Flat IEC 61260-1)</div>';
   placeTip(octTipEl, rect.width, mx, 155);
 }
 octCanvasEl.addEventListener('mousemove', onOctMove);
