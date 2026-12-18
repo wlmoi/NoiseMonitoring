@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+firmware = '../SONOMETRI_POC/build_candidate_b200_node1_ack/wokwi_poc.ino.bin'
+elf = '../SONOMETRI_POC/build_candidate_b200_node1_ack/wokwi_poc.ino.elf'
