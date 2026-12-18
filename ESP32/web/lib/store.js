@@ -839,45 +839,43 @@ export async function queryDevices() {
   });
 }
 
-export async function queryReadings(rangeKey = '24h', limit = 1200, deviceId = '') {
+export async function queryReadings(rangeKey = '24h', limit = 1200, deviceId = '', fromMs = 0, toMs = 0) {
   const ranges = {
     '1h': 3600e3,
+    '5h': 5 * 3600e3,
     '6h': 6 * 3600e3,
     '24h': 24 * 3600e3,
+    '1d': 24 * 3600e3,
     '7d': 7 * 24 * 3600e3,
     '31d': 31 * 24 * 3600e3,
     'all': null
   };
+  const useCustom = Number.isFinite(fromMs) && Number.isFinite(toMs) && fromMs > 1700000000000 && toMs > fromMs;
   const spanMs = (rangeKey in ranges) ? ranges[rangeKey] : ranges['24h'];
-  const sinceMs = spanMs ? (Date.now() - spanMs) : 0;
+  const sinceMs = useCustom ? fromMs : (spanMs ? (Date.now() - spanMs) : 0);
+  const untilMs = useCustom ? toMs : 0;
   const maxRows = Math.min(Math.max(Number(limit) || 1200, 10), 250000);
   const devList = deviceFilterList(deviceId);
 
   const pg = await getPg();
   if (pg) {
-    const res = devList
-      ? await pg.query(
-          `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
-                  laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
-                  oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
-                  client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m
-             FROM suara_readings
-            WHERE recorded_at >= TO_TIMESTAMP($1 / 1000.0) AND device_id = ANY($3::text[])
-            ORDER BY recorded_at DESC
-            LIMIT $2`,
-          [sinceMs, maxRows, devList]
-        )
-      : await pg.query(
-          `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
-                  laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
-                  oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
-                  client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m
-             FROM suara_readings
-            WHERE recorded_at >= TO_TIMESTAMP($1 / 1000.0)
-            ORDER BY recorded_at DESC
-            LIMIT $2`,
-          [sinceMs, maxRows]
-        );
+    let sql = `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
+                      laeq_db, lzeq_db, dom_hz, oct31, sram_free, psram_free, rssi, oled_ok, source_mode,
+                      client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m
+                 FROM suara_readings
+                WHERE recorded_at >= TO_TIMESTAMP($1 / 1000.0)`;
+    const params = [sinceMs];
+    if (untilMs > 0) {
+      params.push(untilMs);
+      sql += ` AND recorded_at <= TO_TIMESTAMP($${params.length} / 1000.0)`;
+    }
+    if (devList) {
+      params.push(devList);
+      sql += ` AND device_id = ANY($${params.length}::text[])`;
+    }
+    params.push(maxRows);
+    sql += ` ORDER BY recorded_at DESC LIMIT $${params.length}`;
+    const res = await pg.query(sql, params);
     return res.rows.reverse().map(r => ({
       ...r,
       device_id: cleanDeviceId(r.device_id),
@@ -889,26 +887,23 @@ export async function queryReadings(rangeKey = '24h', limit = 1200, deviceId = '
 
   if (sqliteDb) {
     const rows = sqliteDb.prepare(
-      `SELECT device_id, seq, ts_ms, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
-              l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
+      `SELECT device_id, seq, ts_ms, recorded_at, laeq_db, lzeq_db, dom_hz, oct31, sram_free, psram_free, rssi, oled_ok, source_mode,
               client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m
          FROM suara_readings
-        WHERE ts_ms >= ?
+        WHERE ts_ms >= ? AND (? = 0 OR ts_ms <= ?)
         ORDER BY ts_ms DESC
         LIMIT ?`
-    ).all(sinceMs, maxRows);
+    ).all(sinceMs, untilMs, untilMs, maxRows);
     return rows.reverse().filter(r => !devList || devList.includes(cleanDeviceId(r.device_id))).map(r => ({
       ...r,
       device_id: cleanDeviceId(r.device_id),
       source_mode: cleanSourceMode(r.source_mode),
       oct31: r.oct31 ? JSON.parse(r.oct31) : null,
-      fft96: r.fft96 ? JSON.parse(r.fft96) : null,
-      wave64: r.wave64 ? JSON.parse(r.wave64) : null,
       oled_ok: Boolean(r.oled_ok)
     }));
   }
 
-  return memRows.filter(r => r.ts_ms >= sinceMs && (!devList || devList.includes(cleanDeviceId(r.device_id)))).slice(-maxRows);
+  return memRows.filter(r => r.ts_ms >= sinceMs && (untilMs === 0 || r.ts_ms <= untilMs) && (!devList || devList.includes(cleanDeviceId(r.device_id)))).slice(-maxRows);
 }
 
 // Ultra-low-egress recent scalar rows (NO oct31/fft96/wave64 JSONB = 97% smaller!)
@@ -1707,15 +1702,36 @@ export function computeSummary(rows, tzParam = 'WIB') {
 }
 
 export function toCsv(rows) {
-  const header = 'recorded_at,device_id,seq,laeq_db,lceq_db,lzeq_db,laf_max_db,lc_peak_db,l10_db,l50_db,l90_db,dom_hz,sram_free,psram_free,rssi,source_mode,client_ip,geo_lat,geo_lon,geo_city\n';
-  const body = rows.map(r => [
-    r.recorded_at instanceof Date ? r.recorded_at.toISOString() : (r.recorded_at ?? ''),
-    r.device_id, r.seq,
-    r.laeq_db ?? '', r.lceq_db ?? '', r.lzeq_db ?? '',
-    r.laf_max_db ?? '', r.lc_peak_db ?? '',
-    r.l10_db ?? '', r.l50_db ?? '', r.l90_db ?? '',
-    r.dom_hz ?? '', r.sram_free ?? '', r.psram_free ?? '', r.rssi ?? '', r.source_mode ?? '',
-    r.client_ip ?? '', r.geo_lat ?? '', r.geo_lon ?? '', r.geo_city ?? ''
-  ].join(',')).join('\n');
+  const BAND_FREQS_22 = [63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000];
+  const bandCols = BAND_FREQS_22.map(f => `band_${f}Hz`);
+  const header = ['recorded_at', 'device_id', 'seq', 'laeq_db', 'lzeq_db', 'dom_hz', ...bandCols, 'geo_lat', 'geo_lon', 'geo_city'].join(',') + '\n';
+  const csvEsc = v => {
+    if (v === null || v === undefined) return '';
+    const s = String(v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const body = rows.map(r => {
+    let oct = r.oct31;
+    if (typeof oct === 'string') {
+      try { oct = JSON.parse(oct); } catch { oct = null; }
+    }
+    const bands = BAND_FREQS_22.map((_, i) => {
+      if (!Array.isArray(oct) || oct.length < 27) return '';
+      const v = Number(oct[5 + i]);
+      return (Number.isFinite(v) && v > -110) ? v.toFixed(2) : '';
+    });
+    return [
+      r.recorded_at instanceof Date ? r.recorded_at.toISOString() : (r.recorded_at ?? ''),
+      r.device_id ?? '',
+      r.seq ?? '',
+      r.laeq_db ?? '',
+      r.lzeq_db ?? '',
+      r.dom_hz ?? '',
+      ...bands,
+      r.geo_lat ?? '',
+      r.geo_lon ?? '',
+      csvEsc(r.geo_city ?? '')
+    ].join(',');
+  }).join('\n');
   return header + body + (body ? '\n' : '');
 }
