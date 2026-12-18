@@ -603,3 +603,146 @@ Ringkasan lengkap pekerjaan lapangan, perbaikan firmware ESP32-S3, peningkatan U
   - **Azure for Students (GitHub Student Pack ITB)**: kredit `$100/tahun` tanpa kartu kredit + `100 GB/bulan` transfer gratis (cocok untuk mahasiswa ITB tanpa kartu, terbatas durasi kredit tahunan).
   - **Oracle Cloud Always Free**: `200 GB` disk + `24 GB` RAM + **`10 TB/bulan` transfer gratis selamanya** (bukan `20 TB`; memerlukan verifikasi kartu dan VM Docker dari `ESP32/web/infra/oracle-timescaledb/`).
 - **Status Cabut Perangkat**: Seluruh riwayat lokal (`2.248` record LittleFS) dan cloud (`19.992` baris Neon PostgreSQL) sudah tersimpan permanen. **Aman untuk langsung mencabut kabel USB ESP32-S3 sekarang.**
+
+---
+
+## 12. Audit Data Lapangan & Standarisasi IEC 61672 Firmware Lokal — 9 Desember 2026
+
+### 12.1 Audit Forensik Data Uji 9 Desember 2026 (`14:00 – 15:14 WIB`)
+- **Penyelamatan Data Asli Tanpa Reset**: Sebelum pembaruan firmware, seluruh data lokal LittleFS (`seq 2251–2403`) dan data cloud 24 jam (`5.976` baris) diekspor mentah ke folder `ESP32/ESP32 testing/audit_20261209/` tanpa mengubah sumber asli.
+- **Temuan Utama Jeda Cloud (`07:28:32 → 07:45:17 UTC` / `14:28:32 → 14:45:17 WIB`)**:
+  - ESP32 **tetap merekam** agregat 60 detik di LittleFS selama jeda cloud (`seq 2361–2375`).
+  - Penjangkaran `epoch_s` (uptime boot sesi S3) menggunakan 4 transisi `seq` eksak di cloud pasca-jeda (`seq 2376–2379`) mengunci waktu boot di **`14:33:35.76 WIB`** (sebaran `0.07 s`, ketidakpastian konservatif `±1.5 s`), dengan validasi silang energi `LAeq 60s` vs Cloud 1 detik berselisih `< 0.15 dB`.
+  - Puncak energi selama sesi uji terekam pada `seq 2369` (`14:37:40–14:38:40 WIB`, `LAeq 60s = 92.04 dB`) dan `seq 2370` (`14:38:40–14:39:40 WIB`, **`LAeq 60s = 99.38 dB`**, **`LAFmax = 104.87 dB`**).
+  - **Celah yang Teridentifikasi & Diperbaiki**: Versi firmware build `Dec 8 2026` belum menyimpan `dom_hz` (frekuensi dominan) dan waktu UTC/NTP ke dalam record LittleFS 96-byte, sehingga saat Wi-Fi putus frekuensi dominan tidak ikut terekam di flash lokal.
+
+### 12.2 Pembaruan Firmware IEC 61672-1 (`SUARA_ESP32S3_V7`, Flashed `COM10`, Belum `git push`)
+1. **Standarisasi Satuan IEC 61672-1 (`dB` Saja, Tanpa `dBA` & Tanpa `LCeq`)**:
+   - Mengikuti konvensi resmi **IEC 61672-1** (pembobotan dinyatakan pada simbol besaran `LAeq`, `LAF`, `LAS`, `LAFmax`, `LZeq`, sedangkan satuan selalu **`dB`**, bukan `dBA`/`dBC`/`dBZ`), dan menghapus metrik `LCeq` dari layar OLED maupun antarmuka web lokal ESP32.
+2. **Perbaikan Layar OLED 1.3" SH1106 (`oled_display.h`)**:
+   - Menambahkan renderer teks presisi piksel (`drawTextPx`) agar tidak bertumpuk dengan garis pemisah.
+   - **Halaman 1 (Utama — SLM IEC)**: Header `SONOMETRI` + frekuensi dominan live (`Hz`/`kHz`), angka besar `2×` + satuan besar `2×` **`DB`** (langsung *to the point*, tanpa `DBA` dan tanpa label `LAEQ 1S`), meter batang horizontal `20–120 dB` bertanda skala, baris sekunder **`Z: ...DB  MX: ...DB`** (`LZeq` & `LAFmax`, tanpa `LCeq`), baris persentil **`L10 / L50 / L90`**, dan alamat **IP lokal**.
+   - **Halaman 2 (Spektrum & Gelombang)**: Header `...DB` + frekuensi dominan, grafik batang **22 pita 1/3-oktaf (`63 Hz – 8 kHz`)**, dan osiloskop gelombang suara 64 titik.
+3. **Penyimpanan Lokal LittleFS + Frekuensi Dominan + Waktu WIB NTP (`storage_31d.h`, `SUARA_ESP32S3_V7.ino`)**:
+   - Memanfaatkan 8 byte dari slot `reserved[4]` dalam struct `MeasurementRecord96` (tetap tepat **96 byte** dan **kompatibel mundur 100%** dengan `2.400+` record lama di LittleFS tanpa format!) untuk menyimpan:
+     - **`dom_hz`**: frekuensi dominan berbobot energi selama jendela 60 detik (`Hz`).
+     - **`dom_hz_peak`**: frekuensi dominan pada detik dengan `LAeq` tertinggi dalam jendela 60 detik (`Hz`).
+   - Menambahkan sinkronisasi **SNTP UTC (`configTime`)** otomatis saat Wi-Fi terhubung (`flags` bit 5 = `ntp_ok`), sehingga rekaman lokal langsung menyimpan **epoch UTC riil** dan diformat otomatis menjadi **`waktu_wib` (`YYYY-MM-DD HH:MM:SS`)** saat diekspor (dengan penanda eksplisit `UTC_NTP` vs `UPTIME_S`).
+   - Menyederhanakan format ekspor CSV lokal `/api/history.csv` (default 180 baris, dapat diatur hingga `?n=400`, nama file `sonometri_lokal_history.csv`) menjadi kolom bersih:
+     `seq,waktu_wib,epoch_s,time_src,laeq_db,lzeq_db,laf_max_db,dom_hz,dom_hz_peak,flags`
+4. **Perbaikan Tampilan Web Lokal ESP32 (`web_ui.h`)**:
+   - Rebranding menjadi **SONOMETRI — ESP32 S3 Instrumen Akustik IEC 61672**, seluruh satuan **`dB`**, tanpa `LCeq`, indikator status **Waktu NTP WIB**, dan tabel pratinjau lokal LittleFS yang menampilkan langsung `Seq`, `Waktu WIB`, `Sumber Waktu`, `LAeq dB`, `LZeq dB`, `LAF Max dB`, `Dom Freq Hz`, dan `Puncak Freq Hz`.
+- **Hasil Kompilasi & Flash (`COM10`)**: `1.285.083 B` (`40%` app flash), `87.932 B` DRAM (`26%`), `Hash of data verified`, partisi LittleFS & NVS tetap utuh. **Perubahan sengaja ditahan lokal (belum di-`git push`) sesuai instruksi.**
+
+---
+
+## 13. Rincian Lengkap Upgrade dari Sistem TA Tahun Lalu (`fe54b7f`) ke SONOMETRI V7
+
+Bagian ini merangkum secara objektif dan dapat diaudit apa saja yang **dipertahankan** dari kode/perangkat grup TA tahun lalu (*baseline* commit [`fe54b7f`](https://github.com/wlmoi/NoiseMonitoring/commit/fe54b7f3ee8627b77874a162027933040d3878c8)) serta apa saja yang **di-refactor dan di-upgrade** hingga menjadi platform **SONOMETRI V7** saat ini.
+
+### 13.1 Referensi Baseline TA Tahun Lalu (*Pure* 0 Baris Berubah di Repositori)
+Seluruh arsip asli dari grup TA sebelumnya tetap dipertahankan utuh (tidak dihapus/ditimpa) sebagai rujukan dan pembanding:
+- **Commit Baseline**: [`fe54b7f3ee8627b77874a162027933040d3878c8`](https://github.com/wlmoi/NoiseMonitoring/commit/fe54b7f3ee8627b77874a162027933040d3878c8) (*feat: Supply Drop from Previous TA Group*)
+- **Folder `Software/`**:
+  - [`Software/edge.cpp`](https://github.com/wlmoi/NoiseMonitoring/blob/main/Software/edge.cpp) (`342` baris) — firmware ESP32-S3 *single-core super-loop* yang membaca I2S INMP441 (`48 kHz`, `6000` sampel/`125 ms`) dan mengirim sampel mentah melalui paket USB Serial (`usb_packet_t`) ke PC/Raspberry Pi.
+  - [`Software/main.py`](https://github.com/wlmoi/NoiseMonitoring/blob/main/Software/main.py) (`871` baris) — penerima USB Serial & pengolah akustik di sisi PC/Python.
+  - [`Software/octave_filter.py`](https://github.com/wlmoi/NoiseMonitoring/blob/main/Software/octave_filter.py) (`75` baris) & [`Software/penjumlahan_log.py`](https://github.com/wlmoi/NoiseMonitoring/blob/main/Software/penjumlahan_log.py) (`53` baris) — filter 1/3-oktaf dan penjumlahan logaritmik awal di Python.
+- **Folder `Hardware/`**: `Desain_02_Ver_06.zip`, `box_components.zip`, dan `Dimensi Komponen.xlsx`.
+
+---
+
+### 13.2 Yang Tetap Dipertahankan (Kompatibilitas & Kontinuitas)
+1. **Sensor & Laju Cuplik Dasar**: Mikrofon digital MEMS **INMP441** pada `48 kHz` 24-bit melalui I2S (`I2S_NUM_0`).
+2. **Skema 31 Pita Sepertiga Oktaf**: Kompatibilitas penuh **31 pita 1/3-oktaf (`20 Hz – 20 kHz`)** (`legacy_31_keys_missing: []` terverifikasi di [`ESP32/evidence/legacy_compatibility_audit.json`](https://github.com/wlmoi/NoiseMonitoring/blob/main/ESP32/evidence/legacy_compatibility_audit.json)).
+3. **Geometri Dasar Tiang Mikrofon**: File CAD tiang dan tutup mikrofon awal (`Mic_atas.stl`, `Mic_cap.stl`) tetap dipakai pada desain rumah pelindung terbaru.
+
+---
+
+### 13.3 Tabel Perbandingan Menyeluruh: TA Tahun Lalu vs SONOMETRI V7
+
+| Domain | Baseline TA Tahun Lalu (`Software/` & `Hardware/`) | Upgrade SONOMETRI V7 (`ESP32/arduino/SUARA_ESP32S3_V7/`, `ESP32/web/`, `Rpi4/`) | Lokasi Bukti / Kode di GitHub |
+| :--- | :--- | :--- | :--- |
+| **1. Arsitektur Komputasi ESP32-S3** | **Single-Core Super-Loop** — ESP32 hanya menjadi *audio streamer* lewat kabel USB Serial (`usb_packet_t`) ke PC/Python; tidak bisa menghitung `LAeq` atau spektrum sendiri. | **Instrumen Mandiri Dual-Core FreeRTOS** — seluruh DSP akustik berjalan langsung di ESP32-S3 tanpa wajib PC: **Core 0 (Priority 4)** menangani I2S GDMA 16-deskriptor (`85,3 ms`, 0% drop) & filter waktu/frekuensi; **Core 1** menangani FFT 4096-point, OLED, Web Server lokal, & Cloud Push. | [`SUARA_ESP32S3_V7.ino`](https://github.com/wlmoi/NoiseMonitoring/blob/main/ESP32/arduino/SUARA_ESP32S3_V7/SUARA_ESP32S3_V7.ino) |
+| **2. DSP & Kepatuhan IEC 61672-1** | Pemrosesan di Python dengan 3 cacat terukur: galat sensitivitas peak vs RMS **`-3,0103 dB`**, galat bobot C di `20 kHz` **`8,2486 dB`** (`6,3–20 kHz` melenceng `1,70–8,25 dB`), dan *fake silence band sum* **`14,9136 dB`**. | Filter biquad SOS **IEC 61672-1** pada FPU FP32 (HPF Butterworth orde-4 `14 Hz`, bobot A galat digital maks **`0,0064 dB`**, bobot Z datar `20 Hz – 20 kHz`), detektor **Fast `125 ms`** & **Slow `1.000 ms`**, `LAeq` (1s & sesi), `LZeq`, `LAE/SEL`, `LAFmax/min`, `LApeak`, persentil **`L10/L50/L90/L95`**, dan satuan seragam **`dB`** sesuai IEC 61672-1 (tanpa `dBA`/`LCeq`). | [`acoustic_dsp.h`](https://github.com/wlmoi/NoiseMonitoring/blob/main/ESP32/arduino/SUARA_ESP32S3_V7/acoustic_dsp.h), [`legacy_compatibility_audit.json`](https://github.com/wlmoi/NoiseMonitoring/blob/main/ESP32/evidence/legacy_compatibility_audit.json) |
+| **3. Analisis Frekuensi (FFT & 1/3-Oktaf IEC 61260-1)** | Tidak ada FFT di ESP32; filter oktaf hanya berjalan di Python setelah audio diterima via USB. | **4096-point Radix-2 FFT** (`11,71875 Hz/bin`, `20 Hz – 20 kHz`) dengan **Hann Window LUT + Twiddle LUT** (~`5 ms/frame`) + filterbank **IIR multi-rate `6 kHz`** khusus pita rendah `20–63 Hz` (FP64) + **Welch EMA** + **interpolasi parabolik** untuk **`dom_hz`** (`< 0,3 Hz`), `top3`, `fft96` (96 titik log), & `oct31`/`oct22`. | [`acoustic_dsp.h#L22-L620`](https://github.com/wlmoi/NoiseMonitoring/blob/main/ESP32/arduino/SUARA_ESP32S3_V7/acoustic_dsp.h#L22-L620) |
+| **4. Antarmuka Layar OLED Lokal** | Tidak ada layar OLED (operasi & kalibrasi mengandalkan tombol fisik `BTN_UP`/`BTN_DOWN` dan serial monitor PC). | **Driver OLED 1.3" SH1106/SSD1306 tanpa dependensi (`8 FPS` / `125 ms`)** dengan 2 halaman bergantian: **Halaman 1** (`LAeq` 2× besar dalam **`dB`**, `dom_hz`, bar meter `20–120 dB`, `LZeq`, `LAFmax`, `L10/L50/L90`, IP aktif) dan **Halaman 2** (spektrum 22 pita `63 Hz – 8 kHz` + gelombang 64 titik). | [`oled_display.h`](https://github.com/wlmoi/NoiseMonitoring/blob/main/ESP32/arduino/SUARA_ESP32S3_V7/oled_display.h) |
+| **5. Penyimpanan Lokal & Ketepatan Waktu** | Tidak ada penyimpanan lokal di flash ESP32; jika koneksi USB/PC terputus, data hilang total. | **Ring-buffer LittleFS 62+ hari (`96 byte`/record ber-CRC32 IEEE 802.3)** dengan `seq` monotonik anti-duplikasi, menyimpan **`LAeq`, `LZeq`, `LAFmax`, `dom_hz`, `dom_hz_peak`** secara persisten meski Wi-Fi putus + sinkronisasi **NTP UTC otomatis** yang diekspor langsung ke **`waktu_wib` (`YYYY-MM-DD HH:MM:SS`)** di `/api/history.csv` (`UTC_NTP` vs `UPTIME_S`). | [`storage_31d.h`](https://github.com/wlmoi/NoiseMonitoring/blob/main/ESP32/arduino/SUARA_ESP32S3_V7/storage_31d.h) |
+| **6. Web Server Lokal & Kalibrasi NVS** | Tidak ada web server di ESP32. | **Web Dashboard Mandiri tertanam di Flash ESP32 (`http://<IP>/`)**: meter live IEC (`dB`), grafik tren 60 detik, spektrum FFT 4096 & 31 pita oktaf, kalibrator akustik persisten NVS (`94 dB`, `114 dB`, offset manual), tabel pratinjau lokal LittleFS (`Waktu WIB`, `LAeq`, `LZeq`, `LAF Max`, `Dom Freq`), serta unduh CSV lokal 60s & sesi 1s. | [`web_ui.h`](https://github.com/wlmoi/NoiseMonitoring/blob/main/ESP32/arduino/SUARA_ESP32S3_V7/web_ui.h) |
+| **7. Konektivitas Wi-Fi & Cloud Permanen** | Hanya USB Serial + GPS UART lokal (`TinyGPS++`). | **Wi-Fi Multi-Priority + `eduroam` WPA2-Enterprise PEAP (`19,5 dBm`, failover 45s)** + **Cloud Backend Vercel Serverless + Neon PostgreSQL 16** (`https://sonometri.vercel.app/`): streaming 1 detik (`/api/ingest`), spektrum 5 detik, lokasi otomatis **Wi-Fi WPS Fingerprint**, peta OpenStreetMap, Inspektor Paket `/api/metrics` + Prometheus, profil diurnal 24 jam WIB, & ekspor CSV permanen. | [`ESP32/web/`](https://github.com/wlmoi/NoiseMonitoring/tree/main/ESP32/web) |
+| **8. Multi-Node & Pemodelan Mekanik 3D** | Hanya 1 node ESP32-S3 dan desain casing awal (`Desain_02_Ver_06.zip`). | Dukungan **Multi-Node** (**Node 1 ESP32-S3 `1_esp32s3`** + **Node 2 Raspberry Pi 4 `2_rpi4`** di `Rpi4/`) + **3D Studio WebGL & Casing Minimalis `"SONOMETRI"` 1:1 mm siap 3D Print FDM** (`SONOMETRI_Minimalist_Print_v3/`, dinding `3,00 mm`, dudukan PCB `+0,50 mm`, Powerbank `+0,60 mm`, jalur kabel end-to-end, `ZERO_COLLISION_PASS`). | [`Rpi4/`](https://github.com/wlmoi/NoiseMonitoring/tree/main/Rpi4), [`SONOMETRI_Minimalist_Print_v3/`](https://github.com/wlmoi/NoiseMonitoring/tree/main/SONOMETRI_Minimalist_Print_v3) |
+
+---
+
+### 13.4 Ringkasan Peningkatan Terukur (Audit Kuantitatif)
+1. **Akurasi Metrologi Digital**: Galat sensitivitas `-3,01 dB` dan galat bobot frekuensi tinggi hingga `8,25 dB` pada kode tahun lalu telah dieliminasi (`galat bobot A digital = 0,0064 dB`, `bobot C = 0,0022 dB`, konsistensi 31 pita terverifikasi).
+2. **Kemandirian Node (*Edge Autonomy*)**: Berubah dari *USB-tethered microphone* menjadi **node SLM otonom** yang tetap merekam >62 hari ke flash internal saat jaringan terputus, kini lengkap dengan **`dom_hz`**, **`dom_hz_peak`**, dan **timestamp WIB NTP**.
+3. **Efisiensi Cloud & Skalabilitas**: Skema *multi-tier cache* (Edge CDN + L1 + payload skalar 1s / spektrum 5s) memangkas egress database hingga **~98,9%**, dengan jejak penyimpanan Neon PostgreSQL hanya `~5–6%` dari kuota gratis `512 MiB` untuk ribuan baris produksi.
+4. **Verifikasi 0 Konflik Hardware**: Seluruh pemetaan GPIO ESP32-S3-WROOM-1-N16R8 CAM telah diaudit (`0` konflik pin Flash/Octal PSRAM/I2S/I2C/OV5640) di [`ESP32/reports/SUARA_V7_AUDIT_REPORT.md`](https://github.com/wlmoi/NoiseMonitoring/blob/main/ESP32/reports/SUARA_V7_AUDIT_REPORT.md).
+
+
+---
+
+## 14. Pembaruan PoC B200 rev. 004, Asal-Usul Filterbank 1/3-Oktaf Time-Domain, & Validasi Live (18 Desember 2026)
+
+Pembaruan ini mendokumentasikan transisi purwarupa kerja (`SONOMETRI_POC`) agar 100% selaras dengan spesifikasi **B200 rev. 004** dan desain **B300 rev. 003** (tanpa kamera/computer vision, tanpa FFT, tanpa `LCeq`/`LCpeak`, dan tanpa tabel persentil `L10/L50/L90`). Daftar terpadu seluruh komponen PoC beserta persamaan dan koefisien filter DSP tersedia pada berkas CSV: [`PoC_Komponen_dan_DSP_SONOMETRI.csv`](PoC_Komponen_dan_DSP_SONOMETRI.csv).
+
+### 14.1 Ringkasan Hardware PoC (`Node-1`, `COM11`)
+- **Pemroses Utama**: `ESP32-S3-WROOM-1-N16R8` (Xtensa LX7 2-inti 240 MHz, FPU FP32, SRAM 512 KB, Flash 16 MB partisi `app3M_fat9M_16MB`, OPI PSRAM 8 MB, Wi-Fi STA 15 dBm).
+- **Sensor Akustik**: `TDK InvenSense INMP441` MEMS digital I2S (`SCK=GPIO40`, `WS=GPIO41`, `SD=GPIO1`, `VDD=3,3V`, `GND=GND`), 48 kHz, 24-bit signed left-justified dalam slot 32-bit stereo (`BCLK = 3,072 MHz`), *soft slew drive* `GPIO_DRIVE_CAP_0` (`5 mA`) pada `SCK`/`WS`, dan auto-detektor kanal aktif berbasis bit LSB (mengabaikan kanal tri-state mengambang `0x00`/`0xFF`).
+- **Tampilan Lokal**: `OLED 1,3 inci SH1106` I2C (`SDA=GPIO47`, `SCL=GPIO21`, `0x3C`) yang diperbarui per **60 detik (1 menit B200)** dengan 2 halaman bergantian tiap 20 detik: Halaman 1 (`LAEQ`, `LZEQ`, frekuensi dominan `F`, jam UTC, `Node-1`, lokasi) dan Halaman 2 (grafik batang 22 pita `63 Hz` sampai `8 kHz` dalam `dBZ`), dilengkapi register **Low-EMI** (`0xD5=0xF0`, `0x81=0x10`, `0xD9=0x22`, `0xDB=0x20`).
+- **Acuan Waktu & Cloud**: Klien SNTP UTC internal (`deviasi <= 1 detik`, penutupan interval tepat di batas detik `:00 UTC`), penyimpanan lokal LittleFS (`/sonometri_b200.csv`), serta pengiriman HTTPS POST dengan ACK sinkron ke `https://sonometri.vercel.app` (Vercel Serverless + Neon PostgreSQL `512 MiB`).
+
+### 14.2 Asal-Usul & Penurunan Matematis Filterbank 1/3-Oktaf Time-Domain (Step by Step)
+
+#### A. Mengapa Beralih dari FFT & Python `Software/main.py` ke IIR Multirate Base-2 di ESP32-S3
+1. **Kelemahan FFT di frekuensi rendah**: pada `f_s = 48.000 Hz`, FFT 4096 titik hanya memberi resolusi linier `48.000 / 4096 = 11,72 Hz/bin`. Padahal lebar pita 1/3 oktaf pada `63 Hz` hanya sekitar `14,5 Hz` (~1 bin FFT saja), sehingga bentuk tepi pita tidak memenuhi mask filter **IEC 61260-1** dan membutuhkan puluhan KB SRAM.
+2. **Kelemahan arsitektur lama `Software/main.py`**: sebelumnya filter oktaf (`scipy.signal.resample_poly` + `butter` orde-6) berjalan di Raspberry Pi dan di-reset setiap 1 detik (tercatat di `Software/sekar.md` menyebabkan galat `-1,5 dB` pada `20 Hz`).
+3. **Solusi terpilih di `SONOMETRI_POC` (`oct31_filterbank.h` + `oct31_coeffs_gen.h`)**: **Filterbank IIR Multirate Base-2 Time-Domain kontinu** langsung pada FPU `float32` ESP32-S3 tanpa reset per detik, nol alokasi heap, dan hanya memakai **`1.872 byte` SRAM** untuk seluruh **31 pita (`20 Hz` sampai `20 kHz`)**.
+
+#### B. Konversi I2S 24-bit ke Pascal $p[n]$ dan Struktur Biquad DF2T
+1. **Normalisasi & Sensitivitas INMP441** (`acoustic_dsp.h`):
+   - Geser 8 bit kanan dari slot 32-bit I2S: $s_{24}[n] = \text{raw}_{32}[n] \gg 8$, lalu normalisasi $x_{\text{norm}}[n] = s_{24}[n] / 2^{23}$ ($2^{23} = 8.388.608$).
+   - Acuan tekanan akustik $p_0 = 20\,\mu\text{Pa} \implies 1\text{ Pa RMS} = 20\log_{10}(1 / 20\times 10^{-6}) = 93,98\text{ dB SPL} \approx 94\text{ dB SPL}$.
+   - Datasheet INMP441: $-26\text{ dBFS}$ pada $1\text{ Pa RMS} \implies x_{\text{rms},1\text{Pa}} = 10^{-26/20} = 0,050118723\text{ FS} \implies S_{\text{Pa}} = 1 / 0,050118723 = \mathbf{19,95262315\text{ Pa/FS}}$.
+   - Dengan faktor kalibrasi lapangan $G_{\text{cal}} = 10^{\Delta L_{\text{cal}}/20}$ (saat ini nominal pabrik $\Delta L_{\text{cal}} = 0,00\text{ dB}$): $p[n] = x_{\text{hp}}[n] \cdot S_{\text{Pa}} \cdot G_{\text{cal}}$.
+2. **Struktur Biquad Direct Form II Transposed (DF2T)** untuk setiap SOS $H(z) = \frac{b_0 + b_1 z^{-1} + b_2 z^{-2}}{1 + a_1 z^{-1} + a_2 z^{-2}}$:
+   $$y[n] = b_0 x[n] + z_1[n-1], \quad z_1[n] = b_1 x[n] - a_1 y[n] + z_2[n-1], \quad z_2[n] = b_2 x[n] - a_2 y[n]$$
+   dilengkapi penjaga *flush-to-zero* ($|v| < 10^{-20} \to 0$) agar tidak terjadi perlambatan *subnormal* IEEE-754 saat ruangan sunyi.
+
+#### C. Filter Pre-Conditioning (HPF) & Pembobotan A (IEC 61672-1:2013)
+1. **Jalur Broadband (`LAeq`, `LZeq`)**:
+   - **DC Estimator orde-1** ($\alpha = 0,0005 \implies f_c \approx \frac{0,0005 \times 48000}{2\pi} = 3,82\text{ Hz}$).
+   - **HPF Butterworth orde-4 pada `14 Hz`** (`hp14_sos_`, 2 biquad, kemiringan `-24 dB/oktaf`, redaman di `20 Hz` hanya `-0,24 dB`) untuk membuang energi infrasonik/angin di bawah `20 Hz` agar `LZeq` akurat.
+   - **Pembobotan A IEC 61672-1:2013 Pasal 5.4.6** (`a_sos_`, 4 biquad @ 48 kHz): kutub baku $f_1 = 20,598997$, $f_2 = 107,65265$, $f_3 = 737,86223$, $f_4 = 12194,217\text{ Hz}$ dengan normalisasi $+2,00\text{ dB}$ agar gain tepat `0,00 dB` di `1000 Hz` (galat digital maks `0,0064 dB` dari `20 Hz` sampai `20 kHz`).
+2. **Jalur 1/3-Oktaf**:
+   - **DC-Blocker / HPF orde-1 pada `2,0 Hz`** (`kDcBlockerSos`: $p = e^{-2\pi(2)/48000} = 0,9997382349$, $b_0 = (1+p)/2 = 0,9998691174$, $b_1 = -b_0$, $a_1 = -p$) agar DC offset MEMS tidak bocor ke pita oktaf rendah (`20 - 63 Hz`).
+
+#### D. Konvensi Exact Base-2 ($G = 2$), Invariansi Koefisien, Anti-Aliasing LPF, & Pita ke-31 (`20 kHz`)
+1. **Frekuensi tengah & tepi pita (IEC 61260-1:2014 & ANSI S1.11-2004, Exact Base-2)**:
+   $$f_m(x) = 1000 \cdot 2^{x/3}, \qquad f_1 = f_m \cdot 2^{-1/6}, \qquad f_2 = f_m \cdot 2^{+1/6}$$
+   Pada skala oktaf paling atas $m = 0$ ($f_{s,0} = 48.000\text{ Hz}$), dirancang 3 filter bandpass orde-6 (3 biquad per filter) untuk $f_{c,0} = \{10079,37;\; 12699,21;\; 16000,00\}\text{ Hz}$.
+2. **Bukti pemakaian ulang 1 set koefisien untuk seluruh 10 oktaf ($m = 0\dots 9$)**:
+   Saat laju cuplik diturunkan dengan decimasi $\div 2$ sebanyak $m$ tingkat ($f_{s,m} = 48000 / 2^m$), frekuensi ternormalisasi $\hat{f} = f_{c,m} / f_{s,m} = f_{c,0} / 48000$ tetap identik. Maka 1 set koefisien di Flash secara eksak menghasilkan seluruh 30 pita dari `19,69 Hz` ($m=9$, $f_s = 93,75\text{ Hz}$) hingga `16000 Hz` ($m=0$, $f_s = 48\text{ kHz}$), dengan `1000 Hz` tepat pada $m = 4$ ($f_s = 3000\text{ Hz}$) dan `62,5 Hz` pada $m = 8$ ($f_s = 187,5\text{ Hz}$).
+3. **Asal-usul Anti-Aliasing LPF (`kDecimLpfSos`, Elliptic orde-8, 4 biquad)**:
+   - Batas atas pita `8 kHz` pada tingkat $m = 1$ ($24\text{ kHz}$) adalah $8000 \times 2^{1/6} = 8979,7\text{ Hz}$, sehingga tepi passband dipilih **$f_p = 9,4\text{ kHz}$** (ripple `<= 0,02 dB`).
+   - Agar komponen terlipat (*aliasing*) setelah decimasi ke $24\text{ kHz}$ tidak jatuh di bawah $8980\text{ Hz}$, dipilih **$f_{\text{stop}} = 14\text{ kHz}$** (terlipat ke $24 - 14 = 10\text{ kHz} > 8,98\text{ kHz}$) dengan redaman stopband **`>= 85 dB`**.
+4. **Penjadwalan decimasi bitwise aman overflow**: lanjut ke oktaf $m+1$ hanya bila `(sample_idx & ((1u << (m + 1u)) - 1u)) == 0`.
+5. **Pita ke-31 (`20 kHz`, `kBand20kSos`)**: $f_c = 1000 \cdot 2^{13/3} = 20158,74\text{ Hz}$ ($f_1 = 17959,4\text{ Hz}$, $f_2 = 22627,4\text{ Hz} < 24\text{ kHz}$ Nyquist), dirancang dengan **Butterworth orde-6 (3 biquad)** langsung di $m = 0$ ($48\text{ kHz}$), kutub maks $|p| = 0,939$.
+6. **Rincian memori SRAM `Oct31FilterBank<false>`**: `decim_st` (288 B) + `bp_st` (744 B) + `total_sum_sq` (248 B) + `total_count` (248 B) + `slow_energy` (124 B) + `last_valid_db` (124 B) + `has_valid` (31 B) + kontrol & padding (65 B) = **`1.872 byte`** (`< 2 KB`).
+7. **Integrasi 60 detik & Metrik**:
+   - `LAeq` dan `LZeq` 60 detik dihitung dengan rata-rata energi dari 60 nilai 1-detik: $L_{\text{eq},60\text{s}} = 10\log_{10}\left(\frac{1}{60}\sum_{t=1}^{60} 10^{L_t/10}\right)$.
+   - Setiap pita 1/3 oktaf memakai akumulator 2 tingkat (`float32` dalam chunk -> `double64` selama 60 detik) dan dilaporkan **Z-weighted datar (`dBZ`)** sesuai IEC 61260-1. Frekuensi dominan `F` dipilih langsung dari pita tertinggi di antara 22 pita inti (`63 Hz` sampai `8 kHz`).
+
+### 14.3 Hasil Validasi Software, On-Chip ESP32-S3, & Verifikasi Produksi Live
+1. **Validasi C++ (`g++ -O3`, sinyal sintetis 24-bit I2S `94,00 dB SPL`)**: **31 / 31 pita (`20 Hz - 20 kHz`) LULUS** dengan galat `-0,02` sampai `-0,16 dB`; *pink noise* 31 pita rata dalam `-0,46` sampai `+0,42 dB`; konservasi energi broadband `+0,05 dB`.
+2. **Validasi On-Chip ESP32-S3 (`dspcheck` via `COM11`)**:
+   - `62,5 Hz` -> `93,86 dBZ`, `180 Hz` -> `peak 198,4 Hz (92,44 dBZ)`, `1000 Hz` -> `93,94 dBZ`, `2000 Hz` -> `93,95 dBZ`, `8000 Hz` -> `93,97 dBZ`, `20158,7 Hz` -> `93,97 dBZ`.
+   - Beban CPU rata-rata: **`786 us / 2.083 us` (`37,7%`)**, `sizeof = 1.872 byte`.
+3. **Temuan Hardware PoC Breadboard (Masukan PCB Purwarupa Penuh)**:
+   - Uji A/B/A/B di `COM11` membuktikan *charge pump* OLED SH1106 (`~100 Hz`) pada rel `3,3V` bersama INMP441 menaikkan *noise floor* sebesar **`+11,9 dBA`** (`61,0 dBA` OLED ON vs `49,0 dBA` OLED OFF). Mitigasi software memakai register Low-EMI; solusi permanen di PCB final adalah memisahkan jalur catu daya OLED (ke `5V` jika ada LDO onboard) serta memasang filter RC decoupling (`100 Ohm + 10 uF + 100 nF`) pada `VDD-GND` mikrofon dan resistor pull-down `100 kOhm` pada `SD-GND`.
+4. **Web Produksi `https://sonometri.vercel.app` (commit `69d78e9`) & Kapasitas Retensi > 2x B200**:
+   - Seluruh `43.219` baris lama (`2026-12-03` s.d. `2026-12-18 03:08Z`) telah dicadangkan ke `beforePoC.csv` (`6,92 MB`) sebelum database dibersihkan untuk sesi PoC bersih per `18 Desember 2026`.
+   - Terverifikasi live mencatat **`315` menit kontinu** (> 5 jam) pada hari pengujian dengan 5 tombol unduh CSV langsung (`CSV 1 Jam`, `CSV 5 Jam`, `CSV 1 Hari`, `CSV 7 Hari`, `CSV Semua`) yang memuat `laeq_db`, `lzeq_db`, `dom_hz`, dan seluruh **22 kolom pita 1/3 oktaf (`band_63Hz` s.d. `band_8000Hz`)**, tanpa `LCeq`/`LCpeak`/`L10`/`L50`/`L90`.
+   - **Retensi > 2x Spesifikasi B200 (target 7 hari; 2x = 14 hari)**:
+     - **Lokal LittleFS internal (`~8,5 MiB` efektif @ `~250 B/menit`)**: **`~24,7 hari`** (`~16,5 hari` dengan faktor cadangan `1,5x`); dengan MicroSD `16 GB` sesuai B300 kapasitasnya `> 100 tahun`.
+     - **Cloud Neon Postgres (`512 MiB`, bebas `~494 MiB`)**: **`~300 - 450 hari`** untuk 1 node, atau **`~100 - 150 hari`** untuk 3 node simultan.
