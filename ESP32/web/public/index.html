@@ -1331,17 +1331,11 @@ body.auth-locked{overflow:hidden}
 }
 #sec-about .hscroll-sticky.spiral-mode .hcard-tags{margin-top:6px}
 .spiral-hold-hud{
-  display:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:45;
-  width:min(310px,calc(100% - 28px));padding:7px 12px;border-radius:12px;
-  background:rgba(15,23,42,.86);color:#f8fafc;backdrop-filter:blur(6px);
-  border:1px solid rgba(56,189,248,.32);pointer-events:none;
+  display:none;position:absolute;left:18px;right:18px;bottom:10px;z-index:45;
+  pointer-events:none;
 }
-#sec-about .hscroll-sticky.spiral-mode .spiral-hold-hud{display:block}
-.spiral-hold-txt{
-  font-family:var(--mono);font-size:.67rem;font-weight:700;text-align:center;color:#e0f2fe;
-  letter-spacing:.02em;margin-bottom:5px;
-}
-.spiral-hold-bar{height:4px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+#sec-about .hscroll-sticky.spiral-mode .hscroll-viewport.holding .spiral-hold-hud{display:block}
+.spiral-hold-bar{height:4px;border-radius:999px;background:rgba(15,23,42,.12);overflow:hidden}
 .spiral-hold-fill{
   height:100%;width:0%;border-radius:999px;
   background:linear-gradient(90deg,#38bdf8,#0284c7);
@@ -2528,7 +2522,6 @@ body.auth-locked{overflow:hidden}
 
         <div class="hscroll-viewport" id="hscrollViewport">
           <div class="spiral-hold-hud" id="spiralHoldHud">
-            <div class="spiral-hold-txt" id="spiralHoldTxt">Tahan 5 detik untuk ubah ke Grid</div>
             <div class="spiral-hold-bar"><div class="spiral-hold-fill" id="spiralHoldFill"></div></div>
           </div>
           <div class="hscroll-track" id="hscrollTrack">
@@ -8124,7 +8117,6 @@ window.renderKpiLatex = function renderKpiLatex() {
     holdStartMs = 0;
     if (viewport) viewport.classList.remove('holding');
     if (holdFill) holdFill.style.width = '0%';
-    if (holdTxt) holdTxt.textContent = 'Tahan 5 detik untuk ubah ke Grid';
   }
 
   function renderSpiral(now) {
@@ -8140,8 +8132,6 @@ window.renderKpiLatex = function renderKpiLatex() {
       const elapsed = now - holdStartMs;
       const pct = Math.min(1, elapsed / HOLD_DURATION_MS);
       if (holdFill) holdFill.style.width = (pct * 100).toFixed(1) + '%';
-      const rem = Math.max(0, (HOLD_DURATION_MS - elapsed) / 1000);
-      if (holdTxt) holdTxt.textContent = 'Menahan... ' + rem.toFixed(1) + ' detik lagi ke Grid';
       if (elapsed >= HOLD_DURATION_MS) {
         resetHoldUi();
         setSpiralMode(false);
