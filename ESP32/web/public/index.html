@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0054a6">
-<title>TA22 Noise Monitoring | STEI ITB</title>
+<title>TA22 Noise Monitoring</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b2a6b'/%3E%3Cstop offset='0.6' stop-color='%230054a6'/%3E%3Cstop offset='1' stop-color='%23169bd7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='5' height='18' rx='2.5' fill='%23bae6fd'/%3E%3Crect x='23' y='19' width='5' height='27' rx='2.5' fill='%23ffffff'/%3E%3Crect x='32' y='12' width='5' height='34' rx='2.5' fill='%23fbbf24'/%3E%3Crect x='41' y='21' width='5' height='25' rx='2.5' fill='%23ffffff'/%3E%3Crect x='50' y='30' width='5' height='16' rx='2.5' fill='%237dd3fc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="if(window.renderKpiLatex)window.renderKpiLatex()"></script>
@@ -1037,71 +1037,81 @@ body.auth-locked{overflow:hidden}
 }
 .btn-logout:hover{background:var(--red);color:#fff;border-color:var(--red)}
 
-/* INTERACTIVE 3D HARDWARE STUDIO IN ABOUT */
+/* INTERACTIVE 3D HARDWARE VIEW IN ABOUT (SERENE SWISS CHASSIS) */
 .studio3d-card{
-  background:linear-gradient(145deg,#0b1536 0%,#122354 55%,#0a193f 100%);
-  border:1px solid #253d7a;border-radius:16px;padding:18px;margin-bottom:14px;
-  color:#f8fafc;box-shadow:0 12px 34px rgba(15,23,42,.18);
+  background:#ffffff;border:1px solid rgba(15,23,42,.085);border-radius:18px;
+  padding:22px 24px;margin-bottom:20px;color:#0f172a;
+  box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 28px rgba(15,23,42,.045);
 }
-.studio3d-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.studio3d-t{display:flex;align-items:center;gap:9px;font-size:.96rem;font-weight:900;color:#fff;letter-spacing:.02em}
-.studio3d-t svg{width:19px;height:19px;color:#38bdf8}
-.studio3d-sub{font-size:.74rem;color:#bae6fd;margin-top:2px}
-.studio3d-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:stretch}
+.studio3d-hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.studio3d-t{display:flex;align-items:center;gap:9px;font-size:1.18rem;font-weight:800;letter-spacing:-.02em;color:#0f172a}
+.studio3d-t svg{width:20px;height:20px;color:#0054a6}
+.n3d-ctrl-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.n3d-dd-wrap{display:inline-flex;align-items:center;gap:6px;background:#f8fafc;border:1px solid rgba(15,23,42,.1);border-radius:10px;padding:4px 8px 4px 10px}
+.n3d-dd-lbl{font-size:.72rem;font-weight:700;color:#64748b}
+.n3d-select{
+  border:none;background:transparent;color:#0f172a;font-size:.78rem;font-weight:700;
+  padding:4px 4px;cursor:pointer;outline:none;font-family:var(--sans);
+}
+.studio3d-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:stretch}
 .studio3d-stage{
-  position:relative;height:360px;border-radius:13px;overflow:hidden;
-  background:radial-gradient(circle at 50% 45%, rgba(22,155,215,.22) 0%, rgba(11,21,54,.92) 72%);
-  border:1px solid rgba(125,211,252,.26);cursor:grab;touch-action:none;user-select:none;
+  position:relative;height:380px;border-radius:14px;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%, #13254a 0%, #0a1426 76%);
+  border:1px solid rgba(15,23,42,.16);cursor:grab;touch-action:none;user-select:none;
 }
 .studio3d-stage:active{cursor:grabbing}
 .studio3d-stage canvas{width:100%;height:100%;display:block}
-.studio3d-hud{
-  position:absolute;left:11px;top:11px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;
-}
-.studio3d-pill{
-  font-family:var(--mono);font-size:.66rem;font-weight:800;letter-spacing:.05em;
-  padding:4px 9px;border-radius:999px;background:rgba(15,23,42,.72);
-  border:1px solid rgba(125,211,252,.35);color:#e0f2fe;backdrop-filter:blur(6px);
-}
-.studio3d-hint{
-  position:absolute;right:11px;bottom:10px;pointer-events:none;
-  font-family:var(--mono);font-size:.65rem;color:rgba(186,230,253,.82);
-  background:rgba(15,23,42,.65);padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
-}
 .studio3d-panel{
-  display:flex;flex-direction:column;justify-content:space-between;gap:11px;
-  background:rgba(15,23,42,.48);border:1px solid rgba(125,211,252,.22);
-  border-radius:13px;padding:14px;backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  background:#f8fafc;border:1px solid rgba(15,23,42,.08);
+  border-radius:14px;padding:16px;
 }
 .n3d-btns{display:flex;flex-wrap:wrap;gap:6px}
 .n3d-btn{
-  border:1px solid rgba(125,211,252,.32);background:rgba(30,58,138,.36);
-  color:#e0f2fe;font-family:var(--mono);font-size:.7rem;font-weight:800;
-  padding:6px 10px;border-radius:8px;cursor:pointer;transition:all .15s;
+  border:1px solid rgba(15,23,42,.11);background:#ffffff;
+  color:#334155;font-size:.76rem;font-weight:700;
+  padding:7px 12px;border-radius:9px;cursor:pointer;
+  transition:all .18s cubic-bezier(.22,1,.36,1);
 }
-.n3d-btn:hover{background:rgba(22,155,215,.32);border-color:#7dd3fc;color:#fff}
-.n3d-btn.active{background:linear-gradient(135deg,#0284c7,#0054a6);border-color:#7dd3fc;color:#fff;box-shadow:0 4px 12px rgba(2,132,199,.35)}
+.n3d-btn:hover{background:#eff6ff;border-color:rgba(0,84,166,.28);color:#0054a6;transform:translateY(-1px)}
+.n3d-btn.active{background:#0054a6;border-color:#0054a6;color:#ffffff;box-shadow:0 3px 10px rgba(0,84,166,.22)}
+.n3d-story-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.n3d-play-btn{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;
+  border:none;background:#0054a6;color:#ffffff;font-size:.8rem;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,84,166,.22);transition:all .18s cubic-bezier(.22,1,.36,1);
+}
+.n3d-play-btn:hover{background:#004488;transform:translateY(-1px)}
+.n3d-play-btn.playing{background:#0f172a}
+.n3d-dots{display:flex;align-items:center;gap:6px}
+.n3d-dot{
+  width:8px;height:8px;border-radius:999px;border:none;padding:0;cursor:pointer;
+  background:#cbd5e1;transition:all .24s cubic-bezier(.22,1,.36,1);
+}
+.n3d-dot.active{width:22px;background:#0054a6}
+.n3d-story-prog{height:3px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.n3d-story-fill{height:100%;width:20%;background:#0054a6;border-radius:999px;transition:width .35s cubic-bezier(.22,1,.36,1)}
 .n3d-info{
-  background:rgba(11,21,54,.68);border:1px solid rgba(125,211,252,.2);
-  border-left:3.5px solid #38bdf8;border-radius:10px;padding:11px 12px;
+  background:#ffffff;border:1px solid rgba(15,23,42,.08);
+  border-left:3.5px solid #0054a6;border-radius:11px;padding:13px 14px;
 }
-.n3d-info-k{font-family:var(--mono);font-size:.66rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:.06em}
-.n3d-info-t{font-size:.92rem;font-weight:900;color:#fff;margin:3px 0 5px}
-.n3d-info-p{font-size:.76rem;line-height:1.5;color:#cbd5e1;margin:0}
+.n3d-info-k{font-family:var(--mono);font-size:.66rem;font-weight:800;color:#0054a6;text-transform:uppercase;letter-spacing:.06em}
+.n3d-info-t{font-size:.94rem;font-weight:800;color:#0f172a;margin:4px 0 6px;line-height:1.3}
+.n3d-info-p{font-size:.82rem;line-height:1.58;color:#475569;margin:0}
 .n3d-slider-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  font-family:var(--mono);font-size:.7rem;color:#bae6fd;
+  font-size:.75rem;font-weight:700;color:#475569;
 }
-.n3d-slider-row input[type=range]{flex:1;accent-color:#38bdf8;cursor:pointer}
+.n3d-slider-row input[type=range]{flex:1;accent-color:#0054a6;cursor:pointer}
 .n3d-fit-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:2px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
 }
 .n3d-fit-item{
-  background:rgba(15,23,42,.52);border:1px solid rgba(125,211,252,.26);
-  border-radius:9px;padding:6px 8px;
+  background:#ffffff;border:1px solid rgba(15,23,42,.08);
+  border-radius:10px;padding:8px 10px;
 }
-.n3d-fit-k{font-family:var(--mono);font-size:.6rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:.04em}
-.n3d-fit-v{font-family:var(--mono);font-size:.71rem;font-weight:900;color:#f8fafc;margin-top:2px}
+.n3d-fit-k{font-size:.66rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
+.n3d-fit-v{font-family:var(--mono);font-size:.76rem;font-weight:800;color:#0f172a;margin-top:2px}
 @media(max-width:900px){
   .studio3d-grid{grid-template-columns:1fr}
   .studio3d-stage{height:300px}
@@ -1475,7 +1485,6 @@ body.auth-locked{overflow:hidden}
       </div>
       <div class="brand-txt">
         <div class="brand-t">TA22 Noise Monitoring</div>
-        <div class="brand-s">STEI ITB Acoustic Station</div>
       </div>
     </div>
 
@@ -2026,7 +2035,7 @@ body.auth-locked{overflow:hidden}
     <div class="about-hero">
       <div class="about-hero-top">
         <div>
-          <div class="about-hero-kicker">STEI INSTITUT TEKNOLOGI BANDUNG | TA2627.01.022</div>
+          <div class="about-hero-kicker">STEI INSTITUT TEKNOLOGI BANDUNG</div>
           <h3 data-i18n="ah_title">Platform Pemantauan Kebisingan Mandiri Berbasis ESP32 S3</h3>
           <p data-i18n="ah_desc">Pelajari alur kerja Filter Bank 1/3 Oktaf Time-Domain (IEC 61260-1), arsitektur perangkat keras Node-1, pemisahan Backend dan Frontend, ekspor CSV 31 kolom, serta verifikasi B200 rev. 004.</p>
           <div class="hero-chips">
@@ -2043,89 +2052,100 @@ body.auth-locked{overflow:hidden}
       </div>
     </div>
 
-    <!-- INTERACTIVE 3D HARDWARE EXPLORER (MINIMALIST END-TO-END 3D PRINT READY EDITION) -->
+    <!-- 3D VIEW WITH CLEAN DROPDOWNS & STORYTELLING PLAY -->
     <div class="studio3d-card">
       <div class="studio3d-hdr">
-        <div>
-          <div class="studio3d-t">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-            <span data-i18n="n3d_title">Model 3D Minimalis SONOMETRI End to End (Siap 3D Print dengan Powerbank dan Kabel)</span>
-          </div>
-          <div class="studio3d-sub" data-i18n="n3d_sub">Casing berongga presisi 1 banding 1 milimeter (dinding 3.0 mm, celah slip fit 0.50 hingga 0.60 mm pas disisipkan saat 3D print) lengkap dengan Powerbank USB C, jalur kabel rapi, OLED flush, dan embos 3D SONOMETRI</div>
+        <div class="studio3d-t">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>3D View</span>
         </div>
-        <div class="n3d-btns">
-          <button class="n3d-btn active" id="n3dModelEspBtn" type="button" data-i18n="n3d_m_esp">Sonometri ESP32 S3</button>
-          <button class="n3d-btn" id="n3dModelPiProBtn" type="button" data-i18n="n3d_m_pipro">Sonometri RPi4</button>
-          <button class="n3d-btn" id="n3dModelDualBtn" type="button" data-i18n="n3d_m_dual">Sonometri Dual Kit</button>
-          <button class="n3d-btn" id="n3dModelCadBtn" type="button" data-i18n="n3d_m_cad">CAD Assembly Asli</button>
-          <button class="n3d-btn" id="n3dModelHwBtn" type="button" data-i18n="n3d_m_hw">Part Hardware (Desain 02)</button>
+        <div class="n3d-ctrl-bar">
+          <label class="n3d-dd-wrap">
+            <span class="n3d-dd-lbl">Model</span>
+            <select class="n3d-select" id="n3dModelSelect" aria-label="Pilih Model 3D">
+              <option value="esp32s3" selected>ESP32-S3</option>
+              <option value="pipro">RPi4</option>
+              <option value="dual">Dual Kit</option>
+              <option value="cad">CAD Assembly</option>
+              <option value="hw">Part Hardware</option>
+            </select>
+          </label>
+          <label class="n3d-dd-wrap">
+            <span class="n3d-dd-lbl">View</span>
+            <select class="n3d-select" id="n3dViewSelect" aria-label="Pilih Tampilan Casing">
+              <option value="solid" selected>Casing Utuh</option>
+              <option value="open">Buka Tutup</option>
+              <option value="top">Tampak Atas</option>
+              <option value="clear">Transparan</option>
+            </select>
+          </label>
+          <label class="n3d-dd-wrap">
+            <span class="n3d-dd-lbl">Mic</span>
+            <select class="n3d-select" id="n3dMicSelect" aria-label="Pilih Pemasangan Mikrofon">
+              <option value="embedded" selected>Embedded di Alat</option>
+              <option value="cable1m">Colokan Kabel 1 m</option>
+              <option value="cable30m">Colokan Kabel 30 m</option>
+            </select>
+          </label>
+          <button class="n3d-btn" id="n3dExplodeBtn" type="button">3D Exploded View</button>
+          <button class="n3d-btn active" id="n3dSpinBtn" type="button">Auto Rotate</button>
+          <button class="n3d-btn" id="n3dResetBtn" type="button">Reset View</button>
         </div>
-      </div>
-
-      <div class="n3d-btns" style="margin-bottom:10px">
-        <button class="n3d-btn active" id="n3dShellSolidBtn" type="button" data-i18n="n3d_shell_ip65">Casing Utuh Minimalis</button>
-        <button class="n3d-btn" id="n3dOpenLidBtn" type="button" data-i18n="n3d_open_lid">Buka Tutup (Cek Isi dan Celah)</button>
-        <button class="n3d-btn" id="n3dTopFitBtn" type="button" data-i18n="n3d_top_fit">Tampak Atas Ujung ke Ujung</button>
-        <button class="n3d-btn" id="n3dShellClearBtn" type="button" data-i18n="n3d_shell_clear">Versi Transparan</button>
-        <button class="n3d-btn" id="n3dExplodeBtn" type="button" data-i18n="n3d_explode">Mode Bedah 3D</button>
-        <button class="n3d-btn active" id="n3dSpinBtn" type="button" data-i18n="n3d_spin">Putar Otomatis</button>
-        <button class="n3d-btn" id="n3dResetBtn" type="button" data-i18n="n3d_reset">Reset Sudut</button>
       </div>
 
       <div class="studio3d-grid">
         <div class="studio3d-stage" id="node3dStage">
           <div id="cad3dHost" style="position:absolute;inset:0;z-index:2"></div>
           <canvas id="node3dCanvas" style="position:relative;z-index:1"></canvas>
-          <div class="studio3d-hud" style="z-index:4">
-            <span class="studio3d-pill" id="n3dLiveHud">LIVE 0.0 dBA</span>
-            <span class="studio3d-pill" id="n3dShellHud">MINIMALIS UTUH</span>
-            <span class="studio3d-pill" id="n3dModeHud">FIT 0.50 MM</span>
-          </div>
-          <div class="studio3d-hint" style="z-index:4" data-i18n="n3d_hint">Geser untuk putar 3D, scroll untuk zoom detail celah</div>
         </div>
 
         <div class="studio3d-panel">
-          <div>
-            <div style="font-family:var(--mono);font-size:.66rem;font-weight:800;color:#7dd3fc;letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px" data-i18n="n3d_pick">Inspeksi Ujung ke Ujung</div>
-            <div class="n3d-btns" id="n3dPartBtns">
-              <button class="n3d-btn active" data-part="all" type="button" data-i18n="n3d_p_all">Semua Utuh</button>
-              <button class="n3d-btn" data-part="fit" type="button" data-i18n="n3d_p_fit">Isi Dalam dan Celah</button>
-              <button class="n3d-btn" data-part="pwr" type="button" data-i18n="n3d_p_pwr">Powerbank dan USB C</button>
-              <button class="n3d-btn" data-part="board" type="button" data-i18n="n3d_p_board">Slot Board 0.5 mm</button>
-              <button class="n3d-btn" data-part="mic" type="button" data-i18n="n3d_p_mic">Mikrofon dan Kabel I2S</button>
-              <button class="n3d-btn" data-part="oled" type="button" data-i18n="n3d_p_oled">OLED dan Logo Sonometri</button>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="n3d-story-top">
+              <button class="n3d-play-btn" id="n3dStoryPlayBtn" type="button">
+                <svg id="n3dPlayIcon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span id="n3dStoryPlayTxt">Play</span>
+              </button>
+              <div class="n3d-dots" id="n3dStoryDots" aria-label="Tahap Cerita 3D">
+                <button class="n3d-dot active" type="button" data-story-idx="0" aria-label="Tahap 1"></button>
+                <button class="n3d-dot" type="button" data-story-idx="1" aria-label="Tahap 2"></button>
+                <button class="n3d-dot" type="button" data-story-idx="2" aria-label="Tahap 3"></button>
+                <button class="n3d-dot" type="button" data-story-idx="3" aria-label="Tahap 4"></button>
+                <button class="n3d-dot" type="button" data-story-idx="4" aria-label="Tahap 5"></button>
+              </div>
+            </div>
+            <div class="n3d-story-prog"><div class="n3d-story-fill" id="n3dStoryFill"></div></div>
+
+            <div class="n3d-info">
+              <div class="n3d-info-k" id="n3dInfoPin">01 / 05 ENKLOSUR UTUH</div>
+              <div class="n3d-info-t" id="n3dInfoTitle">Stasiun Pemantau Kebisingan TA22</div>
+              <p class="n3d-info-p" id="n3dInfoDesc">Tekan Play untuk melihat alur perakitan perangkat secara halus dari casing luar, mikrofon INMP441, ESP32-S3, powerbank besar beserta sensor baterai INA219, hingga layar OLED.</p>
             </div>
           </div>
 
-          <div class="n3d-info">
-            <div class="n3d-info-k" id="n3dInfoPin">SONOMETRI MINIMALIST ESP32 S3 END TO END KIT</div>
-            <div class="n3d-info-t" id="n3dInfoTitle">Stasiun Minimalis ESP32 S3 dengan Powerbank 10.000 mAh dan Kabel Rapi</div>
-            <p class="n3d-info-p" id="n3dInfoDesc">Klik Buka Tutup atau Tampak Atas untuk mengecek tata letak ujung ke ujung: Powerbank USB C, kabel daya USB C berklip, kabel I2C OLED, kabel I2S mikrofon, serta dudukan slip fit 0.50 hingga 0.60 mm agar pas disisipkan setelah 3D print.</p>
-          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="n3d-fit-grid">
+              <div class="n3d-fit-item">
+                <div class="n3d-fit-k">Powerbank</div>
+                <div class="n3d-fit-v">10.000 mAh USB-C</div>
+              </div>
+              <div class="n3d-fit-item">
+                <div class="n3d-fit-k">Sensor Baterai</div>
+                <div class="n3d-fit-v">INA219 (I2C)</div>
+              </div>
+              <div class="n3d-fit-item">
+                <div class="n3d-fit-k">Mikrofon Modular</div>
+                <div class="n3d-fit-v">Embedded / 1 m / 30 m</div>
+              </div>
+              <div class="n3d-fit-item">
+                <div class="n3d-fit-k">Layar Lokal</div>
+                <div class="n3d-fit-v">OLED 1.3 Inci</div>
+              </div>
+            </div>
 
-          <div class="n3d-fit-grid">
-            <div class="n3d-fit-item">
-              <div class="n3d-fit-k" data-i18n="n3d_fk1">Tebal Dinding</div>
-              <div class="n3d-fit-v">3.00 mm ASA</div>
-            </div>
-            <div class="n3d-fit-item">
-              <div class="n3d-fit-k" data-i18n="n3d_fk2">Celah Slot PCB</div>
-              <div class="n3d-fit-v" data-i18n="n3d_fv2">0.50 mm per sisi</div>
-            </div>
-            <div class="n3d-fit-item">
-              <div class="n3d-fit-k" data-i18n="n3d_fk3">Celah Powerbank</div>
-              <div class="n3d-fit-v" data-i18n="n3d_fv3">0.60 mm per sisi</div>
-            </div>
-            <div class="n3d-fit-item">
-              <div class="n3d-fit-k" data-i18n="n3d_fk4">Bibir Tutup</div>
-              <div class="n3d-fit-v" data-i18n="n3d_fv4">0.35 mm per sisi</div>
-            </div>
-          </div>
-
-          <div>
             <div class="n3d-slider-row">
-              <span data-i18n="n3d_sep">Pemisahan Lapisan Bedah</span>
-              <input id="n3dExplodeRange" type="range" min="0" max="100" value="0" aria-label="Pemisahan Lapisan 3D">
+              <span>Explode</span>
+              <input id="n3dExplodeRange" type="range" min="0" max="100" value="0" aria-label="3D Exploded View">
               <span id="n3dExplodePct">0%</span>
             </div>
           </div>
@@ -2133,144 +2153,87 @@ body.auth-locked{overflow:hidden}
       </div>
     </div>
 
-    <!-- INTERACTIVE 1/3-OCTAVE TIME-DOMAIN FILTER BANK ANIMATOR (ABOUT) -->
+    <!-- COMPRESSED 1/3-OCTAVE TIME-DOMAIN FILTER BANK (20 Hz TO 20 kHz) -->
     <div class="dsp-sim-card" id="dspSimCard">
-      <div class="sim-hdr">
+      <div class="sim-hdr" style="margin-bottom:12px">
         <div>
-          <div class="sim-kicker" data-i18n="sim_kicker">ANIMASI INTERAKTIF FILTER BANK 1/3 OKTAF TIME-DOMAIN (IEC 61260-1)</div>
-          <h3 class="sim-title" data-i18n="sim_title">Cara Kerja Masing-Masing Bank Filter: Dari I2S 48 kHz ke 22 Pita B200 &amp; LAeq</h3>
-          <p class="sim-sub" data-i18n="sim_sub">Pilih nada uji atau geser frekuensi untuk melihat langsung bagaimana sinyal menuruni tangga decimator 10 oktaf (m=0 sampai m=9), melewati Anti-Aliasing Elliptic LPF, lalu ditangkap oleh salah satu dari 3 Filter Induk Bandpass (j=0, 1, 2) tanpa FFT.</p>
+          <h3 class="sim-title" style="margin:0">Filter Bank 1/3 Oktaf (20 Hz sampai 20 kHz)</h3>
+          <p class="sim-sub" style="margin-top:3px">Pilih frekuensi untuk melihat bagaimana sinyal menuruni 10 oktaf decimator (m=0 sampai m=9) menuju 3 Filter Induk Bandpass (j=0, 1, 2) dan Band 31 (20 kHz).</p>
         </div>
         <div class="sim-pills">
-          <button class="sim-btn active" id="simPlayBtn" type="button" data-i18n="sim_pause">Jeda Animasi</button>
-          <button class="sim-btn" id="simTourBtn" type="button" data-i18n="sim_tour">Tur Otomatis</button>
+          <div class="sim-pills" id="simWeightBtns">
+            <button class="sim-btn active" type="button" data-sim-w="Z">Z</button>
+            <button class="sim-btn" type="button" data-sim-w="A">A</button>
+          </div>
+          <button class="sim-btn active" id="simPlayBtn" type="button">Pause</button>
         </div>
       </div>
 
-      <div class="sim-toolbar">
+      <div class="sim-toolbar" style="margin-bottom:10px">
         <div class="sim-pills" id="simPresets">
-          <button class="sim-btn active" type="button" data-sim-preset="cal1k" data-i18n="sim_p_cal">Kalibrator 1 kHz (m=4, j=2)</button>
-          <button class="sim-btn" type="button" data-sim-preset="bass63" data-i18n="sim_p_bass">Bass 63 Hz (m=8, j=2)</button>
-          <button class="sim-btn" type="button" data-sim-preset="mid180" data-i18n="sim_p_mid180">Nada 180 Hz (m=6, j=1)</button>
-          <button class="sim-btn" type="button" data-sim-preset="horn" data-i18n="sim_p_horn">Tinggi 8 kHz (m=1, j=2)</button>
-          <button class="sim-btn" type="button" data-sim-preset="traffic" data-i18n="sim_p_traf">Pink Noise (31 Pita)</button>
-          <button class="sim-btn accent" type="button" data-sim-preset="live" data-i18n="sim_p_live">Sinkron Sensor Live</button>
-        </div>
-        <div class="sim-pills" id="simWeightBtns">
-          <button class="sim-btn active" type="button" data-sim-w="Z">22 Pita Z (B200)</button>
-          <button class="sim-btn" type="button" data-sim-w="A">Bobot A (LAeq)</button>
+          <button class="sim-btn" type="button" data-sim-preset="sub20">20 Hz</button>
+          <button class="sim-btn" type="button" data-sim-preset="bass63">63 Hz</button>
+          <button class="sim-btn" type="button" data-sim-preset="mid180">180 Hz</button>
+          <button class="sim-btn active" type="button" data-sim-preset="cal1k">1 kHz</button>
+          <button class="sim-btn" type="button" data-sim-preset="horn">8 kHz</button>
+          <button class="sim-btn" type="button" data-sim-preset="hi20k">20 kHz</button>
+          <button class="sim-btn" type="button" data-sim-preset="traffic">Pink Noise</button>
+          <button class="sim-btn accent" type="button" data-sim-preset="live">Live</button>
         </div>
       </div>
 
-      <div class="sim-flow" id="simSteps">
-        <button class="sim-step active" type="button" data-sim-step="1">
-          <div class="sim-step-n">01 I2S 24-BIT &rarr; Pa</div>
-          <div class="sim-step-t" data-i18n="sim_s1_t">Skala Pascal &amp; HPF</div>
-          <div class="sim-step-s" data-i18n="sim_s1_s">48 kHz, 19,95 Pa/FS, DC-Blocker 2 Hz</div>
-        </button>
-        <button class="sim-step" type="button" data-sim-step="2">
-          <div class="sim-step-n">02 DECIMATOR &divide;2</div>
-          <div class="sim-step-t" data-i18n="sim_s2_t">Tangga 10 Oktaf (m=0..9)</div>
-          <div class="sim-step-s" data-i18n="sim_s2_s">Elliptic LPF Orde-8 (9,4/14 kHz, 85 dB)</div>
-        </button>
-        <button class="sim-step" type="button" data-sim-step="3">
-          <div class="sim-step-n">03 BANK FILTER IIR</div>
-          <div class="sim-step-t" data-i18n="sim_s3_t">3 Filter Induk (j=0, 1, 2)</div>
-          <div class="sim-step-s" data-i18n="sim_s3_s">Dipakai ulang di 10 oktaf (Base-2 G=2)</div>
-        </button>
-        <button class="sim-step" type="button" data-sim-step="4">
-          <div class="sim-step-n">04 INTEGRASI 60 DTK</div>
-          <div class="sim-step-t" data-i18n="sim_s4_t">LAeq, LZeq &amp; 22 Pita</div>
-          <div class="sim-step-s" data-i18n="sim_s4_s">Akumulator float32 &rarr; double64 (1.872 B)</div>
-        </button>
-      </div>
-
-      <div class="sim-sliders">
+      <div class="sim-sliders" style="grid-template-columns:1.5fr 1fr;margin-bottom:10px">
         <div class="sim-sld">
           <div class="sim-sld-top">
-            <span class="sim-sld-k" data-i18n="sim_sl_f">Frekuensi Uji (20 Hz s.d. 20 kHz)</span>
+            <span class="sim-sld-k">Frekuensi (20 Hz sampai 20 kHz)</span>
             <span class="sim-sld-v" id="simFreqLbl">1000 Hz</span>
           </div>
-          <input id="simFreqRange" type="range" min="0" max="1000" value="567" aria-label="Frekuensi Uji Bank Filter">
+          <input id="simFreqRange" type="range" min="0" max="1000" value="567" aria-label="Frekuensi Uji 20 Hz sampai 20 kHz">
         </div>
         <div class="sim-sld">
           <div class="sim-sld-top">
-            <span class="sim-sld-k" data-i18n="sim_sl_a">Level Suara Sumber</span>
+            <span class="sim-sld-k">Level Suara</span>
             <span class="sim-sld-v" id="simAmpLbl">94.0 dB</span>
           </div>
-          <input id="simAmpRange" type="range" min="45" max="100" step="0.5" value="94" aria-label="Amplitudo Simulator">
-        </div>
-        <div class="sim-sld">
-          <div class="sim-sld-top">
-            <span class="sim-sld-k" data-i18n="sim_sl_n">Noise Latar Lingkungan</span>
-            <span class="sim-sld-v" id="simNoiseLbl">8%</span>
-          </div>
-          <input id="simNoiseRange" type="range" min="0" max="100" value="8" aria-label="Noise Latar Simulator">
+          <input id="simAmpRange" type="range" min="45" max="100" step="0.5" value="94" aria-label="Level Suara">
         </div>
       </div>
 
-      <div class="sim-canvases">
-        <div class="sim-pane hl" id="simPaneWave">
-          <div class="sim-pane-hdr">
-            <span class="sim-pane-t" data-i18n="sim_cv1_t">Tahap 01: Domain Waktu 48 kHz &amp; Decimasi Sampel</span>
-            <span class="sim-pane-tag" id="simWaveTag">48 kHz &rarr; fs,m</span>
-          </div>
-          <div class="sim-cv-wrap tall"><canvas id="simWaveCanvas"></canvas></div>
-        </div>
+      <div class="sim-canvases" style="grid-template-columns:1.05fr 1.15fr;margin-bottom:10px">
         <div class="sim-pane" id="simPaneBank">
-          <div class="sim-pane-hdr">
-            <span class="sim-pane-t" data-i18n="sim_cv_bank_t">Tahap 02 &amp; 03: Animasi Tangga Decimator &amp; 3 Bank Filter Induk</span>
-            <span class="sim-pane-tag" id="simBankTag">m=4 (3000 Hz) | BP j=2</span>
+          <div class="sim-pane-hdr" style="margin-bottom:6px">
+            <span class="sim-pane-t">Alur Bank Filter (m=0..9 &rarr; 3 Filter Induk)</span>
           </div>
           <div class="sim-cv-wrap tall"><canvas id="simBankCanvas"></canvas></div>
         </div>
-      </div>
-
-      <div class="sim-pane sim-pane-full" id="simPaneFft">
-        <div class="sim-pane-hdr">
-          <span class="sim-pane-t" data-i18n="sim_cv2_t">Output 22 Pita 1/3 Oktaf B200 (63 Hz s.d. 8 kHz) &amp; Kurva Filter Aktif</span>
-          <span class="sim-pane-tag" id="simFftTag">Z-Weighted Datar (B200)</span>
-        </div>
-        <div class="sim-cv-wrap wide"><canvas id="simFftCanvas"></canvas></div>
-      </div>
-
-      <div class="sim-bottom">
-        <div class="sim-eq-card">
-          <div class="sim-eq-top">
-            <span class="sim-eq-badge" id="simEqBadge">TAHAP 01 AKTIF</span>
-            <span class="sim-eq-name" id="simEqName">Konversi Sampel I2S 24-Bit ke Tekanan Pascal</span>
+        <div class="sim-pane" id="simPaneFft">
+          <div class="sim-pane-hdr" style="margin-bottom:6px">
+            <span class="sim-pane-t">Spektrum 31 Pita (20 Hz sampai 20 kHz)</span>
           </div>
-          <div class="sim-eq-math" id="simStageTex" aria-label="Rumus Tahap Simulator Aktif"></div>
-          <div class="sim-eq-live" id="simEqLive">m = 4 (fs = 3000 Hz) | BP j = 2 | fc = 1000.0 Hz | SRAM = 1.872 B</div>
-          <p class="sim-eq-desc" id="simEqDesc">Setiap 20,83 mikrodetik mikrofon INMP441 mengirim bilangan bulat 24-bit yang diskalakan menjadi tekanan suara sesaat dalam Pascal sebelum masuk ke rantai filter bank.</p>
-        </div>
-
-        <div class="sim-out-card" id="simPaneOut">
-          <div class="sim-pane-hdr" style="margin-bottom:2px">
-            <span class="sim-pane-t" data-i18n="sim_cv4_t">Tahap 04: Hasil Integrasi Energi &amp; Rute Bank Filter</span>
-            <span class="sim-pane-tag" id="simStatusTag">IEC 61260-1</span>
-          </div>
-          <div class="sim-bar-row">
-            <span class="sim-bar-k">LAeq</span>
-            <div class="sim-bar-trk"><div class="sim-bar-fg" id="simBarA" style="width:70%;background:#0054a6"></div></div>
-            <span class="sim-bar-v" id="simValA">94.0 dBA</span>
-          </div>
-          <div class="sim-bar-row">
-            <span class="sim-bar-k">LZeq</span>
-            <div class="sim-bar-trk"><div class="sim-bar-fg" id="simBarZ" style="width:70%;background:#0284c7"></div></div>
-            <span class="sim-bar-v" id="simValZ">94.0 dBZ</span>
-          </div>
-          <div class="sim-route-box">
-            <span class="sim-route-k" data-i18n="sim_route_k">Rute Bank Filter Aktif</span>
-            <span class="sim-route-v" id="simRouteVal">m=4 (3000 Hz) &rarr; BP j=2</span>
-          </div>
-          <div class="sim-dom-box">
-            <span class="sim-dom-k" data-i18n="sim_dom_k">Pita 1/3 Oktaf Puncak (F)</span>
-            <span class="sim-dom-v" id="simValDom">1000 Hz</span>
-          </div>
-          <p class="sim-insight" id="simInsight">Pada 1000 Hz sinyal melewati 4 tahap decimasi (48k &rarr; 3k Hz) lalu tepat masuk ke Filter Induk j=2 (16000 / 16 = 1000 Hz eksak).</p>
+          <div class="sim-cv-wrap tall"><canvas id="simFftCanvas"></canvas></div>
         </div>
       </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px">
+        <div class="sim-sld" style="padding:8px 11px">
+          <div class="sim-sld-k">LAeq</div>
+          <div class="sim-sld-v" id="simValA" style="margin-top:2px;font-size:.95rem;color:#0054a6">94.0 dBA</div>
+        </div>
+        <div class="sim-sld" style="padding:8px 11px">
+          <div class="sim-sld-k">LZeq</div>
+          <div class="sim-sld-v" id="simValZ" style="margin-top:2px;font-size:.95rem;color:#0284c7">94.0 dBZ</div>
+        </div>
+        <div class="sim-sld" style="padding:8px 11px">
+          <div class="sim-sld-k">Rute Bank Filter</div>
+          <div class="sim-sld-v" id="simRouteVal" style="margin-top:2px;font-size:.82rem;color:#0f172a">m=4 (3 kHz) &rarr; BP j=2</div>
+        </div>
+        <div class="sim-sld" style="padding:8px 11px">
+          <div class="sim-sld-k">Pita Aktif</div>
+          <div class="sim-sld-v" id="simValDom" style="margin-top:2px;font-size:.95rem;color:#0054a6">1 kHz</div>
+        </div>
+      </div>
+
+      <div class="sim-eq-live" id="simInsight" style="font-family:var(--sans);font-size:.82rem;font-weight:600;color:#334155;background:#f8fafc;border-color:rgba(15,23,42,.08)">Pada 1000 Hz sinyal melewati 4 tahap decimasi (48 kHz ke 3 kHz) lalu masuk ke Filter Induk j=2 (16000 / 16 = 1000 Hz) dengan SRAM 1.872 byte.</div>
     </div>
 
     <!-- HIGHLIGHTED BACKEND WEBSITE SPOTLIGHT (ABOUT) -->
@@ -6677,25 +6640,27 @@ var cad3dCtl = null;
   const fallbackCanvas = document.getElementById('node3dCanvas');
   if (!host || !stage) return;
 
-  const btnEsp = document.getElementById('n3dModelEspBtn');
-  const btnPiPro = document.getElementById('n3dModelPiProBtn');
-  const btnDual = document.getElementById('n3dModelDualBtn');
-  const btnCad = document.getElementById('n3dModelCadBtn');
-  const btnHw = document.getElementById('n3dModelHwBtn');
-  const solidBtn = document.getElementById('n3dShellSolidBtn');
-  const openLidBtn = document.getElementById('n3dOpenLidBtn');
-  const topFitBtn = document.getElementById('n3dTopFitBtn');
-  const clearBtn = document.getElementById('n3dShellClearBtn');
+  const modelSelect = document.getElementById('n3dModelSelect');
+  const viewSelect = document.getElementById('n3dViewSelect');
+  const micSelect = document.getElementById('n3dMicSelect');
   const explodeBtn = document.getElementById('n3dExplodeBtn');
   const explodeRange = document.getElementById('n3dExplodeRange');
   const spinBtn = document.getElementById('n3dSpinBtn');
   const resetBtn = document.getElementById('n3dResetBtn');
+  const storyPlayBtn = document.getElementById('n3dStoryPlayBtn');
+  const storyPlayTxt = document.getElementById('n3dStoryPlayTxt');
+  const storyPlayIcon = document.getElementById('n3dPlayIcon');
+  const storyFill = document.getElementById('n3dStoryFill');
 
   let activeModel = 'esp32s3'; // 'esp32s3' | 'pipro' | 'dual' | 'cad' | 'hw'
+  let activeView = 'solid';    // 'solid' | 'open' | 'top' | 'clear'
+  let activeMic = 'embedded';  // 'embedded' | 'cable1m' | 'cable30m'
   let initialized = false, loading = false, webglFailed = false;
   let THREE = null, renderer = null, scene = null, camera = null, controls = null;
   let currentGroup = null, glbCache = {}, rafId = 0;
   let curExplode = 0, tgtExplode = 0, isTransparent = false, isLidOpen = false, isAutoSpin = true;
+  let camPosGoal = null, camTgtGoal = null;
+  let storyPlaying = false, storyIdx = 0, storyTimer = null;
   let oledTex = null, oledCanvas = null, oledCtx = null, lastOledTxt = '';
 
   const MODEL_URLS = {
@@ -6793,10 +6758,12 @@ var cad3dCtl = null;
     'HW_Cable_I2C_OLED': [0.14, 0.28, 0.12],
     'HW_Cable_Power_USBC': [0.16, 0.24, 0],
     'HW_USBC_Plugs': [0.12, 0.22, 0],
-    'HW_Powerbank_LEDs': [0, 0.20, -0.18],
-    'HW_Powerbank_Plate': [0, 0.18, -0.18],
-    'HW_Powerbank_Body': [0, 0.14, -0.18],
-    'HW_Powerbank_Ports': [0, 0.14, -0.18],
+    'HW_Powerbank_LEDs': [0, 0.24, -0.22],
+    'HW_Powerbank_Plate': [0, 0.22, -0.22],
+    'HW_Powerbank_Body': [0, 0.16, -0.22],
+    'HW_Powerbank_Ports': [0, 0.16, -0.22],
+    'HW_Battery_Sensor_INA219': [0.28, 0.34, -0.14],
+    'HW_Mic_Modular_Socket': [-0.24, 0.56, -0.18],
     'HW_RPi4_Heatsink': [-0.10, 0.26, 0.12],
     'HW_RPi4_GPIO_Pins': [-0.10, 0.18, 0.12],
     'HW_RPi4_GPIO_Base': [-0.10, 0.15, 0.12],
@@ -6836,30 +6803,14 @@ var cad3dCtl = null;
   }
 
   function updateViewModeButtons() {
-    if (solidBtn) solidBtn.classList.toggle('active', !isTransparent && !isLidOpen);
-    if (openLidBtn) openLidBtn.classList.toggle('active', isLidOpen);
-    if (clearBtn) clearBtn.classList.toggle('active', isTransparent && !isLidOpen);
+    if (viewSelect) viewSelect.value = activeView;
+    if (modelSelect) modelSelect.value = activeModel;
+    if (micSelect) micSelect.value = activeMic;
+    if (explodeBtn) explodeBtn.classList.toggle('active', tgtExplode > 0.05);
     if (spinBtn) spinBtn.classList.toggle('active', isAutoSpin);
-    const shHud = document.getElementById('n3dShellHud');
-    if (shHud) {
-      if (isLidOpen) shHud.textContent = currentLang === 'en' ? 'OPEN LID FIT CHECK' : 'TUTUP DIBUKA (CEK CELAH)';
-      else if (isTransparent) shHud.textContent = currentLang === 'en' ? 'X RAY CLEAR' : 'TRANSPARAN';
-      else shHud.textContent = currentLang === 'en' ? 'MINIMALIST SHELL' : 'MINIMALIS UTUH';
-    }
-    const mdHud = document.getElementById('n3dModeHud');
-    if (mdHud) {
-      mdHud.textContent = tgtExplode > 0.05
-        ? ((currentLang === 'en' ? 'EXPLODED ' : 'BEDAH ') + Math.round(tgtExplode * 100) + '%')
-        : 'SLIP FIT 0.50 MM';
-    }
   }
 
   function updateModelBtns() {
-    if (btnEsp) btnEsp.classList.toggle('active', activeModel === 'esp32s3');
-    if (btnPiPro) btnPiPro.classList.toggle('active', activeModel === 'pipro');
-    if (btnDual) btnDual.classList.toggle('active', activeModel === 'dual');
-    if (btnCad) btnCad.classList.toggle('active', activeModel === 'cad');
-    if (btnHw) btnHw.classList.toggle('active', activeModel === 'hw');
     updateViewModeButtons();
     const showWebgl = !webglFailed;
     host.style.display = showWebgl ? 'block' : 'none';
@@ -6882,14 +6833,135 @@ var cad3dCtl = null;
     oledCtx.fillStyle = '#7dd3fc';
     oledCtx.font = 'bold 18px monospace';
     oledCtx.textAlign = 'center';
-    oledCtx.fillText('SONOMETRI ' + mLbl, 128, 30);
+    oledCtx.fillText('TA22 NODE-1 ' + mLbl, 128, 30);
     oledCtx.fillStyle = la >= 70 ? '#f87171' : (la >= 55 ? '#fbbf24' : '#38bdf8');
     oledCtx.font = 'bold 46px monospace';
     oledCtx.fillText(la.toFixed(1) + ' dBA', 128, 84);
     oledCtx.fillStyle = '#94a3b8';
-    oledCtx.font = 'bold 15px monospace';
-    oledCtx.fillText('LIVE 1S USB C POWER', 128, 112);
+    oledCtx.font = 'bold 14px monospace';
+    oledCtx.fillText('60S UTC  BAT INA219', 128, 112);
     oledTex.needsUpdate = true;
+  }
+
+  // Build visible modular mic socket + 1 m / 30 m detachable cable & INA219 Battery Sensor in Three.js
+  function enhanceModelHardware(grp, key) {
+    if (!THREE || key === 'hw' || grp.userData.ta22Enhanced) return;
+    grp.userData.ta22Enhanced = true;
+
+    // 1. Enlarge the Powerbank visibly so high-capacity battery pack is unmistakable
+    let pbBox = new THREE.Box3();
+    let hasPb = false;
+    grp.traverse(o => {
+      if (o.isMesh && o.name && o.name.startsWith('HW_Powerbank_')) {
+        o.scale.set(1.24, 1.38, 1.24);
+        o.position.y += 0.05;
+        pbBox.expandByObject(o);
+        hasPb = true;
+      }
+    });
+
+    // 2. Attach real 3D Battery Sensor module (INA219 I2C) right next to the Powerbank
+    const batGroup = new THREE.Group();
+    batGroup.name = 'HW_Battery_Sensor_INA219';
+    const pcbMat = new THREE.MeshStandardMaterial({ color: 0x0054a6, roughness: 0.35, metalness: 0.2 });
+    const icMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.4 });
+    const termMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
+    const ledMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.85 });
+
+    const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.04, 0.24), pcbMat);
+    pcb.name = 'HW_Battery_Sensor_INA219';
+    batGroup.add(pcb);
+    const shunt = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.05), icMat);
+    shunt.position.set(-0.04, 0.04, 0.0);
+    shunt.name = 'HW_Battery_Sensor_INA219';
+    batGroup.add(shunt);
+    const term = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.14), termMat);
+    term.position.set(0.08, 0.055, 0.0);
+    term.name = 'HW_Battery_Sensor_INA219';
+    batGroup.add(term);
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.03), ledMat);
+    led.position.set(-0.10, 0.035, 0.07);
+    led.name = 'HW_Battery_Sensor_INA219';
+    batGroup.add(led);
+
+    if (hasPb) {
+      const c = new THREE.Vector3();
+      pbBox.getCenter(c);
+      batGroup.position.set(c.x + 0.52, c.y + 0.14, c.z + 0.28);
+    } else {
+      batGroup.position.set(0.55, 0.05, -0.35);
+    }
+    grp.add(batGroup);
+
+    // 3. Modular Microphone Socket + Detachable 1 m / 30 m Cable Assembly
+    const sockMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.82 });
+    const cable1Mat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.42, metalness: 0.12 });
+    const cable30Mat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.15 });
+    const capMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.45 });
+
+    const socketCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.12, 20), sockMat);
+    socketCollar.name = 'HW_Mic_Modular_Socket';
+    socketCollar.position.set(-0.62, 0.36, -0.36);
+    grp.add(socketCollar);
+
+    // 1 m cable group
+    const g1m = new THREE.Group();
+    g1m.name = 'TA22_MIC_CABLE_1M';
+    const curve1 = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.62, 0.42, -0.36),
+      new THREE.Vector3(-1.05, 0.68, -0.45),
+      new THREE.Vector3(-1.45, 0.26, -0.15),
+      new THREE.Vector3(-1.68, 0.62, 0.22)
+    ]);
+    g1m.add(new THREE.Mesh(new THREE.TubeGeometry(curve1, 32, 0.032, 10, false), cable1Mat));
+    const micHead1 = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.24, 18), capMat);
+    micHead1.position.set(-1.68, 0.72, 0.22);
+    g1m.add(micHead1);
+    const micRing1 = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 18), sockMat);
+    micRing1.position.set(-1.68, 0.84, 0.22);
+    g1m.add(micRing1);
+    g1m.visible = false;
+    grp.add(g1m);
+
+    // 30 m heavy-duty coiled spool + remote mast group
+    const g30m = new THREE.Group();
+    g30m.name = 'TA22_MIC_CABLE_30M';
+    const curve30 = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.62, 0.42, -0.36),
+      new THREE.Vector3(-1.15, 0.56, -0.55),
+      new THREE.Vector3(-1.55, -0.12, -0.38),
+      new THREE.Vector3(-2.05, 0.08, 0.15),
+      new THREE.Vector3(-2.35, 0.88, 0.32)
+    ]);
+    g30m.add(new THREE.Mesh(new THREE.TubeGeometry(curve30, 44, 0.038, 10, false), cable30Mat));
+    for (let k = 0; k < 3; k++) {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.034, 10, 28), cable30Mat);
+      coil.rotation.x = Math.PI / 2;
+      coil.position.set(-1.68, -0.12 + k * 0.068, -0.22);
+      g30m.add(coil);
+    }
+    const micHead30 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.28, 18), capMat);
+    micHead30.position.set(-2.35, 0.98, 0.32);
+    g30m.add(micHead30);
+    const micRing30 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.045, 18), cable30Mat);
+    micRing30.position.set(-2.35, 1.12, 0.32);
+    g30m.add(micRing30);
+    g30m.visible = false;
+    grp.add(g30m);
+  }
+
+  function applyMicMode() {
+    if (!currentGroup) return;
+    const g1m = currentGroup.getObjectByName('TA22_MIC_CABLE_1M');
+    const g30m = currentGroup.getObjectByName('TA22_MIC_CABLE_30M');
+    if (g1m) g1m.visible = (activeMic === 'cable1m');
+    if (g30m) g30m.visible = (activeMic === 'cable30m');
+    currentGroup.traverse(obj => {
+      if (!obj.isMesh) return;
+      if (obj.name === 'CAD_Mic_Wand_Real' || obj.name === 'CAD_Mic_Cap_Real' || obj.name === 'Casing_Mic_Wand' || obj.name === '04_Mic_Acoustic_Cap') {
+        if (activeMic !== 'embedded') obj.visible = false;
+      }
+    });
   }
 
   function applyShellMaterial() {
@@ -6978,11 +7050,13 @@ var cad3dCtl = null;
         });
         glbCache[key] = grp;
       }
+      enhanceModelHardware(grp, key);
       currentGroup = grp;
       scene.add(currentGroup);
       lastOledTxt = '';
       updateOledTexture();
       applyShellMaterial();
+      applyMicMode();
       applyExplode(curExplode);
       if (camera && controls) {
         const dist = key === 'dual' ? 4.8 : (key === 'pipro' ? 4.2 : (key === 'hw' ? 4.1 : 3.9));
@@ -7026,9 +7100,10 @@ var cad3dCtl = null;
       controls.enableDamping = true;
       controls.dampingFactor = 0.07;
       controls.autoRotate = isAutoSpin;
-      controls.autoRotateSpeed = 1.5;
+      controls.autoRotateSpeed = 1.3;
       controls.minDistance = 1.6;
-      controls.maxDistance = 10.0;
+      controls.maxDistance = 10.5;
+      controls.addEventListener('start', () => { camPosGoal = null; camTgtGoal = null; });
 
       // Industrial Product Studio Lighting
       scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
@@ -7069,8 +7144,16 @@ var cad3dCtl = null;
         return;
       }
       if (Math.abs(tgtExplode - curExplode) > 0.002) {
-        curExplode += (tgtExplode - curExplode) * 0.12;
+        curExplode += (tgtExplode - curExplode) * 0.09;
         applyExplode(curExplode);
+      }
+      if (camPosGoal && camTgtGoal && camera && controls) {
+        camera.position.lerp(camPosGoal, 0.075);
+        controls.target.lerp(camTgtGoal, 0.075);
+        if (camera.position.distanceTo(camPosGoal) < 0.015 && controls.target.distanceTo(camTgtGoal) < 0.015) {
+          camPosGoal = null;
+          camTgtGoal = null;
+        }
       }
       updateOledTexture();
       controls.autoRotate = isAutoSpin;
@@ -7100,10 +7183,9 @@ var cad3dCtl = null;
   function setCamView(px, py, pz, tx, ty, tz, stopSpin) {
     if (stopSpin) isAutoSpin = false;
     updateViewModeButtons();
-    if (camera && controls) {
-      camera.position.set(px, py, pz);
-      controls.target.set(tx, ty, tz);
-      controls.update();
+    if (THREE && camera && controls) {
+      camPosGoal = new THREE.Vector3(px, py, pz);
+      camTgtGoal = new THREE.Vector3(tx, ty, tz);
     }
   }
 
@@ -7116,44 +7198,49 @@ var cad3dCtl = null;
     updateViewModeButtons();
   }
 
-  if (btnEsp) btnEsp.addEventListener('click', () => switchModel('esp32s3'));
-  if (btnPiPro) btnPiPro.addEventListener('click', () => switchModel('pipro'));
-  if (btnDual) btnDual.addEventListener('click', () => switchModel('dual'));
-  if (btnCad) btnCad.addEventListener('click', () => switchModel('cad'));
-  if (btnHw) btnHw.addEventListener('click', () => switchModel('hw'));
-
-  if (solidBtn) solidBtn.addEventListener('click', () => {
-    isTransparent = false; isLidOpen = false;
-    applyShellMaterial();
-  });
-  if (openLidBtn) openLidBtn.addEventListener('click', () => {
-    isLidOpen = !isLidOpen;
-    if (isLidOpen) {
-      isTransparent = false;
+  function applyViewMode(mode) {
+    activeView = mode;
+    if (mode === 'solid') {
+      isTransparent = false; isLidOpen = false;
+      syncExplodeSlider(0);
+    } else if (mode === 'open') {
+      isTransparent = false; isLidOpen = true;
       syncExplodeSlider(0);
       setCamView(1.85, 3.35, 2.35, 0, -0.10, 0, false);
+    } else if (mode === 'top') {
+      isTransparent = false; isLidOpen = true;
+      syncExplodeSlider(0);
+      const topH = activeModel === 'dual' ? 4.85 : 4.25;
+      setCamView(0.0, topH, 0.22, 0, -0.15, 0, true);
+    } else if (mode === 'clear') {
+      isLidOpen = false; isTransparent = true;
     }
     applyShellMaterial();
-  });
-  if (topFitBtn) topFitBtn.addEventListener('click', () => {
-    isLidOpen = true;
-    isTransparent = false;
-    syncExplodeSlider(0);
+    applyMicMode();
+  }
+
+  if (modelSelect) modelSelect.addEventListener('change', () => switchModel(modelSelect.value));
+  if (viewSelect) viewSelect.addEventListener('change', () => applyViewMode(viewSelect.value));
+  if (micSelect) micSelect.addEventListener('change', () => {
+    activeMic = micSelect.value;
     applyShellMaterial();
-    const topH = activeModel === 'dual' ? 4.85 : 4.25;
-    setCamView(0.0, topH, 0.22, 0, -0.15, 0, true);
+    applyMicMode();
+    if (activeMic === 'cable30m') setCamView(-2.8, 2.1, 3.8, -0.8, 0.2, 0.0, true);
+    else if (activeMic === 'cable1m') setCamView(-2.4, 2.1, 3.4, -0.6, 0.2, 0.0, true);
+    else setCamView(3.1, 2.35, 3.4, 0, 0.10, 0, false);
   });
-  if (clearBtn) clearBtn.addEventListener('click', () => {
-    isLidOpen = false; isTransparent = true;
-    applyShellMaterial();
-  });
+
   if (explodeBtn) explodeBtn.addEventListener('click', () => {
+    stopStory();
     isLidOpen = false;
+    activeView = isTransparent ? 'clear' : 'solid';
     syncExplodeSlider((tgtExplode < 0.4) ? 0.85 : 0);
     applyShellMaterial();
+    applyMicMode();
   });
   if (explodeRange) explodeRange.addEventListener('input', () => {
-    if (Number(explodeRange.value) > 4 && isLidOpen) { isLidOpen = false; applyShellMaterial(); }
+    stopStory();
+    if (Number(explodeRange.value) > 4 && isLidOpen) { isLidOpen = false; activeView = 'solid'; applyShellMaterial(); applyMicMode(); }
     syncExplodeSlider(Number(explodeRange.value) / 100);
   });
   if (spinBtn) spinBtn.addEventListener('click', () => {
@@ -7161,75 +7248,100 @@ var cad3dCtl = null;
     updateViewModeButtons();
   });
   if (resetBtn) resetBtn.addEventListener('click', () => {
+    stopStory();
+    activeView = 'solid'; activeMic = 'embedded';
     isTransparent = false; isLidOpen = false; isAutoSpin = true;
     syncExplodeSlider(0);
     applyShellMaterial();
-    updateModelCard();
+    applyMicMode();
+    applyStoryStep(0, true);
     setCamView(3.1, 2.35, 3.4, 0, 0.10, 0, false);
   });
-  const PART_FOCUS_DESC = {
-    fit: {
-      id: { pin: 'INSPEKSI UJUNG KE UJUNG DAN TOLERANSI 3D PRINT', title: 'Tata Letak Planar Berongga 0.00 mm Tabrakan', desc: 'Tutup atas dibuka untuk memperlihatkan seluruh isi dari ujung ke ujung: dinding luar 3.00 mm, sekat dudukan cetak 3D, klip kabel, celah PCB 0.50 mm per sisi, dan celah Powerbank 0.60 mm per sisi.' },
-      en: { pin: 'END TO END LAYOUT AND 3D PRINT TOLERANCES', title: 'Zero Collision Hollow Planar Interior', desc: 'Top lid opened to reveal the full layout end to end: 3.00 mm outer walls, 3D printed slip fit cradles, cable clips, 0.50 mm per side PCB clearance, and 0.60 mm per side Powerbank clearance.' }
-    },
-    pwr: {
-      id: { pin: 'SUMBER LISTRIK MANDIRI DAN KABEL DAYA USB C', title: 'Powerbank Slim USB C dengan 4 LED Indikator dan Klip Kabel', desc: 'Powerbank 10.000 mAh (atau Dual Port 20.000 mAh pada Dual Kit) duduk aman di slot slip fit 0.60 mm dengan takik jari, menyuplai daya 5V lewat kabel USB C berklip langsung ke port USB C board utama.' },
-      en: { pin: 'AUTONOMOUS POWER SOURCE AND USB C CABLE', title: 'Slim USB C Powerbank with 4 LEDs and Routed Cable Clips', desc: 'The 10,000 mAh Powerbank (20,000 mAh dual port on Dual Kit) sits securely in a 0.60 mm slip fit cradle with finger lift cutouts, feeding 5V over a clipped USB C cable straight into the MCU.' }
-    },
-    board: {
-      id: { pin: 'DUDUKAN SLIP FIT BOARD UTAMA (0.50 MM PER SISI)', title: 'Standoff M2.5 Empat Sudut dan Ruang Sirkulasi Udara', desc: 'Board duduk di atas 4 tiang standoff 4.5 mm agar kaki solder bawah aman dan dingin, dikelilingi bingkai penahan 0.50 mm per sisi sehingga tidak seret dan tidak goyang saat hasil 3D print dirakit.' },
-      en: { pin: 'MAIN BOARD SLIP FIT CRADLE (0.50 MM PER SIDE)', title: 'Four Corner M2.5 Standoffs and Under Board Airflow', desc: 'The PCB rests on four 4.5 mm standoffs to protect bottom solder pins and airflow, surrounded by a 0.50 mm per side frame so it slides in smoothly without binding or rattling when 3D printed.' }
-    },
-    mic: {
-      id: { pin: 'JALUR AKUSTIK INMP441 DAN KABEL I2S TERLINDUNG', title: 'Tiang Mikrofon CAD Asli dan Konduit Kabel Vertikal', desc: 'Kabel I2S 5 jalur (3V3, GND, SCK, WS, SD) naik rapi dari header board menembus lubang konduit tengah tiang Mic_atas menuju kapsul MEMS INMP441 dan tutup akustik Mic_cap.' },
-      en: { pin: 'INMP441 ACOUSTIC MAST AND SHIELDED I2S HARNESS', title: 'Authentic CAD Mic Mast and Internal Wire Conduit', desc: 'A 5 wire I2S harness (3V3, GND, SCK, WS, SD) routes cleanly from the board header straight up the hollow Mic_atas conduit to the top INMP441 MEMS capsule and Mic_cap.' }
-    },
-    oled: {
-      id: { pin: 'WAJAH DEPAN MINIMALIS SONOMETRI DAN OLED FLUSH', title: 'Embos 3D SONOMETRI dan Jendela OLED 1.3 Inci SH1106', desc: 'Fasad depan putih minimalis menampilkan huruf timbul 3D SONOMETRI dan jendela kaca OLED 1.3 inci rata permukaan (kantong drop in 0.50 mm) yang terhubung ke board lewat kabel I2C 4 jalur.' },
-      en: { pin: 'MINIMALIST SONOMETRI FASCIA AND FLUSH OLED', title: '3D Embossed SONOMETRI Wordmark and 1.3 Inch OLED Window', desc: 'The clean Arctic White front fascia pairs 3D extruded SONOMETRI lettering with a flush 1.3 inch OLED window (0.50 mm drop in pocket) wired via a routed 4 pin I2C harness.' }
-    }
-  };
 
-  document.querySelectorAll('#n3dPartBtns .n3d-btn').forEach(b => {
-    b.addEventListener('click', () => {
-      document.querySelectorAll('#n3dPartBtns .n3d-btn').forEach(x => x.classList.toggle('active', x === b));
-      const p = b.dataset.part;
-      if (p === 'all') {
-        isLidOpen = false; isTransparent = false; isAutoSpin = true;
-        syncExplodeSlider(0);
-        updateModelCard();
-        setCamView(3.1, 2.35, 3.4, 0, 0.10, 0, false);
-      } else {
-        if (PART_FOCUS_DESC[p]) {
-          const info = PART_FOCUS_DESC[p][currentLang === 'en' ? 'en' : 'id'];
-          document.getElementById('n3dInfoPin').textContent = info.pin;
-          document.getElementById('n3dInfoTitle').textContent = info.title;
-          document.getElementById('n3dInfoDesc').textContent = info.desc;
-        }
-        if (p === 'fit') {
-          isLidOpen = true; isTransparent = false;
-          syncExplodeSlider(0);
-          const topH = activeModel === 'dual' ? 4.75 : 4.15;
-          setCamView(0.0, topH, 0.22, 0, -0.15, 0, true);
-        } else if (p === 'pwr') {
-          isLidOpen = true; isTransparent = false;
-          syncExplodeSlider(0);
-          setCamView(1.65, 2.55, -1.95, 0.1, -0.22, -0.55, true);
-        } else if (p === 'board') {
-          isLidOpen = true; isTransparent = false;
-          syncExplodeSlider(0);
-          setCamView(-1.45, 2.35, 2.10, -0.25, -0.20, 0.48, true);
-        } else if (p === 'mic') {
-          isLidOpen = false; isTransparent = true;
-          syncExplodeSlider(0.32);
-          setCamView(-2.15, 2.25, 2.05, -0.95, 0.68, -0.55, true);
-        } else if (p === 'oled') {
-          isLidOpen = false; isTransparent = false;
-          syncExplodeSlider(0);
-          setCamView(0.0, 0.45, 3.35, 0.0, -0.08, 0.85, true);
-        }
-      }
+  // 5-Chapter Smooth Storytelling Tour
+  const STORY_STEPS = [
+    {
+      k: '01 / 05 ENKLOSUR UTUH',
+      t: 'Stasiun Pemantau Kebisingan TA22',
+      d: 'Casing berongga minimalis siap 3D print melindungi seluruh modul elektronika dari debu dan percikan air luar ruangan.',
+      run() { activeView = 'solid'; activeMic = 'embedded'; isLidOpen = false; isTransparent = false; isAutoSpin = true; syncExplodeSlider(0); setCamView(3.2, 2.35, 3.5, 0, 0.10, 0, false); }
+    },
+    {
+      k: '02 / 05 MIKROFON & COLOKAN MODULAR',
+      t: 'INMP441 Embedded, Kabel 1 m, atau Kabel 30 m',
+      d: 'Konektor modular di atas casing memungkinkan mikrofon dipasang langsung (embedded), dipanjangkan 1 meter, atau dihubungkan kabel ekstensi 30 meter ke titik ukur tinggi.',
+      run() { activeView = 'solid'; activeMic = 'cable1m'; isLidOpen = false; isTransparent = false; syncExplodeSlider(0); setCamView(-2.5, 2.15, 3.3, -0.65, 0.25, 0.0, true); }
+    },
+    {
+      k: '03 / 05 ESP32-S3 DUAL-CORE',
+      t: 'Pemrosesan DSP Time-Domain & Pengiriman Cloud',
+      d: 'Tutup dibuka untuk melihat ESP32-S3-N16R8 yang menjalankan Filter Bank 31 pita (1.872 B SRAM), penyimpanan lokal, dan pengiriman HTTPS 60 detik UTC.',
+      run() { activeView = 'open'; activeMic = 'embedded'; isLidOpen = true; isTransparent = false; syncExplodeSlider(0); setCamView(-1.55, 2.55, 2.25, -0.20, -0.15, 0.35, true); }
+    },
+    {
+      k: '04 / 05 POWERBANK BESAR & SENSOR BATERAI',
+      t: 'Powerbank 10.000 mAh & Sensor Baterai INA219',
+      d: 'Powerbank berkapasitas besar menjaga operasi otonom saat catu utama padam, sementara modul Sensor Baterai INA219 (I2C) di sampingnya memantau tegangan, arus, dan sisa daya.',
+      run() { activeView = 'open'; activeMic = 'embedded'; isLidOpen = true; isTransparent = false; syncExplodeSlider(0); setCamView(1.85, 2.75, -2.05, 0.15, -0.12, -0.45, true); }
+    },
+    {
+      k: '05 / 05 OLED 1.3 INCI & 3D EXPLODED VIEW',
+      t: 'Tampilan Lokal & Bedah Seluruh Lapisan',
+      d: 'Layar OLED menampilkan LAeq, LZeq, dan 22 pita 1/3 oktaf per menit. Mode 3D Exploded View memisahkan tiap komponen agar mudah diperiksa.',
+      run() { activeView = 'solid'; activeMic = 'embedded'; isLidOpen = false; isTransparent = false; isAutoSpin = true; syncExplodeSlider(0.78); setCamView(3.5, 2.6, 3.8, 0, 0.22, 0, false); }
+    }
+  ];
+
+  function applyStoryStep(idx, silentCam) {
+    storyIdx = ((idx % STORY_STEPS.length) + STORY_STEPS.length) % STORY_STEPS.length;
+    const st = STORY_STEPS[storyIdx];
+    const elPin = document.getElementById('n3dInfoPin');
+    const elTitle = document.getElementById('n3dInfoTitle');
+    const elDesc = document.getElementById('n3dInfoDesc');
+    if (elPin) elPin.textContent = st.k;
+    if (elTitle) elTitle.textContent = st.t;
+    if (elDesc) elDesc.textContent = st.d;
+    if (storyFill) storyFill.style.width = (((storyIdx + 1) / STORY_STEPS.length) * 100).toFixed(0) + '%';
+    document.querySelectorAll('#n3dStoryDots .n3d-dot').forEach(d => {
+      d.classList.toggle('active', Number(d.dataset.storyIdx) === storyIdx);
+    });
+    if (!silentCam) {
+      st.run();
       applyShellMaterial();
+      applyMicMode();
+      updateViewModeButtons();
+    }
+  }
+
+  function stopStory() {
+    storyPlaying = false;
+    if (storyTimer) { clearInterval(storyTimer); storyTimer = null; }
+    if (storyPlayBtn) storyPlayBtn.classList.remove('playing');
+    if (storyPlayTxt) storyPlayTxt.textContent = 'Play';
+    if (storyPlayIcon) storyPlayIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
+  }
+
+  function startStory() {
+    storyPlaying = true;
+    if (storyPlayBtn) storyPlayBtn.classList.add('playing');
+    if (storyPlayTxt) storyPlayTxt.textContent = 'Pause';
+    if (storyPlayIcon) storyPlayIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    applyStoryStep((storyIdx + 1) % STORY_STEPS.length, false);
+    if (storyTimer) clearInterval(storyTimer);
+    storyTimer = setInterval(() => {
+      if (!storyPlaying || currentSec !== 'about' || document.hidden) return;
+      applyStoryStep((storyIdx + 1) % STORY_STEPS.length, false);
+    }, 4500);
+  }
+
+  if (storyPlayBtn) storyPlayBtn.addEventListener('click', () => {
+    if (storyPlaying) stopStory();
+    else startStory();
+  });
+  document.querySelectorAll('#n3dStoryDots .n3d-dot').forEach(d => {
+    d.addEventListener('click', () => {
+      stopStory();
+      applyStoryStep(Number(d.dataset.storyIdx) || 0, false);
     });
   });
 
@@ -7239,7 +7351,7 @@ var cad3dCtl = null;
       if (!initialized) bootWebgl();
       else { onResize(); startRender(); }
     },
-    refreshLang() { updateModelCard(); }
+    refreshLang() { applyStoryStep(storyIdx, true); }
   };
   updateModelBtns();
 })();
@@ -7407,38 +7519,29 @@ window.renderKpiLatex = function renderKpiLatex() {
   syncDeck();
 })();
 
-// INTERACTIVE 1/3-OCTAVE TIME-DOMAIN FILTER BANK ANIMATOR (ABOUT TAB)
+// COMPRESSED 1/3-OCTAVE TIME-DOMAIN FILTER BANK ANIMATOR (20 Hz TO 20 kHz, 31 BANDS)
 (function initDspSimulator() {
-  const waveCv = document.getElementById('simWaveCanvas');
   const bankCv = document.getElementById('simBankCanvas');
   const fftCv = document.getElementById('simFftCanvas');
-  if (!waveCv || !fftCv) return;
+  if (!bankCv || !fftCv) return;
 
   const freqRange = document.getElementById('simFreqRange');
   const ampRange = document.getElementById('simAmpRange');
-  const noiseRange = document.getElementById('simNoiseRange');
   const freqLbl = document.getElementById('simFreqLbl');
   const ampLbl = document.getElementById('simAmpLbl');
-  const noiseLbl = document.getElementById('simNoiseLbl');
   const playBtn = document.getElementById('simPlayBtn');
-  const tourBtn = document.getElementById('simTourBtn');
 
-  let simStep = 1; // 1..4
-  let simWeight = 'Z'; // 'Z' (B200 22-band default) | 'A'
+  let simWeight = 'Z'; // 'Z' | 'A'
   let simPreset = 'cal1k';
   let simPlaying = true;
-  let simTour = false;
-  let tourTimer = null;
   let phase = 0;
   let rafId = 0;
 
-  // Exact Base-2 (G = 2) 31-band IEC 61260-1 definitions (x = -17..+13)
-  const B200_NOM = [63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000];
-  const B200_EXACT = B200_NOM.map((_, i) => 1000 * Math.pow(2, (-12 + i) / 3));
-  const MOTHER_FC = [1000 * Math.pow(2, 10 / 3), 1000 * Math.pow(2, 11 / 3), 16000.0];
-  const BW_RATIO = Math.pow(2, 1 / 6) - Math.pow(2, -1 / 6); // 0.231563
+  // Full 31 exact Base-2 (G = 2) IEC 61260-1 bands from 20 Hz to 20 kHz (x = -17..+13)
+  const ALL31_NOM = [20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000];
+  const ALL31_EXACT = ALL31_NOM.map((_, i) => 1000 * Math.pow(2, (-17 + i) / 3));
+  const BW_RATIO = Math.pow(2, 1 / 6) - Math.pow(2, -1 / 6);
 
-  // Map slider 0..1000 logarithmically to 20 Hz..20158 Hz (full 31-band range)
   function sliderToFreq(v) {
     const fMin = 20, fMax = 20158.7;
     return fMin * Math.pow(fMax / fMin, Math.max(0, Math.min(1, Number(v) / 1000)));
@@ -7449,25 +7552,22 @@ window.renderKpiLatex = function renderKpiLatex() {
     return Math.round(1000 * Math.log(cl / fMin) / Math.log(fMax / fMin));
   }
 
-  // Resolve exact IEC 61260-1 Base-2 filter bank route (octave m, sampling rate fs_m, mother bandpass j)
   function resolveFilterBankRoute(f) {
     const xRaw = 3 * Math.log2(Math.max(15, f) / 1000);
     const x = Math.max(-17, Math.min(13, Math.round(xRaw)));
+    const bandIdx = x + 17; // 0..30
     const fcExact = 1000 * Math.pow(2, x / 3);
+    const nomHz = ALL31_NOM[bandIdx];
     if (x === 13) {
-      return { x, m: 0, j: 3, isBand31: true, fs_m: 48000, fcExact, nomHz: 20000, label: 'm=0 (48 kHz) -> Band 31 (20 kHz)' };
+      return { x, bandIdx, m: 0, j: 3, fs_m: 48000, fsStr: '48 kHz', fcExact, nomHz, label: 'm=0 (48 kHz) -> Band 31 (20 kHz)' };
     }
-    const bandIdx = x + 17; // 0..29
     const m = 9 - Math.floor(bandIdx / 3); // 9 down to 0
     const j = bandIdx % 3; // 0, 1, 2
     const fs_m = 48000 / Math.pow(2, m);
-    const b200Idx = x + 12;
-    const nomHz = (b200Idx >= 0 && b200Idx < B200_NOM.length) ? B200_NOM[b200Idx] : Math.round(fcExact);
     const fsStr = fs_m >= 1000 ? (fs_m / 1000).toFixed(fs_m % 1000 === 0 ? 0 : 2) + ' kHz' : fs_m.toFixed(fs_m % 1 === 0 ? 0 : 1) + ' Hz';
-    return { x, m, j, isBand31: false, fs_m, fsStr, fcExact, nomHz, label: 'm=' + m + ' (' + fsStr + ') -> BP j=' + j };
+    return { x, bandIdx, m, j, fs_m, fsStr, fcExact, nomHz, label: 'm=' + m + ' (' + fsStr + ') -> BP j=' + j };
   }
 
-  // Exact IEC 61672-1 analytical frequency weighting (dB)
   function iecWeightDb(f, w) {
     if (w === 'Z' || f <= 0) return 0;
     const f2 = f * f;
@@ -7479,45 +7579,19 @@ window.renderKpiLatex = function renderKpiLatex() {
     return 20 * Math.log10(Math.max(1e-12, ra)) + 2.00;
   }
 
-  // 6th-order (3-biquad Butterworth) 1/3-octave bandpass power gain at frequency f for center fc
   function bpPowerGain(f, fc) {
     if (f <= 0 || fc <= 0) return 1e-9;
     const qNorm = ((f / fc) - (fc / f)) / BW_RATIO;
-    const mag2 = 1 / (1 + Math.pow(qNorm, 6));
-    return Math.max(1e-8, mag2);
+    return Math.max(1e-8, 1 / (1 + Math.pow(qNorm, 6)));
   }
 
-  const STAGE_EQS = {
-    1: {
-      id: { badge: 'TAHAP 01 AKTIF', name: 'Konversi Sampel I2S 24-Bit ke Tekanan Pascal & HPF', desc: 'Setiap 20,83 us mikrofon INMP441 mengirim integer 24-bit yang dinormalisasi lalu dikalikan S_Pa = 19,9526 Pa/FS (sensitivitas -26 dBFS @ 94 dB SPL), dilanjutkan DC-Blocker 2 Hz dan HPF 14 Hz.' },
-      en: { badge: 'STAGE 01 ACTIVE', name: '24-Bit I2S Sample Scaling to Pascals & Pre-HPF', desc: 'Every 20.83 us the INMP441 MEMS microphone outputs a 24-bit integer scaled by S_Pa = 19.9526 Pa/FS (-26 dBFS @ 94 dB SPL), followed by a 2 Hz DC-Blocker and 14 Hz HPF.' },
-      tex: 'p[n] = \\frac{s_{24}[n]}{2^{23}} \\cdot 19.9526 \\cdot 10^{\\Delta L_{\\mathrm{cal}}/20}, \\quad f_s = 48\\,\\mathrm{kHz}',
-      fallback: 'p[n] = (s24[n] / 2^23) * 19.9526 * 10^(dL_cal/20), fs = 48 kHz'
-    },
-    2: {
-      id: { badge: 'TAHAP 02 AKTIF', name: 'Tangga Decimator 10 Oktaf & Anti-Aliasing Elliptic LPF Orde-8', desc: 'Untuk memfilter frekuensi rendah dengan stabil di float32, sinyal melewati Elliptic LPF orde-8 (fp = 9,4 kHz, fstop = 14 kHz, atenuasi >= 85 dB) lalu dibagi dua (fs,m = 48000 / 2^m) secara bitwise.' },
-      en: { badge: 'STAGE 02 ACTIVE', name: '10-Octave Decimation Cascade & 8th-Order Elliptic LPF', desc: 'To keep low-frequency poles stable in float32, audio passes an 8th-order Elliptic LPF (fp = 9.4 kHz, fstop = 14 kHz, >= 85 dB stopband) and is decimated by 2 per octave (fs,m = 48000 / 2^m).' },
-      tex: 'f_{s,m} = \\frac{48000}{2^m}\\,\\mathrm{Hz}, \\quad (n \\,\\&\\, (2^{m+1}-1)) = 0, \\quad m \\in [0..9]',
-      fallback: 'fs,m = 48000 / 2^m Hz, bitwise gate (n & (2^(m+1)-1)) == 0'
-    },
-    3: {
-      id: { badge: 'TAHAP 03 AKTIF', name: '3 Filter Induk Bandpass (j=0, 1, 2) Exact Base-2 (G = 2)', desc: 'Cukup menyimpan 3 bandpass orde-6 induk (10,08k, 12,70k, 16,00k Hz) di Flash. Karena rasio fc/fs tetap konstan saat fs dibagi 2^m, koefisien yang sama persis menghasilkan 30 pita eksak tanpa drift.' },
-      en: { badge: 'STAGE 03 ACTIVE', name: '3 Mother Bandpass Filters (j=0, 1, 2) Exact Base-2 (G = 2)', desc: 'Only 3 sixth-order mother bandpass filters (10.08k, 12.70k, 16.00k Hz) live in Flash. Dividing fs by 2^m scales fc identically (fc,m = fc,0 / 2^m) across all 10 octaves with zero drift.' },
-      tex: 'f_{c,m}(j) = \\frac{f_{c,0}(j)}{2^m} = 1000 \\cdot 2^{x/3}\\,\\mathrm{Hz}, \\quad j \\in \\{0,1,2\\}',
-      fallback: 'fc,m(j) = fc,0(j) / 2^m = 1000 * 2^(x/3) Hz, j in {0, 1, 2}'
-    },
-    4: {
-      id: { badge: 'TAHAP 04 AKTIF', name: 'Integrasi Energi 60 Detik UTC (LAeq, LZeq, & 22 Pita B200)', desc: 'Energi kuadrat tiap pita diakumulasi 2-tingkat (float32 ke double64) selama 60 detik tepat UTC terhadap p0 = 20 uPa. Seluruh mesin 31 pita hanya membutuhkan 1.872 byte SRAM (vs 80 KiB FFT).' },
-      en: { badge: 'STAGE 04 ACTIVE', name: '60-Second UTC Energy Integration (LAeq, LZeq & 22 B200 Bands)', desc: 'Squared band energy accumulates in 2 tiers (float32 to double64) over exact 60-second UTC intervals referenced to p0 = 20 uPa. The entire 31-band engine uses only 1,872 bytes of SRAM.' },
-      tex: 'L_{Z,\\mathrm{band}}[b] = 10\\log_{10}\\!\\left(\\frac{1}{N_b}\\sum_{n=1}^{N_b}\\frac{y_b^2[n]}{p_0^2}\\right), \\quad \\mathrm{SRAM} = 1872\\,\\mathrm{B}',
-      fallback: 'L_Z,band[b] = 10 log10((1/Nb) Sum y_b^2 / p0^2), SRAM = 1872 B'
-    }
-  };
+  function fmtHz(f) {
+    return f >= 1000 ? (f % 1000 === 0 ? (f / 1000) + ' kHz' : (f / 1000).toFixed(2).replace(/0$/, '') + ' kHz') : (f + ' Hz');
+  }
 
   function getSimParams() {
-    let f0 = sliderToFreq(freqRange.value);
-    let lvl = Number(ampRange.value) || 94;
-    let noisePct = Number(noiseRange.value) || 8;
+    let f0 = sliderToFreq(freqRange ? freqRange.value : 567);
+    let lvl = Number(ampRange ? ampRange.value : 94) || 94;
     const isPink = (simPreset === 'traffic');
     if (simPreset === 'live' && lastData && lastData.latest) {
       const ld = lastData.latest;
@@ -7525,234 +7599,64 @@ window.renderKpiLatex = function renderKpiLatex() {
       if (Number(ld.lzeq_db) >= 35 && Number(ld.lzeq_db) <= 115) lvl = Number(ld.lzeq_db);
       else if (Number(ld.laeq_db) >= 35) lvl = Number(ld.laeq_db);
     }
-    const route = resolveFilterBankRoute(f0);
-    return { f0, lvl, noisePct, isPink, route };
-  }
-
-  function updateStageEqUi(p) {
-    const def = STAGE_EQS[simStep] || STAGE_EQS[1];
-    const langObj = currentLang === 'en' ? def.en : def.id;
-    const badgeEl = document.getElementById('simEqBadge');
-    const nameEl = document.getElementById('simEqName');
-    const descEl = document.getElementById('simEqDesc');
-    const liveEl = document.getElementById('simEqLive');
-    if (badgeEl) badgeEl.textContent = langObj.badge;
-    if (nameEl) nameEl.textContent = langObj.name;
-    if (descEl) descEl.textContent = langObj.desc;
-
-    renderLatexInto(document.getElementById('simStageTex'), def);
-
-    const wa = iecWeightDb(p.f0, 'A');
-    const paRms = 20e-6 * Math.pow(10, p.lvl / 20);
-    const rt = p.route;
-    if (liveEl) {
-      if (p.isPink) {
-        liveEl.textContent = 'Pink Noise: Semua 10 Oktaf (m=0..9) & 3 Filter Induk Aktif | SRAM = 1.872 B';
-      } else if (simStep === 1) {
-        liveEl.textContent = 'f = ' + Math.round(p.f0) + ' Hz | p_rms = ' + paRms.toFixed(3) + ' Pa | S_Pa = 19.9526 Pa/FS';
-      } else if (simStep === 2) {
-        liveEl.textContent = 'Oktaf Aktif m = ' + rt.m + ' | Decimasi /' + Math.pow(2, rt.m) + ' | fs,m = ' + rt.fsStr;
-      } else if (simStep === 3) {
-        liveEl.textContent = rt.label + ' | fc = ' + rt.fcExact.toFixed(1) + ' Hz | W_A = ' + wa.toFixed(1) + ' dB';
-      } else {
-        liveEl.textContent = 'Pita ' + rt.nomHz + ' Hz | m=' + rt.m + ', j=' + rt.j + ' | Beban CPU 37.7% | SRAM 1.872 B';
-      }
-    }
-
-    document.querySelectorAll('#simSteps .sim-step').forEach(b => {
-      b.classList.toggle('active', Number(b.dataset.simStep) === simStep);
-    });
-    const pWave = document.getElementById('simPaneWave');
-    const pBank = document.getElementById('simPaneBank');
-    const pFft = document.getElementById('simPaneFft');
-    const pOut = document.getElementById('simPaneOut');
-    if (pWave) pWave.classList.toggle('hl', simStep === 1);
-    if (pBank) pBank.classList.toggle('hl', simStep === 2 || simStep === 3);
-    if (pFft) pFft.classList.toggle('hl', simStep === 3 || simStep === 4);
-    if (pOut) pOut.classList.toggle('hl', simStep === 4);
-
-    const waveTag = document.getElementById('simWaveTag');
-    if (waveTag) waveTag.textContent = p.isPink ? '48 kHz Broadband' : ('48 kHz -> ' + rt.fsStr + ' (/' + Math.pow(2, rt.m) + ')');
-    const bankTag = document.getElementById('simBankTag');
-    if (bankTag) bankTag.textContent = p.isPink ? 'm=0..9 | j=0,1,2 Aktif' : rt.label;
-    const fftTag = document.getElementById('simFftTag');
-    if (fftTag) {
-      fftTag.textContent = simWeight === 'Z'
-        ? (currentLang === 'en' ? 'Z-Weighted Flat (B200 Default)' : 'Z-Weighted Datar (Standar B200)')
-        : (currentLang === 'en' ? 'A-Weighting Curve Overlay' : 'Overlay Pembobotan A (LAeq)');
-    }
+    return { f0, lvl, isPink, route: resolveFilterBankRoute(f0) };
   }
 
   function computeAndDraw() {
     const p = getSimParams();
     const rt = p.route;
-    if (freqLbl) freqLbl.textContent = p.isPink ? 'Pink Noise (20 Hz - 20 kHz)' : (p.f0 >= 1000 ? (p.f0 / 1000).toFixed(2) + ' kHz' : Math.round(p.f0) + ' Hz');
+    if (freqLbl) freqLbl.textContent = p.isPink ? 'Pink Noise (20 Hz s.d. 20 kHz)' : (p.f0 >= 1000 ? (p.f0 / 1000).toFixed(2) + ' kHz' : Math.round(p.f0) + ' Hz');
     if (ampLbl) ampLbl.textContent = p.lvl.toFixed(1) + ' dB';
-    if (noiseLbl) noiseLbl.textContent = Math.round(p.noisePct) + '%';
 
-    // Compute exact 22 B200 1/3-octave band levels (63 Hz..8 kHz)
     const baseEnergy = Math.pow(10, p.lvl / 10);
-    const bandZDb = new Array(B200_NOM.length);
-    const bandADb = new Array(B200_NOM.length);
+    const bandZDb = new Array(31);
+    const bandADb = new Array(31);
     let sumZ = 0, sumA = 0;
-    let maxIdx = 0, maxVal = -999;
 
-    for (let i = 0; i < B200_NOM.length; i++) {
-      const fc = B200_EXACT[i];
-      const ripple = 0.92 + 0.08 * Math.sin(phase * 1.4 + i * 0.7);
-      let eZ = 0;
-      if (p.isPink) {
-        // Pink noise has equal energy per 1/3-octave band!
-        eZ = (baseEnergy / B200_NOM.length) * ripple;
-      } else {
-        const gTone = bpPowerGain(p.f0, fc);
-        const eNoise = baseEnergy * (0.0002 + (p.noisePct / 100) * 0.045) / B200_NOM.length;
-        eZ = baseEnergy * gTone + eNoise * ripple;
-      }
-      const gA = Math.pow(10, iecWeightDb(fc, 'A') / 10);
-      const eA = eZ * gA;
+    for (let i = 0; i < 31; i++) {
+      const fc = ALL31_EXACT[i];
+      const ripple = 0.93 + 0.07 * Math.sin(phase * 1.4 + i * 0.65);
+      const eZ = p.isPink
+        ? (baseEnergy / 31) * ripple
+        : (baseEnergy * bpPowerGain(p.f0, fc) + (baseEnergy * 0.0012 / 31) * ripple);
+      const eA = eZ * Math.pow(10, iecWeightDb(fc, 'A') / 10);
       sumZ += eZ;
       sumA += eA;
       bandZDb[i] = 10 * Math.log10(Math.max(1, eZ));
       bandADb[i] = 10 * Math.log10(Math.max(1, eA));
-      if (bandZDb[i] > maxVal) { maxVal = bandZDb[i]; maxIdx = i; }
     }
 
-    // Normalize broadband LAeq & LZeq to source level cleanly
-    let lzeq = p.lvl;
-    let laeq = p.isPink
+    const lzeq = p.lvl;
+    const laeq = p.isPink
       ? (p.lvl + 10 * Math.log10(Math.max(1e-9, sumA / Math.max(1e-9, sumZ))))
       : (p.lvl + iecWeightDb(p.f0, 'A'));
-    if (!p.isPink && p.noisePct > 0) {
-      const nFrac = (p.noisePct / 100) * 0.05;
-      const eToneA = Math.pow(10, (p.lvl + iecWeightDb(p.f0, 'A')) / 10);
-      const eNoiseA = Math.pow(10, p.lvl / 10) * nFrac * 0.45;
-      laeq = 10 * Math.log10(Math.max(1, eToneA + eNoiseA));
-    }
 
-    const setBar = (barId, valId, val, unit, col) => {
-      const b = document.getElementById(barId);
-      const v = document.getElementById(valId);
-      const pct = Math.max(4, Math.min(100, ((val - 25) / 85) * 100));
-      if (b) { b.style.width = pct.toFixed(1) + '%'; b.style.background = col; }
-      if (v) v.textContent = val.toFixed(1) + ' ' + unit;
-    };
-    const colA = laeq >= 70 ? '#dc2626' : (laeq >= 55 ? '#d97706' : '#0054a6');
-    setBar('simBarA', 'simValA', laeq, 'dBA', colA);
-    setBar('simBarZ', 'simValZ', lzeq, 'dBZ', '#0284c7');
-
+    const valA = document.getElementById('simValA');
+    const valZ = document.getElementById('simValZ');
     const routeEl = document.getElementById('simRouteVal');
-    if (routeEl) routeEl.textContent = p.isPink ? 'm=0..9 -> BP j=0, 1, 2 (Rata 31 Pita)' : rt.label;
     const domEl = document.getElementById('simValDom');
-    if (domEl) domEl.textContent = p.isPink ? 'Rata 63 Hz s.d. 8 kHz' : (rt.nomHz >= 1000 ? (rt.nomHz / 1000) + ' kHz' : rt.nomHz + ' Hz');
-
     const insEl = document.getElementById('simInsight');
+
+    if (valA) valA.textContent = laeq.toFixed(1) + ' dBA';
+    if (valZ) valZ.textContent = lzeq.toFixed(1) + ' dBZ';
+    if (routeEl) routeEl.textContent = p.isPink ? 'm=0..9 -> BP j=0, 1, 2' : rt.label;
+    if (domEl) domEl.textContent = p.isPink ? '31 Pita Rata' : fmtHz(rt.nomHz);
     if (insEl) {
       if (p.isPink) {
-        insEl.textContent = currentLang === 'en'
-          ? 'Pink noise carries equal energy per 1/3-octave band, so all 22 bars stay flat across every octave stage (m=0..9), proving proper IEC 61260-1 filter bank calibration.'
-          : 'Pink noise membawa energi identik di setiap pita 1/3 oktaf, sehingga seluruh 22 batang tampil rata lintas oktaf (m=0..9) sebagai bukti akurasi filter bank IEC 61260-1.';
-      } else if (rt.m >= 7) {
-        insEl.textContent = currentLang === 'en'
-          ? ('Low frequency ' + Math.round(p.f0) + ' Hz travels down ' + rt.m + ' decimation steps to ' + rt.fsStr + ' so Mother Filter j=' + rt.j + ' achieves Class-1 precision where a 4096-FFT only has ~1 bin.')
-          : ('Frekuensi rendah ' + Math.round(p.f0) + ' Hz menuruni ' + rt.m + ' tahap decimasi ke ' + rt.fsStr + ' sehingga Filter Induk j=' + rt.j + ' tetap presisi Kelas 1 (FFT 4096 hanya ~1 bin di sini).');
+        insEl.textContent = 'Pink Noise mengaktifkan seluruh 10 oktaf (m=0 sampai m=9) dan 3 Filter Induk sekaligus dengan energi rata di seluruh 31 pita (SRAM 1.872 byte).';
+      } else if (rt.j === 3) {
+        insEl.textContent = 'Pada 20 kHz sinyal langsung masuk ke Band 31 (Butterworth orde-6 di m=0, fs = 48 kHz) tanpa decimasi, SRAM total 1.872 byte.';
       } else {
-        insEl.textContent = currentLang === 'en'
-          ? ('At ' + Math.round(p.f0) + ' Hz the signal enters octave m=' + rt.m + ' (' + rt.fsStr + ') and excites Mother Filter j=' + rt.j + ' (fc = ' + rt.fcExact.toFixed(1) + ' Hz) using 1,872 bytes of SRAM.')
-          : ('Pada ' + Math.round(p.f0) + ' Hz sinyal berhenti di oktaf m=' + rt.m + ' (' + rt.fsStr + ') lalu masuk ke Filter Induk j=' + rt.j + ' (fc = ' + rt.fcExact.toFixed(1) + ' Hz) dengan hanya 1.872 B SRAM.');
+        insEl.textContent = 'Pada ' + Math.round(p.f0) + ' Hz sinyal menuruni ' + rt.m + ' tahap decimasi (48 kHz ke ' + rt.fsStr + ') lalu masuk ke Filter Induk j=' + rt.j + ' (fc = ' + rt.fcExact.toFixed(1) + ' Hz, SRAM 1.872 byte).';
       }
     }
-
-    updateStageEqUi(p);
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // CANVAS 1: Time Domain 48 kHz + Decimated Sample Highlight
-    const drawWave = () => {
-      const cw = Math.max(240, waveCv.clientWidth || 320);
-      const ch = Math.max(170, waveCv.clientHeight || 224);
-      if (waveCv.width !== Math.round(cw * dpr) || waveCv.height !== Math.round(ch * dpr)) {
-        waveCv.width = Math.round(cw * dpr);
-        waveCv.height = Math.round(ch * dpr);
-      }
-      const ctx = waveCv.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cw, ch);
-
-      const pad = { l: 34, r: 10, t: 16, b: 24 };
-      const pw = cw - pad.l - pad.r;
-      const ph = ch - pad.t - pad.b;
-      const midY = pad.t + ph / 2;
-
-      ctx.strokeStyle = 'rgba(148,163,184,0.14)';
-      ctx.lineWidth = 1;
-      [0, 0.25, 0.5, 0.75, 1].forEach(f => {
-        const y = pad.t + ph * f;
-        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cw - pad.r, y); ctx.stroke();
-      });
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 9px ui-monospace,monospace';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('+Pa', pad.l - 5, pad.t + 4);
-      ctx.fillText('0', pad.l - 5, midY);
-      ctx.fillText('-Pa', pad.l - 5, pad.t + ph - 2);
-
-      const cycles = p.isPink ? 4.5 : (1.2 + 8.0 * (Math.log10(p.f0 / 20) / Math.log10(20158 / 20)));
-      const ampNorm = Math.max(0.18, Math.min(0.88, (p.lvl - 38) / 68));
-      const NS = 64;
-      const pts = [];
-      for (let i = 0; i < NS; i++) {
-        const u = i / (NS - 1);
-        const x = pad.l + u * pw;
-        let s = 0;
-        if (p.isPink) {
-          s = 0.52 * Math.sin(2 * Math.PI * 1.6 * u + phase)
-            + 0.34 * Math.sin(2 * Math.PI * 4.3 * u + phase * 1.7)
-            + 0.22 * Math.sin(2 * Math.PI * 10.7 * u + phase * 2.5)
-            + 0.14 * Math.sin(2 * Math.PI * 22.1 * u + phase * 3.2);
-        } else {
-          s = Math.sin(2 * Math.PI * cycles * u + phase)
-            + (p.noisePct / 100) * 0.38 * Math.sin(31.7 * u + phase * 2.8 + i * 1.9);
-        }
-        const val = Math.max(-1, Math.min(1, s * 0.74 * ampNorm));
-        pts.push([x, midY - val * (ph * 0.44)]);
-      }
-
-      // Smooth continuous analog acoustic wave
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      pts.forEach((pt, idx) => { if (idx === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]); });
-      ctx.stroke();
-
-      // Highlight decimated sample spacing visually (amber dots = kept samples for octave m)
-      const stride = p.isPink ? 4 : Math.max(1, Math.min(8, 1 + Math.round(rt.m * 0.85)));
-      for (let i = 0; i < pts.length; i += 2) {
-        const [x, y] = pts[i];
-        const kept = (i % (stride * 2)) === 0;
-        ctx.strokeStyle = kept ? 'rgba(245,158,11,0.55)' : 'rgba(56,189,248,0.22)';
-        ctx.lineWidth = kept ? 1.4 : 1;
-        ctx.beginPath(); ctx.moveTo(x, midY); ctx.lineTo(x, y); ctx.stroke();
-        ctx.fillStyle = kept ? '#f59e0b' : '#7dd3fc';
-        ctx.beginPath(); ctx.arc(x, y, kept ? 2.8 : 1.7, 0, Math.PI * 2); ctx.fill();
-      }
-
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '700 9px ui-monospace,monospace';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillText('Biru: 48 kHz I2S', pad.l + 4, ch - 14);
-      ctx.fillStyle = '#fbbf24';
-      ctx.textAlign = 'right';
-      ctx.fillText('Amber: Sampel Decimasi m=' + rt.m, cw - pad.r - 2, ch - 14);
-    };
-
-    // CANVAS 2: ANIMATED 10-OCTAVE DECIMATION LADDER & 3 MOTHER BANDPASS FILTER BANKS
+    // LEFT CANVAS: 10-OCTAVE DECIMATION LADDER & 3 MOTHER FILTER BANKS
     const drawBank = () => {
-      if (!bankCv) return;
-      const cw = Math.max(280, bankCv.clientWidth || 380);
-      const ch = Math.max(170, bankCv.clientHeight || 224);
+      const cw = Math.max(260, bankCv.clientWidth || 380);
+      const ch = Math.max(180, bankCv.clientHeight || 224);
       if (bankCv.width !== Math.round(cw * dpr) || bankCv.height !== Math.round(ch * dpr)) {
         bankCv.width = Math.round(cw * dpr);
         bankCv.height = Math.round(ch * dpr);
@@ -7762,102 +7666,86 @@ window.renderKpiLatex = function renderKpiLatex() {
       ctx.clearRect(0, 0, cw, ch);
 
       const octLabels = ['m0 48k', 'm1 24k', 'm2 12k', 'm3 6k', 'm4 3k', 'm5 1.5k', 'm6 750', 'm7 375', 'm8 188', 'm9 94'];
-      const leftX = 12;
-      const colW = Math.min(106, cw * 0.27);
-      const midX = leftX + colW + 16;
-      const midW = Math.min(72, cw * 0.19);
-      const rightX = midX + midW + 18;
+      const leftX = 10;
+      const colW = Math.min(96, cw * 0.26);
+      const midX = leftX + colW + 14;
+      const midW = Math.min(64, cw * 0.17);
+      const rightX = midX + midW + 16;
       const rightW = cw - rightX - 10;
 
-      // Top column headers
-      ctx.font = '700 8.5px ui-monospace,monospace';
+      ctx.font = '700 8px ui-monospace,monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#7dd3fc';
-      ctx.fillText('TANGGA OKTAF (m=0..9)', leftX, 5);
+      ctx.fillText('OKTAF (m=0..9)', leftX, 4);
       ctx.fillStyle = '#fbbf24';
-      ctx.fillText('LPF /2', midX + 6, 5);
+      ctx.fillText('LPF /2', midX + 5, 4);
       ctx.fillStyle = '#bae6fd';
-      ctx.fillText('3 FILTER INDUK (FLASH)', rightX, 5);
+      ctx.fillText('FILTER INDUK', rightX, 4);
 
-      const topY = 20;
-      const rowGap = (ch - topY - 10) / 10;
+      const topY = 18;
+      const rowGap = (ch - topY - 8) / 10;
       const rowH = Math.max(13, rowGap - 3);
       const activeM = rt.m;
+      const spineX = leftX + colW + 7;
 
-      // Draw vertical decimation backbone on the left-center
-      const spineX = leftX + colW + 8;
       for (let m = 0; m < 10; m++) {
         const y = topY + m * rowGap;
         const cy = y + rowH / 2;
         const isPassed = p.isPink || m <= activeM;
         const isTarget = p.isPink || m === activeM;
 
-        // Spine connector from m-1 to m
         if (m > 0) {
           const prevCy = topY + (m - 1) * rowGap + rowH / 2;
           ctx.strokeStyle = isPassed ? '#0284c7' : 'rgba(148,163,184,0.22)';
           ctx.lineWidth = isPassed ? 2 : 1;
           ctx.beginPath(); ctx.moveTo(spineX, prevCy); ctx.lineTo(spineX, cy); ctx.stroke();
-
-          // Animated signal pulse dot flowing down through active decimator links
           if (isPassed) {
             const tPulse = ((phase * 0.35 - m * 0.16) % 1 + 1) % 1;
             const py = prevCy + (cy - prevCy) * tPulse;
             ctx.fillStyle = '#38bdf8';
-            ctx.beginPath(); ctx.arc(spineX, py, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(spineX, py, 2.4, 0, Math.PI * 2); ctx.fill();
           }
         }
 
-        // Octave node box
-        ctx.fillStyle = isTarget ? (p.isPink ? 'rgba(2,132,199,0.42)' : '#0054a6') : (isPassed ? 'rgba(2,132,199,0.22)' : 'rgba(30,41,59,0.65)');
-        ctx.strokeStyle = isTarget ? '#38bdf8' : (isPassed ? 'rgba(56,189,248,0.45)' : 'rgba(148,163,184,0.2)');
+        ctx.fillStyle = isTarget ? (p.isPink ? 'rgba(2,132,199,0.42)' : '#0054a6') : (isPassed ? 'rgba(2,132,199,0.2)' : 'rgba(30,41,59,0.62)');
+        ctx.strokeStyle = isTarget ? '#38bdf8' : (isPassed ? 'rgba(56,189,248,0.42)' : 'rgba(148,163,184,0.18)');
         ctx.lineWidth = isTarget ? 1.5 : 1;
-        ctx.beginPath();
-        ctx.roundRect(leftX, y, colW, rowH, 4);
-        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(leftX, y, colW, rowH, 4); ctx.fill(); ctx.stroke();
 
         ctx.fillStyle = isTarget ? '#ffffff' : (isPassed ? '#bae6fd' : '#64748b');
-        ctx.font = (isTarget ? '800 ' : '600 ') + '8.5px ui-monospace,monospace';
+        ctx.font = (isTarget ? '800 ' : '600 ') + '8px ui-monospace,monospace';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(octLabels[m], leftX + 6, cy + 0.5);
-
-        if (isTarget && !p.isPink) {
-          ctx.fillStyle = '#fbbf24';
-          ctx.textAlign = 'right';
-          ctx.fillText('AKTIF', leftX + colW - 5, cy + 0.5);
-        }
+        ctx.fillText(octLabels[m], leftX + 5, cy + 0.5);
       }
 
-      // Middle Elliptic Anti-Aliasing LPF Block (shared across m=0..8)
-      const lpfY = topY + 28;
-      const lpfH = ch - topY - 56;
+      const lpfY = topY + 24;
+      const lpfH = ch - topY - 48;
       const lpfActive = p.isPink || activeM > 0;
-      ctx.fillStyle = lpfActive ? 'rgba(217,119,6,0.16)' : 'rgba(30,41,59,0.5)';
-      ctx.strokeStyle = lpfActive ? '#f59e0b' : 'rgba(148,163,184,0.25)';
-      ctx.lineWidth = simStep === 2 ? 2 : 1.2;
+      ctx.fillStyle = lpfActive ? 'rgba(217,119,6,0.16)' : 'rgba(30,41,59,0.48)';
+      ctx.strokeStyle = lpfActive ? '#f59e0b' : 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.roundRect(midX, lpfY, midW, lpfH, 7); ctx.fill(); ctx.stroke();
 
       ctx.fillStyle = lpfActive ? '#fde68a' : '#64748b';
-      ctx.font = '800 8px ui-monospace,monospace';
+      ctx.font = '800 7.8px ui-monospace,monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('Elliptic', midX + midW / 2, lpfY + lpfH * 0.28);
-      ctx.fillText('LPF Ord-8', midX + midW / 2, lpfY + lpfH * 0.43);
+      ctx.fillText('Elliptic', midX + midW / 2, lpfY + lpfH * 0.30);
+      ctx.fillText('LPF 8', midX + midW / 2, lpfY + lpfH * 0.45);
       ctx.fillStyle = lpfActive ? '#fbbf24' : '#64748b';
-      ctx.font = '700 7.5px ui-monospace,monospace';
-      ctx.fillText('fp 9.4k', midX + midW / 2, lpfY + lpfH * 0.60);
-      ctx.fillText('>=85 dB', midX + midW / 2, lpfY + lpfH * 0.74);
+      ctx.font = '700 7.2px ui-monospace,monospace';
+      ctx.fillText('9.4 kHz', midX + midW / 2, lpfY + lpfH * 0.62);
+      ctx.fillText('>=85 dB', midX + midW / 2, lpfY + lpfH * 0.76);
 
-      // Right: 3 Mother Bandpass Banks (j=0, 1, 2) + Band 31 (20 kHz)
       const banks = [
-        { j: 0, title: 'BP Induk j=0', base: '10.08 kHz / 2^m', ex: '20, 40, 80, 160, 315, 630, 1.25k, 2.5k, 5k' },
-        { j: 1, title: 'BP Induk j=1', base: '12.70 kHz / 2^m', ex: '25, 50, 100, 200, 400, 800, 1.6k, 3.15k, 6.3k' },
-        { j: 2, title: 'BP Induk j=2', base: '16.00 kHz / 2^m', ex: '31.5, 63, 125, 250, 500, 1k, 2k, 4k, 8k, 16k' },
-        { j: 3, title: 'Band 31 (m=0)', base: '20.16 kHz (48k)', ex: 'Butterworth Orde-6 langsung di m=0' }
+        { j: 0, title: 'BP Induk j=0', base: '10.08k / 2^m' },
+        { j: 1, title: 'BP Induk j=1', base: '12.70k / 2^m' },
+        { j: 2, title: 'BP Induk j=2', base: '16.00k / 2^m' },
+        { j: 3, title: 'Band 31 (20k)', base: '20.16k @ 48k' }
       ];
-      const bGap = (ch - topY - 12) / 4;
+      const bGap = (ch - topY - 10) / 4;
       const bH = bGap - 5;
       const srcY = topY + activeM * rowGap + rowH / 2;
 
@@ -7866,33 +7754,27 @@ window.renderKpiLatex = function renderKpiLatex() {
         const bcy = by + bH / 2;
         const isHit = p.isPink ? (idx < 3) : (rt.j === bk.j);
 
-        // Animated curved routing line from active octave m to active mother bandpass bank
         if (isHit) {
+          const p0x = leftX + colW;
+          const p0y = p.isPink ? (topY + (idx * 3 + 1) * rowGap) : srcY;
+          const p1x = midX + midW * 0.5, p1y = p0y;
+          const p2x = rightX - 14, p2y = bcy;
+          const p3x = rightX, p3y = bcy;
           ctx.strokeStyle = '#38bdf8';
           ctx.lineWidth = 2;
-          ctx.beginPath();
-          const startX = leftX + colW;
-          ctx.moveTo(startX, p.isPink ? (topY + (idx * 3 + 1) * rowGap) : srcY);
-          ctx.bezierCurveTo(midX + midW * 0.5, srcY, rightX - 18, bcy, rightX, bcy);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(p0x, p0y); ctx.bezierCurveTo(p1x, p1y, p2x, p2y, p3x, p3y); ctx.stroke();
 
-          // Traveling glowing packet along the Bezier curve!
           const t = ((phase * 0.28 + idx * 0.22) % 1 + 1) % 1;
-          const p0x = startX, p0y = p.isPink ? (topY + (idx * 3 + 1) * rowGap) : srcY;
-          const p1x = midX + midW * 0.5, p1y = srcY;
-          const p2x = rightX - 18, p2y = bcy;
-          const p3x = rightX, p3y = bcy;
           const mt = 1 - t;
           const qx = mt*mt*mt*p0x + 3*mt*mt*t*p1x + 3*mt*t*t*p2x + t*t*t*p3x;
           const qy = mt*mt*mt*p0y + 3*mt*mt*t*p1y + 3*mt*t*t*p2y + t*t*t*p3y;
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(qx, qy, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(qx, qy, 3, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = 'rgba(56,189,248,0.45)';
-          ctx.beginPath(); ctx.arc(qx, qy, 6.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(qx, qy, 5.8, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Bank card
-        ctx.fillStyle = isHit ? 'rgba(0,84,166,0.58)' : 'rgba(15,23,42,0.72)';
+        ctx.fillStyle = isHit ? 'rgba(0,84,166,0.62)' : 'rgba(15,23,42,0.72)';
         ctx.strokeStyle = isHit ? '#38bdf8' : 'rgba(148,163,184,0.22)';
         ctx.lineWidth = isHit ? 1.8 : 1;
         ctx.beginPath(); ctx.roundRect(rightX, by, rightW, bH, 6); ctx.fill(); ctx.stroke();
@@ -7900,26 +7782,19 @@ window.renderKpiLatex = function renderKpiLatex() {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillStyle = isHit ? '#ffffff' : '#94a3b8';
-        ctx.font = '800 8.8px ui-monospace,monospace';
-        ctx.fillText(bk.title, rightX + 7, by + 5);
+        ctx.font = '800 8.5px ui-monospace,monospace';
+        ctx.fillText(bk.title, rightX + 7, by + 6);
 
         ctx.fillStyle = isHit ? '#7dd3fc' : '#64748b';
         ctx.font = '700 7.6px ui-monospace,monospace';
-        const subText = (isHit && !p.isPink) ? ('fc = ' + rt.fcExact.toFixed(1) + ' Hz (3 SOS)') : bk.base;
-        ctx.fillText(subText, rightX + 7, by + 17);
-
-        if (bH >= 36) {
-          ctx.fillStyle = isHit ? 'rgba(224,242,254,0.85)' : '#475569';
-          ctx.font = '600 7px system-ui,sans-serif';
-          ctx.fillText(bk.ex.slice(0, 34), rightX + 7, by + 28);
-        }
+        ctx.fillText((isHit && !p.isPink) ? ('fc ' + rt.fcExact.toFixed(1) + ' Hz') : bk.base, rightX + 7, by + 20);
       });
     };
 
-    // CANVAS 3: 22-BAND B200 1/3-OCTAVE OUTPUT (63 Hz..8 kHz) + ACTIVE FILTER BELL & A/Z OVERLAY
+    // RIGHT CANVAS: ALL 31 BANDS (20 Hz TO 20 kHz) + OPTIONAL A-WEIGHTING CURVE
     const drawOctave = () => {
-      const cw = Math.max(260, fftCv.clientWidth || 540);
-      const ch = Math.max(170, fftCv.clientHeight || 212);
+      const cw = Math.max(260, fftCv.clientWidth || 420);
+      const ch = Math.max(180, fftCv.clientHeight || 224);
       if (fftCv.width !== Math.round(cw * dpr) || fftCv.height !== Math.round(ch * dpr)) {
         fftCv.width = Math.round(cw * dpr);
         fftCv.height = Math.round(ch * dpr);
@@ -7928,101 +7803,96 @@ window.renderKpiLatex = function renderKpiLatex() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cw, ch);
 
-      const pad = { l: 38, r: 14, t: 22, b: 28 };
+      const pad = { l: 34, r: 10, t: 20, b: 24 };
       const pw = cw - pad.l - pad.r;
       const ph = ch - pad.t - pad.b;
       const minDb = 20, maxDb = 108;
       const yDb = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
+      const slotW = pw / 31;
 
-      // Grid
+      // Subtle highlight band for B200 core range (63 Hz idx 5 .. 8 kHz idx 26)
+      ctx.fillStyle = 'rgba(56,189,248,0.06)';
+      ctx.fillRect(pad.l + 5 * slotW, pad.t, 22 * slotW, ph);
+
       ctx.strokeStyle = 'rgba(148,163,184,0.14)';
       ctx.lineWidth = 1;
       [30, 55, 70, 90, 100].forEach(db => {
         const y = yDb(db);
         ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(cw - pad.r, y); ctx.stroke();
         ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 9px ui-monospace,monospace';
+        ctx.font = '600 8.5px ui-monospace,monospace';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText(String(db), pad.l - 6, y);
+        ctx.fillText(String(db), pad.l - 5, y);
       });
 
-      const slotW = pw / B200_NOM.length;
-      const bw = Math.max(6, slotW * 0.64);
-      const activeB200Idx = rt.x + 12;
+      const bw = Math.max(4, slotW * 0.66);
+      const ticks = new Set([0, 5, 11, 17, 23, 26, 30]); // 20, 63, 250, 1k, 4k, 8k, 20k
 
-      for (let i = 0; i < B200_NOM.length; i++) {
+      for (let i = 0; i < 31; i++) {
         const cx = pad.l + (i + 0.5) * slotW;
-        const rawDb = bandZDb[i];
         const dispDb = simWeight === 'A' ? bandADb[i] : bandZDb[i];
-        const isPeak = !p.isPink && (i === activeB200Idx || i === maxIdx);
+        const isPeak = !p.isPink && (i === rt.bandIdx);
 
-        // Ghost unweighted Z bar when viewing A-weighting
         if (simWeight === 'A') {
-          const yRaw = yDb(rawDb);
+          const yRaw = yDb(bandZDb[i]);
           ctx.fillStyle = 'rgba(148,163,184,0.22)';
           ctx.fillRect(cx - bw / 2, yRaw, bw, pad.t + ph - yRaw);
         }
 
         const yVal = yDb(dispDb);
-        const barCol = isPeak ? '#38bdf8' : (dispDb >= 80 ? '#f59e0b' : '#0284c7');
-        ctx.fillStyle = barCol;
+        ctx.fillStyle = isPeak ? '#38bdf8' : (dispDb >= 80 ? '#f59e0b' : '#0284c7');
         ctx.beginPath();
-        ctx.roundRect(cx - bw / 2, yVal, bw, Math.max(2, pad.t + ph - yVal), [3, 3, 0, 0]);
+        ctx.roundRect(cx - bw / 2, yVal, bw, Math.max(2, pad.t + ph - yVal), [2.5, 2.5, 0, 0]);
         ctx.fill();
-
-        // Active band glow outline
         if (isPeak) {
           ctx.strokeStyle = '#e0f2fe';
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = 1.3;
           ctx.stroke();
         }
 
-        // X-axis frequency labels (every other band on narrow screens, all on wide)
-        if (cw >= 580 || i % 2 === 0 || i === B200_NOM.length - 1) {
+        if (ticks.has(i)) {
           ctx.fillStyle = isPeak ? '#ffffff' : '#94a3b8';
-          ctx.font = (isPeak ? '800 ' : '600 ') + '8.5px ui-monospace,monospace';
+          ctx.font = '700 8px ui-monospace,monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'top';
-          const f = B200_NOM[i];
-          const lbl = f >= 1000 ? (f % 1000 === 0 ? (f / 1000) + 'k' : (f / 1000).toFixed(2).replace(/0$/, '') + 'k') : String(f);
-          ctx.fillText(lbl, cx, pad.t + ph + 6);
+          const f = ALL31_NOM[i];
+          const lbl = f >= 1000 ? (f / 1000) + 'k' : String(f);
+          ctx.fillText(lbl, cx, pad.t + ph + 5);
         }
       }
 
-      // Overlay smooth dashed IEC 61672 A/Z weighting curve (centered at 84 dB = 0 dB gain)
-      ctx.save();
-      ctx.setLineDash([5, 3]);
-      ctx.strokeStyle = simWeight === 'A' ? '#fbbf24' : 'rgba(251,191,36,0.55)';
-      ctx.lineWidth = simWeight === 'A' ? 2.2 : 1.4;
-      ctx.beginPath();
-      for (let i = 0; i < B200_NOM.length; i++) {
-        const cx = pad.l + (i + 0.5) * slotW;
-        const wg = Math.max(-40, Math.min(8, iecWeightDb(B200_EXACT[i], simWeight)));
-        const y = yDb(84 + wg);
-        if (i === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
+      if (simWeight === 'A') {
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < 31; i++) {
+          const cx = pad.l + (i + 0.5) * slotW;
+          const wg = Math.max(-44, Math.min(6, iecWeightDb(ALL31_EXACT[i], 'A')));
+          const y = yDb(84 + wg);
+          if (i === 0) ctx.moveTo(cx, y); else ctx.lineTo(cx, y);
+        }
+        ctx.stroke();
+        ctx.restore();
       }
-      ctx.stroke();
-      ctx.restore();
 
-      // Peak pill indicator
-      if (!p.isPink && activeB200Idx >= 0 && activeB200Idx < B200_NOM.length) {
-        const px = pad.l + (activeB200Idx + 0.5) * slotW;
-        const fNom = B200_NOM[activeB200Idx];
-        const tag = 'Pita ' + (fNom >= 1000 ? (fNom / 1000) + ' kHz' : fNom + ' Hz') + ' (m=' + rt.m + ', j=' + rt.j + ')';
-        ctx.font = '800 9px ui-monospace,monospace';
-        const tw = ctx.measureText(tag).width + 12;
+      if (!p.isPink) {
+        const px = pad.l + (rt.bandIdx + 0.5) * slotW;
+        const tag = fmtHz(rt.nomHz) + ' (m=' + rt.m + ', j=' + rt.j + ')';
+        ctx.font = '800 8.5px ui-monospace,monospace';
+        const tw = ctx.measureText(tag).width + 10;
         const bx = Math.max(pad.l + 2, Math.min(cw - pad.r - tw - 2, px - tw / 2));
         ctx.fillStyle = '#0054a6';
-        ctx.beginPath(); ctx.roundRect(bx, 3, tw, 15, 4); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(bx, 3, tw, 14, 4); ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(tag, bx + 6, 10.5);
+        ctx.fillText(tag, bx + 5, 10);
       }
     };
 
-    drawWave();
     drawBank();
     drawOctave();
   }
@@ -8045,22 +7915,18 @@ window.renderKpiLatex = function renderKpiLatex() {
   function applyPreset(name) {
     simPreset = name;
     document.querySelectorAll('#simPresets .sim-btn').forEach(b => b.classList.toggle('active', b.dataset.simPreset === name));
-    if (name === 'cal1k') {
-      freqRange.value = freqToSlider(1000); ampRange.value = 94; noiseRange.value = 6;
-    } else if (name === 'bass63') {
-      freqRange.value = freqToSlider(63); ampRange.value = 90; noiseRange.value = 10;
-    } else if (name === 'mid180') {
-      freqRange.value = freqToSlider(180); ampRange.value = 88; noiseRange.value = 10;
-    } else if (name === 'horn') {
-      freqRange.value = freqToSlider(8000); ampRange.value = 92; noiseRange.value = 8;
-    } else if (name === 'traffic') {
-      freqRange.value = freqToSlider(1000); ampRange.value = 82; noiseRange.value = 30;
-    } else if (name === 'live' && lastData && lastData.latest) {
+    if (name === 'sub20') { freqRange.value = freqToSlider(20); ampRange.value = 90; }
+    else if (name === 'bass63') { freqRange.value = freqToSlider(63); ampRange.value = 90; }
+    else if (name === 'mid180') { freqRange.value = freqToSlider(180); ampRange.value = 88; }
+    else if (name === 'cal1k') { freqRange.value = freqToSlider(1000); ampRange.value = 94; }
+    else if (name === 'horn') { freqRange.value = freqToSlider(8000); ampRange.value = 92; }
+    else if (name === 'hi20k') { freqRange.value = freqToSlider(20000); ampRange.value = 90; }
+    else if (name === 'traffic') { freqRange.value = freqToSlider(1000); ampRange.value = 82; }
+    else if (name === 'live' && lastData && lastData.latest) {
       const f = Number(lastData.latest.dom_hz) || 1000;
       const l = Number(lastData.latest.lzeq_db || lastData.latest.laeq_db) || 75;
       freqRange.value = freqToSlider(f);
       ampRange.value = Math.max(45, Math.min(100, l)).toFixed(1);
-      noiseRange.value = 18;
     }
     kickSim();
   }
@@ -8075,13 +7941,7 @@ window.renderKpiLatex = function renderKpiLatex() {
       kickSim();
     });
   });
-  document.querySelectorAll('#simSteps .sim-step').forEach(b => {
-    b.addEventListener('click', () => {
-      simStep = Number(b.dataset.simStep) || 1;
-      kickSim();
-    });
-  });
-  [freqRange, ampRange, noiseRange].forEach(el => {
+  [freqRange, ampRange].forEach(el => {
     if (el) el.addEventListener('input', () => {
       if (simPreset === 'live' || simPreset === 'traffic') {
         simPreset = 'custom';
@@ -8093,30 +7953,13 @@ window.renderKpiLatex = function renderKpiLatex() {
   if (playBtn) playBtn.addEventListener('click', () => {
     simPlaying = !simPlaying;
     playBtn.classList.toggle('active', simPlaying);
-    playBtn.textContent = simPlaying ? tr('sim_pause') : tr('sim_play');
+    playBtn.textContent = simPlaying ? 'Pause' : 'Play';
     kickSim();
-  });
-  if (tourBtn) tourBtn.addEventListener('click', () => {
-    simTour = !simTour;
-    tourBtn.classList.toggle('active', simTour);
-    tourBtn.textContent = simTour ? tr('sim_tour_stop') : tr('sim_tour');
-    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
-    if (simTour) {
-      tourTimer = setInterval(() => {
-        if (currentSec !== 'about' || document.hidden) return;
-        simStep = (simStep % 4) + 1;
-        kickSim();
-      }, 3400);
-    }
   });
 
   window.startDspSim = kickSim;
-  window.renderSimLatex = () => updateStageEqUi(getSimParams());
-  window.refreshDspSimLang = () => {
-    if (playBtn) playBtn.textContent = simPlaying ? tr('sim_pause') : tr('sim_play');
-    if (tourBtn) tourBtn.textContent = simTour ? tr('sim_tour_stop') : tr('sim_tour');
-    computeAndDraw();
-  };
+  window.renderSimLatex = () => {};
+  window.refreshDspSimLang = () => computeAndDraw();
   window.addEventListener('resize', () => { if (currentSec === 'about') computeAndDraw(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && currentSec === 'about') kickSim(); });
   applyPreset('cal1k');
