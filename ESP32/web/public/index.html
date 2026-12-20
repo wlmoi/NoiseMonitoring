@@ -1309,22 +1309,43 @@ body.auth-locked{overflow:hidden}
 }
 #sec-about .hscroll-foot{display:none}
 #sec-about .hscroll-sticky.spiral-mode .hscroll-viewport{
-  position:relative;height:410px;overflow:hidden;border-radius:14px;
+  position:relative;height:420px;overflow:hidden;border-radius:14px;
   background:radial-gradient(circle at 50% 50%,#f0f9ff 0%,#f8fafc 75%);
-  border:1px solid var(--ab-border);
+  border:1px solid var(--ab-border);user-select:none;touch-action:pan-y;cursor:grab;
 }
+#sec-about .hscroll-sticky.spiral-mode .hscroll-viewport.holding{cursor:grabbing}
 #sec-about .hscroll-sticky.spiral-mode .hscroll-track{
   display:block;position:relative;width:100%;height:100%;
 }
 #sec-about .hscroll-sticky.spiral-mode .hcard{
-  position:absolute;left:50%;top:50%;width:246px;min-height:142px;max-height:195px;padding:12px 14px;
-  margin-left:-123px;margin-top:-84px;overflow:hidden;cursor:pointer;will-change:transform,opacity;
+  position:absolute;left:50%;top:47%;width:246px;min-height:142px;max-height:192px;padding:12px 14px;
+  margin-left:-123px;margin-top:-84px;overflow:hidden;cursor:grab;will-change:transform,opacity;
   background:#ffffff;box-shadow:0 12px 28px rgba(15,23,42,.10);
+  transition:box-shadow .22s ease,border-color .22s ease !important;
+}
+#sec-about .hscroll-sticky.spiral-mode .hcard:hover{
+  box-shadow:0 16px 32px rgba(0,84,166,.16);border-color:rgba(0,84,166,.35);
 }
 #sec-about .hscroll-sticky.spiral-mode .hcard-p{
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.73rem;line-height:1.42;
 }
 #sec-about .hscroll-sticky.spiral-mode .hcard-tags{margin-top:6px}
+.spiral-hold-hud{
+  display:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:45;
+  width:min(310px,calc(100% - 28px));padding:7px 12px;border-radius:12px;
+  background:rgba(15,23,42,.86);color:#f8fafc;backdrop-filter:blur(6px);
+  border:1px solid rgba(56,189,248,.32);pointer-events:none;
+}
+#sec-about .hscroll-sticky.spiral-mode .spiral-hold-hud{display:block}
+.spiral-hold-txt{
+  font-family:var(--mono);font-size:.67rem;font-weight:700;text-align:center;color:#e0f2fe;
+  letter-spacing:.02em;margin-bottom:5px;
+}
+.spiral-hold-bar{height:4px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+.spiral-hold-fill{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,#38bdf8,#0284c7);
+}
 @media(max-width:960px){
   #sec-about .hscroll-track{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -2196,10 +2217,10 @@ body.auth-locked{overflow:hidden}
       </div>
     </div>
 
-    <!-- BEFORE / AFTER REVISION COMPARISON HERO -->
+    <!-- BEFORE / AFTER REVISION COMPARISON HERO (SOFTWARE TAHUN LALU VS B200 REV. 004) -->
     <div class="ba-card" id="baCompareCard">
       <div class="ba-hdr">
-        <h3 class="ba-title">Sebelum vs Sesudah Revisi B200 rev. 004</h3>
+        <h3 class="ba-title">Sebelum vs Sesudah Revisi (Software Awal vs B200 rev. 004)</h3>
         <div class="ba-tabs" id="baTabs">
           <button class="ba-tab" type="button" data-ba-pos="100">Sebelum</button>
           <button class="ba-tab active" type="button" data-ba-pos="50">Bandingkan</button>
@@ -2213,47 +2234,47 @@ body.auth-locked{overflow:hidden}
             <div class="ba-metric">
               <div class="ba-mk">Arsitektur Node</div>
               <div class="ba-mv">1 MCU ESP32-S3</div>
-              <div class="ba-ms">Tanpa kamera/CV, tanpa Raspberry Pi</div>
+              <div class="ba-ms">DSP mandiri di chip + OLED 1.3" tanpa RPi4/USB</div>
             </div>
             <div class="ba-metric">
-              <div class="ba-mk">Spektrum 1/3 Oktaf</div>
-              <div class="ba-mv">31 Pita IIR</div>
-              <div class="ba-ms">Time-domain kontinu, galat -0,03 s.d. -0,16 dB</div>
+              <div class="ba-mk">Filter Bank 1/3 Oktaf</div>
+              <div class="ba-mv">31 Pita IIR Kontinu</div>
+              <div class="ba-ms">Tanpa reset, galat -0,02 s.d. -0,16 dB (1.872 B SRAM)</div>
             </div>
             <div class="ba-metric">
-              <div class="ba-mk">Memori DSP SRAM</div>
-              <div class="ba-mv">1.872 Byte</div>
-              <div class="ba-ms">Beban CPU 37,7% (786 us / 2.083 us)</div>
+              <div class="ba-mk">Pembobotan &amp; Kalibrasi</div>
+              <div class="ba-mv">IIR Time-Domain</div>
+              <div class="ba-ms">IEC 61672-1 (galat 0,0064 dB), 22 pita datar dBZ</div>
             </div>
             <div class="ba-metric">
-              <div class="ba-mk">Rekaman Live</div>
-              <div class="ba-mv">27 Jam 60/60</div>
-              <div class="ba-ms">1.620 menit utuh + CSV 31 kolom (22 pita)</div>
+              <div class="ba-mk">Pipeline &amp; Rekaman</div>
+              <div class="ba-mv">HTTPS 60 dtk + ACK</div>
+              <div class="ba-ms">27 jam penuh 60/60 (1.620 mnt) + CSV 31 kolom</div>
             </div>
           </div>
         </div>
         <div class="ba-layer ba-before" id="baBeforeLayer">
-          <span class="ba-badge">Sebelum Revisi (Konsep Awal)</span>
+          <span class="ba-badge">Sebelum Revisi (Software Tahun Lalu)</span>
           <div class="ba-grid">
             <div class="ba-metric">
               <div class="ba-mk">Arsitektur Node</div>
-              <div class="ba-mv">RPi4 + Kamera</div>
-              <div class="ba-ms">Beban analisis citra kendaraan &amp; daya tinggi</div>
+              <div class="ba-mv">ESP32 + RPi4 USB</div>
+              <div class="ba-ms">ESP32 kirim audio mentah 24 KB/125 ms ke Python RPi4</div>
             </div>
             <div class="ba-metric">
-              <div class="ba-mk">Spektrum</div>
-              <div class="ba-mv">FFT 4096 Titik</div>
-              <div class="ba-ms">Jarak bin 11,72 Hz (~1 bin saja di 63 Hz)</div>
+              <div class="ba-mk">Filter Bank 1/3 Oktaf</div>
+              <div class="ba-mv">Reset Tiap 1 dtk</div>
+              <div class="ba-ms">Downsample 500x Python; pita 20 Hz meleset -1,5 dB</div>
             </div>
             <div class="ba-metric">
-              <div class="ba-mk">Memori DSP SRAM</div>
-              <div class="ba-mv">80,0 KiB</div>
-              <div class="ba-ms">Butuh buffer FFT + jendela Hann besar</div>
+              <div class="ba-mk">Pembobotan &amp; Kalibrasi</div>
+              <div class="ba-mv">Tabel Offset Pita</div>
+              <div class="ba-ms">Offset 0 dB (-3 dB rendah), tabel C meleset 8,2 dB</div>
             </div>
             <div class="ba-metric">
-              <div class="ba-mk">Output Web &amp; CSV</div>
-              <div class="ba-mv">1 dtk + LCeq/L10</div>
-              <div class="ba-ms">Belum standar 60 dtk UTC &amp; 22 pita B200</div>
+              <div class="ba-mk">Pipeline &amp; Data</div>
+              <div class="ba-mv">MQTT + InfluxDB</div>
+              <div class="ba-ms">Grafana lokal di RPi4; detik nol terbaca 14,9 dB</div>
             </div>
           </div>
         </div>
@@ -2298,7 +2319,7 @@ body.auth-locked{overflow:hidden}
             </select>
           </label>
           <button class="n3d-btn" id="n3dExplodeBtn" type="button">3D Exploded View</button>
-          <button class="n3d-btn active" id="n3dLabelBtn" type="button">Labels</button>
+          <button class="n3d-btn" id="n3dLabelBtn" type="button">Labels</button>
           <button class="n3d-btn active" id="n3dSpinBtn" type="button">Auto Rotate</button>
           <button class="n3d-btn" id="n3dResetBtn" type="button">Reset View</button>
         </div>
@@ -2500,12 +2521,16 @@ body.auth-locked{overflow:hidden}
             <h3 class="hscroll-title" data-i18n="hs_title">Arsitektur Lengkap Sensor, Backend Cloud, dan Inspektor Live</h3>
           </div>
           <div class="hscroll-ctrls">
-            <button class="n3d-btn active" id="hscrollGridBtn" type="button">Grid</button>
-            <button class="n3d-btn btn-venom" id="hscrollSpiralBtn" type="button">Spiral Gallery</button>
+            <button class="n3d-btn btn-venom active" id="hscrollSpiralBtn" type="button">Spiral Gallery</button>
+            <button class="n3d-btn" id="hscrollGridBtn" type="button">Grid</button>
           </div>
         </div>
 
         <div class="hscroll-viewport" id="hscrollViewport">
+          <div class="spiral-hold-hud" id="spiralHoldHud">
+            <div class="spiral-hold-txt" id="spiralHoldTxt">Tahan 5 detik untuk ubah ke Grid</div>
+            <div class="spiral-hold-bar"><div class="spiral-hold-fill" id="spiralHoldFill"></div></div>
+          </div>
           <div class="hscroll-track" id="hscrollTrack">
             <article class="hcard">
               <div>
@@ -6163,9 +6188,14 @@ async function fetchHistoryOnce(force = false) {
 }
 
 // Ultra-lightweight live tick (~1.8 KB, Edge-cached 2s, pauses when tab hidden -> cuts DB egress by 98%+)
+let lastAboutTickMs = 0;
 async function fetchLiveTick() {
   if (document.hidden || liveBusy || pollingBusy || !lastData) return;
-  if (currentSec === 'about') return;
+  if (currentSec === 'about') {
+    const nowMs = Date.now();
+    if (nowMs - lastAboutTickMs < 2800) return;
+    lastAboutTickMs = nowMs;
+  }
   liveBusy = true;
   try {
     let liveUrl = '/api/history?mode=live';
@@ -6490,6 +6520,7 @@ var cad3dCtl = null;
   }
 
   stage.addEventListener('pointerdown', (e) => {
+    if (cad3dCtl) return;
     dragging = true;
     autoSpin = false;
     if (spinBtn) spinBtn.classList.remove('active');
@@ -6497,7 +6528,7 @@ var cad3dCtl = null;
     if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
   });
   stage.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
+    if (cad3dCtl || !dragging) return;
     tYaw += (e.clientX - lx) * 0.011;
     tPitch = Math.max(-0.55, Math.min(1.18, tPitch + (e.clientY - ly) * 0.009));
     lx = e.clientX; ly = e.clientY;
@@ -6505,10 +6536,6 @@ var cad3dCtl = null;
   const endDrag = () => { dragging = false; };
   stage.addEventListener('pointerup', endDrag);
   stage.addEventListener('pointercancel', endDrag);
-  stage.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    tZoom = Math.max(0.70, Math.min(1.55, tZoom + (e.deltaY < 0 ? 0.08 : -0.08)));
-  }, { passive: false });
 
   function rotPt(p, cy, sy, cp, sp) {
     const x1 = p[0] * cy - p[2] * sy;
@@ -6851,7 +6878,7 @@ var cad3dCtl = null;
   let activeModel = 'esp32s3'; // 'esp32s3' | 'pipro' | 'dual' | 'cad' | 'hw'
   let activeView = 'solid';    // 'solid' | 'open' | 'top' | 'clear'
   let activeMic = 'embedded';  // 'embedded' | 'cable1m' | 'cable30m'
-  let showLabels = true;
+  let showLabels = false;
   let initialized = false, loading = false, webglFailed = false;
   let THREE = null, renderer = null, scene = null, camera = null, controls = null;
   let currentGroup = null, glbCache = {}, rafId = 0;
@@ -7062,27 +7089,100 @@ var cad3dCtl = null;
 
   function updateOledTexture() {
     if (!oledCtx || !oledTex) return;
-    const la = (lastData && lastData.latest && Number.isFinite(Number(lastData.latest.laeq_db)))
-      ? Number(lastData.latest.laeq_db) : 62.4;
-    const mLbl = activeModel === 'dual' ? 'DUAL' : (activeModel === 'esp32s3' ? 'ESP32' : 'RPI4');
-    const tag = mLbl + ' ' + la.toFixed(1);
+    const ld = (lastData && lastData.latest) ? lastData.latest : null;
+    const la = (ld && Number.isFinite(Number(ld.laeq_db))) ? Number(ld.laeq_db) : 62.4;
+    const lz = (ld && Number.isFinite(Number(ld.lzeq_db))) ? Number(ld.lzeq_db) : (la + 4.8);
+    const dom = (ld && Number.isFinite(Number(ld.dom_hz)) && Number(ld.dom_hz) > 0) ? Math.round(Number(ld.dom_hz)) : 1000;
+    const oct = (ld && Array.isArray(ld.oct31) && ld.oct31.length >= 22) ? ld.oct31 : null;
+    const octOff = (oct && oct.length >= 27) ? 5 : 0;
+    const locRaw = (lastData && lastData.location && (lastData.location.label || lastData.location.name))
+      ? String(lastData.location.label || lastData.location.name) : 'LABTEK VIII ITB';
+    const locShort = locRaw.toUpperCase().slice(0, 17);
+    const now = new Date();
+    const wib = new Date(now.getTime() + (7 * 60 + now.getTimezoneOffset()) * 60000);
+    const hhmmss = String(wib.getHours()).padStart(2, '0') + ':' + String(wib.getMinutes()).padStart(2, '0') + ':' + String(wib.getSeconds()).padStart(2, '0');
+    const page = Math.floor(Date.now() / 4000) % 2; // Alternates live every 4s like real ESP32-S3 OLED
+    const octSig = oct ? Math.round((Number(oct[octOff + 7]) || 0) + (Number(oct[octOff + 12]) || 0) + (Number(oct[octOff + 17]) || 0)) : 0;
+    const tag = page + '|' + hhmmss + '|' + la.toFixed(1) + '|' + lz.toFixed(1) + '|' + dom + '|' + octSig;
     if (tag === lastOledTxt) return;
     lastOledTxt = tag;
-    oledCtx.fillStyle = '#061529';
-    oledCtx.fillRect(0, 0, 256, 128);
-    oledCtx.strokeStyle = '#38bdf8';
-    oledCtx.lineWidth = 4;
-    oledCtx.strokeRect(4, 4, 248, 120);
-    oledCtx.fillStyle = '#7dd3fc';
-    oledCtx.font = 'bold 18px monospace';
-    oledCtx.textAlign = 'center';
-    oledCtx.fillText('TA22 NODE-1 ' + mLbl, 128, 30);
-    oledCtx.fillStyle = la >= 70 ? '#f87171' : (la >= 55 ? '#fbbf24' : '#38bdf8');
-    oledCtx.font = 'bold 46px monospace';
-    oledCtx.fillText(la.toFixed(1) + ' dBA', 128, 84);
-    oledCtx.fillStyle = '#94a3b8';
-    oledCtx.font = 'bold 14px monospace';
-    oledCtx.fillText('60S UTC  BAT INA219', 128, 112);
+
+    const cx = oledCtx;
+    cx.fillStyle = '#04101f';
+    cx.fillRect(0, 0, 256, 128);
+    cx.strokeStyle = '#38bdf8';
+    cx.lineWidth = 2.5;
+    cx.strokeRect(2, 2, 252, 124);
+
+    // Top Status Bar (matches SONOMETRI_POC SH1106 layout)
+    cx.fillStyle = '#e0f2fe';
+    cx.font = 'bold 13px monospace';
+    cx.textAlign = 'left';
+    cx.textBaseline = 'top';
+    cx.fillText('NODE-1', 8, 6);
+    cx.textAlign = 'right';
+    cx.fillStyle = '#7dd3fc';
+    cx.fillText(page === 0 ? hhmmss : ('LAEQ ' + la.toFixed(1) + ' dBA'), 248, 6);
+    cx.strokeStyle = 'rgba(56,189,248,0.55)';
+    cx.lineWidth = 1.5;
+    cx.beginPath(); cx.moveTo(6, 22); cx.lineTo(250, 22); cx.stroke();
+
+    if (page === 0) {
+      // PAGE 0: Real-Time Numbers (BATTERY, F dom, LOC, LAEQ 2x, LZEQ 2x)
+      cx.textAlign = 'left';
+      cx.fillStyle = '#bae6fd';
+      cx.font = 'bold 12px monospace';
+      cx.fillText('BATTERY ON', 8, 26);
+      cx.textAlign = 'right';
+      cx.fillStyle = '#fbbf24';
+      cx.fillText('F ' + (dom >= 1000 ? (dom / 1000).toFixed(1) + 'kHz' : dom + 'Hz'), 248, 26);
+      cx.textAlign = 'left';
+      cx.fillStyle = '#94a3b8';
+      cx.font = 'bold 11px monospace';
+      cx.fillText('LOC:' + locShort, 8, 41);
+
+      const colA = la >= 70 ? '#f87171' : (la >= 55 ? '#fbbf24' : '#38bdf8');
+      cx.fillStyle = '#cbd5e1';
+      cx.font = 'bold 14px monospace';
+      cx.fillText('LAEQ', 8, 64);
+      cx.fillStyle = colA;
+      cx.font = 'bold 30px monospace';
+      cx.fillText(la.toFixed(1), 62, 56);
+      cx.fillStyle = '#7dd3fc';
+      cx.font = 'bold 14px monospace';
+      cx.fillText('dB(A)', 184, 64);
+
+      cx.fillStyle = '#cbd5e1';
+      cx.font = 'bold 14px monospace';
+      cx.fillText('LZEQ', 8, 98);
+      cx.fillStyle = '#38bdf8';
+      cx.font = 'bold 30px monospace';
+      cx.fillText(lz.toFixed(1), 62, 90);
+      cx.fillStyle = '#7dd3fc';
+      cx.font = 'bold 14px monospace';
+      cx.fillText('dB(Z)', 184, 98);
+    } else {
+      // PAGE 1: Real-Time 22-Band 1/3-Octave Spectrum (63 Hz to 8 kHz dBZ)
+      const baseY = 104, maxH = 74;
+      for (let b = 0; b < 22; b++) {
+        const db = oct ? Number(oct[b + octOff]) : Math.max(32, la - 10 + 8 * Math.sin(b * 0.45 + now.getSeconds() * 0.35));
+        const norm = Math.max(0.05, Math.min(1, (db - 30) / 70));
+        const bh = Math.max(3, Math.round(norm * maxH));
+        const bx = 12 + b * 10.6;
+        cx.fillStyle = db >= 70 ? '#f87171' : '#38bdf8';
+        cx.fillRect(bx, baseY - bh, 7.5, bh);
+      }
+      cx.fillStyle = '#94a3b8';
+      cx.font = 'bold 11px monospace';
+      cx.textAlign = 'left';
+      cx.fillText('63HZ', 8, 110);
+      cx.textAlign = 'center';
+      cx.fillStyle = '#e0f2fe';
+      cx.fillText('OCTAVE BAND (dBZ)', 128, 110);
+      cx.textAlign = 'right';
+      cx.fillStyle = '#94a3b8';
+      cx.fillText('8KHZ', 248, 110);
+    }
     oledTex.needsUpdate = true;
   }
 
@@ -7573,11 +7673,25 @@ var cad3dCtl = null;
       controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.07;
+      controls.enableZoom = false; // Never hijack page scroll or move on cursor pass-over
+      controls.enablePan = false;
+      controls.enableRotate = true; // Rotate strictly on click-and-hold drag
       controls.autoRotate = isAutoSpin;
       controls.autoRotateSpeed = 1.3;
       controls.minDistance = 1.6;
       controls.maxDistance = 10.5;
-      controls.addEventListener('start', () => { camPosGoal = null; camTgtGoal = null; });
+      const stopAutoOnInteract = () => {
+        stopStory();
+        camPosGoal = null;
+        camTgtGoal = null;
+        if (isAutoSpin) {
+          isAutoSpin = false;
+          controls.autoRotate = false;
+          updateViewModeButtons();
+        }
+      };
+      controls.addEventListener('start', stopAutoOnInteract);
+      renderer.domElement.addEventListener('pointerdown', stopAutoOnInteract);
 
       // Industrial Product Studio Lighting
       scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
@@ -7985,50 +8099,93 @@ window.renderKpiLatex = function renderKpiLatex() {
     });
   }
 
-  // 3. Scannable Project Grid (default) + Optional Spiral Gallery View
+  // 3. Smooth Spiral Gallery (ALWAYS default) -> Hold 5 seconds to unlock Grid mode
   const stickyBox = document.getElementById('hscrollStickyBox');
+  const viewport = document.getElementById('hscrollViewport');
   const track = document.getElementById('hscrollTrack');
   const gridBtn = document.getElementById('hscrollGridBtn');
   const spiralBtn = document.getElementById('hscrollSpiralBtn');
+  const holdTxt = document.getElementById('spiralHoldTxt');
+  const holdFill = document.getElementById('spiralHoldFill');
   if (!stickyBox || !track) return;
 
+  const HOLD_DURATION_MS = 5000;
+  const BASE_VEL = 0.34; // rad/s silky smooth orbit
   const cards = Array.from(track.querySelectorAll('.hcard'));
-  let isSpiral = false, spiralAngle = 0, spiralSpeed = 0.0045, spiralRaf = 0;
+  let isSpiral = true;
+  let spiralAngle = 0;
+  let curVel = BASE_VEL;
+  let tgtVel = BASE_VEL;
+  let lastFrameT = 0;
+  let spiralRaf = 0;
+  let holdStartMs = 0;
 
-  function renderSpiral() {
+  function resetHoldUi() {
+    holdStartMs = 0;
+    if (viewport) viewport.classList.remove('holding');
+    if (holdFill) holdFill.style.width = '0%';
+    if (holdTxt) holdTxt.textContent = 'Tahan 5 detik untuk ubah ke Grid';
+  }
+
+  function renderSpiral(now) {
     if (!isSpiral || currentSec !== 'about' || document.hidden) {
       spiralRaf = 0;
+      lastFrameT = 0;
       return;
     }
-    spiralAngle += spiralSpeed;
+    const dt = lastFrameT ? Math.min(0.05, Math.max(0.001, (now - lastFrameT) / 1000)) : 0.016;
+    lastFrameT = now;
+
+    if (holdStartMs > 0) {
+      const elapsed = now - holdStartMs;
+      const pct = Math.min(1, elapsed / HOLD_DURATION_MS);
+      if (holdFill) holdFill.style.width = (pct * 100).toFixed(1) + '%';
+      const rem = Math.max(0, (HOLD_DURATION_MS - elapsed) / 1000);
+      if (holdTxt) holdTxt.textContent = 'Menahan... ' + rem.toFixed(1) + ' detik lagi ke Grid';
+      if (elapsed >= HOLD_DURATION_MS) {
+        resetHoldUi();
+        setSpiralMode(false);
+        return;
+      }
+    }
+
+    // Smoothly ease angular velocity so pause/resume has zero jerk
+    curVel += (tgtVel - curVel) * Math.min(1, dt * 6.5);
+    spiralAngle += curVel * dt;
+
     const n = cards.length;
-    const vp = stickyBox.querySelector('.hscroll-viewport');
-    const rx = Math.min(280, Math.max(130, ((vp ? vp.clientWidth : 760) - 270) * 0.48));
-    const ry = 92;
-    cards.forEach((c, i) => {
+    const rx = Math.min(285, Math.max(128, ((viewport ? viewport.clientWidth : 760) - 270) * 0.48));
+    const ry = 88;
+    for (let i = 0; i < n; i++) {
+      const c = cards[i];
       const a = spiralAngle + (i / n) * Math.PI * 2;
       const depth = (Math.sin(a) + 1) * 0.5; // 0 (back) .. 1 (front)
-      const rScale = 0.80 + 0.26 * depth;
+      const rScale = 0.80 + 0.25 * depth;
       const x = Math.cos(a) * rx * rScale;
-      const y = Math.sin(a) * ry + (i - (n - 1) / 2) * 5;
-      const sc = 0.78 + 0.25 * depth;
-      const rot = Math.cos(a) * 4.5;
-      c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ') rotate(' + rot.toFixed(2) + 'deg)';
-      c.style.opacity = (0.58 + 0.42 * depth).toFixed(3);
-      c.style.zIndex = String(10 + Math.round(depth * 20));
-    });
+      const y = Math.sin(a) * ry + (i - (n - 1) / 2) * 4.5;
+      const sc = 0.78 + 0.24 * depth;
+      const rot = Math.cos(a) * 3.8;
+      c.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ') rotate(' + rot.toFixed(2) + 'deg)';
+      c.style.opacity = (0.60 + 0.40 * depth).toFixed(3);
+      c.style.zIndex = String(10 + Math.round(depth * 24));
+    }
     spiralRaf = requestAnimationFrame(renderSpiral);
   }
 
   function setSpiralMode(enable) {
     isSpiral = !!enable;
+    resetHoldUi();
     stickyBox.classList.toggle('spiral-mode', isSpiral);
     if (gridBtn) gridBtn.classList.toggle('active', !isSpiral);
     if (spiralBtn) spiralBtn.classList.toggle('active', isSpiral);
     if (isSpiral) {
-      if (!spiralRaf) spiralRaf = requestAnimationFrame(renderSpiral);
+      tgtVel = BASE_VEL;
+      curVel = BASE_VEL;
+      lastFrameT = 0;
+      if (!spiralRaf && currentSec === 'about') spiralRaf = requestAnimationFrame(renderSpiral);
     } else {
       if (spiralRaf) { cancelAnimationFrame(spiralRaf); spiralRaf = 0; }
+      lastFrameT = 0;
       cards.forEach(c => {
         c.style.transform = '';
         c.style.opacity = '';
@@ -8037,22 +8194,36 @@ window.renderKpiLatex = function renderKpiLatex() {
     }
   }
 
-  cards.forEach((c, i) => {
-    c.addEventListener('mouseenter', () => { if (isSpiral) spiralSpeed = 0.0012; });
-    c.addEventListener('mouseleave', () => { if (isSpiral) spiralSpeed = 0.0045; });
-    c.addEventListener('click', () => {
+  if (viewport) {
+    const startHold = (e) => {
       if (!isSpiral) return;
-      spiralAngle = Math.PI / 2 - (i / cards.length) * Math.PI * 2;
-    });
-  });
+      if (e.target && e.target.closest && e.target.closest('a')) return;
+      holdStartMs = performance.now();
+      tgtVel = 0.04;
+      viewport.classList.add('holding');
+    };
+    const cancelHold = () => {
+      if (holdStartMs <= 0) return;
+      resetHoldUi();
+      tgtVel = BASE_VEL;
+    };
+    viewport.addEventListener('pointerdown', startHold);
+    viewport.addEventListener('pointerup', cancelHold);
+    viewport.addEventListener('pointercancel', cancelHold);
+    viewport.addEventListener('pointerleave', cancelHold);
+  }
 
   if (gridBtn) gridBtn.addEventListener('click', () => setSpiralMode(false));
   if (spiralBtn) spiralBtn.addEventListener('click', () => setSpiralMode(true));
 
   window.syncHScrollDeck = () => {
-    if (isSpiral && currentSec === 'about' && !spiralRaf) spiralRaf = requestAnimationFrame(renderSpiral);
+    if (isSpiral && currentSec === 'about' && !spiralRaf) {
+      lastFrameT = 0;
+      spiralRaf = requestAnimationFrame(renderSpiral);
+    }
+    if (currentSec === 'about') fetchLiveTick();
   };
-  setSpiralMode(false);
+  setSpiralMode(true);
 })();
 
 // COMPRESSED 1/3-OCTAVE TIME-DOMAIN FILTER BANK ANIMATOR (20 Hz TO 20 kHz, 31 BANDS)
