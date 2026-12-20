@@ -6737,16 +6737,34 @@ var cad3dCtl = null;
   const CASING_NAMES = new Set([
     'Shell_IP65_Base', 'Shell_IP65_Lid', 'Shell_Heatproof_SunShield', 'Shell_SunShield_Stripe',
     'Shell_ITB_Trim', 'Shell_Sonometri_Logo', '01_Base_Enclosure', '02_Top_Lid', 'Casing_Mic_Wand',
-    '04_Mic_Acoustic_Cap', '05_OV5640_Camera_Cradle'
+    '04_Mic_Acoustic_Cap', '05_OV5640_Camera_Cradle',
+    'TA22_Shell_Base', 'TA22_Shell_Lid', 'TA22_Shell_Wall', 'TA22_Shell_Gasket'
   ]);
 
   const LID_CUTAWAY_NAMES = new Set([
     'Shell_IP65_Lid', 'Shell_IP65_Gasket', 'Shell_Heatproof_SunShield', 'Shell_SunShield_Stripe',
     'Shell_SunShield_Standoffs', '02_Top_Lid', 'CAD_Mic_Cap_Real', 'CAD_Mic_Wand_Real',
-    'Mic_Bulkhead_Collar', 'Casing_Mic_Wand', '04_Mic_Acoustic_Cap'
+    'Mic_Bulkhead_Collar', 'Casing_Mic_Wand', '04_Mic_Acoustic_Cap',
+    'TA22_Shell_Lid', 'TA22_Shell_Gasket', 'TA22_Lid_Screw'
   ]);
 
   const EXPLODE_VECS = {
+    'TA22_Shell_Lid': [0, 0.92, 0],
+    'TA22_Lid_Screw': [0, 1.06, 0],
+    'TA22_Shell_Gasket': [0, 0.56, 0],
+    'TA22_Shell_Base': [0, -0.48, 0],
+    'TA22_Shell_Wall': [0, -0.48, 0],
+    'TA22_Nameplate': [0, -0.18, 0.42],
+    'TA22_OLED_Assy': [0, 0.06, 0.48],
+    'TA22_ESP32S3': [-0.14, 0.22, 0.14],
+    'TA22_Powerbank': [0, 0.18, -0.34],
+    'TA22_INA219': [0.32, 0.34, 0.06],
+    'TA22_MicroSD': [0.24, 0.24, 0.24],
+    'TA22_Wiring': [0, 0.30, 0],
+    'TA22_Mic_Port': [-0.20, 0.72, -0.06],
+    'TA22_Mic_Embedded': [-0.20, 1.18, -0.06],
+    'TA22_MIC_CABLE_1M': [-0.20, 0.72, -0.06],
+    'TA22_MIC_CABLE_30M': [-0.20, 0.72, -0.06],
     'CAD_Mic_Cap_Real': [0, 1.45, 0],
     'HW_INMP441_Module': [0, 1.24, 0],
     'CAD_Mic_Wand_Real': [0, 1.04, 0],
@@ -6843,117 +6861,360 @@ var cad3dCtl = null;
     oledTex.needsUpdate = true;
   }
 
-  // Build visible modular mic socket + 1 m / 30 m detachable cable & INA219 Battery Sensor in Three.js
-  function enhanceModelHardware(grp, key) {
-    if (!THREE || key === 'hw' || grp.userData.ta22Enhanced) return;
-    grp.userData.ta22Enhanced = true;
+  // Helper: create crisp canvas texture for silkscreened chips, powerbank, nameplate, and 3D callout labels
+  function makeCanvasTex(w, h, drawFn) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const cx = c.getContext('2d');
+    drawFn(cx, w, h);
+    const tx = new THREE.CanvasTexture(c);
+    tx.anisotropy = 4;
+    tx.needsUpdate = true;
+    return tx;
+  }
 
-    // 1. Enlarge the Powerbank visibly so high-capacity battery pack is unmistakable
-    let pbBox = new THREE.Box3();
-    let hasPb = false;
+  function makeLabelSprite(text, accentHex) {
+    const tex = makeCanvasTex(384, 72, (cx, w, h) => {
+      cx.clearRect(0, 0, w, h);
+      cx.fillStyle = 'rgba(10, 20, 38, 0.90)';
+      cx.beginPath(); cx.roundRect(6, 8, w - 12, h - 16, 14); cx.fill();
+      cx.strokeStyle = accentHex || '#38bdf8';
+      cx.lineWidth = 3;
+      cx.stroke();
+      cx.fillStyle = accentHex || '#38bdf8';
+      cx.beginPath(); cx.arc(28, h / 2, 7, 0, Math.PI * 2); cx.fill();
+      cx.fillStyle = '#f8fafc';
+      cx.font = 'bold 24px Tahoma, sans-serif';
+      cx.textAlign = 'left';
+      cx.textBaseline = 'middle';
+      cx.fillText(text, 46, h / 2 + 1);
+    });
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(1.12, 0.21, 1);
+    sp.renderOrder = 10;
+    return sp;
+  }
+
+  function addWire(parent, pts, radius, colorHex, tagName) {
+    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+    const m = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 28, radius, 8, false),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45, metalness: 0.1 })
+    );
+    m.name = tagName;
+    parent.add(m);
+    return m;
+  }
+
+  // ULTRA-DETAILED, UNAMBIGUOUS PROCEDURAL 3D CAD ASSEMBLY FOR TA22 NODE-1 (ESP32-S3)
+  function buildTa22Node3D() {
+    const root = new THREE.Group();
+    root.name = 'TA22_NODE1_ROOT';
+
+    // Shared realistic materials
+    const shellMat = () => new THREE.MeshStandardMaterial({ color: 0xe6edf6, roughness: 0.34, metalness: 0.06 });
+    const lidMat = () => new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.28, metalness: 0.05 });
+    const gasketMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.05 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.86 });
+    const darkMetal = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.72 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd9a036, roughness: 0.28, metalness: 0.85 });
+    const pcbBlack = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.42, metalness: 0.18 });
+    const pcbBlue = new THREE.MeshStandardMaterial({ color: 0x0054a6, roughness: 0.38, metalness: 0.18 });
+    const blueAccent = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.32, metalness: 0.25 });
+    const amberLed = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.9 });
+    const skyLed = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.95 });
+
+    // Dimensions: 180 x 134 x 62 mm -> 3.60 x 2.68 x 1.24 units (floor y = -0.60, rim y = +0.44, lid top y = +0.58)
+    const W = 3.60, D = 2.68, wallH = 1.04, t = 0.09, yBase = -0.60;
+
+    // --- 1. HOLLOW ENCLOSURE BASE & 4 WALLS ---
+    const baseFloor = new THREE.Mesh(new THREE.BoxGeometry(W, t, D), shellMat());
+    baseFloor.position.set(0, yBase, 0);
+    baseFloor.name = 'TA22_Shell_Base';
+    root.add(baseFloor);
+
+    // Rear wall, left wall, right wall, front wall (with OLED opening illusion)
+    const wBack = new THREE.Mesh(new THREE.BoxGeometry(W, wallH, t), shellMat());
+    wBack.position.set(0, yBase + wallH / 2, -D / 2 + t / 2); wBack.name = 'TA22_Shell_Wall'; root.add(wBack);
+    const wFront = new THREE.Mesh(new THREE.BoxGeometry(W, wallH, t), shellMat());
+    wFront.position.set(0, yBase + wallH / 2, D / 2 - t / 2); wFront.name = 'TA22_Shell_Wall'; root.add(wFront);
+    const wLeft = new THREE.Mesh(new THREE.BoxGeometry(t, wallH, D - 2 * t), shellMat());
+    wLeft.position.set(-W / 2 + t / 2, yBase + wallH / 2, 0); wLeft.name = 'TA22_Shell_Wall'; root.add(wLeft);
+    const wRight = new THREE.Mesh(new THREE.BoxGeometry(t, wallH, D - 2 * t), shellMat());
+    wRight.position.set(W / 2 - t / 2, yBase + wallH / 2, 0); wRight.name = 'TA22_Shell_Wall'; root.add(wRight);
+
+    // Internal bay divider wall separating big rear Powerbank from front electronics
+    const divider = new THREE.Mesh(new THREE.BoxGeometry(W - 0.24, 0.36, 0.06), shellMat());
+    divider.position.set(0, yBase + 0.22, -0.02); divider.name = 'TA22_Shell_Base'; root.add(divider);
+
+    // Mounting ears (left & right bottom flanges)
+    [-W / 2 - 0.14, W / 2 + 0.14].forEach(ex => {
+      const ear = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 1.40), darkMetal);
+      ear.position.set(ex, yBase + 0.02, 0); ear.name = 'TA22_Shell_Base'; root.add(ear);
+    });
+
+    // Rubber IP54 Perimeter Gasket
+    const gTop = new THREE.Mesh(new THREE.BoxGeometry(W - 0.04, 0.04, D - 0.04), gasketMat);
+    gTop.position.set(0, yBase + wallH + 0.02, 0); gTop.name = 'TA22_Shell_Gasket'; root.add(gTop);
+
+    // Top Lid + 4 M3 Stainless Corner Screws
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(W + 0.04, 0.11, D + 0.04), lidMat());
+    lid.position.set(0, yBase + wallH + 0.095, 0); lid.name = 'TA22_Shell_Lid'; root.add(lid);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+      const scr = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 16), metalMat);
+      scr.position.set(sx * (W / 2 - 0.14), yBase + wallH + 0.16, sz * (D / 2 - 0.14));
+      scr.name = 'TA22_Lid_Screw'; root.add(scr);
+    });
+
+    // --- 2. FRONT ENGRAVED "TA22" PLATE + FLUSH 1.3" OLED SH1106 ---
+    const ta22Tex = makeCanvasTex(320, 128, (cx, w, h) => {
+      cx.fillStyle = '#0f2942'; cx.fillRect(0, 0, w, h);
+      cx.strokeStyle = '#38bdf8'; cx.lineWidth = 6; cx.strokeRect(6, 6, w - 12, h - 12);
+      cx.fillStyle = '#ffffff'; cx.font = '900 54px Tahoma, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.fillText('TA22', w / 2, h / 2 - 12);
+      cx.fillStyle = '#7dd3fc'; cx.font = 'bold 20px Tahoma, sans-serif';
+      cx.fillText('NOISE NODE-1', w / 2, h / 2 + 34);
+    });
+    const nameplate = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.36, 0.03), new THREE.MeshStandardMaterial({ map: ta22Tex, roughness: 0.35 }));
+    nameplate.position.set(-0.98, yBase + 0.54, D / 2 + 0.015);
+    nameplate.name = 'TA22_Nameplate'; root.add(nameplate);
+
+    // Flush OLED 1.3" SH1106 Module on Front Center-Right
+    const oledBezel = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.64, 0.06), darkMetal);
+    oledBezel.position.set(0.28, yBase + 0.54, D / 2 + 0.015); oledBezel.name = 'TA22_OLED_Assy'; root.add(oledBezel);
+    const oledScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.50), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15 }));
+    oledScreen.position.set(0.28, yBase + 0.54, D / 2 + 0.048); oledScreen.name = 'HW_OLED_Screen'; root.add(oledScreen);
+
+    // --- 3. BIG HIGH-CAPACITY POWERBANK 10.000 mAh (REAR BAY z = -0.68) ---
+    const pbTex = makeCanvasTex(512, 220, (cx, w, h) => {
+      cx.fillStyle = '#1e293b'; cx.fillRect(0, 0, w, h);
+      cx.strokeStyle = '#475569'; cx.lineWidth = 4; cx.strokeRect(8, 8, w - 16, h - 16);
+      cx.fillStyle = '#f8fafc'; cx.font = 'bold 42px Tahoma, sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+      cx.fillText('POWERBANK 10.000 mAh', 28, h / 2 - 22);
+      cx.fillStyle = '#38bdf8'; cx.font = 'bold 26px Consolas, monospace';
+      cx.fillText('5V 3A USB-C, CADANGAN >= 60 MNT', 28, h / 2 + 32);
+    });
+    const pbMats = [
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.45 }),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.45 }),
+      new THREE.MeshStandardMaterial({ map: pbTex, roughness: 0.32, metalness: 0.35 }),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 }),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.45 }),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.45 })
+    ];
+    const pbBody = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.52, 1.06), pbMats);
+    pbBody.position.set(-0.22, yBase + 0.32, -0.68); pbBody.name = 'TA22_Powerbank'; root.add(pbBody);
+    // 4 Glowing Battery LEDs on Powerbank top right
+    for (let k = 0; k < 4; k++) {
+      const ld = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.025, 0.055), skyLed);
+      ld.position.set(0.86, yBase + 0.585, -0.88 + k * 0.13); ld.name = 'TA22_Powerbank'; root.add(ld);
+    }
+    // USB-C Output Port on right face of Powerbank
+    const pbPort = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 0.22), metalMat);
+    pbPort.position.set(1.12, yBase + 0.32, -0.58); pbPort.name = 'TA22_Powerbank'; root.add(pbPort);
+
+    // --- 4. SENSOR BATERAI INA219 (I2C VOLTAGE & CURRENT SENSOR, RIGHT BAY x=+1.22, z=+0.18) ---
+    const inaTex = makeCanvasTex(256, 200, (cx, w, h) => {
+      cx.fillStyle = '#0054a6'; cx.fillRect(0, 0, w, h);
+      cx.fillStyle = '#ffffff'; cx.font = 'bold 34px Consolas, monospace'; cx.textAlign = 'center';
+      cx.fillText('INA219', w / 2, 54);
+      cx.fillStyle = '#bae6fd'; cx.font = 'bold 22px Consolas, monospace';
+      cx.fillText('BAT SENSOR', w / 2, 96);
+      cx.fillText('VIN+ VIN- I2C', w / 2, 168);
+    });
+    const inaPcb = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.52), [
+      pcbBlue, pcbBlue, new THREE.MeshStandardMaterial({ map: inaTex, roughness: 0.35 }), pcbBlue, pcbBlue, pcbBlue
+    ]);
+    inaPcb.position.set(1.26, yBase + 0.18, 0.24); inaPcb.name = 'TA22_INA219'; root.add(inaPcb);
+    const inaShunt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.09), metalMat);
+    inaShunt.position.set(1.18, yBase + 0.23, 0.24); inaShunt.name = 'TA22_INA219'; root.add(inaShunt);
+    const inaTerm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.24), blueAccent);
+    inaTerm.position.set(1.42, yBase + 0.26, 0.16); inaTerm.name = 'TA22_INA219'; root.add(inaTerm);
+    const inaLed = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.035, 0.045), amberLed);
+    inaLed.position.set(1.06, yBase + 0.22, 0.36); inaLed.name = 'TA22_INA219'; root.add(inaLed);
+
+    // --- 5. ESP32-S3-WROOM-1-N16R8 DEVKIT (FRONT-LEFT BAY x=-0.42, z=+0.58) ---
+    const espY = yBase + 0.20;
+    const espPcb = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.05, 0.68), pcbBlack);
+    espPcb.position.set(-0.42, espY, 0.58); espPcb.name = 'TA22_ESP32S3'; root.add(espPcb);
+    // 4 Brass Standoffs under ESP32-S3
+    [[-0.62, -0.26], [0.62, -0.26], [-0.62, 0.26], [0.62, 0.26]].forEach(([dx, dz]) => {
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.14, 12), brassMat);
+      st.position.set(-0.42 + dx, yBase + 0.11, 0.58 + dz); st.name = 'TA22_ESP32S3'; root.add(st);
+    });
+    // Brushed RF Shield Can etched "ESP32-S3 N16R8"
+    const rfTex = makeCanvasTex(256, 200, (cx, w, h) => {
+      cx.fillStyle = '#cbd5e1'; cx.fillRect(0, 0, w, h);
+      cx.strokeStyle = '#64748b'; cx.lineWidth = 5; cx.strokeRect(6, 6, w - 12, h - 12);
+      cx.fillStyle = '#0f172a'; cx.font = '900 32px Consolas, monospace'; cx.textAlign = 'center';
+      cx.fillText('ESP32-S3', w / 2, 74);
+      cx.font = 'bold 26px Consolas, monospace'; cx.fillText('WROOM-1', w / 2, 114);
+      cx.fillStyle = '#0054a6'; cx.fillText('N16R8', w / 2, 156);
+    });
+    const rfCan = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.44), [
+      metalMat, metalMat, new THREE.MeshStandardMaterial({ map: rfTex, roughness: 0.26, metalness: 0.72 }), metalMat, metalMat, metalMat
+    ]);
+    rfCan.position.set(-0.62, espY + 0.07, 0.58); rfCan.name = 'TA22_ESP32S3'; root.add(rfCan);
+    // Wi-Fi PCB antenna strip
+    const ant = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.015, 0.40), brassMat);
+    ant.position.set(-1.01, espY + 0.032, 0.58); ant.name = 'TA22_ESP32S3'; root.add(ant);
+    // Dual-row gold header rails + USB-C port + LED
+    [-0.29, 0.29].forEach(dz => {
+      const hdr = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.07, 0.06), darkMetal);
+      hdr.position.set(-0.42, espY + 0.055, 0.58 + dz); hdr.name = 'TA22_ESP32S3'; root.add(hdr);
+    });
+    const espUsbc = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.20), metalMat);
+    espUsbc.position.set(0.26, espY + 0.06, 0.58); espUsbc.name = 'TA22_ESP32S3'; root.add(espUsbc);
+    const espLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.05), skyLed);
+    espLed.position.set(0.04, espY + 0.045, 0.74); espLed.name = 'TA22_ESP32S3'; root.add(espLed);
+
+    // --- 6. MICROSD 16 GB LOCAL BACKUP MODULE (FRONT-RIGHT BAY x=+0.86, z=+0.86) ---
+    const sdPcb = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.04, 0.44), pcbBlue);
+    sdPcb.position.set(0.92, yBase + 0.16, 0.88); sdPcb.name = 'TA22_MicroSD'; root.add(sdPcb);
+    const sdSlot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.30), metalMat);
+    sdSlot.position.set(0.96, yBase + 0.205, 0.88); sdSlot.name = 'TA22_MicroSD'; root.add(sdSlot);
+    const sdCard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.025, 0.22), pcbBlack);
+    sdCard.position.set(1.12, yBase + 0.205, 0.88); sdCard.name = 'TA22_MicroSD'; root.add(sdCard);
+
+    // --- 7. ONE SINGLE CRYSTAL-CLEAR MICROPHONE BULKHEAD PORT (GX16-5 AT x=-1.46, y=+0.44, z=+0.15) ---
+    // Mounted right on the LEFT-TOP BULKHEAD so Embedded / 1 m / 30 m ALL plug into THIS ONE EXACT POINT!
+    const px = -1.42, py = yBase + wallH + 0.15, pz = 0.18;
+    const portGroup = new THREE.Group();
+    portGroup.name = 'TA22_Mic_Port';
+    const portBody = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.165, 0.24, 24), metalMat);
+    portBody.position.set(px, py - 0.04, pz); portBody.name = 'TA22_Mic_Port'; portGroup.add(portBody);
+    const portRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 12, 28), skyLed);
+    portRing.rotation.x = Math.PI / 2; portRing.position.set(px, py + 0.05, pz); portRing.name = 'TA22_Mic_Port'; portGroup.add(portRing);
+    // 5 Gold Aviation Pins visible on top face of the GX16-5 socket
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.06, 8), brassMat);
+      pin.position.set(px + Math.cos(a) * 0.065, py + 0.075, pz + Math.sin(a) * 0.065);
+      pin.name = 'TA22_Mic_Port'; portGroup.add(pin);
+    }
+    root.add(portGroup);
+
+    // MODE A: EMBEDDED MICROPHONE (Screws directly onto that EXACT GX16-5 port at px, py, pz!)
+    const gEmb = new THREE.Group();
+    gEmb.name = 'TA22_Mic_Embedded';
+    const embPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.16, 20), darkMetal);
+    embPlug.position.set(px, py + 0.14, pz); embPlug.name = 'TA22_Mic_Embedded'; gEmb.add(embPlug);
+    const embMast = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.72, 20), metalMat);
+    embMast.position.set(px, py + 0.56, pz); embMast.name = 'TA22_Mic_Embedded'; gEmb.add(embMast);
+    const embMicPcb = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 18), pcbBlack);
+    embMicPcb.position.set(px, py + 0.94, pz); embMicPcb.name = 'TA22_Mic_Embedded'; gEmb.add(embMicPcb);
+    const embMems = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.04, 0.05), brassMat);
+    embMems.position.set(px, py + 0.97, pz); embMems.name = 'TA22_Mic_Embedded'; gEmb.add(embMems);
+    const embWind = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.105, 0.24, 20), new THREE.MeshStandardMaterial({ color: 0x0054a6, roughness: 0.65, transparent: true, opacity: 0.72 }));
+    embWind.position.set(px, py + 0.99, pz); embWind.name = 'TA22_Mic_Embedded'; gEmb.add(embWind);
+    root.add(gEmb);
+
+    // MODE B: 1 METER MODULAR CABLE (Plugs into THAT EXACT GX16-5 port at px, py, pz!)
+    const g1m = new THREE.Group();
+    g1m.name = 'TA22_MIC_CABLE_1M';
+    const plug1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.18, 20), blueAccent);
+    plug1.position.set(px, py + 0.15, pz); g1m.add(plug1);
+    addWire(g1m, [
+      [px, py + 0.24, pz],
+      [px - 0.38, py + 0.56, pz + 0.05],
+      [px - 0.82, py + 0.05, pz + 0.36],
+      [px - 1.12, py + 0.38, pz + 0.55]
+    ], 0.036, 0x0284c7, 'TA22_MIC_CABLE_1M');
+    const stand1 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 0.06, 20), darkMetal);
+    stand1.position.set(px - 1.12, yBase + 0.03, pz + 0.55); g1m.add(stand1);
+    const pole1 = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.32, 14), metalMat);
+    pole1.position.set(px - 1.12, yBase + 0.69, pz + 0.55); g1m.add(pole1);
+    const head1 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.24, 20), blueAccent);
+    head1.position.set(px - 1.12, yBase + 1.42, pz + 0.55); g1m.add(head1);
+    g1m.visible = false;
+    root.add(g1m);
+
+    // MODE C: 30 METER EXTENSION CABLE + REEL + LINE BOOSTER (Plugs into THAT EXACT GX16-5 port!)
+    const g30m = new THREE.Group();
+    g30m.name = 'TA22_MIC_CABLE_30M';
+    const plug30 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.18, 20), amberLed);
+    plug30.position.set(px, py + 0.15, pz); g30m.add(plug30);
+    addWire(g30m, [
+      [px, py + 0.24, pz],
+      [px - 0.42, py + 0.42, pz - 0.12],
+      [px - 0.85, yBase + 0.22, pz + 0.10],
+      [px - 1.48, yBase + 0.18, pz + 0.42],
+      [px - 1.75, yBase + 1.35, pz + 0.42]
+    ], 0.042, 0xf59e0b, 'TA22_MIC_CABLE_30M');
+    // 30 m Coiled Cable Spool + Inline Line Driver Pod
+    for (let k = 0; k < 4; k++) {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.036, 10, 28), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 }));
+      coil.rotation.x = Math.PI / 2;
+      coil.position.set(px - 0.96, yBase + 0.10 + k * 0.072, pz + 0.22);
+      g30m.add(coil);
+    }
+    const pod30 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.14, 0.22), darkMetal);
+    pod30.position.set(px - 1.42, yBase + 0.12, pz + 0.42); g30m.add(pod30);
+    const mast30 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.80, 14), metalMat);
+    mast30.position.set(px - 1.75, yBase + 0.90, pz + 0.42); g30m.add(mast30);
+    const head30 = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.105, 0.26, 20), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45 }));
+    head30.position.set(px - 1.75, yBase + 1.84, pz + 0.42); g30m.add(head30);
+    g30m.visible = false;
+    root.add(g30m);
+
+    // --- 8. CLEAR COLOR-CODED INTERNAL WIRING (ZERO AMBIGUITY!) ---
+    // (a) Powerbank USB-C -> INA219 VIN+ -> ESP32-S3 5V (Red +5V, Black GND)
+    addWire(root, [[1.12, yBase + 0.34, -0.56], [1.46, yBase + 0.34, -0.22], [1.42, yBase + 0.28, 0.12]], 0.028, 0xdc2626, 'TA22_Wiring');
+    addWire(root, [[1.42, yBase + 0.26, 0.22], [0.85, yBase + 0.24, 0.34], [0.28, espY + 0.06, 0.56]], 0.026, 0xdc2626, 'TA22_Wiring');
+    addWire(root, [[1.12, yBase + 0.28, -0.62], [1.32, yBase + 0.22, -0.22], [0.35, espY + 0.04, 0.50]], 0.022, 0x1e293b, 'TA22_Wiring');
+    // (b) GX16-5 Mic Port Underside -> ESP32-S3 I2S GPIO40/41/1 (Sky Blue & Amber)
+    addWire(root, [[px, py - 0.16, pz], [px + 0.16, espY + 0.12, pz + 0.18], [-0.88, espY + 0.08, 0.32]], 0.022, 0x38bdf8, 'TA22_Wiring');
+    addWire(root, [[px + 0.04, py - 0.16, pz + 0.04], [px + 0.22, espY + 0.10, pz + 0.24], [-0.78, espY + 0.08, 0.32]], 0.020, 0xf59e0b, 'TA22_Wiring');
+    // (c) ESP32-S3 -> OLED I2C (GPIO47/21) & INA219 I2C
+    addWire(root, [[-0.08, espY + 0.08, 0.86], [0.18, yBase + 0.36, 1.08], [0.28, yBase + 0.48, D / 2 - 0.06]], 0.020, 0x0284c7, 'TA22_Wiring');
+    addWire(root, [[0.14, espY + 0.08, 0.34], [0.72, yBase + 0.20, 0.26], [1.05, yBase + 0.20, 0.24]], 0.018, 0x38bdf8, 'TA22_Wiring');
+    // (d) ESP32-S3 -> MicroSD SPI
+    addWire(root, [[0.16, espY + 0.07, 0.80], [0.52, yBase + 0.20, 0.88], [0.68, yBase + 0.18, 0.88]], 0.018, 0x94a3b8, 'TA22_Wiring');
+
+    // --- 9. CRISP FLOATING 3D COMPONENT CALLOUT LABELS ---
+    const labelGroup = new THREE.Group();
+    labelGroup.name = 'TA22_LABELS_INTERNAL';
+    const labels = [
+      { txt: 'Powerbank 10.000 mAh', pos: [-0.22, 0.48, -0.68], col: '#38bdf8' },
+      { txt: 'Sensor Baterai INA219', pos: [1.26, 0.22, 0.24], col: '#f59e0b' },
+      { txt: 'ESP32-S3 N16R8', pos: [-0.42, 0.22, 0.58], col: '#38bdf8' },
+      { txt: 'MicroSD 16 GB', pos: [0.92, 0.14, 0.94], col: '#94a3b8' },
+      { txt: 'OLED 1.3" SH1106', pos: [0.28, 0.46, 1.48], col: '#7dd3fc' }
+    ];
+    labels.forEach(lb => {
+      const sp = makeLabelSprite(lb.txt, lb.col);
+      sp.position.set(lb.pos[0], lb.pos[1], lb.pos[2]);
+      labelGroup.add(sp);
+    });
+    root.add(labelGroup);
+
+    // Always-clear Single Microphone Port Callout
+    const micLbl = makeLabelSprite('Colokan Mic 1 Titik (GX16-5)', '#fbbf24');
+    micLbl.position.set(px, py + 1.34, pz);
+    micLbl.name = 'TA22_MIC_LABEL';
+    root.add(micLbl);
+
+    return root;
+  }
+
+  function enhanceModelHardware(grp, key) {
+    if (!THREE || key === 'esp32s3' || key === 'hw' || grp.userData.ta22Enhanced) return;
+    grp.userData.ta22Enhanced = true;
     grp.traverse(o => {
+      if (o.isMesh && o.name === 'Shell_Sonometri_Logo') o.visible = false;
       if (o.isMesh && o.name && o.name.startsWith('HW_Powerbank_')) {
         o.scale.set(1.24, 1.38, 1.24);
         o.position.y += 0.05;
-        pbBox.expandByObject(o);
-        hasPb = true;
       }
     });
-
-    // 2. Attach real 3D Battery Sensor module (INA219 I2C) right next to the Powerbank
-    const batGroup = new THREE.Group();
-    batGroup.name = 'HW_Battery_Sensor_INA219';
-    const pcbMat = new THREE.MeshStandardMaterial({ color: 0x0054a6, roughness: 0.35, metalness: 0.2 });
-    const icMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.4 });
-    const termMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 });
-    const ledMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.85 });
-
-    const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.04, 0.24), pcbMat);
-    pcb.name = 'HW_Battery_Sensor_INA219';
-    batGroup.add(pcb);
-    const shunt = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.05), icMat);
-    shunt.position.set(-0.04, 0.04, 0.0);
-    shunt.name = 'HW_Battery_Sensor_INA219';
-    batGroup.add(shunt);
-    const term = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.09, 0.14), termMat);
-    term.position.set(0.08, 0.055, 0.0);
-    term.name = 'HW_Battery_Sensor_INA219';
-    batGroup.add(term);
-    const led = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.03), ledMat);
-    led.position.set(-0.10, 0.035, 0.07);
-    led.name = 'HW_Battery_Sensor_INA219';
-    batGroup.add(led);
-
-    if (hasPb) {
-      const c = new THREE.Vector3();
-      pbBox.getCenter(c);
-      batGroup.position.set(c.x + 0.52, c.y + 0.14, c.z + 0.28);
-    } else {
-      batGroup.position.set(0.55, 0.05, -0.35);
-    }
-    grp.add(batGroup);
-
-    // 3. Modular Microphone Socket + Detachable 1 m / 30 m Cable Assembly
-    const sockMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.82 });
-    const cable1Mat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.42, metalness: 0.12 });
-    const cable30Mat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4, metalness: 0.15 });
-    const capMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.45 });
-
-    const socketCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.12, 20), sockMat);
-    socketCollar.name = 'HW_Mic_Modular_Socket';
-    socketCollar.position.set(-0.62, 0.36, -0.36);
-    grp.add(socketCollar);
-
-    // 1 m cable group
-    const g1m = new THREE.Group();
-    g1m.name = 'TA22_MIC_CABLE_1M';
-    const curve1 = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.62, 0.42, -0.36),
-      new THREE.Vector3(-1.05, 0.68, -0.45),
-      new THREE.Vector3(-1.45, 0.26, -0.15),
-      new THREE.Vector3(-1.68, 0.62, 0.22)
-    ]);
-    g1m.add(new THREE.Mesh(new THREE.TubeGeometry(curve1, 32, 0.032, 10, false), cable1Mat));
-    const micHead1 = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.24, 18), capMat);
-    micHead1.position.set(-1.68, 0.72, 0.22);
-    g1m.add(micHead1);
-    const micRing1 = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.04, 18), sockMat);
-    micRing1.position.set(-1.68, 0.84, 0.22);
-    g1m.add(micRing1);
-    g1m.visible = false;
-    grp.add(g1m);
-
-    // 30 m heavy-duty coiled spool + remote mast group
-    const g30m = new THREE.Group();
-    g30m.name = 'TA22_MIC_CABLE_30M';
-    const curve30 = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.62, 0.42, -0.36),
-      new THREE.Vector3(-1.15, 0.56, -0.55),
-      new THREE.Vector3(-1.55, -0.12, -0.38),
-      new THREE.Vector3(-2.05, 0.08, 0.15),
-      new THREE.Vector3(-2.35, 0.88, 0.32)
-    ]);
-    g30m.add(new THREE.Mesh(new THREE.TubeGeometry(curve30, 44, 0.038, 10, false), cable30Mat));
-    for (let k = 0; k < 3; k++) {
-      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.034, 10, 28), cable30Mat);
-      coil.rotation.x = Math.PI / 2;
-      coil.position.set(-1.68, -0.12 + k * 0.068, -0.22);
-      g30m.add(coil);
-    }
-    const micHead30 = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.28, 18), capMat);
-    micHead30.position.set(-2.35, 0.98, 0.32);
-    g30m.add(micHead30);
-    const micRing30 = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.045, 18), cable30Mat);
-    micRing30.position.set(-2.35, 1.12, 0.32);
-    g30m.add(micRing30);
-    g30m.visible = false;
-    grp.add(g30m);
   }
 
   function applyMicMode() {
     if (!currentGroup) return;
+    const gEmb = currentGroup.getObjectByName('TA22_Mic_Embedded');
     const g1m = currentGroup.getObjectByName('TA22_MIC_CABLE_1M');
     const g30m = currentGroup.getObjectByName('TA22_MIC_CABLE_30M');
+    if (gEmb) gEmb.visible = (activeMic === 'embedded');
     if (g1m) g1m.visible = (activeMic === 'cable1m');
     if (g30m) g30m.visible = (activeMic === 'cable30m');
     currentGroup.traverse(obj => {
@@ -6967,8 +7228,12 @@ var cad3dCtl = null;
   function applyShellMaterial() {
     updateViewModeButtons();
     if (!currentGroup || !THREE) return;
+    const lblInt = currentGroup.getObjectByName('TA22_LABELS_INTERNAL');
+    if (lblInt) lblInt.visible = (isLidOpen || isTransparent || tgtExplode > 0.15);
+
     currentGroup.traverse(obj => {
       if (!obj.isMesh || !obj.material) return;
+      if (obj.name === 'Shell_Sonometri_Logo') { obj.visible = false; return; }
       if (obj.name === 'HW_OLED_Screen' && oledTex) {
         obj.visible = true;
         obj.material.map = oledTex;
@@ -6984,27 +7249,22 @@ var cad3dCtl = null;
       }
       obj.visible = true;
       const isShell = (activeModel === 'hw') ? true : CASING_NAMES.has(obj.name);
-      if (!obj.userData.origColor) obj.userData.origColor = obj.material.color.clone();
-      if (isShell) {
+      if (!obj.userData.origColor && obj.material.color) obj.userData.origColor = obj.material.color.clone();
+      if (isShell && !Array.isArray(obj.material)) {
         if (isTransparent && !isLidOpen) {
           obj.material.transparent = true;
-          obj.material.opacity = (activeModel === 'hw') ? 0.36 : 0.19;
+          obj.material.opacity = (activeModel === 'hw') ? 0.36 : 0.20;
           obj.material.depthWrite = false;
-          obj.material.roughness = 0.10;
-          obj.material.metalness = 0.08;
-          if (obj.name.includes('Base') || obj.name.includes('Lid')) {
+          obj.material.roughness = 0.12;
+          if (obj.name.includes('Base') || obj.name.includes('Lid') || obj.name.includes('Wall')) {
             obj.material.color.setHex(0x38bdf8);
           }
         } else {
           obj.material.transparent = false;
           obj.material.opacity = 1.0;
           obj.material.depthWrite = true;
-          obj.material.roughness = 0.28;
-          obj.material.metalness = 0.08;
-          if (obj.name === '01_Base_Enclosure') obj.material.color.setHex(0xdbe5f2);
-          else if (obj.name === '02_Top_Lid') obj.material.color.setHex(0xf1f5f9);
-          else if (obj.name === 'Casing_Mic_Wand' || obj.name === '04_Mic_Acoustic_Cap') obj.material.color.setHex(0x0054a6);
-          else obj.material.color.copy(obj.userData.origColor);
+          obj.material.roughness = 0.30;
+          if (obj.userData.origColor) obj.material.color.copy(obj.userData.origColor);
         }
         obj.material.needsUpdate = true;
       }
@@ -7013,6 +7273,8 @@ var cad3dCtl = null;
 
   function applyExplode(val) {
     if (!currentGroup) return;
+    const lblInt = currentGroup.getObjectByName('TA22_LABELS_INTERNAL');
+    if (lblInt) lblInt.visible = (isLidOpen || isTransparent || val > 0.12);
     currentGroup.traverse(obj => {
       if (!obj.isMesh) return;
       if (!obj.userData.basePos) obj.userData.basePos = obj.position.clone();
@@ -7029,7 +7291,7 @@ var cad3dCtl = null;
   }
 
   async function loadGlbModel(key) {
-    if (!THREE || !scene || !MODEL_URLS[key]) return;
+    if (!THREE || !scene) return;
     if (currentGroup) {
       scene.remove(currentGroup);
       currentGroup = null;
@@ -7037,17 +7299,21 @@ var cad3dCtl = null;
     try {
       let grp = glbCache[key];
       if (!grp) {
-        const { GLTFLoader } = await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
-        const loader = new GLTFLoader();
-        const gltf = await loader.loadAsync(MODEL_URLS[key]);
-        grp = gltf.scene;
-        let idx = 0;
-        grp.traverse(o => {
-          if (o.isMesh) {
-            o.userData.partIdx = idx++;
-            if (o.material) o.material = o.material.clone();
-          }
-        });
+        if (key === 'esp32s3') {
+          grp = buildTa22Node3D();
+        } else {
+          const { GLTFLoader } = await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
+          const loader = new GLTFLoader();
+          const gltf = await loader.loadAsync(MODEL_URLS[key]);
+          grp = gltf.scene;
+          let idx = 0;
+          grp.traverse(o => {
+            if (o.isMesh) {
+              o.userData.partIdx = idx++;
+              if (o.material) o.material = o.material.clone();
+            }
+          });
+        }
         glbCache[key] = grp;
       }
       enhanceModelHardware(grp, key);
@@ -7059,9 +7325,9 @@ var cad3dCtl = null;
       applyMicMode();
       applyExplode(curExplode);
       if (camera && controls) {
-        const dist = key === 'dual' ? 4.8 : (key === 'pipro' ? 4.2 : (key === 'hw' ? 4.1 : 3.9));
-        camera.position.set(dist * 0.78, dist * 0.62, dist * 0.86);
-        controls.target.set(0, 0.10, 0);
+        const dist = key === 'dual' ? 4.9 : (key === 'esp32s3' ? 4.5 : 4.2);
+        camera.position.set(dist * 0.78, dist * 0.62, dist * 0.88);
+        controls.target.set(0, 0.12, 0);
         controls.update();
       }
     } catch (err) {
