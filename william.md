@@ -746,3 +746,43 @@ Pembaruan ini mendokumentasikan transisi purwarupa kerja (`SONOMETRI_POC`) agar 
    - **Retensi > 2x Spesifikasi B200 (target 7 hari; 2x = 14 hari)**:
      - **Lokal LittleFS internal (`~8,5 MiB` efektif @ `~250 B/menit`)**: **`~24,7 hari`** (`~16,5 hari` dengan faktor cadangan `1,5x`); dengan MicroSD `16 GB` sesuai B300 kapasitasnya `> 100 tahun`.
      - **Cloud Neon Postgres (`512 MiB`, bebas `~494 MiB`)**: **`~300 - 450 hari`** untuk 1 node, atau **`~100 - 150 hari`** untuk 3 node simultan.
+
+---
+
+## 15. Rekap Perubahan Master PoC PDF, Data 27 Jam 60/60, Branding TA22, 3D Hardware & Upgrade Halaman About (19 - 20 Desember 2026)
+
+Seluruh perubahan berikut diterapkan langsung pada repositori utama `D:\NoiseMonitoring\NoiseMonitoring` (`origin/main`) dan diterapkan ke produksi web `https://sonometri.vercel.app`.
+
+### 15.1 Bukti Data Live 27 Jam Utuh (60/60 Menit) & Master PoC PDF (`commit f4cfa8d`)
+1. **Ekspor CSV 27 Jam Lengkap (`60/60` Menit Valid Berurutan)**:
+   - `sonometri_60of60_complete_hours.csv`: **`1.620` baris menit** (27 jam penuh tanpa celah menit, `31` kolom lengkap B200 termasuk 22 pita `63 Hz` sampai `8 kHz` dBZ) dari `2026-12-18 11:00 WIB` sampai `2026-12-19 15:59 WIB`.
+   - `sonometri_60of60_rekap_27jam.csv`: rekap rata-rata energi per jam untuk 27 jam lengkap dengan hasil agregat **`LAeq,27h = 71,85 dBA`** dan **`LZeq,27h = 78,51 dBZ`**.
+2. **Master Panduan PoC PDF (`Master_Panduan_PoC_SONOMETRI.pdf`, 9 Halaman, 100% Font Tahoma)**:
+   - Disusun ulang dari format padat teks menjadi dokumen infografik visual 9 halaman mencakup: B100/B200/B300, perbandingan alternatif FFT 4096 vs Filter Bank IIR Time-Domain (termasuk estimasi memori terburuk Lampiran D.1 dan D.2), penurunan matematis lengkap DSP (konversi I2S 24-bit ke Pascal, HPF 14 Hz, DC-Blocker 2 Hz, bobot A IEC 61672-1, Exact Base-2 $G = 2$, Anti-Aliasing Elliptic LPF orde-8), arsitektur backend/frontend, simulasi Wokwi, dan **Halaman 9** berisi grafik batang serta tabel 27 jam lengkap `60/60`.
+
+### 15.2 Identitas Web `TA22 Noise Monitoring`, Animasi Filter Bank, & Model 3D Prosedural (`commit 7032649`, `b9d68d5`, `6ae8cff`, `9e92666`)
+1. **Branding & Logo Teranimasi (`ESP32/web/public/index.html`)**:
+   - Nama web diseragamkan menjadi **`TA22 Noise Monitoring`** (tanpa pemisah pipa `|`, tanpa subjudul `STEI ITB Acoustic Station`) lengkap dengan logo animasi 5 batang ekualizer akustik pada navbar, layar pembuka, gerbang login, dan favicon SVG.
+2. **Animator Filter Bank 1/3 Oktaf Terkompresi (`20 Hz` sampai `20 kHz`)**:
+   - Menyajikan dua kanvas berdampingan secara ringkas: tangga decimator 10 oktaf (`m = 0..9` ke 3 Filter Induk `j = 0, 1, 2` + Band 31 `20 kHz`) dan spektrum 31 pita interaktif lengkap dengan tombol frekuensi cepat (`20 Hz`, `63 Hz`, `180 Hz`, `1 kHz`, `8 kHz`, `20 kHz`, `Pink Noise`, `Live`) serta pemilih bobot `Z` / `A` tanpa pill berlebih.
+3. **Model 3D Prosedural `buildTa22Node3D()` yang Jelas & Bebas Ambiguitas**:
+   - Dilengkapi menu dropdown rapi (`Model`, `View`, `Mic`), tombol `3D Exploded View`, `Labels`, `Auto Rotate`, `Reset View`, dan 1 tombol `Play` Storytelling dengan interpolasi kamera halus.
+   - Komponen internal tergambar tegas dengan tekstur silkscreen terbaca jelas: plat depan **`TA22 NOISE NODE-1`** (menghapus teks salah eja `SONOMETIR`), **`Powerbank 10.000 mAh`** besar di kompartemen belakang, **`Sensor Baterai INA219`**, **`ESP32-S3-WROOM-1-N16R8`** di atas 4 standoff, **`MicroSD 16 GB`**, **`OLED 1.3" SH1106`** live, jalur kabel berwarna, serta **1 titik colokan mikrofon `GX16-5`** tunggal yang mendukung 3 opsi pasang: **Embedded di Alat**, **Colokan Kabel 1 m**, dan **Colokan Kabel 30 m**.
+
+### 15.3 Perbaikan Explode 3D Aksial, Toggle Label ON/OFF, & Upgrade Animasi Kartu About (20 Desember 2026)
+1. **Perbaikan 3D Exploded View (`TA22_GRP_EXPLODE` di `ESP32/web/public/index.html`)**:
+   - Sebelumnya `applyExplode()` menggeser mesh satu per satu sehingga layar `HW_OLED_Screen` lepas dari bezelnya, mikrofon bergeser menyamping keluar sumbu port `GX16-5`, dan label diam di tempat.
+   - Sekarang seluruh komponen dikelompokkan ke dalam **14 sub-rakitan `THREE.Group`** (`TA22_GRP_BASE`, `TA22_GRP_GASKET`, `TA22_GRP_LID`, `TA22_GRP_OLED`, `TA22_GRP_NAMEPLATE`, `TA22_GRP_POWERBANK`, `TA22_GRP_ESP32`, `TA22_GRP_INA219`, `TA22_GRP_MICROSD`, `TA22_GRP_WIRING`, `TA22_GRP_MIC_PORT`, `TA22_Mic_Embedded`, `TA22_MIC_CABLE_1M`, `TA22_MIC_CABLE_30M`) dengan vektor aksial bersih sehingga OLED + bezel tetap menyatu, tutup + 4 baut naik bersamaan, mikrofon terangkat lurus sejajar sumbu `GX16-5`, dan setiap label ikut bergerak menempel pada komponennya.
+2. **Tombol Toggle `Labels` ON/OFF (`#n3dLabelBtn`) & Deskripsi 3D Ringkas**:
+   - Menambahkan kontrol `Labels` di bilah 3D View untuk menyalakan atau mematikan seluruh 6 label komponen 3D kapan saja.
+   - Menghapus paragraf deskripsi panjang lama (`True 3.0 mm hollow shell... embossed SONOMETRI wordmark`) dan menggantinya dengan deskripsi ringkas satu kalimat.
+3. **Pembersihan Subjudul & Tautan Belepotan di Halaman About**:
+   - Seluruh subjudul pengganggu pada hero, kartu akordeon, simulator, dan blok backend di tab About disembunyikan; hanya subjudul pada bagian **`Tim Pengembang SONOMETRI STEI ITB`** (`Creators`) yang dipertahankan.
+   - Menghapus deretan tautan `.be-spot-links` yang menumpuk (`Raw Grafana Prometheus`, `Live JSON Packet API`, `24h CSV Table Inline`, `Location JSON API`, `Neon DB Console`, `Backend Research (william.md)`).
+4. **Empat Interaksi Visual Terukur di Halaman About**:
+   - **Before/After Hero (`#baCompareCard`)**: penggeser interaktif (`0 - 100%`) dan 3 tab (`Sebelum`, `Bandingkan`, `Sesudah`) membandingkan fakta teknis konsep awal (RPi4 + Kamera, FFT 4096, 80 KiB SRAM, output 1 dtk) melawan revisi B200 rev. 004 aktif (1 MCU ESP32-S3, 31 Pita IIR, 1.872 B SRAM, 27 jam 60/60).
+   - **Liquid Distortion Dekoratif (`#ta22LiquidTurb`)**: efek gelombang cairan SVG halus hanya pada latar belakang dekoratif `.about-hero` saat hover, tidak pernah mendistorsi teks, foto, maupun diagram teknis.
+   - **Venom Button (`.btn-venom`)**: animasi latar cair saat hover pada tombol CTA utama di About dengan label dan area klik tetap stabil.
+   - **Scannable Grid + Spiral Gallery (`#hscrollGridBtn` / `#hscrollSpiralBtn`)**: 6 kartu arsitektur sistem tampil sebagai grid 3 kolom yang langsung mudah dipindai secara bawaan, disertai opsi tombol **Spiral Gallery** yang memutar kartu dalam lintasan spiral halus dengan dukungan klik fokus.
+5. **Validasi**:
+   - Ekstraksi skrip inline `ESP32/web/public/index.html` lolos `node --check` dengan exit code `0`, bebas karakter terlarang, lalu di-commit dan di-push ke `origin/main` untuk auto-deploy Vercel `https://sonometri.vercel.app`.

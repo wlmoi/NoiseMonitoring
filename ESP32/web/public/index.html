@@ -1191,18 +1191,145 @@ body.auth-locked{overflow:hidden}
   font-size:1.48rem;font-weight:800;letter-spacing:-.025em;line-height:1.22;color:#0f172a;
 }
 #sec-about .about-hero{
+  position:relative;overflow:hidden;
   background:#ffffff;color:#0f172a;border-radius:18px;padding:24px 26px;margin-bottom:20px;
   border:1px solid var(--ab-border);box-shadow:var(--ab-shadow);
 }
+#sec-about .about-hero-liquid{
+  position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.42;
+  transition:opacity .35s var(--ab-ease);
+}
+#sec-about .about-hero:hover .about-hero-liquid{opacity:.68}
+#sec-about .about-hero-top{position:relative;z-index:1}
 #sec-about .about-hero-kicker{
   font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.09em;
   text-transform:uppercase;color:#0054a6;margin-bottom:6px;
 }
 #sec-about .about-hero h3{
-  margin:0 0 8px;font-size:1.26rem;font-weight:800;letter-spacing:-.02em;line-height:1.28;color:#0f172a;
+  margin:0 0 6px;font-size:1.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.25;color:#0f172a;
 }
-#sec-about .about-hero p{
-  margin:0;font-size:.92rem;color:#475569;opacity:1;max-width:66ch;line-height:1.62;
+/* Remove noisy redundant subtitles across About (keep Team/Creators subtitle intact) */
+#sec-about .about-hero p,
+#sec-about .acc-s,
+#sec-about .sim-sub,
+#sec-about .be-spot p,
+#sec-about .be-spot-k,
+#sec-about .hscroll-sub,
+#sec-about .hscroll-kicker{display:none !important}
+
+/* VENOM LIQUID-FILL BUTTON (STABLE TEXT & HIT AREA) */
+.btn-venom{
+  position:relative;overflow:hidden;z-index:1;isolation:isolate;
+}
+.btn-venom::before{
+  content:'';position:absolute;left:50%;top:115%;width:155%;aspect-ratio:1/1;
+  border-radius:42% 48% 44% 46%;background:rgba(2,132,199,.92);
+  transform:translate(-50%,0) scale(.2) rotate(0deg);
+  transition:transform .52s cubic-bezier(.22,1,.36,1),top .52s cubic-bezier(.22,1,.36,1),border-radius .52s ease;
+  z-index:-1;pointer-events:none;
+}
+.btn-venom:hover::before{
+  top:-32%;transform:translate(-50%,0) scale(1.18) rotate(120deg);border-radius:36% 44% 40% 48%;
+}
+.btn-venom:hover{color:#ffffff !important;border-color:#0284c7 !important}
+
+/* BEFORE / AFTER COMPARISON HERO CARD */
+.ba-card{
+  background:#ffffff;border:1px solid var(--ab-border);border-radius:18px;
+  padding:22px 24px;margin-bottom:20px;box-shadow:var(--ab-shadow);
+}
+.ba-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ba-title{margin:0;font-size:1.12rem;font-weight:800;letter-spacing:-.015em;color:#0f172a}
+.ba-tabs{display:inline-flex;gap:4px;background:#f1f5f9;padding:3px;border-radius:10px;border:1px solid rgba(15,23,42,.06)}
+.ba-tab{
+  border:none;background:transparent;color:#475569;font-size:.74rem;font-weight:700;
+  padding:6px 12px;border-radius:8px;cursor:pointer;transition:all .18s var(--ab-ease);
+}
+.ba-tab.active{background:#ffffff;color:#0054a6;box-shadow:0 1px 4px rgba(15,23,42,.08)}
+.ba-stage{
+  position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(15,23,42,.1);
+  min-height:220px;background:#f8fafc;user-select:none;touch-action:pan-y;
+}
+.ba-layer{
+  padding:20px 22px;width:100%;height:100%;
+}
+.ba-after{background:#f0f9ff;color:#0f172a}
+.ba-before{
+  position:absolute;inset:0;background:#0f172a;color:#f8fafc;
+  clip-path:inset(0 50% 0 0);
+}
+.ba-badge{
+  display:inline-block;font-family:var(--mono);font-size:.66rem;font-weight:800;
+  padding:3px 9px;border-radius:999px;margin-bottom:10px;letter-spacing:.05em;text-transform:uppercase;
+}
+.ba-before .ba-badge{background:rgba(245,158,11,.2);color:#fde68a;border:1px solid rgba(251,191,36,.35)}
+.ba-after .ba-badge{background:#dbeafe;color:#0054a6;border:1px solid rgba(0,84,166,.2)}
+.ba-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.ba-metric{
+  padding:11px 12px;border-radius:11px;
+}
+.ba-before .ba-metric{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.ba-after .ba-metric{background:#ffffff;border:1px solid rgba(0,84,166,.12)}
+.ba-mk{font-size:.68rem;font-weight:700;opacity:.72;text-transform:uppercase;letter-spacing:.04em}
+.ba-mv{font-family:var(--mono);font-size:.94rem;font-weight:800;margin-top:3px}
+.ba-before .ba-mv{color:#fde68a}
+.ba-after .ba-mv{color:#0054a6}
+.ba-ms{font-size:.72rem;opacity:.78;margin-top:2px;line-height:1.35}
+.ba-divider{
+  position:absolute;top:0;bottom:0;left:50%;width:2px;background:#0284c7;
+  transform:translateX(-50%);pointer-events:none;z-index:4;
+}
+.ba-knob{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:34px;height:34px;border-radius:50%;background:#ffffff;color:#0054a6;
+  border:2px solid #0284c7;box-shadow:0 4px 14px rgba(15,23,42,.24);
+  display:grid;place-items:center;font-weight:900;font-size:.75rem;
+}
+.ba-range{
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:5;margin:0;
+}
+@media(max-width:820px){
+  .ba-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* SCANNABLE PROJECT GRID + EXPERIMENTAL SPIRAL GALLERY MODE */
+#sec-about .hscroll-runway{height:auto !important;margin-bottom:20px}
+#sec-about .hscroll-sticky{position:relative;top:auto;overflow:visible}
+#sec-about .hscroll-viewport{overflow:visible;padding:6px 0}
+#sec-about .hscroll-track{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;
+  transform:none !important;transition:none;
+}
+#sec-about .hscroll-track .hcard{
+  flex:none;width:auto;min-height:190px;border-radius:14px;padding:16px 18px;
+  transition:transform .28s var(--ab-ease),box-shadow .28s var(--ab-ease),border-color .2s;
+}
+#sec-about .hscroll-track .hcard:hover{
+  transform:translateY(-3px);box-shadow:0 12px 26px rgba(15,23,42,.08);border-color:rgba(0,84,166,.26);
+}
+#sec-about .hscroll-foot{display:none}
+#sec-about .hscroll-sticky.spiral-mode .hscroll-viewport{
+  position:relative;height:410px;overflow:hidden;border-radius:14px;
+  background:radial-gradient(circle at 50% 50%,#f0f9ff 0%,#f8fafc 75%);
+  border:1px solid var(--ab-border);
+}
+#sec-about .hscroll-sticky.spiral-mode .hscroll-track{
+  display:block;position:relative;width:100%;height:100%;
+}
+#sec-about .hscroll-sticky.spiral-mode .hcard{
+  position:absolute;left:50%;top:50%;width:246px;min-height:142px;max-height:195px;padding:12px 14px;
+  margin-left:-123px;margin-top:-84px;overflow:hidden;cursor:pointer;will-change:transform,opacity;
+  background:#ffffff;box-shadow:0 12px 28px rgba(15,23,42,.10);
+}
+#sec-about .hscroll-sticky.spiral-mode .hcard-p{
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.73rem;line-height:1.42;
+}
+#sec-about .hscroll-sticky.spiral-mode .hcard-tags{margin-top:6px}
+@media(max-width:960px){
+  #sec-about .hscroll-track{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  #sec-about .hscroll-track{grid-template-columns:1fr}
 }
 #sec-about .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 #sec-about .hero-chip{
@@ -2031,24 +2158,107 @@ body.auth-locked{overflow:hidden}
       </div>
     </div>
 
-    <!-- CLEAN SERENE ABOUT HERO BANNER -->
+    <!-- CLEAN SERENE ABOUT HERO WITH DECORATIVE LIQUID WAVE TEXTURE -->
     <div class="about-hero">
+      <svg class="about-hero-liquid" viewBox="0 0 900 180" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <filter id="ta22LiquidFilter">
+            <feTurbulence id="ta22LiquidTurb" type="fractalNoise" baseFrequency="0.012 0.045" numOctaves="2" seed="7" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <linearGradient id="ta22WaveGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#bae6fd" stop-opacity=".55"/>
+            <stop offset="55%" stop-color="#e0f2fe" stop-opacity=".4"/>
+            <stop offset="100%" stop-color="#dbeafe" stop-opacity=".55"/>
+          </linearGradient>
+        </defs>
+        <g filter="url(#ta22LiquidFilter)">
+          <path d="M0,128 C180,76 320,168 520,112 C690,64 780,140 900,98 L900,180 L0,180 Z" fill="url(#ta22WaveGrad)"/>
+          <path d="M0,148 C210,104 390,174 610,126 C740,98 830,146 900,124 L900,180 L0,180 Z" fill="#e0f2fe" opacity=".55"/>
+        </g>
+      </svg>
       <div class="about-hero-top">
         <div>
           <div class="about-hero-kicker">STEI INSTITUT TEKNOLOGI BANDUNG</div>
-          <h3 data-i18n="ah_title">Platform Pemantauan Kebisingan Mandiri Berbasis ESP32 S3</h3>
-          <p data-i18n="ah_desc">Pelajari alur kerja Filter Bank 1/3 Oktaf Time-Domain (IEC 61260-1), arsitektur perangkat keras Node-1, pemisahan Backend dan Frontend, ekspor CSV 31 kolom, serta verifikasi B200 rev. 004.</p>
+          <h3 data-i18n="ah_title">TA22 Noise Monitoring</h3>
+          <p data-i18n="ah_desc"></p>
           <div class="hero-chips">
             <span class="hero-chip">48 kHz 24-Bit I2S</span>
             <span class="hero-chip">31 Pita IIR (1.872 B SRAM)</span>
-            <span class="hero-chip">Interval 60 Detik UTC</span>
+            <span class="hero-chip">60 Detik UTC</span>
             <span class="hero-chip">22 Pita B200 (63 Hz s.d. 8 kHz)</span>
           </div>
         </div>
         <div class="btn-grp">
-          <button class="hero-act-btn" id="btnExpandAll" type="button" data-i18n="btn_open_all">Buka Semua</button>
+          <button class="hero-act-btn btn-venom" id="btnExpandAll" type="button" data-i18n="btn_open_all">Buka Semua</button>
           <button class="hero-act-btn" id="btnCollapseAll" type="button" data-i18n="btn_close_all">Tutup Semua</button>
         </div>
+      </div>
+    </div>
+
+    <!-- BEFORE / AFTER REVISION COMPARISON HERO -->
+    <div class="ba-card" id="baCompareCard">
+      <div class="ba-hdr">
+        <h3 class="ba-title">Sebelum vs Sesudah Revisi B200 rev. 004</h3>
+        <div class="ba-tabs" id="baTabs">
+          <button class="ba-tab" type="button" data-ba-pos="100">Sebelum</button>
+          <button class="ba-tab active" type="button" data-ba-pos="50">Bandingkan</button>
+          <button class="ba-tab" type="button" data-ba-pos="0">Sesudah</button>
+        </div>
+      </div>
+      <div class="ba-stage" id="baStage">
+        <div class="ba-layer ba-after">
+          <span class="ba-badge">Sesudah Revisi (B200 rev. 004 Aktif)</span>
+          <div class="ba-grid">
+            <div class="ba-metric">
+              <div class="ba-mk">Arsitektur Node</div>
+              <div class="ba-mv">1 MCU ESP32-S3</div>
+              <div class="ba-ms">Tanpa kamera/CV, tanpa Raspberry Pi</div>
+            </div>
+            <div class="ba-metric">
+              <div class="ba-mk">Spektrum 1/3 Oktaf</div>
+              <div class="ba-mv">31 Pita IIR</div>
+              <div class="ba-ms">Time-domain kontinu, galat -0,03 s.d. -0,16 dB</div>
+            </div>
+            <div class="ba-metric">
+              <div class="ba-mk">Memori DSP SRAM</div>
+              <div class="ba-mv">1.872 Byte</div>
+              <div class="ba-ms">Beban CPU 37,7% (786 us / 2.083 us)</div>
+            </div>
+            <div class="ba-metric">
+              <div class="ba-mk">Rekaman Live</div>
+              <div class="ba-mv">27 Jam 60/60</div>
+              <div class="ba-ms">1.620 menit utuh + CSV 31 kolom (22 pita)</div>
+            </div>
+          </div>
+        </div>
+        <div class="ba-layer ba-before" id="baBeforeLayer">
+          <span class="ba-badge">Sebelum Revisi (Konsep Awal)</span>
+          <div class="ba-grid">
+            <div class="ba-metric">
+              <div class="ba-mk">Arsitektur Node</div>
+              <div class="ba-mv">RPi4 + Kamera</div>
+              <div class="ba-ms">Beban analisis citra kendaraan &amp; daya tinggi</div>
+            </div>
+            <div class="ba-metric">
+              <div class="ba-mk">Spektrum</div>
+              <div class="ba-mv">FFT 4096 Titik</div>
+              <div class="ba-ms">Jarak bin 11,72 Hz (~1 bin saja di 63 Hz)</div>
+            </div>
+            <div class="ba-metric">
+              <div class="ba-mk">Memori DSP SRAM</div>
+              <div class="ba-mv">80,0 KiB</div>
+              <div class="ba-ms">Butuh buffer FFT + jendela Hann besar</div>
+            </div>
+            <div class="ba-metric">
+              <div class="ba-mk">Output Web &amp; CSV</div>
+              <div class="ba-mv">1 dtk + LCeq/L10</div>
+              <div class="ba-ms">Belum standar 60 dtk UTC &amp; 22 pita B200</div>
+            </div>
+          </div>
+        </div>
+        <div class="ba-divider" id="baDivider"><div class="ba-knob">&harr;</div></div>
+        <input class="ba-range" id="baRange" type="range" min="0" max="100" value="50" aria-label="Bandingkan Sebelum dan Sesudah Revisi">
       </div>
     </div>
 
@@ -2088,6 +2298,7 @@ body.auth-locked{overflow:hidden}
             </select>
           </label>
           <button class="n3d-btn" id="n3dExplodeBtn" type="button">3D Exploded View</button>
+          <button class="n3d-btn active" id="n3dLabelBtn" type="button">Labels</button>
           <button class="n3d-btn active" id="n3dSpinBtn" type="button">Auto Rotate</button>
           <button class="n3d-btn" id="n3dResetBtn" type="button">Reset View</button>
         </div>
@@ -2102,7 +2313,7 @@ body.auth-locked{overflow:hidden}
         <div class="studio3d-panel">
           <div style="display:flex;flex-direction:column;gap:10px">
             <div class="n3d-story-top">
-              <button class="n3d-play-btn" id="n3dStoryPlayBtn" type="button">
+              <button class="n3d-play-btn btn-venom" id="n3dStoryPlayBtn" type="button">
                 <svg id="n3dPlayIcon" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                 <span id="n3dStoryPlayTxt">Play</span>
               </button>
@@ -2251,7 +2462,7 @@ body.auth-locked{overflow:hidden}
             <span>https://sonometri.vercel.app/api/metrics</span>
           </div>
         </div>
-        <a class="be-spot-cta" href="/api/metrics" target="_blank" rel="noopener">
+        <a class="be-spot-cta btn-venom" href="/api/metrics" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           <span data-i18n="bes_cta">Buka Website Backend Live</span>
         </a>
@@ -2260,53 +2471,37 @@ body.auth-locked{overflow:hidden}
       <div class="be-spot-grid">
         <div class="be-mini">
           <div class="be-mini-k">01 PENGIRIM</div>
-          <div class="be-mini-v">sonometri-esp32s3-01</div>
-          <div class="be-mini-s" data-i18n="bes_m1">Node 1 ESP32 S3 dan Node 2 Raspberry Pi 4 (48 kHz 24 Bit)</div>
+          <div class="be-mini-v">Node-1 ESP32-S3</div>
+          <div class="be-mini-s">48 kHz 24-Bit I2S, 31 Pita IIR</div>
         </div>
         <div class="be-mini">
           <div class="be-mini-k">02 PENGIRIMAN HTTPS</div>
-          <div class="be-mini-v" data-i18n="bes_m2_v">POST Tiap 1.0 Detik</div>
-          <div class="be-mini-s" data-i18n="bes_m2">TLS Keep Alive langsung ke endpoint /api/ingest Vercel</div>
+          <div class="be-mini-v">POST 60 Detik UTC + ACK</div>
+          <div class="be-mini-s">Antrean lokal LittleFS anti duplikasi</div>
         </div>
         <div class="be-mini">
           <div class="be-mini-k">03 RESOLVER LOKASI</div>
-          <div class="be-mini-v">Wi Fi WPS STEI ITB</div>
-          <div class="be-mini-s" data-i18n="bes_m3">Fingerprint BSSID Labtek VIII ITB Ganesha tanpa GPS</div>
+          <div class="be-mini-v">Wi-Fi WPS STEI ITB</div>
+          <div class="be-mini-s">Pemetaan BSSID &amp; OpenStreetMap</div>
         </div>
         <div class="be-mini">
           <div class="be-mini-k">04 PENYIMPANAN CLOUD</div>
           <div class="be-mini-v">Neon PostgreSQL</div>
-          <div class="be-mini-s" data-i18n="bes_m4">Database permanen 512 MB gratis siap skala 10 TB Oracle</div>
+          <div class="be-mini-s">512 MiB (~300-450 hari, 1 node)</div>
         </div>
-      </div>
-
-      <div class="be-spot-links">
-        <a class="be-ghost-btn" href="/api/metrics?format=prometheus" target="_blank" rel="noopener" data-i18n="bes_l1">Format Mentah Grafana</a>
-        <a class="be-ghost-btn" href="/api/history?mode=live" target="_blank" rel="noopener" data-i18n="bes_l2">API JSON Paket Live</a>
-        <a class="be-ghost-btn" href="/api/export.csv?range=24h&amp;inline=1" target="_blank" rel="noopener" data-i18n="bes_l3">Tabel CSV 24 Jam Inline</a>
-        <a class="be-ghost-btn" href="/api/location" target="_blank" rel="noopener" data-i18n="bes_l4">API JSON Lokasi</a>
-        <a class="be-ghost-btn" href="https://console.neon.tech" target="_blank" rel="noopener" data-i18n="bes_l5">Neon DB Console</a>
-        <a class="be-ghost-btn" href="https://github.com/wlmoi/NoiseMonitoring/blob/main/william.md" target="_blank" rel="noopener" data-i18n="bes_l6">Riset Backend (william.md)</a>
       </div>
     </div>
 
-    <!-- SCROLL-DRIVEN HORIZONTAL SLIDING ARCHITECTURE & BACKEND CARDS -->
+    <!-- SCANNABLE PROJECT ARCHITECTURE GRID + OPTIONAL SPIRAL GALLERY VIEW -->
     <div class="hscroll-runway" id="hscrollRunway">
-      <div class="hscroll-sticky">
+      <div class="hscroll-sticky" id="hscrollStickyBox">
         <div class="hscroll-top">
           <div>
-            <div class="hscroll-kicker" data-i18n="hs_kicker">PERJALANAN DATA INTERAKTIF (GESER OTOMATIS SAAT SCROLL)</div>
             <h3 class="hscroll-title" data-i18n="hs_title">Arsitektur Lengkap Sensor, Backend Cloud, dan Inspektor Live</h3>
-            <p class="hscroll-sub" data-i18n="hs_sub">Scroll ke bawah untuk menggeser kartu secara horizontal dari mikrofon hingga website backend live</p>
           </div>
           <div class="hscroll-ctrls">
-            <span class="hscroll-cnt" id="hscrollCounter">01 dari 06</span>
-            <button class="hscroll-nav" id="hscrollPrev" type="button" aria-label="Kartu Sebelumnya">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <button class="hscroll-nav" id="hscrollNext" type="button" aria-label="Kartu Berikutnya">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
+            <button class="n3d-btn active" id="hscrollGridBtn" type="button">Grid</button>
+            <button class="n3d-btn btn-venom" id="hscrollSpiralBtn" type="button">Spiral Gallery</button>
           </div>
         </div>
 
@@ -6644,6 +6839,7 @@ var cad3dCtl = null;
   const viewSelect = document.getElementById('n3dViewSelect');
   const micSelect = document.getElementById('n3dMicSelect');
   const explodeBtn = document.getElementById('n3dExplodeBtn');
+  const labelBtn = document.getElementById('n3dLabelBtn');
   const explodeRange = document.getElementById('n3dExplodeRange');
   const spinBtn = document.getElementById('n3dSpinBtn');
   const resetBtn = document.getElementById('n3dResetBtn');
@@ -6655,6 +6851,7 @@ var cad3dCtl = null;
   let activeModel = 'esp32s3'; // 'esp32s3' | 'pipro' | 'dual' | 'cad' | 'hw'
   let activeView = 'solid';    // 'solid' | 'open' | 'top' | 'clear'
   let activeMic = 'embedded';  // 'embedded' | 'cable1m' | 'cable30m'
+  let showLabels = true;
   let initialized = false, loading = false, webglFailed = false;
   let THREE = null, renderer = null, scene = null, camera = null, controls = null;
   let currentGroup = null, glbCache = {}, rafId = 0;
@@ -6674,62 +6871,62 @@ var cad3dCtl = null;
   const MODEL_DESC = {
     esp32s3: {
       id: {
-        pin: 'SONOMETRI MINIMALIS ESP32 S3 (172 x 152 x 54 MM, SIAP 3D PRINT)',
-        title: 'Stasiun Minimalis ESP32 S3, Powerbank 10.000 mAh, dan Jalur Kabel Utuh',
-        desc: 'Casing berongga dinding 3.0 mm dengan kompartemen rapi ujung ke ujung: Powerbank USB C 10.000 mAh (celah slip fit 0.60 mm per sisi), ESP32 S3 WROOM 1 N16R8 di atas 4 standoff (celah 0.50 mm per sisi), kabel daya USB C berklip, kabel I2C ke OLED depan, kabel I2S ke tiang mikrofon INMP441, dan embos minimalis SONOMETRI.'
+        pin: 'TA22 NODE-1 (ESP32-S3)',
+        title: 'Unit Pemantau Kebisingan ESP32-S3',
+        desc: 'Enklosur modular berisi ESP32-S3, powerbank 10.000 mAh, sensor baterai INA219, MicroSD, OLED 1.3 inci, dan satu titik colokan mikrofon GX16-5 (embedded, kabel 1 m, atau 30 m).'
       },
       en: {
-        pin: 'SONOMETRI MINIMALIST ESP32 S3 (172 x 152 x 54 MM, 3D PRINT READY)',
-        title: 'Minimalist ESP32 S3 Station with 10,000 mAh Powerbank and Full Cable Routing',
-        desc: 'True 3.0 mm hollow shell with clean end to end bays: 10,000 mAh USB C Powerbank (0.60 mm per side slip fit gap), ESP32 S3 WROOM 1 N16R8 on 4 standoffs (0.50 mm per side gap), clipped USB C power cable, I2C harness to flush front OLED, I2S wire up the acoustic mast to INMP441, and embossed SONOMETRI wordmark.'
+        pin: 'TA22 NODE-1 (ESP32-S3)',
+        title: 'ESP32-S3 Noise Monitoring Node',
+        desc: 'Modular enclosure housing ESP32-S3, 10,000 mAh powerbank, INA219 battery sensor, MicroSD, 1.3 in OLED, and one GX16-5 microphone bulkhead port (embedded, 1 m, or 30 m cable).'
       }
     },
     pipro: {
       id: {
-        pin: 'SONOMETRI MINIMALIS RASPBERRY PI 4 (194 x 158 x 58 MM, SIAP 3D PRINT)',
-        title: 'Stasiun Minimalis Raspberry Pi 4, Powerbank 10.000 mAh, dan Kabel Rapi',
-        desc: 'Tata letak planar sejajar di dalam bak berongga 3.0 mm: Powerbank USB C 10.000 mAh di kompartemen belakang (celah 0.60 mm), Raspberry Pi 4 Model B utuh dengan heatsink di kompartemen depan (celah 0.50 mm di atas 4 standoff M2.5), lengkap dengan kabel daya USB C, kabel I2C OLED, kabel I2S mikrofon, dan logo 3D SONOMETRI.'
+        pin: 'TA22 NODE-2 (RASPBERRY PI 4)',
+        title: 'Unit Pemantau Raspberry Pi 4',
+        desc: 'Varian berbasis Raspberry Pi 4 Model B dengan powerbank 10.000 mAh, layar OLED depan, dan jalur mikrofon INMP441.'
       },
       en: {
-        pin: 'SONOMETRI MINIMALIST RASPBERRY PI 4 (194 x 158 x 58 MM, 3D PRINT READY)',
-        title: 'Minimalist Raspberry Pi 4 Station with 10,000 mAh Powerbank and Clean Wiring',
-        desc: 'Side by side planar layout inside a 3.0 mm hollow tub: 10,000 mAh USB C Powerbank in the rear cradle (0.60 mm gap), full Raspberry Pi 4 Model B with heatsink in the front cradle (0.50 mm gap on 4 M2.5 standoffs), complete with routed USB C power cable, I2C OLED wire, I2S mic wire, and 3D SONOMETRI logo.'
+        pin: 'TA22 NODE-2 (RASPBERRY PI 4)',
+        title: 'Raspberry Pi 4 Monitoring Node',
+        desc: 'Raspberry Pi 4 Model B variant paired with a 10,000 mAh powerbank, front OLED display, and INMP441 microphone.'
       }
     },
     dual: {
       id: {
-        pin: 'SONOMETRI MINIMALIS DUAL KIT (232 x 174 x 60 MM, RPI4 DAN ESP32 S3)',
-        title: 'Stasiun Terpadu Dual Kit: RPi4, ESP32 S3, dan Powerbank Dual USB C 20.000 mAh',
-        desc: 'Menggabungkan 3 kompartemen presisi dalam 1 casing minimalis berongga: Powerbank Dual Port 20.000 mAh menyuplai 2 jalur kabel USB C terpisah ke Raspberry Pi 4 (kiri depan) dan ESP32 S3 (kanan depan), lengkap dengan klip kabel cetak 3D, OLED depan, tiang mikrofon CAD asli, dan celah slip fit teraudit 0.00 mm tabrakan.'
+        pin: 'TA22 DUAL KIT (RPI4 + ESP32-S3)',
+        title: 'Unit Uji Paralel Dual Kit',
+        desc: 'Enklosur uji berdampingan berisi Raspberry Pi 4, ESP32-S3, dan powerbank dual port 20.000 mAh untuk perbandingan langsung.'
       },
       en: {
-        pin: 'SONOMETRI MINIMALIST DUAL KIT (232 x 174 x 60 MM, RPI4 AND ESP32 S3)',
-        title: 'Unified Dual Kit Station: RPi4, ESP32 S3, and 20,000 mAh Dual USB C Powerbank',
-        desc: 'Unites 3 precision cradles inside one minimalist hollow enclosure: a 20,000 mAh dual port Powerbank feeding two separate routed USB C power cables to Raspberry Pi 4 (front left) and ESP32 S3 (front right), complete with printed cable clips, flush OLED, real CAD mic mast, and zero collision slip fit tolerances.'
+        pin: 'TA22 DUAL KIT (RPI4 + ESP32-S3)',
+        title: 'Dual Kit Parallel Test Station',
+        desc: 'Side-by-side enclosure housing Raspberry Pi 4, ESP32-S3, and a 20,000 mAh dual-port powerbank for direct comparison.'
       }
     },
     cad: {
       id: {
-        pin: 'CAD ASSEMBLY ASLI SUARA_3D_Print_Ready_v2 (22.044 SEGITIGA)',
-        title: 'Model CAD 3D Print Asli Repositori (20 Bagian Bernama)',
-        desc: 'Memuat langsung geometri CAD asli hasil konversi SUARA_v2_Complete_Assembly.obj mencakup base enclosure, top lid, mic wand, acoustic cap, modul INMP441, GPS, dan ESP32 S3.'
+        pin: 'CAD ASSEMBLY (20 BAGIAN)',
+        title: 'Model CAD Perakitan Awal',
+        desc: 'Geometri CAD asli repositori berisi dasar casing, tutup atas, tiang mikrofon, dan modul elektronika.'
       },
       en: {
-        pin: 'ORIGINAL REPO CAD ASSEMBLY SUARA_3D_Print_Ready_v2 (22,044 TRIANGLES)',
-        title: 'Original 3D Print Production CAD Assembly (20 Named Parts)',
-        desc: 'Directly renders the authentic repository CAD geometry converted from SUARA_v2_Complete_Assembly.obj including base enclosure, top lid, mic wand, acoustic cap, INMP441, GPS, and ESP32 S3.'
+        pin: 'CAD ASSEMBLY (20 PARTS)',
+        title: 'Reference CAD Assembly',
+        desc: 'Repository CAD geometry covering the base enclosure, top lid, microphone mast, and electronics modules.'
       }
     },
     hw: {
       id: {
-        pin: 'AUTODESK INVENTOR STL ASLI (Hardware/Desain_02_Ver_06)',
-        title: 'Koleksi 10 Part CAD Asli Folder Hardware (Desain 02 Ver 06)',
-        desc: 'Menampilkan seluruh 10 file STL asli dari folder Hardware/Desain_02_Ver_06 (Mic_atas, Mic_cap, Adapter_shield, Battery_holder, Mic_holder, Cable_hook, Electricity_cable_holder, dan PushButton_holder).'
+        pin: 'PART HARDWARE (10 STL)',
+        title: 'Koleksi 10 Part CAD Hardware',
+        desc: 'Kumpulan 10 berkas STL komponen mekanik dari folder Hardware Desain 02 Ver 06.'
       },
       en: {
-        pin: 'ORIGINAL AUTODESK INVENTOR STLs (Hardware/Desain_02_Ver_06)',
-        title: 'All 10 Authentic Hardware Folder CAD Parts (Desain 02 Ver 06)',
-        desc: 'Displays all 10 original STL meshes from Hardware/Desain_02_Ver_06 (Mic_atas, Mic_cap, Adapter_shield, Battery_holder, Mic_holder, Cable_hook, Electricity_cable_holder, and PushButton_holder).'
+        pin: 'HARDWARE PARTS (10 STLS)',
+        title: 'Hardware CAD Part Set',
+        desc: 'All 10 mechanical STL components from Hardware Desain 02 Ver 06.'
       }
     }
   };
@@ -6747,6 +6944,24 @@ var cad3dCtl = null;
     'Mic_Bulkhead_Collar', 'Casing_Mic_Wand', '04_Mic_Acoustic_Cap',
     'TA22_Shell_Lid', 'TA22_Shell_Gasket', 'TA22_Lid_Screw'
   ]);
+
+  // Clean axial sub-assembly explode vectors for TA22 ESP32-S3 (zero detached screens or sideways drift)
+  const TA22_GRP_EXPLODE = {
+    'TA22_Mic_Embedded': [0, 1.38, 0],
+    'TA22_GRP_MIC_PORT': [0, 0.90, 0],
+    'TA22_MIC_CABLE_1M': [0, 0.90, 0],
+    'TA22_MIC_CABLE_30M': [0, 0.90, 0],
+    'TA22_GRP_LID': [0, 0.90, 0],
+    'TA22_GRP_GASKET': [0, 0.48, 0],
+    'TA22_GRP_ESP32': [0, 0.24, 0.14],
+    'TA22_GRP_POWERBANK': [0, 0.18, -0.26],
+    'TA22_GRP_INA219': [0.24, 0.28, 0],
+    'TA22_GRP_MICROSD': [0.18, 0.22, 0.16],
+    'TA22_GRP_WIRING': [0, 0.16, 0],
+    'TA22_GRP_OLED': [0, 0.0, 0.48],
+    'TA22_GRP_NAMEPLATE': [0, 0.0, 0.48],
+    'TA22_GRP_BASE': [0, -0.46, 0]
+  };
 
   const EXPLODE_VECS = {
     'TA22_Shell_Lid': [0, 0.92, 0],
@@ -6825,7 +7040,17 @@ var cad3dCtl = null;
     if (modelSelect) modelSelect.value = activeModel;
     if (micSelect) micSelect.value = activeMic;
     if (explodeBtn) explodeBtn.classList.toggle('active', tgtExplode > 0.05);
+    if (labelBtn) labelBtn.classList.toggle('active', showLabels);
     if (spinBtn) spinBtn.classList.toggle('active', isAutoSpin);
+  }
+
+  function updateLabelVisibility() {
+    if (!currentGroup) return;
+    currentGroup.traverse(o => {
+      if (o.userData && o.userData.isTa22Label) {
+        o.visible = showLabels;
+      }
+    });
   }
 
   function updateModelBtns() {
@@ -6906,12 +7131,25 @@ var cad3dCtl = null;
     return m;
   }
 
-  // ULTRA-DETAILED, UNAMBIGUOUS PROCEDURAL 3D CAD ASSEMBLY FOR TA22 NODE-1 (ESP32-S3)
+  // ULTRA-DETAILED, CLEANLY GROUPED PROCEDURAL 3D CAD ASSEMBLY FOR TA22 NODE-1 (ESP32-S3)
   function buildTa22Node3D() {
     const root = new THREE.Group();
     root.name = 'TA22_NODE1_ROOT';
 
-    // Shared realistic materials
+    const makeSubGrp = (name) => {
+      const g = new THREE.Group();
+      g.name = name;
+      root.add(g);
+      return g;
+    };
+    const attachLabel = (grp, txt, pos, col) => {
+      const sp = makeLabelSprite(txt, col);
+      sp.position.set(pos[0], pos[1], pos[2]);
+      sp.userData.isTa22Label = true;
+      grp.add(sp);
+      return sp;
+    };
+
     const shellMat = () => new THREE.MeshStandardMaterial({ color: 0xe6edf6, roughness: 0.34, metalness: 0.06 });
     const lidMat = () => new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.28, metalness: 0.05 });
     const gasketMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.05 });
@@ -6924,49 +7162,44 @@ var cad3dCtl = null;
     const amberLed = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.9 });
     const skyLed = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.95 });
 
-    // Dimensions: 180 x 134 x 62 mm -> 3.60 x 2.68 x 1.24 units (floor y = -0.60, rim y = +0.44, lid top y = +0.58)
     const W = 3.60, D = 2.68, wallH = 1.04, t = 0.09, yBase = -0.60;
 
-    // --- 1. HOLLOW ENCLOSURE BASE & 4 WALLS ---
+    // 1. HOLLOW ENCLOSURE BASE TUB (1 RIGID SUB-ASSEMBLY)
+    const gBase = makeSubGrp('TA22_GRP_BASE');
     const baseFloor = new THREE.Mesh(new THREE.BoxGeometry(W, t, D), shellMat());
-    baseFloor.position.set(0, yBase, 0);
-    baseFloor.name = 'TA22_Shell_Base';
-    root.add(baseFloor);
-
-    // Rear wall, left wall, right wall, front wall (with OLED opening illusion)
+    baseFloor.position.set(0, yBase, 0); baseFloor.name = 'TA22_Shell_Base'; gBase.add(baseFloor);
     const wBack = new THREE.Mesh(new THREE.BoxGeometry(W, wallH, t), shellMat());
-    wBack.position.set(0, yBase + wallH / 2, -D / 2 + t / 2); wBack.name = 'TA22_Shell_Wall'; root.add(wBack);
+    wBack.position.set(0, yBase + wallH / 2, -D / 2 + t / 2); wBack.name = 'TA22_Shell_Wall'; gBase.add(wBack);
     const wFront = new THREE.Mesh(new THREE.BoxGeometry(W, wallH, t), shellMat());
-    wFront.position.set(0, yBase + wallH / 2, D / 2 - t / 2); wFront.name = 'TA22_Shell_Wall'; root.add(wFront);
+    wFront.position.set(0, yBase + wallH / 2, D / 2 - t / 2); wFront.name = 'TA22_Shell_Wall'; gBase.add(wFront);
     const wLeft = new THREE.Mesh(new THREE.BoxGeometry(t, wallH, D - 2 * t), shellMat());
-    wLeft.position.set(-W / 2 + t / 2, yBase + wallH / 2, 0); wLeft.name = 'TA22_Shell_Wall'; root.add(wLeft);
+    wLeft.position.set(-W / 2 + t / 2, yBase + wallH / 2, 0); wLeft.name = 'TA22_Shell_Wall'; gBase.add(wLeft);
     const wRight = new THREE.Mesh(new THREE.BoxGeometry(t, wallH, D - 2 * t), shellMat());
-    wRight.position.set(W / 2 - t / 2, yBase + wallH / 2, 0); wRight.name = 'TA22_Shell_Wall'; root.add(wRight);
-
-    // Internal bay divider wall separating big rear Powerbank from front electronics
+    wRight.position.set(W / 2 - t / 2, yBase + wallH / 2, 0); wRight.name = 'TA22_Shell_Wall'; gBase.add(wRight);
     const divider = new THREE.Mesh(new THREE.BoxGeometry(W - 0.24, 0.36, 0.06), shellMat());
-    divider.position.set(0, yBase + 0.22, -0.02); divider.name = 'TA22_Shell_Base'; root.add(divider);
-
-    // Mounting ears (left & right bottom flanges)
+    divider.position.set(0, yBase + 0.22, -0.02); divider.name = 'TA22_Shell_Base'; gBase.add(divider);
     [-W / 2 - 0.14, W / 2 + 0.14].forEach(ex => {
       const ear = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 1.40), darkMetal);
-      ear.position.set(ex, yBase + 0.02, 0); ear.name = 'TA22_Shell_Base'; root.add(ear);
+      ear.position.set(ex, yBase + 0.02, 0); ear.name = 'TA22_Shell_Base'; gBase.add(ear);
     });
 
-    // Rubber IP54 Perimeter Gasket
+    // 2. RUBBER IP54 PERIMETER GASKET
+    const gGasket = makeSubGrp('TA22_GRP_GASKET');
     const gTop = new THREE.Mesh(new THREE.BoxGeometry(W - 0.04, 0.04, D - 0.04), gasketMat);
-    gTop.position.set(0, yBase + wallH + 0.02, 0); gTop.name = 'TA22_Shell_Gasket'; root.add(gTop);
+    gTop.position.set(0, yBase + wallH + 0.02, 0); gTop.name = 'TA22_Shell_Gasket'; gGasket.add(gTop);
 
-    // Top Lid + 4 M3 Stainless Corner Screws
+    // 3. TOP LID + 4 M3 STAINLESS CORNER SCREWS (1 RIGID SUB-ASSEMBLY)
+    const gLid = makeSubGrp('TA22_GRP_LID');
     const lid = new THREE.Mesh(new THREE.BoxGeometry(W + 0.04, 0.11, D + 0.04), lidMat());
-    lid.position.set(0, yBase + wallH + 0.095, 0); lid.name = 'TA22_Shell_Lid'; root.add(lid);
+    lid.position.set(0, yBase + wallH + 0.095, 0); lid.name = 'TA22_Shell_Lid'; gLid.add(lid);
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
       const scr = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 16), metalMat);
       scr.position.set(sx * (W / 2 - 0.14), yBase + wallH + 0.16, sz * (D / 2 - 0.14));
-      scr.name = 'TA22_Lid_Screw'; root.add(scr);
+      scr.name = 'TA22_Lid_Screw'; gLid.add(scr);
     });
 
-    // --- 2. FRONT ENGRAVED "TA22" PLATE + FLUSH 1.3" OLED SH1106 ---
+    // 4. FRONT ENGRAVED "TA22" PLATE
+    const gPlate = makeSubGrp('TA22_GRP_NAMEPLATE');
     const ta22Tex = makeCanvasTex(320, 128, (cx, w, h) => {
       cx.fillStyle = '#0f2942'; cx.fillRect(0, 0, w, h);
       cx.strokeStyle = '#38bdf8'; cx.lineWidth = 6; cx.strokeRect(6, 6, w - 12, h - 12);
@@ -6977,15 +7210,18 @@ var cad3dCtl = null;
     });
     const nameplate = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.36, 0.03), new THREE.MeshStandardMaterial({ map: ta22Tex, roughness: 0.35 }));
     nameplate.position.set(-0.98, yBase + 0.54, D / 2 + 0.015);
-    nameplate.name = 'TA22_Nameplate'; root.add(nameplate);
+    nameplate.name = 'TA22_Nameplate'; gPlate.add(nameplate);
 
-    // Flush OLED 1.3" SH1106 Module on Front Center-Right
+    // 5. FLUSH OLED 1.3" SH1106 MODULE (BEZEL + LIVE SCREEN LOCKED IN ONE GROUP)
+    const gOled = makeSubGrp('TA22_GRP_OLED');
     const oledBezel = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.64, 0.06), darkMetal);
-    oledBezel.position.set(0.28, yBase + 0.54, D / 2 + 0.015); oledBezel.name = 'TA22_OLED_Assy'; root.add(oledBezel);
+    oledBezel.position.set(0.28, yBase + 0.54, D / 2 + 0.015); oledBezel.name = 'TA22_OLED_Assy'; gOled.add(oledBezel);
     const oledScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.50), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15 }));
-    oledScreen.position.set(0.28, yBase + 0.54, D / 2 + 0.048); oledScreen.name = 'HW_OLED_Screen'; root.add(oledScreen);
+    oledScreen.position.set(0.28, yBase + 0.54, D / 2 + 0.048); oledScreen.name = 'HW_OLED_Screen'; gOled.add(oledScreen);
+    attachLabel(gOled, 'OLED 1.3" SH1106', [0.28, yBase + 1.00, D / 2 + 0.12], '#7dd3fc');
 
-    // --- 3. BIG HIGH-CAPACITY POWERBANK 10.000 mAh (REAR BAY z = -0.68) ---
+    // 6. BIG HIGH-CAPACITY POWERBANK 10.000 mAh
+    const gPb = makeSubGrp('TA22_GRP_POWERBANK');
     const pbTex = makeCanvasTex(512, 220, (cx, w, h) => {
       cx.fillStyle = '#1e293b'; cx.fillRect(0, 0, w, h);
       cx.strokeStyle = '#475569'; cx.lineWidth = 4; cx.strokeRect(8, 8, w - 16, h - 16);
@@ -7003,17 +7239,17 @@ var cad3dCtl = null;
       new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.45 })
     ];
     const pbBody = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.52, 1.06), pbMats);
-    pbBody.position.set(-0.22, yBase + 0.32, -0.68); pbBody.name = 'TA22_Powerbank'; root.add(pbBody);
-    // 4 Glowing Battery LEDs on Powerbank top right
+    pbBody.position.set(-0.22, yBase + 0.32, -0.68); pbBody.name = 'TA22_Powerbank'; gPb.add(pbBody);
     for (let k = 0; k < 4; k++) {
       const ld = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.025, 0.055), skyLed);
-      ld.position.set(0.86, yBase + 0.585, -0.88 + k * 0.13); ld.name = 'TA22_Powerbank'; root.add(ld);
+      ld.position.set(0.86, yBase + 0.585, -0.88 + k * 0.13); ld.name = 'TA22_Powerbank'; gPb.add(ld);
     }
-    // USB-C Output Port on right face of Powerbank
     const pbPort = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 0.22), metalMat);
-    pbPort.position.set(1.12, yBase + 0.32, -0.58); pbPort.name = 'TA22_Powerbank'; root.add(pbPort);
+    pbPort.position.set(1.12, yBase + 0.32, -0.58); pbPort.name = 'TA22_Powerbank'; gPb.add(pbPort);
+    attachLabel(gPb, 'Powerbank 10.000 mAh', [-0.22, yBase + 0.88, -0.68], '#38bdf8');
 
-    // --- 4. SENSOR BATERAI INA219 (I2C VOLTAGE & CURRENT SENSOR, RIGHT BAY x=+1.22, z=+0.18) ---
+    // 7. SENSOR BATERAI INA219 (I2C VOLTAGE & CURRENT SENSOR)
+    const gIna = makeSubGrp('TA22_GRP_INA219');
     const inaTex = makeCanvasTex(256, 200, (cx, w, h) => {
       cx.fillStyle = '#0054a6'; cx.fillRect(0, 0, w, h);
       cx.fillStyle = '#ffffff'; cx.font = 'bold 34px Consolas, monospace'; cx.textAlign = 'center';
@@ -7025,24 +7261,24 @@ var cad3dCtl = null;
     const inaPcb = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.05, 0.52), [
       pcbBlue, pcbBlue, new THREE.MeshStandardMaterial({ map: inaTex, roughness: 0.35 }), pcbBlue, pcbBlue, pcbBlue
     ]);
-    inaPcb.position.set(1.26, yBase + 0.18, 0.24); inaPcb.name = 'TA22_INA219'; root.add(inaPcb);
+    inaPcb.position.set(1.26, yBase + 0.18, 0.24); inaPcb.name = 'TA22_INA219'; gIna.add(inaPcb);
     const inaShunt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.09), metalMat);
-    inaShunt.position.set(1.18, yBase + 0.23, 0.24); inaShunt.name = 'TA22_INA219'; root.add(inaShunt);
+    inaShunt.position.set(1.18, yBase + 0.23, 0.24); inaShunt.name = 'TA22_INA219'; gIna.add(inaShunt);
     const inaTerm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 0.24), blueAccent);
-    inaTerm.position.set(1.42, yBase + 0.26, 0.16); inaTerm.name = 'TA22_INA219'; root.add(inaTerm);
+    inaTerm.position.set(1.42, yBase + 0.26, 0.16); inaTerm.name = 'TA22_INA219'; gIna.add(inaTerm);
     const inaLed = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.035, 0.045), amberLed);
-    inaLed.position.set(1.06, yBase + 0.22, 0.36); inaLed.name = 'TA22_INA219'; root.add(inaLed);
+    inaLed.position.set(1.06, yBase + 0.22, 0.36); inaLed.name = 'TA22_INA219'; gIna.add(inaLed);
+    attachLabel(gIna, 'Sensor Baterai INA219', [1.26, yBase + 0.62, 0.24], '#f59e0b');
 
-    // --- 5. ESP32-S3-WROOM-1-N16R8 DEVKIT (FRONT-LEFT BAY x=-0.42, z=+0.58) ---
+    // 8. ESP32-S3-WROOM-1-N16R8 DEVKIT
+    const gEsp = makeSubGrp('TA22_GRP_ESP32');
     const espY = yBase + 0.20;
     const espPcb = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.05, 0.68), pcbBlack);
-    espPcb.position.set(-0.42, espY, 0.58); espPcb.name = 'TA22_ESP32S3'; root.add(espPcb);
-    // 4 Brass Standoffs under ESP32-S3
+    espPcb.position.set(-0.42, espY, 0.58); espPcb.name = 'TA22_ESP32S3'; gEsp.add(espPcb);
     [[-0.62, -0.26], [0.62, -0.26], [-0.62, 0.26], [0.62, 0.26]].forEach(([dx, dz]) => {
       const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.14, 12), brassMat);
-      st.position.set(-0.42 + dx, yBase + 0.11, 0.58 + dz); st.name = 'TA22_ESP32S3'; root.add(st);
+      st.position.set(-0.42 + dx, yBase + 0.11, 0.58 + dz); st.name = 'TA22_ESP32S3'; gEsp.add(st);
     });
-    // Brushed RF Shield Can etched "ESP32-S3 N16R8"
     const rfTex = makeCanvasTex(256, 200, (cx, w, h) => {
       cx.fillStyle = '#cbd5e1'; cx.fillRect(0, 0, w, h);
       cx.strokeStyle = '#64748b'; cx.lineWidth = 5; cx.strokeRect(6, 6, w - 12, h - 12);
@@ -7054,49 +7290,46 @@ var cad3dCtl = null;
     const rfCan = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 0.44), [
       metalMat, metalMat, new THREE.MeshStandardMaterial({ map: rfTex, roughness: 0.26, metalness: 0.72 }), metalMat, metalMat, metalMat
     ]);
-    rfCan.position.set(-0.62, espY + 0.07, 0.58); rfCan.name = 'TA22_ESP32S3'; root.add(rfCan);
-    // Wi-Fi PCB antenna strip
+    rfCan.position.set(-0.62, espY + 0.07, 0.58); rfCan.name = 'TA22_ESP32S3'; gEsp.add(rfCan);
     const ant = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.015, 0.40), brassMat);
-    ant.position.set(-1.01, espY + 0.032, 0.58); ant.name = 'TA22_ESP32S3'; root.add(ant);
-    // Dual-row gold header rails + USB-C port + LED
+    ant.position.set(-1.01, espY + 0.032, 0.58); ant.name = 'TA22_ESP32S3'; gEsp.add(ant);
     [-0.29, 0.29].forEach(dz => {
       const hdr = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.07, 0.06), darkMetal);
-      hdr.position.set(-0.42, espY + 0.055, 0.58 + dz); hdr.name = 'TA22_ESP32S3'; root.add(hdr);
+      hdr.position.set(-0.42, espY + 0.055, 0.58 + dz); hdr.name = 'TA22_ESP32S3'; gEsp.add(hdr);
     });
     const espUsbc = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.20), metalMat);
-    espUsbc.position.set(0.26, espY + 0.06, 0.58); espUsbc.name = 'TA22_ESP32S3'; root.add(espUsbc);
+    espUsbc.position.set(0.26, espY + 0.06, 0.58); espUsbc.name = 'TA22_ESP32S3'; gEsp.add(espUsbc);
     const espLed = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.05), skyLed);
-    espLed.position.set(0.04, espY + 0.045, 0.74); espLed.name = 'TA22_ESP32S3'; root.add(espLed);
+    espLed.position.set(0.04, espY + 0.045, 0.74); espLed.name = 'TA22_ESP32S3'; gEsp.add(espLed);
+    attachLabel(gEsp, 'ESP32-S3 N16R8', [-0.42, espY + 0.48, 0.58], '#38bdf8');
 
-    // --- 6. MICROSD 16 GB LOCAL BACKUP MODULE (FRONT-RIGHT BAY x=+0.86, z=+0.86) ---
+    // 9. MICROSD 16 GB LOCAL BACKUP MODULE
+    const gSd = makeSubGrp('TA22_GRP_MICROSD');
     const sdPcb = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.04, 0.44), pcbBlue);
-    sdPcb.position.set(0.92, yBase + 0.16, 0.88); sdPcb.name = 'TA22_MicroSD'; root.add(sdPcb);
+    sdPcb.position.set(0.92, yBase + 0.16, 0.88); sdPcb.name = 'TA22_MicroSD'; gSd.add(sdPcb);
     const sdSlot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.05, 0.30), metalMat);
-    sdSlot.position.set(0.96, yBase + 0.205, 0.88); sdSlot.name = 'TA22_MicroSD'; root.add(sdSlot);
+    sdSlot.position.set(0.96, yBase + 0.205, 0.88); sdSlot.name = 'TA22_MicroSD'; gSd.add(sdSlot);
     const sdCard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.025, 0.22), pcbBlack);
-    sdCard.position.set(1.12, yBase + 0.205, 0.88); sdCard.name = 'TA22_MicroSD'; root.add(sdCard);
+    sdCard.position.set(1.12, yBase + 0.205, 0.88); sdCard.name = 'TA22_MicroSD'; gSd.add(sdCard);
+    attachLabel(gSd, 'MicroSD 16 GB', [0.92, yBase + 0.54, 0.88], '#94a3b8');
 
-    // --- 7. ONE SINGLE CRYSTAL-CLEAR MICROPHONE BULKHEAD PORT (GX16-5 AT x=-1.46, y=+0.44, z=+0.15) ---
-    // Mounted right on the LEFT-TOP BULKHEAD so Embedded / 1 m / 30 m ALL plug into THIS ONE EXACT POINT!
+    // 10. SINGLE CRYSTAL-CLEAR MICROPHONE BULKHEAD PORT (GX16-5)
     const px = -1.42, py = yBase + wallH + 0.15, pz = 0.18;
-    const portGroup = new THREE.Group();
-    portGroup.name = 'TA22_Mic_Port';
+    const gPort = makeSubGrp('TA22_GRP_MIC_PORT');
     const portBody = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.165, 0.24, 24), metalMat);
-    portBody.position.set(px, py - 0.04, pz); portBody.name = 'TA22_Mic_Port'; portGroup.add(portBody);
+    portBody.position.set(px, py - 0.04, pz); portBody.name = 'TA22_Mic_Port'; gPort.add(portBody);
     const portRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 12, 28), skyLed);
-    portRing.rotation.x = Math.PI / 2; portRing.position.set(px, py + 0.05, pz); portRing.name = 'TA22_Mic_Port'; portGroup.add(portRing);
-    // 5 Gold Aviation Pins visible on top face of the GX16-5 socket
+    portRing.rotation.x = Math.PI / 2; portRing.position.set(px, py + 0.05, pz); portRing.name = 'TA22_Mic_Port'; gPort.add(portRing);
     for (let k = 0; k < 5; k++) {
       const a = (k / 5) * Math.PI * 2;
       const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.06, 8), brassMat);
       pin.position.set(px + Math.cos(a) * 0.065, py + 0.075, pz + Math.sin(a) * 0.065);
-      pin.name = 'TA22_Mic_Port'; portGroup.add(pin);
+      pin.name = 'TA22_Mic_Port'; gPort.add(pin);
     }
-    root.add(portGroup);
+    attachLabel(gPort, 'Colokan Mic 1 Titik (GX16-5)', [px, py + 1.32, pz], '#fbbf24');
 
-    // MODE A: EMBEDDED MICROPHONE (Screws directly onto that EXACT GX16-5 port at px, py, pz!)
-    const gEmb = new THREE.Group();
-    gEmb.name = 'TA22_Mic_Embedded';
+    // MODE A: EMBEDDED MICROPHONE (Lifts cleanly straight up on explode!)
+    const gEmb = makeSubGrp('TA22_Mic_Embedded');
     const embPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.16, 20), darkMetal);
     embPlug.position.set(px, py + 0.14, pz); embPlug.name = 'TA22_Mic_Embedded'; gEmb.add(embPlug);
     const embMast = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.72, 20), metalMat);
@@ -7107,11 +7340,9 @@ var cad3dCtl = null;
     embMems.position.set(px, py + 0.97, pz); embMems.name = 'TA22_Mic_Embedded'; gEmb.add(embMems);
     const embWind = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.105, 0.24, 20), new THREE.MeshStandardMaterial({ color: 0x0054a6, roughness: 0.65, transparent: true, opacity: 0.72 }));
     embWind.position.set(px, py + 0.99, pz); embWind.name = 'TA22_Mic_Embedded'; gEmb.add(embWind);
-    root.add(gEmb);
 
-    // MODE B: 1 METER MODULAR CABLE (Plugs into THAT EXACT GX16-5 port at px, py, pz!)
-    const g1m = new THREE.Group();
-    g1m.name = 'TA22_MIC_CABLE_1M';
+    // MODE B: 1 METER MODULAR CABLE
+    const g1m = makeSubGrp('TA22_MIC_CABLE_1M');
     const plug1 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.18, 20), blueAccent);
     plug1.position.set(px, py + 0.15, pz); g1m.add(plug1);
     addWire(g1m, [
@@ -7127,11 +7358,9 @@ var cad3dCtl = null;
     const head1 = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.10, 0.24, 20), blueAccent);
     head1.position.set(px - 1.12, yBase + 1.42, pz + 0.55); g1m.add(head1);
     g1m.visible = false;
-    root.add(g1m);
 
-    // MODE C: 30 METER EXTENSION CABLE + REEL + LINE BOOSTER (Plugs into THAT EXACT GX16-5 port!)
-    const g30m = new THREE.Group();
-    g30m.name = 'TA22_MIC_CABLE_30M';
+    // MODE C: 30 METER EXTENSION CABLE + REEL + LINE BOOSTER
+    const g30m = makeSubGrp('TA22_MIC_CABLE_30M');
     const plug30 = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.18, 20), amberLed);
     plug30.position.set(px, py + 0.15, pz); g30m.add(plug30);
     addWire(g30m, [
@@ -7141,7 +7370,6 @@ var cad3dCtl = null;
       [px - 1.48, yBase + 0.18, pz + 0.42],
       [px - 1.75, yBase + 1.35, pz + 0.42]
     ], 0.042, 0xf59e0b, 'TA22_MIC_CABLE_30M');
-    // 30 m Coiled Cable Spool + Inline Line Driver Pod
     for (let k = 0; k < 4; k++) {
       const coil = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.036, 10, 28), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 }));
       coil.rotation.x = Math.PI / 2;
@@ -7155,44 +7383,17 @@ var cad3dCtl = null;
     const head30 = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.105, 0.26, 20), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45 }));
     head30.position.set(px - 1.75, yBase + 1.84, pz + 0.42); g30m.add(head30);
     g30m.visible = false;
-    root.add(g30m);
 
-    // --- 8. CLEAR COLOR-CODED INTERNAL WIRING (ZERO AMBIGUITY!) ---
-    // (a) Powerbank USB-C -> INA219 VIN+ -> ESP32-S3 5V (Red +5V, Black GND)
-    addWire(root, [[1.12, yBase + 0.34, -0.56], [1.46, yBase + 0.34, -0.22], [1.42, yBase + 0.28, 0.12]], 0.028, 0xdc2626, 'TA22_Wiring');
-    addWire(root, [[1.42, yBase + 0.26, 0.22], [0.85, yBase + 0.24, 0.34], [0.28, espY + 0.06, 0.56]], 0.026, 0xdc2626, 'TA22_Wiring');
-    addWire(root, [[1.12, yBase + 0.28, -0.62], [1.32, yBase + 0.22, -0.22], [0.35, espY + 0.04, 0.50]], 0.022, 0x1e293b, 'TA22_Wiring');
-    // (b) GX16-5 Mic Port Underside -> ESP32-S3 I2S GPIO40/41/1 (Sky Blue & Amber)
-    addWire(root, [[px, py - 0.16, pz], [px + 0.16, espY + 0.12, pz + 0.18], [-0.88, espY + 0.08, 0.32]], 0.022, 0x38bdf8, 'TA22_Wiring');
-    addWire(root, [[px + 0.04, py - 0.16, pz + 0.04], [px + 0.22, espY + 0.10, pz + 0.24], [-0.78, espY + 0.08, 0.32]], 0.020, 0xf59e0b, 'TA22_Wiring');
-    // (c) ESP32-S3 -> OLED I2C (GPIO47/21) & INA219 I2C
-    addWire(root, [[-0.08, espY + 0.08, 0.86], [0.18, yBase + 0.36, 1.08], [0.28, yBase + 0.48, D / 2 - 0.06]], 0.020, 0x0284c7, 'TA22_Wiring');
-    addWire(root, [[0.14, espY + 0.08, 0.34], [0.72, yBase + 0.20, 0.26], [1.05, yBase + 0.20, 0.24]], 0.018, 0x38bdf8, 'TA22_Wiring');
-    // (d) ESP32-S3 -> MicroSD SPI
-    addWire(root, [[0.16, espY + 0.07, 0.80], [0.52, yBase + 0.20, 0.88], [0.68, yBase + 0.18, 0.88]], 0.018, 0x94a3b8, 'TA22_Wiring');
-
-    // --- 9. CRISP FLOATING 3D COMPONENT CALLOUT LABELS ---
-    const labelGroup = new THREE.Group();
-    labelGroup.name = 'TA22_LABELS_INTERNAL';
-    const labels = [
-      { txt: 'Powerbank 10.000 mAh', pos: [-0.22, 0.48, -0.68], col: '#38bdf8' },
-      { txt: 'Sensor Baterai INA219', pos: [1.26, 0.22, 0.24], col: '#f59e0b' },
-      { txt: 'ESP32-S3 N16R8', pos: [-0.42, 0.22, 0.58], col: '#38bdf8' },
-      { txt: 'MicroSD 16 GB', pos: [0.92, 0.14, 0.94], col: '#94a3b8' },
-      { txt: 'OLED 1.3" SH1106', pos: [0.28, 0.46, 1.48], col: '#7dd3fc' }
-    ];
-    labels.forEach(lb => {
-      const sp = makeLabelSprite(lb.txt, lb.col);
-      sp.position.set(lb.pos[0], lb.pos[1], lb.pos[2]);
-      labelGroup.add(sp);
-    });
-    root.add(labelGroup);
-
-    // Always-clear Single Microphone Port Callout
-    const micLbl = makeLabelSprite('Colokan Mic 1 Titik (GX16-5)', '#fbbf24');
-    micLbl.position.set(px, py + 1.34, pz);
-    micLbl.name = 'TA22_MIC_LABEL';
-    root.add(micLbl);
+    // 11. CLEAR COLOR-CODED INTERNAL WIRING HARNESS
+    const gWire = makeSubGrp('TA22_GRP_WIRING');
+    addWire(gWire, [[1.12, yBase + 0.34, -0.56], [1.46, yBase + 0.34, -0.22], [1.42, yBase + 0.28, 0.12]], 0.028, 0xdc2626, 'TA22_Wiring');
+    addWire(gWire, [[1.42, yBase + 0.26, 0.22], [0.85, yBase + 0.24, 0.34], [0.28, espY + 0.06, 0.56]], 0.026, 0xdc2626, 'TA22_Wiring');
+    addWire(gWire, [[1.12, yBase + 0.28, -0.62], [1.32, yBase + 0.22, -0.22], [0.35, espY + 0.04, 0.50]], 0.022, 0x1e293b, 'TA22_Wiring');
+    addWire(gWire, [[px, py - 0.16, pz], [px + 0.16, espY + 0.12, pz + 0.18], [-0.88, espY + 0.08, 0.32]], 0.022, 0x38bdf8, 'TA22_Wiring');
+    addWire(gWire, [[px + 0.04, py - 0.16, pz + 0.04], [px + 0.22, espY + 0.10, pz + 0.24], [-0.78, espY + 0.08, 0.32]], 0.020, 0xf59e0b, 'TA22_Wiring');
+    addWire(gWire, [[-0.08, espY + 0.08, 0.86], [0.18, yBase + 0.36, 1.08], [0.28, yBase + 0.48, D / 2 - 0.06]], 0.020, 0x0284c7, 'TA22_Wiring');
+    addWire(gWire, [[0.14, espY + 0.08, 0.34], [0.72, yBase + 0.20, 0.26], [1.05, yBase + 0.20, 0.24]], 0.018, 0x38bdf8, 'TA22_Wiring');
+    addWire(gWire, [[0.16, espY + 0.07, 0.80], [0.52, yBase + 0.20, 0.88], [0.68, yBase + 0.18, 0.88]], 0.018, 0x94a3b8, 'TA22_Wiring');
 
     return root;
   }
@@ -7228,8 +7429,7 @@ var cad3dCtl = null;
   function applyShellMaterial() {
     updateViewModeButtons();
     if (!currentGroup || !THREE) return;
-    const lblInt = currentGroup.getObjectByName('TA22_LABELS_INTERNAL');
-    if (lblInt) lblInt.visible = (isLidOpen || isTransparent || tgtExplode > 0.15);
+    updateLabelVisibility();
 
     currentGroup.traverse(obj => {
       if (!obj.isMesh || !obj.material) return;
@@ -7273,8 +7473,16 @@ var cad3dCtl = null;
 
   function applyExplode(val) {
     if (!currentGroup) return;
-    const lblInt = currentGroup.getObjectByName('TA22_LABELS_INTERNAL');
-    if (lblInt) lblInt.visible = (isLidOpen || isTransparent || val > 0.12);
+    updateLabelVisibility();
+    if (activeModel === 'esp32s3') {
+      currentGroup.children.forEach(grp => {
+        if (!grp.userData.basePos) grp.userData.basePos = grp.position.clone();
+        const bp = grp.userData.basePos;
+        const vec = TA22_GRP_EXPLODE[grp.name] || [0, 0, 0];
+        grp.position.set(bp.x + vec[0] * val, bp.y + vec[1] * val, bp.z + vec[2] * val);
+      });
+      return;
+    }
     currentGroup.traverse(obj => {
       if (!obj.isMesh) return;
       if (!obj.userData.basePos) obj.userData.basePos = obj.position.clone();
@@ -7504,6 +7712,11 @@ var cad3dCtl = null;
     applyShellMaterial();
     applyMicMode();
   });
+  if (labelBtn) labelBtn.addEventListener('click', () => {
+    showLabels = !showLabels;
+    updateViewModeButtons();
+    updateLabelVisibility();
+  });
   if (explodeRange) explodeRange.addEventListener('input', () => {
     stopStory();
     if (Number(explodeRange.value) > 4 && isLidOpen) { isLidOpen = false; activeView = 'solid'; applyShellMaterial(); applyMicMode(); }
@@ -7708,81 +7921,138 @@ window.renderKpiLatex = function renderKpiLatex() {
   setTimeout(tick, 120);
 })();
 
-// SCROLL-DRIVEN HORIZONTAL SLIDING CARDS IN ABOUT TAB
-(function initAboutHScrollDeck() {
-  const runway = document.getElementById('hscrollRunway');
-  const viewport = document.getElementById('hscrollViewport');
+// ABOUT INTERACTIVE MOTIONS: BEFORE/AFTER HERO, LIQUID AMBIENT TEXTURE, AND GRID / SPIRAL GALLERY
+(function initAboutInteractiveEffects() {
+  // 1. Before / After Revision Comparison Hero
+  const baRange = document.getElementById('baRange');
+  const baBefore = document.getElementById('baBeforeLayer');
+  const baDivider = document.getElementById('baDivider');
+  const baTabs = Array.from(document.querySelectorAll('#baTabs .ba-tab'));
+  let baCur = 50, baTgt = 50, baRaf = 0;
+
+  function renderBa(v) {
+    const cl = Math.max(0, Math.min(100, v));
+    if (baBefore) baBefore.style.clipPath = 'inset(0 ' + (100 - cl).toFixed(2) + '% 0 0)';
+    if (baDivider) baDivider.style.left = cl.toFixed(2) + '%';
+    if (baRange && Math.abs(Number(baRange.value) - cl) > 0.6) baRange.value = String(Math.round(cl));
+    const activeTabVal = cl > 78 ? 100 : (cl < 22 ? 0 : 50);
+    baTabs.forEach(t => t.classList.toggle('active', Number(t.dataset.baPos) === activeTabVal));
+  }
+  function animBa() {
+    if (Math.abs(baTgt - baCur) < 0.25) {
+      baCur = baTgt;
+      renderBa(baCur);
+      baRaf = 0;
+      return;
+    }
+    baCur += (baTgt - baCur) * 0.16;
+    renderBa(baCur);
+    baRaf = requestAnimationFrame(animBa);
+  }
+  if (baRange) {
+    baRange.addEventListener('input', () => {
+      baCur = baTgt = Number(baRange.value);
+      if (baRaf) { cancelAnimationFrame(baRaf); baRaf = 0; }
+      renderBa(baCur);
+    });
+  }
+  baTabs.forEach(t => t.addEventListener('click', () => {
+    baTgt = Number(t.dataset.baPos);
+    if (!baRaf) baRaf = requestAnimationFrame(animBa);
+  }));
+  renderBa(50);
+
+  // 2. Decorative Liquid Ambient Texture (About Hero background SVG only, never distorts text/diagrams)
+  const aboutHero = document.querySelector('#sec-about .about-hero');
+  const liquidTurb = document.getElementById('ta22LiquidTurb');
+  if (aboutHero && liquidTurb) {
+    let liqPhase = 0, liqHover = false, liqRaf = 0;
+    const tickLiquid = () => {
+      if (!liqHover || currentSec !== 'about') { liqRaf = 0; return; }
+      liqPhase += 0.032;
+      const fx = (0.011 + 0.004 * Math.sin(liqPhase)).toFixed(4);
+      const fy = (0.042 + 0.010 * Math.cos(liqPhase * 0.8)).toFixed(4);
+      liquidTurb.setAttribute('baseFrequency', fx + ' ' + fy);
+      liqRaf = requestAnimationFrame(tickLiquid);
+    };
+    aboutHero.addEventListener('mouseenter', () => {
+      liqHover = true;
+      if (!liqRaf) liqRaf = requestAnimationFrame(tickLiquid);
+    });
+    aboutHero.addEventListener('mouseleave', () => {
+      liqHover = false;
+      liquidTurb.setAttribute('baseFrequency', '0.012 0.045');
+    });
+  }
+
+  // 3. Scannable Project Grid (default) + Optional Spiral Gallery View
+  const stickyBox = document.getElementById('hscrollStickyBox');
   const track = document.getElementById('hscrollTrack');
-  const progFill = document.getElementById('hscrollProgFill');
-  const counter = document.getElementById('hscrollCounter');
-  const dots = Array.from(document.querySelectorAll('#hscrollDots .hscroll-dot'));
-  const prevBtn = document.getElementById('hscrollPrev');
-  const nextBtn = document.getElementById('hscrollNext');
-  if (!runway || !viewport || !track) return;
+  const gridBtn = document.getElementById('hscrollGridBtn');
+  const spiralBtn = document.getElementById('hscrollSpiralBtn');
+  if (!stickyBox || !track) return;
 
-  const totalCards = track.children.length || 6;
-  let activeIdx = 0;
-  let rafPending = false;
+  const cards = Array.from(track.querySelectorAll('.hcard'));
+  let isSpiral = false, spiralAngle = 0, spiralSpeed = 0.0045, spiralRaf = 0;
 
-  function isDesktopSticky() {
-    return window.innerWidth > 768;
-  }
-
-  function updateUi(p) {
-    const clamped = Math.max(0, Math.min(1, p));
-    const idx = Math.min(totalCards - 1, Math.round(clamped * (totalCards - 1)));
-    activeIdx = idx;
-    if (progFill) progFill.style.width = Math.max(12, Math.round(clamped * 100)) + '%';
-    if (counter) counter.textContent = String(idx + 1).padStart(2, '0') + ' dari ' + String(totalCards).padStart(2, '0');
-    if (counter && currentLang === 'en') counter.textContent = String(idx + 1).padStart(2, '0') + ' of ' + String(totalCards).padStart(2, '0');
-    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
-  }
-
-  function syncDeck() {
-    rafPending = false;
-    if (currentSec !== 'about') return;
-    if (!isDesktopSticky()) {
-      track.style.transform = '';
-      const maxScroll = Math.max(1, viewport.scrollWidth - viewport.clientWidth);
-      updateUi(viewport.scrollLeft / maxScroll);
+  function renderSpiral() {
+    if (!isSpiral || currentSec !== 'about' || document.hidden) {
+      spiralRaf = 0;
       return;
     }
-    const maxShift = Math.max(0, track.scrollWidth - viewport.clientWidth);
-    const rect = runway.getBoundingClientRect();
-    const scrollSpan = Math.max(1, runway.offsetHeight - window.innerHeight + 90);
-    const progress = Math.max(0, Math.min(1, (74 - rect.top) / scrollSpan));
-    track.style.transform = 'translate3d(' + (-progress * maxShift).toFixed(1) + 'px, 0, 0)';
-    updateUi(progress);
+    spiralAngle += spiralSpeed;
+    const n = cards.length;
+    const vp = stickyBox.querySelector('.hscroll-viewport');
+    const rx = Math.min(280, Math.max(130, ((vp ? vp.clientWidth : 760) - 270) * 0.48));
+    const ry = 92;
+    cards.forEach((c, i) => {
+      const a = spiralAngle + (i / n) * Math.PI * 2;
+      const depth = (Math.sin(a) + 1) * 0.5; // 0 (back) .. 1 (front)
+      const rScale = 0.80 + 0.26 * depth;
+      const x = Math.cos(a) * rx * rScale;
+      const y = Math.sin(a) * ry + (i - (n - 1) / 2) * 5;
+      const sc = 0.78 + 0.25 * depth;
+      const rot = Math.cos(a) * 4.5;
+      c.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ') rotate(' + rot.toFixed(2) + 'deg)';
+      c.style.opacity = (0.58 + 0.42 * depth).toFixed(3);
+      c.style.zIndex = String(10 + Math.round(depth * 20));
+    });
+    spiralRaf = requestAnimationFrame(renderSpiral);
   }
 
-  function onScrollOrResize() {
-    if (rafPending) return;
-    rafPending = true;
-    requestAnimationFrame(syncDeck);
-  }
-
-  function jumpToCard(idx) {
-    const target = Math.max(0, Math.min(totalCards - 1, idx));
-    const frac = totalCards > 1 ? target / (totalCards - 1) : 0;
-    if (!isDesktopSticky()) {
-      const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-      viewport.scrollTo({ left: frac * maxScroll, behavior: 'smooth' });
-      return;
+  function setSpiralMode(enable) {
+    isSpiral = !!enable;
+    stickyBox.classList.toggle('spiral-mode', isSpiral);
+    if (gridBtn) gridBtn.classList.toggle('active', !isSpiral);
+    if (spiralBtn) spiralBtn.classList.toggle('active', isSpiral);
+    if (isSpiral) {
+      if (!spiralRaf) spiralRaf = requestAnimationFrame(renderSpiral);
+    } else {
+      if (spiralRaf) { cancelAnimationFrame(spiralRaf); spiralRaf = 0; }
+      cards.forEach(c => {
+        c.style.transform = '';
+        c.style.opacity = '';
+        c.style.zIndex = '';
+      });
     }
-    const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-    const scrollSpan = Math.max(1, runway.offsetHeight - window.innerHeight + 90);
-    window.scrollTo({ top: runwayTop - 74 + frac * scrollSpan, behavior: 'smooth' });
   }
 
-  window.addEventListener('scroll', onScrollOrResize, { passive: true });
-  window.addEventListener('resize', onScrollOrResize);
-  viewport.addEventListener('scroll', onScrollOrResize, { passive: true });
-  dots.forEach((d, i) => d.addEventListener('click', () => jumpToCard(i)));
-  if (prevBtn) prevBtn.addEventListener('click', () => jumpToCard(activeIdx - 1));
-  if (nextBtn) nextBtn.addEventListener('click', () => jumpToCard(activeIdx + 1));
+  cards.forEach((c, i) => {
+    c.addEventListener('mouseenter', () => { if (isSpiral) spiralSpeed = 0.0012; });
+    c.addEventListener('mouseleave', () => { if (isSpiral) spiralSpeed = 0.0045; });
+    c.addEventListener('click', () => {
+      if (!isSpiral) return;
+      spiralAngle = Math.PI / 2 - (i / cards.length) * Math.PI * 2;
+    });
+  });
 
-  window.syncHScrollDeck = syncDeck;
-  syncDeck();
+  if (gridBtn) gridBtn.addEventListener('click', () => setSpiralMode(false));
+  if (spiralBtn) spiralBtn.addEventListener('click', () => setSpiralMode(true));
+
+  window.syncHScrollDeck = () => {
+    if (isSpiral && currentSec === 'about' && !spiralRaf) spiralRaf = requestAnimationFrame(renderSpiral);
+  };
+  setSpiralMode(false);
 })();
 
 // COMPRESSED 1/3-OCTAVE TIME-DOMAIN FILTER BANK ANIMATOR (20 Hz TO 20 kHz, 31 BANDS)
