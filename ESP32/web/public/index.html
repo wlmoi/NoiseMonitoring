@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0054a6">
-<title>SONOMETRI ITB STEI Pemantauan Kebisingan ESP32 S3</title>
+<title>TA22 Noise Monitoring | STEI ITB</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b2a6b'/%3E%3Cstop offset='0.6' stop-color='%230054a6'/%3E%3Cstop offset='1' stop-color='%23169bd7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='5' height='18' rx='2.5' fill='%23bae6fd'/%3E%3Crect x='23' y='19' width='5' height='27' rx='2.5' fill='%23ffffff'/%3E%3Crect x='32' y='12' width='5' height='34' rx='2.5' fill='%23fbbf24'/%3E%3Crect x='41' y='21' width='5' height='25' rx='2.5' fill='%23ffffff'/%3E%3Crect x='50' y='30' width='5' height='16' rx='2.5' fill='%237dd3fc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="if(window.renderKpiLatex)window.renderKpiLatex()"></script>
 <style>
@@ -58,16 +59,41 @@ button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.
   max-width:1200px;margin:0 auto;padding:10px 16px;
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
 }
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
 .brand-ic{
-  width:38px;height:38px;border-radius:12px;flex-shrink:0;
-  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 55%,var(--cyan) 100%);
-  color:#fff;display:grid;place-items:center;
+  position:relative;width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 58%,var(--cyan) 100%);
+  color:#fff;display:grid;place-items:center;overflow:visible;
   box-shadow:0 6px 16px rgba(0,84,166,.26);
 }
-.brand-ic svg{width:20px;height:20px}
-.brand-txt{min-width:0}
-.brand-t{font-size:1.1rem;font-weight:900;letter-spacing:.07em;line-height:1;color:var(--navy)}
+.brand-ic::after{
+  content:'';position:absolute;inset:-3px;border-radius:14px;
+  border:1.5px solid rgba(22,155,215,.38);
+  animation:brandPulse 2.8s cubic-bezier(.22,1,.36,1) infinite;
+  pointer-events:none;
+}
+@keyframes brandPulse{
+  0%{transform:scale(.96);opacity:.65}
+  70%{transform:scale(1.14);opacity:0}
+  100%{transform:scale(1.14);opacity:0}
+}
+.brand-ic svg{width:24px;height:24px;display:block}
+.ta22-bar{transform-box:fill-box;transform-origin:center bottom;animation:ta22Wave 1.35s ease-in-out infinite alternate}
+.ta22-bar.b1{animation-delay:.05s}
+.ta22-bar.b2{animation-delay:.22s}
+.ta22-bar.b3{animation-delay:.40s}
+.ta22-bar.b4{animation-delay:.18s}
+.ta22-bar.b5{animation-delay:.32s}
+@keyframes ta22Wave{
+  0%{transform:scaleY(.42)}
+  100%{transform:scaleY(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand-ic::after,.ta22-bar{animation:none}
+}
+.brand-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.brand-t{font-size:1.02rem;font-weight:900;letter-spacing:-.01em;line-height:1.08;color:var(--navy);white-space:nowrap}
+.brand-s{font-family:var(--mono);font-size:.64rem;font-weight:700;letter-spacing:.06em;color:var(--ink3);text-transform:uppercase;line-height:1}
 
 .hdr-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
@@ -906,7 +932,7 @@ tbody tr:hover td{background:var(--surf2)}
   100%{transform:scaleY(1)}
 }
 .intro-title{
-  margin:14px 0 6px;font-size:2.45rem;font-weight:900;letter-spacing:.16em;
+  margin:14px 0 6px;font-size:2.05rem;font-weight:900;letter-spacing:.08em;
   text-transform:uppercase;
   background:linear-gradient(90deg,#ffffff 0%,#bae6fd 50%,#ffffff 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
@@ -944,7 +970,7 @@ tbody tr:hover td{background:var(--surf2)}
 }
 .intro-skip:hover{background:rgba(255,255,255,.18);color:#fff}
 @media(max-width:600px){
-  .intro-title{font-size:1.8rem;letter-spacing:.12em}
+  .intro-title{font-size:1.45rem;letter-spacing:.06em}
   .intro-logo-pill{width:56px;height:56px}
   .intro-emblem{width:64px;height:64px}
 }
@@ -1368,7 +1394,7 @@ body.auth-locked{overflow:hidden}
 <body>
 
 <!-- 3-SECOND CINEMATIC INTRO SPLASH -->
-<div class="intro-splash" id="introSplash" role="dialog" aria-label="Intro SONOMETRI">
+<div class="intro-splash" id="introSplash" role="dialog" aria-label="Intro TA22 Noise Monitoring">
   <div class="intro-rings" aria-hidden="true">
     <div class="intro-ring"></div>
     <div class="intro-ring r2"></div>
@@ -1378,8 +1404,12 @@ body.auth-locked{overflow:hidden}
     <div class="intro-logos">
       <div class="intro-logo-pill"><img src="/assets/itb-logo.png" alt="Logo ITB"></div>
       <div class="intro-emblem" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 12h3l2.5-7 4 14 3.5-10 2.5 5H22"/>
+        <svg viewBox="0 0 36 36" fill="none">
+          <rect class="ta22-bar b1" x="5" y="15" width="3.8" height="14" rx="1.9" fill="#bae6fd"/>
+          <rect class="ta22-bar b2" x="11" y="10" width="3.8" height="19" rx="1.9" fill="#ffffff"/>
+          <rect class="ta22-bar b3" x="17" y="6" width="3.8" height="23" rx="1.9" fill="#fbbf24"/>
+          <rect class="ta22-bar b4" x="23" y="11" width="3.8" height="18" rx="1.9" fill="#ffffff"/>
+          <rect class="ta22-bar b5" x="29" y="16" width="3.8" height="13" rx="1.9" fill="#7dd3fc"/>
         </svg>
       </div>
       <div class="intro-logo-pill"><img src="/assets/stei-itb-logo.jpg" alt="Logo STEI ITB"></div>
@@ -1387,7 +1417,7 @@ body.auth-locked{overflow:hidden}
     <div class="intro-eq" aria-hidden="true">
       <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
-    <div class="intro-title">Sonometri</div>
+    <div class="intro-title">TA22 Noise Monitoring</div>
     <div class="intro-sub">STEI Institut Teknologi Bandung</div>
     <div class="intro-bar"><div class="intro-bar-fill"></div></div>
   </div>
@@ -1395,13 +1425,22 @@ body.auth-locked{overflow:hidden}
 </div>
 
 <!-- AUTH LOGIN GATE (SHOWN RIGHT AFTER INTRO SPLASH) -->
-<div class="login-gate hidden" id="loginGate" role="dialog" aria-modal="true" aria-label="Login SONOMETRI">
+<div class="login-gate hidden" id="loginGate" role="dialog" aria-modal="true" aria-label="Login TA22 Noise Monitoring">
   <div class="login-card">
     <div class="login-brand">
       <img src="/assets/itb-logo.png" alt="Logo ITB">
+      <div class="brand-ic" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none">
+          <rect class="ta22-bar b1" x="5" y="15" width="3.8" height="14" rx="1.9" fill="#bae6fd"/>
+          <rect class="ta22-bar b2" x="11" y="10" width="3.8" height="19" rx="1.9" fill="#ffffff"/>
+          <rect class="ta22-bar b3" x="17" y="6" width="3.8" height="23" rx="1.9" fill="#fbbf24"/>
+          <rect class="ta22-bar b4" x="23" y="11" width="3.8" height="18" rx="1.9" fill="#ffffff"/>
+          <rect class="ta22-bar b5" x="29" y="16" width="3.8" height="13" rx="1.9" fill="#7dd3fc"/>
+        </svg>
+      </div>
       <img src="/assets/stei-itb-logo.jpg" alt="Logo STEI ITB">
     </div>
-    <h2 class="login-title">SONOMETRI</h2>
+    <h2 class="login-title">TA22 Noise Monitoring</h2>
     <p class="login-sub">Masukkan username dan password untuk mengakses pemantauan kebisingan real-time.</p>
     <div class="login-err" id="loginErr">Username atau password salah.</div>
     <form id="loginGateForm" autocomplete="on">
@@ -1418,7 +1457,7 @@ body.auth-locked{overflow:hidden}
       </div>
       <button class="login-submit" type="submit">Masuk Dasbor</button>
     </form>
-    <div class="login-foot">Dengan masuk, Anda menyetujui Syarat dan Ketentuan (Terms and Conditions) penggunaan sistem SONOMETRI.</div>
+    <div class="login-foot">Dengan masuk, Anda menyetujui Syarat dan Ketentuan penggunaan sistem TA22 Noise Monitoring STEI ITB.</div>
   </div>
 </div>
 
@@ -1426,12 +1465,17 @@ body.auth-locked{overflow:hidden}
   <div class="hdr-in">
     <div class="brand">
       <div class="brand-ic" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 12h3l2.5-7 4 14 3.5-10 2.5 5H22"/>
+        <svg viewBox="0 0 36 36" fill="none">
+          <rect class="ta22-bar b1" x="5" y="15" width="3.8" height="14" rx="1.9" fill="#bae6fd"/>
+          <rect class="ta22-bar b2" x="11" y="10" width="3.8" height="19" rx="1.9" fill="#ffffff"/>
+          <rect class="ta22-bar b3" x="17" y="6" width="3.8" height="23" rx="1.9" fill="#fbbf24"/>
+          <rect class="ta22-bar b4" x="23" y="11" width="3.8" height="18" rx="1.9" fill="#ffffff"/>
+          <rect class="ta22-bar b5" x="29" y="16" width="3.8" height="13" rx="1.9" fill="#7dd3fc"/>
         </svg>
       </div>
       <div class="brand-txt">
-        <div class="brand-t">SONOMETRI</div>
+        <div class="brand-t">TA22 Noise Monitoring</div>
+        <div class="brand-s">STEI ITB Acoustic Station</div>
       </div>
     </div>
 
