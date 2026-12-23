@@ -788,3 +788,65 @@ Seluruh perubahan berikut diterapkan langsung pada repositori utama `D:\NoiseMon
    - **Smooth Spiral Gallery Bawaan + Tahan 5 Detik ke Grid (`#hscrollSpiralBtn` / `#hscrollGridBtn`)**: 6 kartu arsitektur sistem selalu tampil dalam mode **Spiral Gallery** yang halus (berbasis delta-waktu `dt`, bebas bentrok transisi CSS `transform`). Menahan klik/sentuhan selama **5 detik** pada area galeri otomatis mengubah tampilan ke mode **Grid** 3 kolom.
 5. **Validasi**:
    - Ekstraksi skrip inline `ESP32/web/public/index.html` lolos `node --check` dengan exit code `0`, bebas karakter terlarang, lalu di-commit dan di-push ke `origin/main` untuk auto-deploy Vercel `https://sonometri.vercel.app`.
+
+---
+
+## 16. Rilis Kurasi Final B200, DSP 1-Jalur HPF Orde 5, Optimasi Neon Opsi A, Plug-and-Play GPS/INA219, TinyML Toggle, & Analisis Memori/Termal (23 Desember 2026)
+
+Pembaruan ini mengunci rilis produksi kurasi akhir pada folder [`SONOMETRI/`](SONOMETRI/) (commit `751fd37` di `origin/main`, live pada ESP32-S3 `COM11` / `10.8.109.182` dan `https://sonometri.vercel.app/`). Seluruh dokumentasi teknis, cara validasi SSH, perhitungan memori, estimasi termal, pengkabelan sensor, dan panduan pemrograman end-to-end juga dikemas dalam 1 berkas PDF 8 halaman: [`SONOMETRI/PANDUAN_LENGKAP_SONOMETRI_B200.pdf`](SONOMETRI/PANDUAN_LENGKAP_SONOMETRI_B200.pdf).
+
+### 16.1 Penyederhanaan DSP 1-Jalur, Kalibrasi 2-Layer, & Jendela 96.000 Sampel
+1. **HPF Tunggal Orde 5 (`fc = 14,0 Hz`, Toggleable)**:
+   - Menghapus redundansi dua HPF sebelumnya (HPF 2 Hz + HPF 14 Hz orde 4) menjadi **1 jalur tunggal HPF Butterworth Orde 5** (`3 SOS`, hardware FPU `float32`) di [`SONOMETRI/SONOMETRI_FINAL/oct31_coeffs_gen.h`](SONOMETRI/SONOMETRI_FINAL/oct31_coeffs_gen.h) dan [`OCT31_IEC61260/gen_oct31_coeffs.py`](OCT31_IEC61260/gen_oct31_coeffs.py).
+   - Dapat dinyalakan/dimatikan secara runtime lewat Serial CLI (`hpf5 on` / `hpf5 off`) maupun HTTP (`/api/hpf5?enable=1|0`).
+   - Lolos masker penuh **IEC 61260-1:2014 Kelas 1** (`+0,13 dB` margin baik ON maupun OFF), acuan PTB pada `16 Hz` (`-0,96 dB`), `20 Hz` (`-0,07 dB`), serta redaman DC `-199,3 dB`.
+2. **Kalibrasi 2-Layer & Sintesis `LZeq`/`LAeq` dari 31 Pita (`calibration_layers.h`)**:
+   - Menerapkan `Layer1po = -26,00 dB` (berbasis audit noise floor PoC vs SLM Kelas 1 `Pengukuran 1..7.xlsx`) dan 31 koreksi per pita `Layer2_20Hz` sampai `Layer2_20000Hz` (termasuk penekanan noise 1/f pada `20 Hz` dan `25 Hz`).
+   - `LZeq` dan `LAeq` (menerapkan bobot A baku IEC 61672-1 per pita) disintesis langsung dari 31 pita terkalibrasi melalui alur berlabel fungsi (`dspStep1_ScaleToPascal` sampai `dspStep7_ClassifySoundTinyMl`).
+3. **Alur Akumulasi Bertingkat & OLED Statis 10 Detik**:
+   - **Jendela Live 2 Detik**: `96.000` sampel (`48 kHz`) untuk `LAeq 2s`, `LZeq 2s`, 31 pita, dan frekuensi dominan `F <Hz>Hz` (dBZ datar di seluruh 31 pita `20 Hz` sampai `20000 Hz`, dengan histeresis `1,0 dB`).
+   - **Snapshot OLED 10 Detik**: akumulasi energi `5 x 96.000 = 480.000` sampel, diperbarui statis tepat pada detik `:00, :10, :20, :30, :40, :50` dengan sinkronisasi detik UTC (`time(nullptr) != last_oled_sec`, tanpa detik meloncat).
+   - **Rekap 60 Detik UTC**: akumulasi `30 x 96.000 = 2.880.000` sampel tepat di batas `:00Z`, disimpan ke LittleFS CSV B200 (`/sonometri_b200_utc_start_60s.csv`) dan dikirim ke cloud.
+
+### 16.2 Optimasi Neon Opsi A (`< 100 MB/Bulan`) & Penutupan 3 Celah Produksi B200
+1. **Opsi A Hemat Transfer Neon (`< 2%` Kuota 5 GB/Bulan)**:
+   - Firmware menonaktifkan push `live_only` tiap 4 detik (`kEnableCloudLiveOnlyPush = false`) dan hanya mengirim rekap 60 detik UTC (`1.440` POST/hari = `~52 MB/bulan`).
+   - Backend [`ESP32/web/api/history.js`](ESP32/web/api/history.js), [`ESP32/web/api/metrics.js`](ESP32/web/api/metrics.js), [`ESP32/web/lib/store.js`](ESP32/web/lib/store.js), dan [`ESP32/web/public/index.html`](ESP32/web/public/index.html) menerapkan Vercel Edge CDN (`s-maxage=15, stale-while-revalidate=30` pada `mode=live/metrics`; `s-maxage=55, stale-while-revalidate=60` pada `mode=full`), polling browser 15 detik / 60 detik yang jeda otomatis saat `document.hidden`, penghapusan query `SELECT` duplikat, penyatuan query spektrum menjadi 1 round-trip SQL, serta cache anchor Wi-Fi 5 menit.
+   - Total estimasi transfer Neon turun dari `> 5 GB/bulan` menjadi **`~67 sampai 92 MB/bulan`**.
+2. **Idempotensi & Anti-Duplikat Database (`ON CONFLICT DO NOTHING` + ACK)**:
+   - Menambahkan index unik `idx_suara_device_recorded_uniq` pada `(device_id, recorded_at)` di Neon PostgreSQL & SQLite serta `ON CONFLICT (device_id, recorded_at) DO NOTHING RETURNING id`.
+   - `POST /api/ingest` mengembalikan `{ ok: true, ack: true, inserted, duplicate, stored_at }`; uji replay langsung di produksi terverifikasi mengembalikan `inserted: 0, duplicate: true` tanpa membuat baris ganda.
+3. **Status Kelengkapan Jam B200 (`60/60 Menit`)**:
+   - `queryDiurnalProfile` menghitung `hourly_valid_mins` (`0..60`) dan `hourly_complete` (`>= 60`), dan dashboard menandai setiap batang jam dengan status eksplisit `B200: Lengkap (60/60 menit)` atau `B200: Tidak lengkap (X/60 menit)`.
+4. **Antrean Offline Persisten Flash LittleFS (Tahan Reboot, Pemulihan 30 Menit `< 5 Menit`)**:
+   - Setiap rekap 60 detik ditulis ke `/sonometri_cloud_pending.jsonl` di Flash LittleFS (batas `kMaxCloudPendingLines = 180` = **3 jam offline**, tahan mati listrik/reboot) dan baru dihapus setelah menerima ACK `"ok":true` dari server.
+   - Saat Wi-Fi tersambung kembali setelah putus 30 menit, 30 paket terkuras lewat TLS Keep-Alive dalam `~15 sampai 30 detik` dan tampil penuh di grafik dashboard dalam `~1,5 sampai 3 menit` (aman di bawah batas 5 menit B200).
+
+### 16.3 Kontrol ON/OFF TinyML (Default OFF) & Plug-and-Play Sensor Baterai/Lokasi
+1. **Sakelar ON/OFF TinyML (`kDefaultTinyMlEnabled = false`, Tersimpan di NVS)**:
+   - **Mode OFF (Default)**: Step 7 TinyML dilewati total (`0%` beban CPU), dan layar OLED detik `40..59` otomatis menampilkan **`REKAP 60S & STATUS NODE` (`ML:OFF`)** berisi `LA60`, `LZ60`, `F`, `HPF5:ON/OFF`, `TX`, antrean Flash `Q`, dan `RSSI`.
+   - **Mode ON**: layar OLED detik `40..59` menampilkan **`KLASIFIKASI SUARA`** (label kelas, `CONF:%`, `F`, `LA`, dan `TINYML`/`DSP-BASE`), kompatibel dengan panduan [`SONOMETRI_POC/TINYML_INTEGRATION_CONSTRAINT_PROMPT.md`](SONOMETRI_POC/TINYML_INTEGRATION_CONSTRAINT_PROMPT.md).
+   - Dapat diubah melalui 4 cara: tombol fisik onboard **`BOOT (GPIO0)`**, tombol Web UI di `/` dan `/sonometri`, HTTP API `/api/tinyml?enable=1|0|toggle=1`, atau Serial CLI `tinyml on/off/toggle`.
+2. **Sensor Estimasi Baterai Plug-and-Play (`INA219`, `I2C 0x40`, `SDA=GPIO47`, `SCL=GPIO21`)**:
+   - `kIna219MeasuresBattery = true` dengan auto-probe saat boot dan hot-probe otomatis tiap 5 detik. Begitu terpasang, firmware menghitung estimasi persentase Li-Ion 1S (`3,30..4,20 V`) atau 2S (`6,60..8,40 V`), menampilkan `BAT:x.xxV yy%` di OLED detik `20..39`, serta mengisi kolom tegangan CSV dan `/api/status`. Saat dilepas, otomatis kembali menampilkan `BATTERY --` dan kolom CSV kosong `""`.
+3. **Sensor Estimasi Lokasi Plug-and-Play (`GPS u-blox NEO-6M/M8N`, `UART1 9600`, `RX=GPIO14`, `TX=GPIO2`)**:
+   - Parser NMEA `$GxGGA`/`$GxRMC` non-blocking dengan verifikasi checksum (`pollUbloxGps()`) aktif bawaan tanpa library tambahan. Begitu mendapat fix satelit, koordinat otomatis tampil di OLED (`LOC:lat,lon`), tersimpan di CSV, terkirim ke peta cloud (`geo_source: "GPS u-blox Hardware"`), dan terpantau via CLI `gps` serta `/api/status`.
+
+### 16.4 Ringkasan Perhitungan Memori (`96.000` Sampel Streaming) & Estimasi Termal (`1,5x`)
+1. **Memori Terukur Live (`SONOMETRI_FINAL`, `COM11`)**:
+   - **Program Flash (`app0`)**: `1.315.438 B` (**41%** dari `3,00 MB`; sisa `1,76 MB` untuk model TinyML).
+   - **SRAM**: statis global `90.316 B` (**27%** dari `320 KiB`), heap runtime bebas `~132,8 KiB` (saat Wi-Fi + TLS + WebServer + OLED + DSP aktif).
+   - **PSRAM OPI**: bebas `7,98 MB` (**99,8%** bebas dari `8,00 MB`).
+   - **Efisiensi Streaming `96.000` Sampel**: blok `mono_buf[1000]` (`4.000 B`) dipakai ulang 96x (hemat ~90% dibanding `375 KiB` buffer mentah). Total jalur sampling + DSP + akumulasi 2s/10s/60s + stack audio/cloud hanya **`~62,3 KiB`** SRAM (`GDMA 32 KiB + dma_stereo 4 KiB + mono_buf 4 KiB + state/akumulator ~5 KiB + stack 16 KiB`).
+   - **Penyimpanan**: LittleFS bebas `9,12 MB` (CSV B200 `~260 B/menit` = `0,36 MB/hari`, tahan **~25 hari**; antrean 30 menit = `36 KB`; batas 180 menit = `216 KB`). Neon DB bebas `502,4 MB` (`~1.072 B/baris` = `1,54 MB/hari`, tahan **~11 bulan nonstop**).
+2. **Estimasi Pemanasan (Heating) & Daya 24 Jam (Safety Factor `1,5x`)**:
+   - Disipasi PCB nominal `~0,75 sampai 0,80 W` -> desain `1,5x` = **`1,20 W`** dengan LDO standar (`~0,89 W` bila memakai Buck DC-DC 85%).
+   - Kenaikan suhu box konveksi alami (`10 C/W`) pada `1,5x`: $\Delta T_{\text{box}} = +12,0^\circ\text{C}$. Estimasi suhu chip ESP32-S3 (`1,5x`): meja lab `46,5 C`, box indoor `57 C`, box outdoor terik `73 C` (tetap di bawah batas operasi chip & INMP441 `85 C`; untuk outdoor wajib casing PETG/ABS/ASA warna putih + solar shield serta pemisahan baterai Li-Ion agar pengisian `<= 45 C`).
+   - Kebutuhan energi mandiri 24 jam pada margin `1,5x`: $E_{24\text{h}} = 28,8\text{ Wh}$ (setara baterai 3,7 V minimal **`10.000 mAh`** pada efisiensi ~82%).
+
+### 16.5 Kurasi Repositori Folder `SONOMETRI/`
+- Seluruh build lama di `SONOMETRI/` dan 15 folder `build_candidate_*` di `SONOMETRI_POC/` telah dipindahkan ke `_archive_legacy_builds/` (diabaikan di `.gitignore`).
+- Folder [`SONOMETRI/`](SONOMETRI/) di GitHub kini hanya berisi 3 komponen rilis bersih siap pakai:
+  1. [`SONOMETRI/SONOMETRI_FINAL/`](SONOMETRI/SONOMETRI_FINAL/) (14 berkas `.ino` & `.h` siap langsung dibuka di Arduino IDE 2.x atau diunggah lewat `arduino-cli`).
+  2. [`SONOMETRI/PANDUAN_LENGKAP_SONOMETRI_B200.pdf`](SONOMETRI/PANDUAN_LENGKAP_SONOMETRI_B200.pdf) (panduan 8 halaman mencakup SSH, DSP, memori, termal 1,5x, TinyML, pengkabelan INMP441/u-blox/INA219, dan langkah program end-to-end).
+  3. [`SONOMETRI/README.md`](SONOMETRI/README.md) (ringkasan cepat build & upload).
