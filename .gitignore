@@ -26,3 +26,7 @@ Hardware/TelegrafConfig.txt
 /B200/Traffic-CV/**/.pytest_cache/
 /B200/Traffic-CV/showcase_app/node_modules/
 /B200/Traffic-CV/.venv-live/
+/_archive_legacy_builds/
+/SONOMETRI/SONOMETRI_FINAL/build/
+/SONOMETRI_POC/firmware/SUARA_ESP32S3_V7/build/
+/OCT31_IEC61260/__pycache__/

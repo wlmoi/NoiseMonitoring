@@ -132,46 +132,50 @@ export async function reverseGeocodeNominatim(lat, lon) {
 }
 
 async function lookupDbWifiAnchors(aps, deviceId = DEFAULT_DEVICE_ID) {
-  const macs = aps.map(a => String(a.mac).toUpperCase());
-  const devKeys = Array.from(new Set([`DEVICE:${cleanDeviceId(deviceId)}`, 'DEVICE:sonometri-esp32s3-01', 'DEVICE:suara-esp32s3-01']));
-  const pg = await getPg();
-  if (pg) {
-    // Prefer exact BSSID match, or pinned device GPS anchor
-    const res = await pg.query(
-      `SELECT bssid, lat, lon, accuracy_m, address, city, source
-         FROM suara_wifi_anchors
-        WHERE bssid = ANY($1::text[]) OR bssid = ANY($2::text[])
-        ORDER BY CASE WHEN bssid = ANY($2::text[]) THEN 0 ELSE 1 END, updated_at DESC
-        LIMIT 8`,
-      [macs, devKeys]
-    );
-    if (res.rows.length > 0) {
-      const top = res.rows[0];
-      return {
-        geo_lat: Number(Number(top.lat).toFixed(5)),
-        geo_lon: Number(Number(top.lon).toFixed(5)),
-        geo_accuracy_m: Number(top.accuracy_m || 10),
-        geo_city: top.city || top.address || 'Lokasi Terkalibrasi GPS',
-        geo_source: top.source || 'GPS Anchor Terkalibrasi'
-      };
+  const macs = aps.map(a => String(a.mac).toUpperCase()).sort();
+  const normDev = cleanDeviceId(deviceId);
+  const cacheKey = `loc:anchor:${normDev}:${macs.slice(0, 6).join(',')}`;
+  return cachedQuery(cacheKey, 300000, async () => {
+    const devKeys = Array.from(new Set([`DEVICE:${normDev}`, 'DEVICE:sonometri-esp32s3-01', 'DEVICE:suara-esp32s3-01']));
+    const pg = await getPg();
+    if (pg) {
+      // Prefer exact BSSID match, or pinned device GPS anchor
+      const res = await pg.query(
+        `SELECT bssid, lat, lon, accuracy_m, address, city, source
+           FROM suara_wifi_anchors
+          WHERE bssid = ANY($1::text[]) OR bssid = ANY($2::text[])
+          ORDER BY CASE WHEN bssid = ANY($2::text[]) THEN 0 ELSE 1 END, updated_at DESC
+          LIMIT 8`,
+        [macs, devKeys]
+      );
+      if (res.rows.length > 0) {
+        const top = res.rows[0];
+        return {
+          geo_lat: Number(Number(top.lat).toFixed(5)),
+          geo_lon: Number(Number(top.lon).toFixed(5)),
+          geo_accuracy_m: Number(top.accuracy_m || 10),
+          geo_city: top.city || top.address || 'Lokasi Terkalibrasi GPS',
+          geo_source: top.source || 'GPS Anchor Terkalibrasi'
+        };
+      }
+      return null;
+    }
+    if (sqliteDb) {
+      const row = sqliteDb.prepare(
+        `SELECT bssid, lat, lon, accuracy_m, address, city, source FROM suara_wifi_anchors WHERE bssid IN (?, ?, ?) ORDER BY updated_at DESC LIMIT 1`
+      ).get(devKeys[0], devKeys[1] || devKeys[0], devKeys[2] || devKeys[0]);
+      if (row) {
+        return {
+          geo_lat: Number(Number(row.lat).toFixed(5)),
+          geo_lon: Number(Number(row.lon).toFixed(5)),
+          geo_accuracy_m: Number(row.accuracy_m || 10),
+          geo_city: row.city || row.address || 'Lokasi Terkalibrasi GPS',
+          geo_source: row.source || 'GPS Anchor Terkalibrasi'
+        };
+      }
     }
     return null;
-  }
-  if (sqliteDb) {
-    const row = sqliteDb.prepare(
-      `SELECT bssid, lat, lon, accuracy_m, address, city, source FROM suara_wifi_anchors WHERE bssid IN (?, ?, ?) ORDER BY updated_at DESC LIMIT 1`
-    ).get(devKeys[0], devKeys[1] || devKeys[0], devKeys[2] || devKeys[0]);
-    if (row) {
-      return {
-        geo_lat: Number(Number(row.lat).toFixed(5)),
-        geo_lon: Number(Number(row.lon).toFixed(5)),
-        geo_accuracy_m: Number(row.accuracy_m || 10),
-        geo_city: row.city || row.address || 'Lokasi Terkalibrasi GPS',
-        geo_source: row.source || 'GPS Anchor Terkalibrasi'
-      };
-    }
-  }
-  return null;
+  });
 }
 
 export async function saveGpsCalibrationAnchor({ device_id = DEFAULT_DEVICE_ID, lat, lon, accuracy_m = 10, label = '' }) {
@@ -310,7 +314,7 @@ async function queryLatestGeoRowOnly(deviceId = '') {
 export async function getLatestLocationFull(deviceId = DEFAULT_DEVICE_ID) {
   const isAll = !deviceId || String(deviceId).toLowerCase() === 'all';
   const normId = isAll ? 'all' : cleanDeviceId(deviceId);
-  return cachedQuery(`loc:${normId}`, 60000, async () => {
+  return cachedQuery(`loc:${normId}`, 300000, async () => {
     const [dbAnchor, rowLoc] = await Promise.all([
       lookupDbWifiAnchors([], isAll ? DEFAULT_DEVICE_ID : normId).catch(() => null),
       queryLatestGeoRowOnly(isAll ? '' : normId).catch(() => null)
@@ -674,6 +678,17 @@ async function getPg() {
       );
     `);
     try {
+      await pgPool.query(`
+        DELETE FROM suara_readings a
+        USING suara_readings b
+        WHERE a.id > b.id
+          AND a.device_id = b.device_id
+          AND a.recorded_at = b.recorded_at;
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_suara_device_recorded_uniq
+          ON suara_readings (device_id, recorded_at);
+      `);
+    } catch {}
+    try {
       const tsCheck = await pgPool.query(`SELECT extname FROM pg_extension WHERE extname = 'timescaledb' LIMIT 1`);
       hasTimescaleDb = tsCheck.rows.length > 0;
     } catch {
@@ -707,6 +722,7 @@ export async function initLocalSqlite(dbPath) {
       geo_source TEXT, geo_accuracy_m REAL
     );
     CREATE INDEX IF NOT EXISTS idx_local_ts ON suara_readings (device_id, ts_ms DESC);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_local_device_recorded_uniq ON suara_readings (device_id, recorded_at);
     CREATE TABLE IF NOT EXISTS suara_wifi_anchors (
       bssid TEXT PRIMARY KEY,
       device_id TEXT NOT NULL DEFAULT 'suara-esp32s3-01',
@@ -745,13 +761,16 @@ export async function insertReadings(items) {
 
   const pg = await getPg();
   if (pg) {
+    let insertedCount = 0;
     for (const r of list) {
-      await pg.query(
+      const ins = await pg.query(
         `INSERT INTO suara_readings
           (device_id, seq, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
            l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
            client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)`,
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28)
+         ON CONFLICT (device_id, recorded_at) DO NOTHING
+         RETURNING id`,
         [
           r.device_id, r.seq, r.recorded_at, r.laeq_db, r.lceq_db, r.lzeq_db, r.laf_max_db, r.lc_peak_db,
           r.l10_db, r.l50_db, r.l90_db, r.dom_hz,
@@ -762,21 +781,23 @@ export async function insertReadings(items) {
           r.client_ip, r.geo_lat, r.geo_lon, r.geo_city, r.geo_region, r.geo_country, r.geo_source, r.geo_accuracy_m
         ]
       );
+      if (ins.rowCount > 0) insertedCount++;
     }
-    invalidateCachePrefixes(['recent:', 'latest:', 'devices:']);
-    return list.length;
+    invalidateCachePrefixes(['recent:', 'latest:', 'devices:', 'series:', 'diurnal:']);
+    return insertedCount;
   }
 
   if (sqliteDb) {
     const stmt = sqliteDb.prepare(
-      `INSERT INTO suara_readings
+      `INSERT OR IGNORE INTO suara_readings
         (device_id, seq, ts_ms, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
          l10_db, l50_db, l90_db, dom_hz, oct31, fft96, wave64, sram_free, psram_free, rssi, oled_ok, source_mode,
          client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
     );
+    let insertedCount = 0;
     for (const r of list) {
-      stmt.run(
+      const info = stmt.run(
         r.device_id, r.seq, r.ts_ms, r.recorded_at, r.laeq_db, r.lceq_db, r.lzeq_db, r.laf_max_db, r.lc_peak_db,
         r.l10_db, r.l50_db, r.l90_db, r.dom_hz,
         r.oct31 ? JSON.stringify(r.oct31) : null,
@@ -785,8 +806,9 @@ export async function insertReadings(items) {
         r.sram_free, r.psram_free, r.rssi, r.oled_ok ? 1 : 0, r.source_mode,
         r.client_ip, r.geo_lat, r.geo_lon, r.geo_city, r.geo_region, r.geo_country, r.geo_source, r.geo_accuracy_m
       );
+      if (info && info.changes > 0) insertedCount++;
     }
-    return list.length;
+    return insertedCount;
   }
 
   for (const r of list) memRows.push(r);
@@ -795,7 +817,7 @@ export async function insertReadings(items) {
 }
 
 export async function queryDevices() {
-  return cachedQuery('devices:list', 15000, async () => {
+  return cachedQuery('devices:list', 45000, async () => {
     const defaults = new Map([
       ['sonometri-esp32s3-01', { device_id: 'sonometri-esp32s3-01', label: 'Node 1: ESP32 S3 (1_esp32s3)', source_mode: '1_esp32s3', online: false, laeq_db: null, ts_ms: null, geo_city: null }],
       ['sonometri-rpi4-01',    { device_id: 'sonometri-rpi4-01',    label: 'Node 2: Raspberry Pi 4 (2_rpi4)', source_mode: '2_rpi4', online: false, laeq_db: null, ts_ms: null, geo_city: null }]
@@ -911,7 +933,7 @@ export async function queryRecentScalar(limit = 25, deviceId = '') {
   const maxRows = Math.min(Math.max(Number(limit) || 25, 1), 100);
   const devList = deviceFilterList(deviceId);
   const cacheKey = `recent:scalar:${devList ? devList[0] : 'all'}:${maxRows}`;
-  const ttlMs = (maxRows <= 1) ? 800 : 2000;
+  const ttlMs = (maxRows <= 1) ? 10000 : 15000;
   return cachedQuery(cacheKey, ttlMs, async () => {
     const pg = await getPg();
     if (pg) {
@@ -1002,56 +1024,55 @@ export async function upsertLiveSpectrum(body = {}) {
       [devId, tsMs, rec.laeq_db, rec.lzeq_db, rec.dom_hz, JSON.stringify(rawOct)]
     );
   }
-  queryCache.delete(`latest:spec:${devId}`);
-  queryCache.delete('latest:spec:all');
+  invalidateCachePrefixes(['latest:spec:']);
   return true;
 }
 
-// Single newest spectrum row ONLY (1.2 KB, cached 0.8s for true real-time 1s live updates)
+// Single newest spectrum row ONLY (1.2 KB, cached 15s, single SQL round-trip)
 export async function queryLatestSpectrumOnly(deviceId = '') {
   const devList = deviceFilterList(deviceId);
   const cacheKey = `latest:spec:${devList ? devList[0] : 'all'}`;
-  return cachedQuery(cacheKey, 800, async () => {
+  return cachedQuery(cacheKey, 15000, async () => {
     const pg = await getPg();
     if (pg) {
-      // 1) Prefer fresh real-time 2s live 1/3-octave spectrum (< 30s old) without polluting 1-minute suara_readings!
-      try {
-        const liveRes = devList
-          ? await pg.query(
-              `SELECT ts_ms, oct31 FROM suara_live_spectrum
-                WHERE oct31 IS NOT NULL AND device_id = ANY($1::text[])
-                  AND updated_at >= NOW() - INTERVAL '30 seconds'
-                ORDER BY updated_at DESC LIMIT 1`,
-              [devList]
-            )
-          : await pg.query(
-              `SELECT ts_ms, oct31 FROM suara_live_spectrum
-                WHERE oct31 IS NOT NULL
-                  AND updated_at >= NOW() - INTERVAL '30 seconds'
-                ORDER BY updated_at DESC LIMIT 1`
-            );
-        if (liveRes.rows[0] && Array.isArray(liveRes.rows[0].oct31)) {
-          return { oct31: liveRes.rows[0].oct31, fft96: null, wave64: null, live_ts_ms: Number(liveRes.rows[0].ts_ms) };
-        }
-      } catch {}
-
       const res = devList
         ? await pg.query(
-            `SELECT oct31, fft96, wave64
-               FROM suara_readings
-              WHERE oct31 IS NOT NULL AND device_id = ANY($1::text[])
-              ORDER BY recorded_at DESC
-              LIMIT 1`,
+            `(SELECT 0 AS prio, oct31, NULL::jsonb AS fft96, NULL::jsonb AS wave64, ts_ms AS live_ts_ms
+                FROM suara_live_spectrum
+               WHERE oct31 IS NOT NULL AND device_id = ANY($1::text[])
+                 AND updated_at >= NOW() - INTERVAL '30 seconds'
+               ORDER BY updated_at DESC LIMIT 1)
+             UNION ALL
+             (SELECT 1 AS prio, oct31, fft96, wave64, NULL::bigint AS live_ts_ms
+                FROM suara_readings
+               WHERE oct31 IS NOT NULL AND device_id = ANY($1::text[])
+               ORDER BY recorded_at DESC LIMIT 1)
+             ORDER BY prio ASC
+             LIMIT 1`,
             [devList]
           )
         : await pg.query(
-            `SELECT oct31, fft96, wave64
-               FROM suara_readings
-              WHERE oct31 IS NOT NULL
-              ORDER BY recorded_at DESC
-              LIMIT 1`
+            `(SELECT 0 AS prio, oct31, NULL::jsonb AS fft96, NULL::jsonb AS wave64, ts_ms AS live_ts_ms
+                FROM suara_live_spectrum
+               WHERE oct31 IS NOT NULL
+                 AND updated_at >= NOW() - INTERVAL '30 seconds'
+               ORDER BY updated_at DESC LIMIT 1)
+             UNION ALL
+             (SELECT 1 AS prio, oct31, fft96, wave64, NULL::bigint AS live_ts_ms
+                FROM suara_readings
+               WHERE oct31 IS NOT NULL
+               ORDER BY recorded_at DESC LIMIT 1)
+             ORDER BY prio ASC
+             LIMIT 1`
           );
-      return res.rows[0] || null;
+      const row = res.rows[0];
+      if (!row) return null;
+      return {
+        oct31: row.oct31 || null,
+        fft96: row.fft96 || null,
+        wave64: row.wave64 || null,
+        ...(row.live_ts_ms != null ? { live_ts_ms: Number(row.live_ts_ms) } : {})
+      };
     }
     const nowMs = Date.now();
     for (const [k, v] of liveSpecMem.entries()) {
@@ -1104,7 +1125,7 @@ export async function queryHistoricalOctave(fromMs = 0, toMs = 0, deviceId = '',
   const maxRows = Math.min(120, Math.max(5, Number(limit) || 60));
   const cacheKey = `octhist:${devList ? devList[0] : 'all'}:${fMs}:${tMs}:${maxRows}`;
 
-  return cachedQuery(cacheKey, 15000, async () => {
+  return cachedQuery(cacheKey, 60000, async () => {
     let rows = [];
     const pg = await getPg();
     if (pg) {
@@ -1196,8 +1217,8 @@ export async function queryHistoricalOctave(fromMs = 0, toMs = 0, deviceId = '',
 
 export async function queryTimeSeriesBucketed(rangeKey = '24h', deviceId = '', fromMs = 0, toMs = 0) {
   const cfg = {
-    '1h':  { spanMs: 3600e3,             bucketSec: 10,   ttlMs: 10000 },
-    '6h':  { spanMs: 6 * 3600e3,         bucketSec: 60,   ttlMs: 30000 },
+    '1h':  { spanMs: 3600e3,             bucketSec: 10,   ttlMs: 45000 },
+    '6h':  { spanMs: 6 * 3600e3,         bucketSec: 60,   ttlMs: 60000 },
     '24h': { spanMs: 24 * 3600e3,        bucketSec: 240,  ttlMs: 60000 },
     '7d':  { spanMs: 7 * 24 * 3600e3,    bucketSec: 1800, ttlMs: 180000 },
     '31d': { spanMs: 31 * 24 * 3600e3,   bucketSec: 7200, ttlMs: 180000 },
@@ -1291,6 +1312,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
     hourly_lzeq: Array(24).fill(null),
     hourly_dom_hz: Array(24).fill(null),
     hourly_counts: Array(24).fill(0),
+    hourly_valid_mins: Array(24).fill(0),
+    hourly_complete: Array(24).fill(false),
     hourly_min: Array(24).fill(null),
     hourly_max: Array(24).fill(null),
     available_dates: []
@@ -1344,6 +1367,7 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
             `SELECT
                EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
                COUNT(*)::bigint AS cnt,
+               COUNT(DISTINCT EXTRACT(MINUTE FROM recorded_at AT TIME ZONE $1))::int AS valid_mins,
                ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
                ROUND((10 * LOG(AVG(POWER(10.0, lzeq_db / 10.0)) FILTER (WHERE lzeq_db > 0)))::numeric, 1) AS lzeq_avg,
                ROUND((AVG(dom_hz) FILTER (WHERE dom_hz > 0 AND dom_hz <= 20000))::numeric, 1) AS dom_avg,
@@ -1359,6 +1383,7 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
             `SELECT
                EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
                COUNT(*)::bigint AS cnt,
+               COUNT(DISTINCT EXTRACT(MINUTE FROM recorded_at AT TIME ZONE $1))::int AS valid_mins,
                ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
                ROUND((10 * LOG(AVG(POWER(10.0, lzeq_db / 10.0)) FILTER (WHERE lzeq_db > 0)))::numeric, 1) AS lzeq_avg,
                ROUND((AVG(dom_hz) FILTER (WHERE dom_hz > 0 AND dom_hz <= 20000))::numeric, 1) AS dom_avg,
@@ -1376,6 +1401,7 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
             `SELECT
                EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
                COUNT(*)::bigint AS cnt,
+               COUNT(DISTINCT EXTRACT(MINUTE FROM recorded_at AT TIME ZONE $1))::int AS valid_mins,
                ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
                ROUND((10 * LOG(AVG(POWER(10.0, lzeq_db / 10.0)) FILTER (WHERE lzeq_db > 0)))::numeric, 1) AS lzeq_avg,
                ROUND((AVG(dom_hz) FILTER (WHERE dom_hz > 0 AND dom_hz <= 20000))::numeric, 1) AS dom_avg,
@@ -1393,6 +1419,7 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
             `SELECT
                EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
                COUNT(*)::bigint AS cnt,
+               COUNT(DISTINCT EXTRACT(MINUTE FROM recorded_at AT TIME ZONE $1))::int AS valid_mins,
                ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
                ROUND((10 * LOG(AVG(POWER(10.0, lzeq_db / 10.0)) FILTER (WHERE lzeq_db > 0)))::numeric, 1) AS lzeq_avg,
                ROUND((AVG(dom_hz) FILTER (WHERE dom_hz > 0 AND dom_hz <= 20000))::numeric, 1) AS dom_avg,
@@ -1411,6 +1438,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
     const hourly_lzeq = Array(24).fill(null);
     const hourly_dom_hz = Array(24).fill(null);
     const hourly_counts = Array(24).fill(0);
+    const hourly_valid_mins = Array(24).fill(0);
+    const hourly_complete = Array(24).fill(false);
     const hourly_min = Array(24).fill(null);
     const hourly_max = Array(24).fill(null);
     let hoursRecorded = 0, totalSamples = 0, eWeighted = 0;
@@ -1420,10 +1449,13 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
       if (h >= 0 && h < 24) {
         const val = Number(r.laeq_avg);
         const cnt = Number(r.cnt || 0);
+        const validMins = Math.min(60, Number(r.valid_mins || 0));
         hourly[h] = val;
         hourly_lzeq[h] = r.lzeq_avg != null ? Number(r.lzeq_avg) : null;
         hourly_dom_hz[h] = r.dom_avg != null ? Number(r.dom_avg) : null;
         hourly_counts[h] = cnt;
+        hourly_valid_mins[h] = validMins;
+        hourly_complete[h] = validMins >= 60;
         hourly_min[h] = r.min_db != null ? Number(r.min_db) : null;
         hourly_max[h] = r.max_db != null ? Number(r.max_db) : null;
         if (cnt > 0) {
@@ -1447,6 +1479,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
       hourly_lzeq,
       hourly_dom_hz,
       hourly_counts,
+      hourly_valid_mins,
+      hourly_complete,
       hourly_min,
       hourly_max,
       available_dates
@@ -1538,6 +1572,8 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
     hourly_lzeq,
     hourly_dom_hz,
     hourly_counts: hC,
+    hourly_valid_mins: hC.map(c => Math.min(60, c)),
+    hourly_complete: hC.map(c => c >= 60),
     hourly_min: hC.map((c, h) => c > 0 ? Number(hMin[h].toFixed(1)) : null),
     hourly_max: hC.map((c, h) => c > 0 ? Number(hMax[h].toFixed(1)) : null),
     available_dates
@@ -1545,7 +1581,7 @@ async function queryDiurnalProfileUncached(dateParam, tz, devList = null) {
 }
 
 export async function getStorageStats() {
-  return cachedQuery('stats:storage', 60000, async () => {
+  return cachedQuery('stats:storage', 180000, async () => {
     const pg = await getPg();
     if (pg) {
       const res = await pg.query(`

@@ -50,7 +50,16 @@ export default async function handler(req, res) {
       };
     });
     const inserted = await insertReadings(enriched);
-    return res.status(200).json({ ok: true, inserted, geo: resolvedGeo, ts: new Date().toISOString() });
+    const nowIso = new Date().toISOString();
+    return res.status(200).json({
+      ok: true,
+      ack: true,
+      inserted,
+      duplicate: inserted === 0 && enriched.length > 0,
+      stored_at: nowIso,
+      geo: resolvedGeo,
+      ts: nowIso
+    });
   } catch (err) {
     return res.status(400).json({ ok: false, error: String(err?.message || err) });
   }

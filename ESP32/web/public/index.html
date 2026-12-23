@@ -5304,6 +5304,10 @@ function drawSingle24Bar(canvasId, valuesByHr, countsByHr, opts) {
 
   const vals = BAR24_HOURS.map(hr => (valuesByHr && valuesByHr[hr] != null && Number.isFinite(Number(valuesByHr[hr]))) ? Number(valuesByHr[hr]) : null);
   const cnts = BAR24_HOURS.map(hr => (countsByHr && countsByHr[hr]) ? Number(countsByHr[hr]) : 0);
+  const minsArr = BAR24_HOURS.map(hr => {
+    if (opts && Array.isArray(opts.validMinsByHr)) return Number(opts.validMinsByHr[hr] || 0);
+    return Math.min(60, cnts[hr] || 0);
+  });
   const minV = opts.minV;
   const maxV = opts.maxV;
   const yOf = v => pad.t + ph * (1 - Math.max(0, Math.min(1, (v - minV) / Math.max(1, maxV - minV))));
@@ -5334,8 +5338,12 @@ function drawSingle24Bar(canvasId, valuesByHr, countsByHr, opts) {
     if (v !== null) {
       const y = yOf(v);
       const bh = Math.max(3, pad.t + ph - y);
+      const isComplete = minsArr[idx] >= 60;
+      ctx.save();
+      if (!isComplete && idx !== hov) ctx.globalAlpha = 0.62;
       ctx.fillStyle = idx === hov ? '#1b2a6b' : opts.colorFn(v);
       ctx.fillRect(x, y, wBar, bh);
+      ctx.restore();
     } else {
       ctx.fillStyle = '#e2eaf4';
       ctx.fillRect(x, pad.t + ph - 3, wBar, 3);
@@ -5353,7 +5361,7 @@ function drawSingle24Bar(canvasId, valuesByHr, countsByHr, opts) {
     ctx.font = (hrMark === 0 || hrMark === 24) ? '700 9px ui-monospace,monospace' : '600 8.5px ui-monospace,monospace';
     ctx.fillText(String(hrMark).padStart(2, '0'), x, pad.t + ph + 6);
   }
-  bar24Geoms[canvasId] = { pad, pw, bw, vals, cnts, opts };
+  bar24Geoms[canvasId] = { pad, pw, bw, vals, cnts, minsArr, opts };
 }
 
 function drawSlm24BarCharts(data) {
@@ -5361,6 +5369,7 @@ function drawSlm24BarCharts(data) {
   let hLa = d && Array.isArray(d.hourly) ? d.hourly : Array(24).fill(null);
   let hLz = d && Array.isArray(d.hourly_lzeq) ? d.hourly_lzeq : Array(24).fill(null);
   let hCnt = d && Array.isArray(d.hourly_counts) ? d.hourly_counts : Array(24).fill(0);
+  const hMins = d && Array.isArray(d.hourly_valid_mins) ? d.hourly_valid_mins : hCnt.map(c => Math.min(60, c));
 
   const pts = (data && Array.isArray(data.points) && data.points.length) ? data.points : (data?.recent_rows || []);
   const needLz = !hLz.some(v => v !== null);
@@ -5376,11 +5385,11 @@ function drawSlm24BarCharts(data) {
   }
 
   drawSingle24Bar('bar24LaeqCanvas', hLa, hCnt, {
-    minV: 20, maxV: 100, unit: 'dBA', label: 'LAeq',
+    minV: 20, maxV: 100, unit: 'dBA', label: 'LAeq', validMinsByHr: hMins,
     colorFn: v => v >= 70 ? '#9B1B30' : (v >= 55 ? '#d97706' : '#457B9D')
   });
   drawSingle24Bar('bar24LzeqCanvas', hLz, hCnt, {
-    minV: 20, maxV: 105, unit: 'dBZ', label: 'LZeq',
+    minV: 20, maxV: 105, unit: 'dBZ', label: 'LZeq', validMinsByHr: hMins,
     colorFn: v => v >= 75 ? '#9B1B30' : '#1B3A57'
   });
 }
@@ -5405,9 +5414,14 @@ function wire24BarHover(canvasId, tipId) {
     const hrDisp = String(hr).padStart(2, '0') + ':00 sampai ' + nextHr + ':00';
     const v = g.vals[idx];
     const c = g.cnts[idx];
+    const vm = g.minsArr ? g.minsArr[idx] : Math.min(60, c);
+    const statusTxt = vm >= 60
+      ? ('Lengkap (' + vm + '/60 menit)')
+      : (vm > 0 ? ('Tidak lengkap (' + vm + '/60 menit)') : 'Tidak lengkap (0/60 menit)');
     tip.innerHTML = '<div><b>Jam ' + hrDisp + ' ' + currentTz + '</b></div>' +
       '<div>' + g.opts.label + ': <b>' + (v !== null ? (fmtNum(v, 1) + ' ' + g.opts.unit) : 'Belum ada data') + '</b></div>' +
-      (c > 0 ? '<div style="opacity:.85">' + c + ' sampel tercatat</div>' : '');
+      '<div style="opacity:.9">B200: ' + statusTxt + '</div>' +
+      (c > 0 ? '<div style="opacity:.8">' + c + ' baris tercatat</div>' : '');
     placeTip(tip, rect.width, mx, 175);
   };
   cv.addEventListener('mousemove', onMove);
@@ -6127,6 +6141,10 @@ function onDiurnalMove(e) {
   if (diurnalHoverIdx !== hr) { diurnalHoverIdx = hr; if (lastData) drawDiurnal(hArr); }
   const val = arr[hr];
   const cnt = curDiurnal && Array.isArray(curDiurnal.hourly_counts) ? curDiurnal.hourly_counts[hr] : 0;
+  const vm = curDiurnal && Array.isArray(curDiurnal.hourly_valid_mins) ? curDiurnal.hourly_valid_mins[hr] : Math.min(60, cnt);
+  const b200Status = vm >= 60
+    ? (currentLang === 'en' ? ('Complete (' + vm + '/60 min)') : ('Lengkap (' + vm + '/60 menit)'))
+    : (currentLang === 'en' ? ('Incomplete (' + vm + '/60 min)') : ('Tidak lengkap (' + vm + '/60 menit)'));
   const mn = curDiurnal && Array.isArray(curDiurnal.hourly_min) ? curDiurnal.hourly_min[hr] : null;
   const mxv = curDiurnal && Array.isArray(curDiurnal.hourly_max) ? curDiurnal.hourly_max[hr] : null;
   const dLbl = curDiurnal ? fmtDateLabel(curDiurnal.selected_date) : '';
@@ -6134,6 +6152,7 @@ function onDiurnalMove(e) {
     '<div><b>' + dLbl + '</b></div>' +
     '<div>' + tr('hour_lbl') + ' ' + String(hr).padStart(2, '0') + ':00' + (currentLang === 'en' ? ' to ' : ' hingga ') + String(hr).padStart(2, '0') + ':59 ' + currentTz + '</div>' +
     '<div>' + (val !== null && Number.isFinite(val) ? ('LAeq ' + fmtNum(val, 1) + ' dBA') : tr('no_hour_data')) + '</div>' +
+    '<div>B200: ' + b200Status + '</div>' +
     (val !== null && Number.isFinite(val) && mn !== null ? ('<div>Min ' + fmtNum(mn, 1) + (currentLang === 'en' ? ', Max ' : ', Maks ') + fmtNum(mxv, 1) + ' dBA (' + cnt + (currentLang === 'en' ? ' samples)' : ' sampel)') + '</div>') : '');
   placeTip(diurnalTipEl, rect.width, mx, 190);
 }
@@ -6180,20 +6199,20 @@ async function fetchHistoryOnce(force = false) {
   }
 }
 
-// Ultra-lightweight live tick (~1.8 KB, Edge-cached 2s, pauses when tab hidden -> cuts DB egress by 98%+)
+// Ultra-low-egress live tick (Edge-cached 15s, pauses when tab hidden -> < 100 MB/month Neon egress)
 let lastAboutTickMs = 0;
 async function fetchLiveTick() {
   if (document.hidden || liveBusy || pollingBusy || !lastData) return;
   if (currentSec === 'about') {
     const nowMs = Date.now();
-    if (nowMs - lastAboutTickMs < 2800) return;
+    if (nowMs - lastAboutTickMs < 15000) return;
     lastAboutTickMs = nowMs;
   }
   liveBusy = true;
   try {
     let liveUrl = '/api/history?mode=live';
     if (currentNode && currentNode !== 'all') liveUrl += '&device_id=' + encodeURIComponent(currentNode);
-    const res = await fetch(liveUrl, { cache: 'no-store' });
+    const res = await fetch(liveUrl);
     if (res.ok) {
       const d = await res.json();
       if (d && d.ok && d.latest) {
@@ -8669,8 +8688,8 @@ window.addEventListener('resize', () => {
 window.renderKpiLatex();
 applyLang(currentLang);
 fetchHistoryOnce();
-setInterval(fetchLiveTick, 1000);
-setInterval(() => { if (!document.hidden) fetchHistoryOnce(); }, 20000);
+setInterval(() => { if (!document.hidden) fetchLiveTick(); }, 15000);
+setInterval(() => { if (!document.hidden) fetchHistoryOnce(); }, 60000);
 </script>
 </body>
 </html>

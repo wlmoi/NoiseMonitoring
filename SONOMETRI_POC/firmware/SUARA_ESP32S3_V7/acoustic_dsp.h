@@ -1,4 +1,6 @@
 #pragma once
+
+#include "calibration_layers.h"
 #include "oct31_filterbank.h"
 
 #include <math.h>
@@ -9,29 +11,27 @@
 #include <esp_heap_caps.h>
 #endif
 
-// ============================================================================
-// SUARA V7 — IEC 61672-1 Class 1 Design-Target Digital Acoustic Metrology
-// ============================================================================
-// Verified 48 kHz SOS Biquad coefficients matching ESP32/components/weighting_filters:
-//   - Max A-weighting digital error (20 Hz - 20 kHz): 0.0064 dB
-//   - Max C-weighting digital error (20 Hz - 20 kHz): 0.0022 dB
-//   - Max Z-weighting + 3 Hz DC blocker error (20 Hz - 20 kHz): 0.00222 dB
-// ============================================================================
+// SUARA V7 Acoustic DSP Engine (48 kHz)
+// Alur 1 jalur:
+//   Step 1: dspStep1_ScaleToPascal
+//   Step 2: dspStep2_FilterHpfOrder5 (toggle true/false)
+//   Step 3: dspStep3_FilterBankOct31 (31 pita 1/3 oktaf, 20 Hz .. 20 kHz)
+//   Step 4: dspStep4_ApplyCalibrationLayers (Layer1po + Layer2_20Hz..20000Hz)
+//   Step 5: dspStep5_ComputeLeqFromBands (LAeq dan LZeq mengikuti SLM)
 
 namespace suara_dsp {
 
-static constexpr uint32_t kSampleRateHz       = 48000u;
-static constexpr double   kRefPressurePa      = 20.0e-6;  // 20 uPa (0 dB SPL)
-static constexpr double   kInmp441SensDbfs94  = -26.0;    // Nominal -26 dBFS @ 94 dB SPL (1 Pa RMS)
-static constexpr double   kNorm24Scale        = 1.0 / 8388608.0; // 2^23
-static constexpr size_t   kFftSizeSpec        = 4096u;    // 11.71875 Hz/bin @ 48 kHz (resolves 20 Hz - 20 kHz!)
-static constexpr size_t   kFftSizeOled        = kFftSizeSpec;
-static constexpr size_t   kNumOctave31        = 31u;      // Full IEC 61260-1: 20 Hz .. 20 kHz (31 bands)
-static constexpr size_t   kNumOctave22        = 22u;      // Legacy OLED slice: 63 Hz .. 8 kHz (index 5..26)
-static constexpr size_t   kNumFftLogPts       = 96u;      // 96 log-spaced FFT spectrum points (20 Hz .. 20 kHz)
-static constexpr size_t   kWavePoints         = 64u;      // Live oscilloscope points
+static constexpr uint32_t kSampleRateHz      = 48000u;
+static constexpr double   kRefPressurePa     = 20.0e-6;
+static constexpr double   kInmp441SensDbfs94 = -26.0;
+static constexpr double   kNorm24Scale       = 1.0 / 8388608.0;
+static constexpr size_t   kFftSizeSpec       = 4096u;
+static constexpr size_t   kFftSizeOled       = kFftSizeSpec;
+static constexpr size_t   kNumOctave31       = 31u;
+static constexpr size_t   kNumOctave22       = 22u;
+static constexpr size_t   kNumFftLogPts      = 96u;
+static constexpr size_t   kWavePoints        = 64u;
 
-// Full 31 nominal IEC 61260-1 1/3-octave center frequencies (20 Hz .. 20 kHz)
 static constexpr float kOctave31CentersHz[kNumOctave31] = {
     20.0f, 25.0f, 31.5f, 40.0f, 50.0f,
     63.0f, 80.0f, 100.0f, 125.0f, 160.0f, 200.0f, 250.0f, 315.0f,
@@ -39,32 +39,13 @@ static constexpr float kOctave31CentersHz[kNumOctave31] = {
     2500.0f, 3150.0f, 4000.0f, 5000.0f, 6300.0f, 8000.0f,
     10000.0f, 12500.0f, 16000.0f, 20000.0f
 };
+
 static constexpr float kOctave22CentersHz[kNumOctave22] = {
     63.0f, 80.0f, 100.0f, 125.0f, 160.0f, 200.0f, 250.0f, 315.0f,
     400.0f, 500.0f, 630.0f, 800.0f, 1000.0f, 1250.0f, 1600.0f, 2000.0f,
     2500.0f, 3150.0f, 4000.0f, 5000.0f, 6300.0f, 8000.0f
 };
 
-struct BiquadSos {
-    double b0, b1, b2, a1, a2;
-    double z1 = 0.0;
-    double z2 = 0.0;
-
-    inline double process(double x) {
-        double y = b0 * x + z1;
-        z1 = b1 * x - a1 * y + z2;
-        z2 = b2 * x - a2 * y;
-        return y;
-    }
-
-    inline void reset() {
-        z1 = 0.0;
-        z2 = 0.0;
-    }
-};
-
-// Hardware single-precision FPU biquad (ESP32-S3 Xtensa LX7 native float32 FMA: ~15x faster than double!)
-// Verified IEC 61672-1 Class 1 digital error <= 0.11 dB across 20 Hz .. 20 kHz
 struct BiquadSosF32 {
     float b0, b1, b2, a1, a2;
     float z1 = 0.0f;
@@ -96,14 +77,14 @@ struct AcousticSnapshot {
     float lc_peak_db      = 0.0f;
     float la_peak_db      = 0.0f;
     float laeq_session_db = 0.0f;
-    float lae_sel_db      = 0.0f; // Sound Exposure Level (SEL / LAE)
+    float lae_sel_db      = 0.0f;
     float l10_db          = 0.0f;
     float l50_db          = 0.0f;
     float l90_db          = 0.0f;
     float l95_db          = 0.0f;
-    float lf_ratio_db     = 0.0f; // LCeq - LAeq (low-frequency heavy-vehicle indicator)
-    float crest_db        = 0.0f; // LCpeak - LCeq
-    float dominant_hz     = 0.0f; // Dominant spectral peak frequency (20 Hz .. 20 kHz)
+    float lf_ratio_db     = 0.0f;
+    float crest_db        = 0.0f;
+    float dominant_hz     = 0.0f;
     float cal_offset_db   = 0.0f;
     uint32_t session_secs = 0;
     uint32_t clip_count   = 0;
@@ -112,6 +93,7 @@ struct AcousticSnapshot {
     bool overload         = false;
     bool underrange       = false;
     bool user_calibrated  = false;
+    bool hpf_order5_on    = true;
     bool signal_ok        = false;
     bool valid            = false;
 };
@@ -133,7 +115,18 @@ public:
     }
 
     float calibrationOffsetDb() const { return cal_offset_db_; }
+    float totalLayer1OffsetDb() const { return suara_cal::Layer1po + cal_offset_db_; }
     bool isUserCalibrated() const { return user_calibrated_; }
+
+    // Toggle Filter HPF Orde-5: true = aktif, false = nonaktif (bypass)
+    void setHpfOrder5Enabled(bool enabled) {
+        if (enable_hpf_order5_ != enabled) {
+            enable_hpf_order5_ = enabled;
+            resetHpfOrder5State();
+        }
+    }
+
+    bool isHpfOrder5Enabled() const { return enable_hpf_order5_; }
 
     void resetSession() {
         sess_sum_a2_ = 0.0;
@@ -149,13 +142,11 @@ public:
 
     void reset() {
         setSensitivityDbfsAt94dB(kInmp441SensDbfs94);
-        // IEC 61672-1 Class 1 Z-weighting front-end: 4th-order Butterworth HPF @ 14 Hz (48 kHz, hardware float32 FPU)
-        hp14_sos_[0] = {9.983089268e-01f, -1.996617854e+00f, 9.983089268e-01f,
-                        -1.996616177e+00f, 9.966195300e-01f, 0.0f, 0.0f};
-        hp14_sos_[1] = {9.992983488e-01f, -1.998596698e+00f, 9.992983488e-01f,
-                        -1.998595020e+00f, 9.985983757e-01f, 0.0f, 0.0f};
+        enable_hpf_order5_ = suara_cal::kEnableHpfOrder5;
+        resetHpfOrder5State();
 
-        octave_bank_.init(1.0f, true);
+        // Filter bank menerima sinyal yang sudah melewati Step 2 (HPF Orde-5 tunggal)
+        octave_bank_.init(1.0f, false);
 
         a_sos_[0] = {5.913312743e-01f, -1.182662549e+00f, 5.913312743e-01f,
                      -1.893870495e+00f, 8.951597691e-01f, 0.0f, 0.0f};
@@ -177,13 +168,200 @@ public:
         slow_alpha_  = static_cast<float>(1.0 - exp(-1.0 / (1.000 * static_cast<double>(kSampleRateHz))));
         fast_energy_ = 0.0f;
         slow_energy_ = 0.0f;
-        dc_est_init_ = false;
-        dc_est_      = 0.0f;
         resetSession();
         resetWindow();
     }
 
-    // Call once in setup() after PSRAM is initialized to allocate LUTs cleanly in OPI PSRAM
+    // Step 1: Konversi sampel I2S 24-bit ke tekanan akustik nominal (Pa)
+    inline float dspStep1_ScaleToPascal(int32_t raw_i2s_word, float& out_x_norm) {
+        const int32_t s24 = raw_i2s_word >> 8;
+        if (s24 >= 8388000 || s24 <= -8388000) {
+            ++win_clips_;
+        }
+        if (s24 != 0 && s24 != -1) {
+            ++win_nonzero_;
+        }
+        out_x_norm = static_cast<float>(s24) * static_cast<float>(kNorm24Scale);
+        return out_x_norm * static_cast<float>(base_pa_per_norm_);
+    }
+
+    // Step 2: Pra-pengkondisian HPF Orde-5 Butterworth (fc = 14 Hz, hardware float32 FPU, toggle true/false)
+    inline float dspStep2_FilterHpfOrder5(float x_pa) {
+        if (!enable_hpf_order5_) {
+            return x_pa;
+        }
+        float y = oct31::processBiquadDf2t(x_pa, oct31::kHpfOrder5Sos[0], hpf5_st_[0]);
+        y       = oct31::processBiquadDf2t(y,    oct31::kHpfOrder5Sos[1], hpf5_st_[1]);
+        y       = oct31::processBiquadDf2t(y,    oct31::kHpfOrder5Sos[2], hpf5_st_[2]);
+        return y;
+    }
+
+    // Step 3: Filter Bank 1/3 Oktaf domain waktu (31 pita, 20 Hz .. 20 kHz)
+    inline void dspStep3_FilterBankOct31(const float* pz_raw_block, size_t count) {
+        octave_bank_.processChunk(pz_raw_block, count);
+    }
+
+    // Step 4: Terapkan Kalibrasi Layer 1 (Layer1po) dan Layer 2 (Layer2_20Hz .. Layer2_20000Hz)
+    inline void dspStep4_ApplyCalibrationLayers(float band_db[oct31::kNumBands]) const {
+        suara_cal::calApplyAllBands(band_db, cal_offset_db_);
+    }
+
+    // Step 5: Hitung LAeq dan LZeq dari 31 pita terkalibrasi (standar SLM IEC 61672-1)
+    inline void dspStep5_ComputeLeqFromBands(const float cal_band_db[oct31::kNumBands],
+                                             float& out_laeq_db,
+                                             float& out_lzeq_db) const {
+        suara_cal::calSynthesizeLeqAAndZ(cal_band_db, out_laeq_db, out_lzeq_db);
+    }
+
+    // Jalankan Step 1 -> Step 2 -> Step 3 pada satu blok I2S 48 kHz
+    void processI2sBlock(const int32_t* samples, size_t count) {
+        if (!samples || count == 0) return;
+
+        constexpr size_t kChunkMax = 128u;
+        float pz_raw_chunk[kChunkMax];
+        const float layer1_gain = static_cast<float>(layer1_linear_gain_);
+
+        float blk_sum_a2   = 0.0f;
+        float blk_sum_c2   = 0.0f;
+        float blk_sum_z2   = 0.0f;
+        float blk_sum_raw2 = 0.0f;
+
+        size_t pos = 0u;
+        while (pos < count) {
+            const size_t n = (count - pos > kChunkMax) ? kChunkMax : (count - pos);
+            for (size_t i = 0u; i < n; ++i) {
+                float x_norm = 0.0f;
+                const float x_pa   = dspStep1_ScaleToPascal(samples[pos + i], x_norm);
+                const float pz_raw = dspStep2_FilterHpfOrder5(x_pa);
+                pz_raw_chunk[i]    = pz_raw;
+                blk_sum_raw2      += x_norm * x_norm;
+
+                // Terapkan Layer1po + user offset untuk detektor Fast/Slow/Peak broadband
+                const float pz_cal = pz_raw * layer1_gain;
+
+                fft_ring_[fft_write_] = pz_cal;
+                fft_write_ = (fft_write_ + 1u) & (kFftSizeSpec - 1u);
+                if (fft_filled_ < kFftSizeSpec) ++fft_filled_;
+
+                float pa = a_sos_[0].process(pz_cal);
+                pa = a_sos_[1].process(pa);
+                pa = a_sos_[2].process(pa);
+                pa = a_sos_[3].process(pa);
+
+                float pc = c_sos_[0].process(pz_cal);
+                pc = c_sos_[1].process(pc);
+                pc = c_sos_[2].process(pc);
+
+                const float pa2 = pa * pa;
+                const float pc2 = pc * pc;
+                const float pz2 = pz_cal * pz_cal;
+
+                blk_sum_a2 += pa2;
+                blk_sum_c2 += pc2;
+                blk_sum_z2 += pz2;
+
+                const float abs_pc = fabsf(pc);
+                if (abs_pc > win_peak_c_) win_peak_c_ = abs_pc;
+                const float abs_pa = fabsf(pa);
+                if (abs_pa > win_peak_a_) win_peak_a_ = abs_pa;
+
+                fast_energy_ += fast_alpha_ * (pa2 - fast_energy_);
+                slow_energy_ += slow_alpha_ * (pa2 - slow_energy_);
+                if (fast_energy_ > win_fast_max_) win_fast_max_ = fast_energy_;
+                if (fast_energy_ < win_fast_min_) win_fast_min_ = fast_energy_;
+                if (slow_energy_ > win_slow_max_) win_slow_max_ = slow_energy_;
+                if (slow_energy_ < win_slow_min_) win_slow_min_ = slow_energy_;
+            }
+
+            dspStep3_FilterBankOct31(pz_raw_chunk, n);
+            pos += n;
+        }
+
+        win_sum_a2_   += static_cast<double>(blk_sum_a2);
+        win_sum_c2_   += static_cast<double>(blk_sum_c2);
+        win_sum_z2_   += static_cast<double>(blk_sum_z2);
+        win_sum_raw2_ += static_cast<double>(blk_sum_raw2);
+        sess_sum_a2_  += static_cast<double>(blk_sum_a2);
+        sess_samples_ += count;
+        win_samples_  += static_cast<uint32_t>(count);
+    }
+
+    // Tutup jendela filter bank (60 detik) lalu terapkan Step 4 (Layer 1 + Layer 2)
+    void finishOctaveWindow(float out_db[oct31::kNumBands]) {
+        octave_bank_.getBandsDb(out_db, oct31::ReadMode::LEQ_WINDOW);
+        octave_bank_.resetAccumulators();
+        dspStep4_ApplyCalibrationLayers(out_db);
+    }
+
+    // Baca level Slow 1 detik per pita lalu terapkan Step 4 (Layer 1 + Layer 2)
+    void readSlowOctaveBands(float out_db[oct31::kNumBands]) {
+        octave_bank_.getBandsDb(out_db, oct31::ReadMode::SLOW_1S);
+        dspStep4_ApplyCalibrationLayers(out_db);
+    }
+
+    // Tutup jendela 1 detik untuk ringkasan metrik live
+    AcousticSnapshot finalizeWindow() {
+        AcousticSnapshot out{};
+        out.sample_count    = win_samples_;
+        out.clip_count      = win_clips_;
+        out.raw_sum_norm2   = win_sum_raw2_;
+        out.cal_offset_db   = totalLayer1OffsetDb();
+        out.user_calibrated = user_calibrated_;
+        out.hpf_order5_on   = enable_hpf_order5_;
+        out.signal_ok       = (win_samples_ > 0 && win_nonzero_ > (win_samples_ / 20u));
+
+        if (win_samples_ > 0) {
+            const double inv_n   = 1.0 / static_cast<double>(win_samples_);
+            const double p0_sq   = kRefPressurePa * kRefPressurePa;
+            const double mean_a2 = win_sum_a2_ * inv_n;
+            const double mean_c2 = win_sum_c2_ * inv_n;
+            const double mean_z2 = win_sum_z2_ * inv_n;
+
+            out.laeq_1s_db  = static_cast<float>(10.0 * log10((mean_a2 / p0_sq) + 1e-12));
+            out.lceq_1s_db  = static_cast<float>(10.0 * log10((mean_c2 / p0_sq) + 1e-12));
+            out.lzeq_1s_db  = static_cast<float>(10.0 * log10((mean_z2 / p0_sq) + 1e-12));
+            out.laf_db      = static_cast<float>(10.0 * log10((fast_energy_ / p0_sq) + 1e-12));
+            out.las_db      = static_cast<float>(10.0 * log10((slow_energy_ / p0_sq) + 1e-12));
+            out.laf_max_db  = static_cast<float>(10.0 * log10((win_fast_max_ / p0_sq) + 1e-12));
+            out.laf_min_db  = static_cast<float>(10.0 * log10((win_fast_min_ / p0_sq) + 1e-12));
+            out.las_max_db  = static_cast<float>(10.0 * log10((win_slow_max_ / p0_sq) + 1e-12));
+            out.las_min_db  = static_cast<float>(10.0 * log10((win_slow_min_ / p0_sq) + 1e-12));
+            out.lc_peak_db  = static_cast<float>(20.0 * log10((win_peak_c_ / kRefPressurePa) + 1e-12));
+            out.la_peak_db  = static_cast<float>(20.0 * log10((win_peak_a_ / kRefPressurePa) + 1e-12));
+            out.lf_ratio_db = out.lceq_1s_db - out.laeq_1s_db;
+            out.crest_db    = out.lc_peak_db - out.lceq_1s_db;
+            out.overload    = (win_clips_ > 0) || (out.lc_peak_db > 120.0f);
+            out.underrange  = (out.laeq_1s_db < 28.0f);
+
+            ++sess_secs_;
+            if (win_fast_max_ > sess_laf_max_) sess_laf_max_ = win_fast_max_;
+            if (win_fast_min_ < sess_laf_min_) sess_laf_min_ = win_fast_min_;
+            if (win_slow_max_ > sess_las_max_) sess_las_max_ = win_slow_max_;
+            if (win_slow_min_ < sess_las_min_) sess_las_min_ = win_slow_min_;
+
+            const double sess_mean_a2 = (sess_samples_ > 0) ? (sess_sum_a2_ / static_cast<double>(sess_samples_)) : mean_a2;
+            out.laeq_session_db = static_cast<float>(10.0 * log10((sess_mean_a2 / p0_sq) + 1e-12));
+            out.lae_sel_db      = out.laeq_session_db + 10.0f * log10f(static_cast<float>(sess_secs_));
+            out.session_secs    = sess_secs_;
+
+            int bin = static_cast<int>(floorf(out.laf_db * 2.0f));
+            if (bin < 0) bin = 0;
+            if (bin >= static_cast<int>(kHistBins)) bin = static_cast<int>(kHistBins) - 1;
+            hist_bins_[bin]++;
+            hist_total_++;
+
+            out.l10_db = computePercentileExceedance(10.0f);
+            out.l50_db = computePercentileExceedance(50.0f);
+            out.l90_db = computePercentileExceedance(90.0f);
+            out.l95_db = computePercentileExceedance(95.0f);
+            out.valid = true;
+        }
+
+        resetWindow();
+        return out;
+    }
+
+    // Optional FFT helper tables (used only when FFT diagnostic mode is enabled)
     void initFftTables() {
         if (tables_ready_) return;
         constexpr size_t kHalf = kFftSizeSpec / 2u;
@@ -228,8 +406,6 @@ public:
         tables_ready_ = true;
     }
 
-    // Copy a contiguous, glitch-free 4096-sample time snapshot and octave levels
-    // (Called briefly under mutex or between blocks; actual FFT runs on Core 1 so I2S DMA NEVER overflows!)
     bool copyFftSnapshot(float out_buf[kFftSizeSpec]) {
         if (fft_filled_ < kFftSizeSpec) return false;
         const size_t w = fft_write_;
@@ -241,16 +417,6 @@ public:
         return true;
     }
 
-    void finishOctaveWindow(float out_db[oct31::kNumBands]) {
-        octave_bank_.getBandsDb(out_db, oct31::ReadMode::LEQ_WINDOW);
-        octave_bank_.resetAccumulators();
-    }
-
-    void readSlowOctaveBands(float out_db[oct31::kNumBands]) {
-        octave_bank_.getBandsDb(out_db, oct31::ReadMode::SLOW_1S);
-    }
-
-    // Exact IEC 61672-1 analytical A-weighting gain (dB) at any frequency f (Hz)
     static float iecAWeightDb(float f) {
         if (f < 5.0f) return -80.0f;
         const double f2 = static_cast<double>(f) * static_cast<double>(f);
@@ -264,154 +430,6 @@ public:
         return static_cast<float>(20.0 * log10(ra + 1e-12) + 2.0);
     }
 
-    // Feed raw 32-bit I2S samples (Hardware float32 FPU hot path -> <8% CPU @ 48 kHz!)
-    void processI2sBlock(const int32_t* samples, size_t count) {
-        if (!samples || count == 0) return;
-
-        const float pa_scale = static_cast<float>(pa_per_norm_);
-        const float norm24   = static_cast<float>(kNorm24Scale);
-        octave_bank_.setCalGain(pa_scale * norm24);
-        octave_bank_.processChunkInt32(samples, count);
-        float blk_sum_a2 = 0.0f;
-        float blk_sum_c2 = 0.0f;
-        float blk_sum_z2 = 0.0f;
-        float blk_sum_raw2 = 0.0f;
-
-        for (size_t i = 0; i < count; ++i) {
-            const int32_t s24 = samples[i] >> 8; // Signed 24-bit
-            if (s24 >= 8388000 || s24 <= -8388000) {
-                ++win_clips_;
-            }
-            if (s24 != 0 && s24 != -1) {
-                ++win_nonzero_;
-            }
-
-            const float x_norm = static_cast<float>(s24) * norm24;
-            blk_sum_raw2 += x_norm * x_norm;
-            if (!dc_est_init_) {
-                dc_est_ = x_norm;
-                dc_est_init_ = true;
-            } else {
-                dc_est_ += 0.0005f * (x_norm - dc_est_);
-            }
-            float x_hp = x_norm - dc_est_;
-            x_hp = hp14_sos_[0].process(x_hp);
-            x_hp = hp14_sos_[1].process(x_hp);
-            const float pz = x_hp * pa_scale;
-
-            // Feed contiguous 4096-sample ring buffer
-            fft_ring_[fft_write_] = pz;
-            fft_write_ = (fft_write_ + 1u) & (kFftSizeSpec - 1u);
-            if (fft_filled_ < kFftSizeSpec) ++fft_filled_;
-
-            float pa = a_sos_[0].process(pz);
-            pa = a_sos_[1].process(pa);
-            pa = a_sos_[2].process(pa);
-            pa = a_sos_[3].process(pa);
-
-            float pc = c_sos_[0].process(pz);
-            pc = c_sos_[1].process(pc);
-            pc = c_sos_[2].process(pc);
-
-            const float pa2 = pa * pa;
-            const float pc2 = pc * pc;
-            const float pz2 = pz * pz;
-
-            blk_sum_a2 += pa2;
-            blk_sum_c2 += pc2;
-            blk_sum_z2 += pz2;
-
-            const float abs_pc = fabsf(pc);
-            if (abs_pc > win_peak_c_) win_peak_c_ = abs_pc;
-            const float abs_pa = fabsf(pa);
-            if (abs_pa > win_peak_a_) win_peak_a_ = abs_pa;
-
-            fast_energy_ += fast_alpha_ * (pa2 - fast_energy_);
-            slow_energy_ += slow_alpha_ * (pa2 - slow_energy_);
-            if (fast_energy_ > win_fast_max_) win_fast_max_ = fast_energy_;
-            if (fast_energy_ < win_fast_min_) win_fast_min_ = fast_energy_;
-            if (slow_energy_ > win_slow_max_) win_slow_max_ = slow_energy_;
-            if (slow_energy_ < win_slow_min_) win_slow_min_ = slow_energy_;
-        }
-
-        win_sum_a2_  += static_cast<double>(blk_sum_a2);
-        win_sum_c2_  += static_cast<double>(blk_sum_c2);
-        win_sum_z2_  += static_cast<double>(blk_sum_z2);
-        win_sum_raw2_ += static_cast<double>(blk_sum_raw2);
-        sess_sum_a2_ += static_cast<double>(blk_sum_a2);
-        sess_samples_ += count;
-        win_samples_  += static_cast<uint32_t>(count);
-    }
-
-    // Finalize current window (1.0 second) and return full IEC 61672 Class 1 Design-Target metrics
-    AcousticSnapshot finalizeWindow() {
-        AcousticSnapshot out{};
-        out.sample_count = win_samples_;
-        out.clip_count = win_clips_;
-        out.raw_sum_norm2 = win_sum_raw2_;
-        out.cal_offset_db = cal_offset_db_;
-        out.user_calibrated = user_calibrated_;
-        out.signal_ok = (win_samples_ > 0 && win_nonzero_ > (win_samples_ / 20u));
-
-        if (win_samples_ > 0) {
-            const double inv_n = 1.0 / static_cast<double>(win_samples_);
-            const double p0_sq = kRefPressurePa * kRefPressurePa;
-            const double mean_a2 = win_sum_a2_ * inv_n;
-            const double mean_c2 = win_sum_c2_ * inv_n;
-            const double mean_z2 = win_sum_z2_ * inv_n;
-
-            out.laeq_1s_db = static_cast<float>(10.0 * log10((mean_a2 / p0_sq) + 1e-12));
-            out.lceq_1s_db = static_cast<float>(10.0 * log10((mean_c2 / p0_sq) + 1e-12));
-            out.lzeq_1s_db = static_cast<float>(10.0 * log10((mean_z2 / p0_sq) + 1e-12));
-            out.laf_db     = static_cast<float>(10.0 * log10((fast_energy_ / p0_sq) + 1e-12));
-            out.las_db     = static_cast<float>(10.0 * log10((slow_energy_ / p0_sq) + 1e-12));
-            out.laf_max_db = static_cast<float>(10.0 * log10((win_fast_max_ / p0_sq) + 1e-12));
-            out.laf_min_db = static_cast<float>(10.0 * log10((win_fast_min_ / p0_sq) + 1e-12));
-            out.las_max_db = static_cast<float>(10.0 * log10((win_slow_max_ / p0_sq) + 1e-12));
-            out.las_min_db = static_cast<float>(10.0 * log10((win_slow_min_ / p0_sq) + 1e-12));
-            out.lc_peak_db = static_cast<float>(20.0 * log10((win_peak_c_ / kRefPressurePa) + 1e-12));
-            out.la_peak_db = static_cast<float>(20.0 * log10((win_peak_a_ / kRefPressurePa) + 1e-12));
-            out.lf_ratio_db = out.lceq_1s_db - out.laeq_1s_db;
-            out.crest_db    = out.lc_peak_db - out.lceq_1s_db;
-            out.overload    = (win_clips_ > 0) || (out.lc_peak_db > 120.0f);
-            out.underrange  = (out.laeq_1s_db < 28.0f);
-
-            // Session LAeq,T, SEL (LAE), and Statistical Percentiles (L10, L50, L90, L95)
-            ++sess_secs_;
-            if (win_fast_max_ > sess_laf_max_) sess_laf_max_ = win_fast_max_;
-            if (win_fast_min_ < sess_laf_min_) sess_laf_min_ = win_fast_min_;
-            if (win_slow_max_ > sess_las_max_) sess_las_max_ = win_slow_max_;
-            if (win_slow_min_ < sess_las_min_) sess_las_min_ = win_slow_min_;
-
-            const double sess_mean_a2 = (sess_samples_ > 0) ? (sess_sum_a2_ / static_cast<double>(sess_samples_)) : mean_a2;
-            out.laeq_session_db = static_cast<float>(10.0 * log10((sess_mean_a2 / p0_sq) + 1e-12));
-            out.lae_sel_db      = out.laeq_session_db + 10.0f * log10f(static_cast<float>(sess_secs_));
-            out.session_secs    = sess_secs_;
-
-            // Histogram bin (0.5 dB resolution from 0.0 to 130.0 dBA)
-            int bin = static_cast<int>(floorf(out.laf_db * 2.0f));
-            if (bin < 0) bin = 0;
-            if (bin >= static_cast<int>(kHistBins)) bin = static_cast<int>(kHistBins) - 1;
-            hist_bins_[bin]++;
-            hist_total_++;
-
-            out.l10_db = computePercentileExceedance(10.0f);
-            out.l50_db = computePercentileExceedance(50.0f);
-            out.l90_db = computePercentileExceedance(90.0f);
-            out.l95_db = computePercentileExceedance(95.0f);
-            out.valid = true;
-        }
-
-        resetWindow();
-        return out;
-    }
-
-    // Class 1 Spectral Engine (runs on Core 1 from contiguous 4096-sample snapshot):
-    //   1. Precomputed Hann LUT + Precomputed Twiddle LUT (0 trig calls -> ~5 ms on ESP32-S3!)
-    //   2. Welch Exponential Spectral Averaging (EMA) on PSD (eliminates transient noise spikes)
-    //   3. IEC 61672-1 A-weighted tonal peak selection + 3-point log-parabolic interpolation (<0.3 Hz!)
-    //   4. 1.5 dB hysteresis on dominant frequency lock (zero erratic switching to sub-sonic 20 Hz!)
-    //   5. Time-domain octave levels and legacy 20 kHz FFT estimate
     void analyzeSnapshot(const float snap[kFftSizeSpec],
                          const float octave_db[oct31::kNumBands],
                          float& out_dom_hz,
@@ -429,7 +447,6 @@ public:
             return;
         }
 
-        // Subtract window mean (exact zero-DC before windowing)
         double mean_s = 0.0;
         for (size_t i = 0; i < kFftSizeSpec; ++i) mean_s += snap[i];
         const float mean_f = static_cast<float>(mean_s / static_cast<double>(kFftSizeSpec));
@@ -442,7 +459,7 @@ public:
             fft_re_[i] = s * hann_lut_[i];
             fft_im_[i] = 0.0f;
             if ((i & (wave_step - 1u)) == 0) {
-                const size_t wi = i >> 6; // / 64
+                const size_t wi = i >> 6;
                 wave_raw[wi] = s;
                 const float a = fabsf(s);
                 if (a > peak_abs) peak_abs = a;
@@ -456,7 +473,6 @@ public:
             out_wave64[i] = static_cast<int8_t>(norm * 120.0f);
         }
 
-        // Bit-reversal permutation
         size_t j = 0;
         for (size_t i = 1; i < kFftSizeSpec; ++i) {
             size_t bit = kFftSizeSpec >> 1;
@@ -467,7 +483,6 @@ public:
             }
         }
 
-        // Fast Radix-2 FFT using precomputed twiddle LUT (zero cosf/sinf!)
         for (size_t len = 2; len <= kFftSizeSpec; len <<= 1) {
             const size_t half = len >> 1;
             const size_t tw_step = kFftSizeSpec / len;
@@ -491,7 +506,6 @@ public:
             }
         }
 
-        // Welch Exponential Averaging (EMA) on Power Spectral Density (tau ~ 0.6 s)
         const float df = static_cast<float>(kSampleRateHz) / static_cast<float>(kFftSizeSpec);
         const float scale_sq = 2.0f / (0.375f * static_cast<float>(kFftSizeSpec) * static_cast<float>(kFftSizeSpec));
         const float p0_sq = static_cast<float>(kRefPressurePa * kRefPressurePa);
@@ -508,16 +522,13 @@ public:
         if (out_raw_peak_power) *out_raw_peak_power = rawPeak;
         psd_init_ = true;
 
-        // Top-3 Dominant Peaks ranked by IEC 61672-1 A-weighted PSD (20 Hz .. 20 kHz)
-        // Ensures audible tones (e.g. 2 kHz) are NEVER hijacked by inaudible 20-30 Hz room infrasound!
         const size_t bin_20k = static_cast<size_t>(20000.0f / df);
         float  pk_score[3] = {0.0f, 0.0f, 0.0f};
         size_t pk_bin[3]   = {2u, 2u, 2u};
         for (size_t b = 2; b <= bin_20k && b < kHalf - 1u; ++b) {
             const float p_c = psd_ema_[b];
             if (p_c >= psd_ema_[b - 1u] && p_c >= psd_ema_[b + 1u]) {
-                const float pa = p_c * a_weight_lin2_[b]; // A-weighted power score
-                // Enforce minimum 3-bin separation (~35 Hz) between top-3 peaks
+                const float pa = p_c * a_weight_lin2_[b];
                 if (pa > pk_score[0]) {
                     if (abs(static_cast<int>(b) - static_cast<int>(pk_bin[0])) >= 3) {
                         pk_score[2] = pk_score[1]; pk_bin[2] = pk_bin[1];
@@ -537,7 +548,6 @@ public:
             }
         }
 
-        // Continuity hysteresis (1.5 dB = 1.41x power) on dominant bin lock
         if (last_dom_bin_ >= 2u && last_dom_bin_ < kHalf - 1u) {
             size_t prev_b = last_dom_bin_;
             if (psd_ema_[prev_b - 1u] > psd_ema_[prev_b]) prev_b = last_dom_bin_ - 1u;
@@ -554,7 +564,6 @@ public:
         }
         last_dom_bin_ = pk_bin[0];
 
-        // 3-Point Log-Parabolic Interpolation for sub-Hz frequency accuracy (<0.3 Hz!)
         auto refinePeak = [&](size_t b, float& out_hz, float& out_db) {
             const float p_m = psd_ema_[b - 1u] + 1e-20f;
             const float p_0 = psd_ema_[b]      + 1e-20f;
@@ -570,7 +579,6 @@ public:
                 if (delta < -0.5f) delta = -0.5f;
             }
             out_hz = (static_cast<float>(b) + delta) * df;
-            // Integrate main-lobe energy (b-1..b+1) for true tonal SPL without scalloping loss!
             const float p_tone = psd_ema_[b - 1u] + psd_ema_[b] + psd_ema_[b + 1u];
             out_db = 10.0f * log10f((p_tone / p0_sq) + 1e-12f);
         };
@@ -587,7 +595,6 @@ public:
             }
         }
 
-        // 96 log-spaced FFT spectrum points (20 Hz .. 20 kHz, Welch-averaged)
         if (out_fft96_db) {
             constexpr float f_min = 20.0f;
             constexpr float log_ratio = 6.907755279f;
@@ -607,57 +614,25 @@ public:
             }
         }
 
-        // Keep the existing 31-slot payload. The 20 kHz slot retains its
-        // FFT estimate because the time-domain bank ends at 16 kHz.
         static_assert(kNumOctave31 == oct31::kNumBands, "Octave payload size mismatch");
         memcpy(out_oct31_db, octave_db, oct31::kNumBands * sizeof(float));
-        constexpr float kBandFactor = 1.122462048f;
-        for (size_t band = oct31::kNumBands; band < kNumOctave31; ++band) {
-            const float fc = kOctave31CentersHz[band];
-            const float bf_lo = (fc / kBandFactor) / df;
-            const float bf_hi = (fc * kBandFactor) / df;
-            int b_start = static_cast<int>(floorf(bf_lo));
-            int b_end   = static_cast<int>(ceilf(bf_hi));
-            if (b_start < 2) b_start = 2;
-            if (b_end >= static_cast<int>(kHalf)) b_end = static_cast<int>(kHalf) - 1;
-
-            float sum_p2 = 0.0f;
-            for (int b = b_start; b <= b_end; ++b) {
-                const float bin_lo = static_cast<float>(b) - 0.5f;
-                const float bin_hi = static_cast<float>(b) + 0.5f;
-                const float ov_lo = (bf_lo > bin_lo) ? bf_lo : bin_lo;
-                const float ov_hi = (bf_hi < bin_hi) ? bf_hi : bin_hi;
-                const float w_frac = (ov_hi > ov_lo) ? (ov_hi - ov_lo) : 0.0f;
-                if (w_frac > 0.0f) {
-                    sum_p2 += w_frac * psd_ema_[b];
-                }
-            }
-            out_oct31_db[band] = 10.0f * log10f((sum_p2 / p0_sq) + 1e-12f);
-        }
-    }
-
-    // Legacy helper (unused when Core 1 spectrumTask calls analyzeSnapshot)
-    void computeLiveSpectrumAndWave(float& out_dom_hz,
-                                    float out_oct22_db[kNumOctave22],
-                                    int8_t out_wave64[kWavePoints]) {
-        static float tmp_snap[kFftSizeSpec];
-        float tmp_octave_db[oct31::kNumBands]{};
-        float oct31[kNumOctave31]{};
-        if (copyFftSnapshot(tmp_snap)) {
-            octave_bank_.getBandsDb(tmp_octave_db, oct31::ReadMode::LEQ_WINDOW);
-            analyzeSnapshot(tmp_snap, tmp_octave_db, out_dom_hz, oct31, out_wave64);
-            for (size_t i = 0; i < kNumOctave22; ++i) out_oct22_db[i] = oct31[i + 5u];
-        }
     }
 
 private:
-    static constexpr size_t kHistBins = 260u; // 0.0 .. 130.0 dB in 0.5 dB steps
+    static constexpr size_t kHistBins = 260u;
 
-    void updateCalGain() {
-        pa_per_norm_ = base_pa_per_norm_ * pow(10.0, static_cast<double>(cal_offset_db_) / 20.0);
+    void resetHpfOrder5State() {
+        for (uint8_t s = 0u; s < oct31::kHpfOrder5Sec; ++s) {
+            hpf5_st_[s] = oct31::BiquadState{};
+        }
     }
 
-    // LN = level exceeded N% of the time (e.g. L10 = top 10%, L90 = background 90%)
+    void updateCalGain() {
+        const double total_l1_db = static_cast<double>(suara_cal::Layer1po + cal_offset_db_);
+        layer1_linear_gain_ = pow(10.0, total_l1_db / 20.0);
+        pa_per_norm_ = base_pa_per_norm_ * layer1_linear_gain_;
+    }
+
     float computePercentileExceedance(float n_pct) const {
         if (hist_total_ == 0) return 0.0f;
         const uint32_t target = static_cast<uint32_t>(ceilf((n_pct / 100.0f) * static_cast<float>(hist_total_)));
@@ -687,19 +662,19 @@ private:
         win_nonzero_ = 0;
     }
 
-    double base_pa_per_norm_ = 19.95262315;
-    double pa_per_norm_      = 19.95262315;
-    float  cal_offset_db_    = 0.0f;
-    bool   user_calibrated_  = false;
+    double base_pa_per_norm_   = 19.95262315;
+    double layer1_linear_gain_ = 0.050118723;
+    double pa_per_norm_        = 1.0;
+    float  cal_offset_db_      = 0.0f;
+    bool   user_calibrated_    = false;
+    bool   enable_hpf_order5_  = suara_cal::kEnableHpfOrder5;
 
     float  fast_alpha_  = 0.0f;
     float  slow_alpha_  = 0.0f;
     float  fast_energy_ = 0.0f;
     float  slow_energy_ = 0.0f;
-    float  dc_est_      = 0.0f;
-    bool   dc_est_init_ = false;
 
-    BiquadSosF32 hp14_sos_[2]{};
+    oct31::BiquadState            hpf5_st_[oct31::kHpfOrder5Sec]{};
     oct31::Oct31FilterBank<false> octave_bank_{};
     BiquadSosF32 a_sos_[4]{};
     BiquadSosF32 c_sos_[3]{};

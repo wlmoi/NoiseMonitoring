@@ -1,25 +1,17 @@
 /*
- * ============================================================================
- * SUARA V7 — Autonomous Traffic Noise Monitoring & Audio-Visual TinyML
- * Target: ESP32-S3-WROOM-1-N16R8 CAM (16 MiB QIO Flash, 8 MiB Octal PSRAM)
- * ============================================================================
- * Arduino IDE Tools Settings (WAJIB):
- *   - Board            : ESP32S3 Dev Module
- *   - USB CDC On Boot  : Enabled
- *   - CPU Frequency    : 240MHz (WiFi)
- *   - Flash Mode       : QIO 80MHz
- *   - Flash Size       : 16MB (128Mb)
- *   - Partition Scheme : 16M Flash (3MB APP/9.9MB FATFS)  [atau Default 16MB]
- *   - PSRAM            : OPI PSRAM
- *   - Upload Speed     : 921600
+ * SUARA V7: Autonomous Traffic Noise Monitoring Firmware
+ * Target: ESP32-S3-WROOM-1-N16R8 (16 MiB QIO Flash, 8 MiB Octal PSRAM)
+ * DSP Flow:
+ *   Step 1: dspStep1_ScaleToPascal
+ *   Step 2: dspStep2_FilterHpfOrder5 (toggle true/false)
+ *   Step 3: dspStep3_FilterBankOct31 (31 bands, 20 Hz .. 20 kHz)
+ *   Step 4: dspStep4_ApplyCalibrationLayers (Layer1po + Layer2_20Hz..20000Hz)
+ *   Step 5: dspStep5_ComputeLeqFromBands (LAeq dan LZeq)
+ *   Step 6: dspStep6_SaveLocalAndDisplayOled (CSV lokal, OLED, cloud)
  *
- * Pinout Reference: ESP32/pinplanning.md & pin_config.h (0 GPIO conflicts)
- *   - INMP441 I2S0     : SCK=GPIO40, WS=GPIO41, SD=GPIO1 (+ 100k pull-down)
- *   - OV5640 Camera    : XCLK=15, PCLK=13, VSYNC=6, HREF=7, SIOD=4, SIOC=5,
- *                        D0..D7=11,9,8,10,12,18,17,16
- *   - Aux I2C (INA219) : SDA=GPIO47, SCL=GPIO21 (auto-detected, optional)
- *   - GPS UART1        : RX=GPIO14, TX=GPIO2 (9600 baud, optional)
- * ============================================================================
+ * Pinout Reference:
+ *   INMP441 I2S0     : SCK=GPIO40, WS=GPIO41, SD=GPIO1
+ *   Aux I2C (OLED)   : SDA=GPIO47, SCL=GPIO21
  */
 
 #include <Arduino.h>
@@ -51,36 +43,30 @@
 
 #include "pin_config.h"
 #include "acoustic_dsp.h"
+#include "tinyml_classifier.h"
 #include "storage_31d.h"
 #include "avnet_v7.h"
 #include "oled_display.h"
 #include "web_ui.h"
 
-// ============================================================================
-// Feature Toggle: Set 0 to disable OV5640 Camera & Computer Vision (Cool Audio-Only)
-//                 Set 1 to re-enable OV5640 Camera & CV
-// ============================================================================
+// Feature Toggle (0 = audio-only, 1 = enable camera/OLED)
 #define SUARA_ENABLE_CAMERA_CV 0
 #define SUARA_ENABLE_OLED      1
 
 // Set true ONLY if you swap in a 0.96" SSD1306 OLED (default false = 1.3" SH1106)
 static constexpr bool kOledUseSsd1306 = false;
 
-// Conflict-free Aux I2C pins from pinplanning.md (100% isolated from OV5640 & INMP441)
+// Conflict-free Aux I2C pins (isolated from OV5640 and INMP441)
 static constexpr int kOledI2cSdaPin = suara_pins::kAuxI2cSdaPin; // GPIO47
 static constexpr int kOledI2cSclPin = suara_pins::kAuxI2cSclPin; // GPIO21
 
-// ============================================================================
-// User Wi-Fi Configuration (SoftAP always active for offline field access)
-// ============================================================================
+// User Wi-Fi Configuration (SoftAP fallback for offline field access)
 static const char* kApSsid     = "SUARA-ESP32S3";
 static const char* kApPass     = "suara1234";
-static const char* kStaSsid    = ""; // Optional: fill to also join router
+static const char* kStaSsid    = "";
 static const char* kStaPass    = "";
 
-// ============================================================================
-// Global Subsystems & State
-// ============================================================================
+// Global Subsystems and Shared State
 static i2s_chan_handle_t g_i2s_rx = nullptr;
 static suara_dsp::AcousticMeter g_meter;
 static suara_store::Storage31Day g_storage;
@@ -135,6 +121,23 @@ static volatile uint32_t g_fft_compute_us = 0;
 
 static suara_dsp::AcousticSnapshot g_latest_ac{};
 static suara_ai::AvNetV7Output g_latest_ai{};
+static suara_tinyml::TinyMlResult g_sound_class{};
+static std::atomic<bool> g_tinyml_enabled{suara_tinyml::kDefaultTinyMlEnabled};
+static constexpr int kTinyMlButtonPin = 0; // Onboard ESP32-S3 BOOT button (active LOW)
+static std::atomic<uint32_t> g_cloud_pending{0};
+static uint32_t g_cloud_tx_ok  = 0;
+static uint32_t g_cloud_tx_err = 0;
+static int      g_cloud_last_code = 0;
+// Snapshot statis 10 detik (5 x 2 detik = 480.000 sampel) untuk tampilan OLED agar stabil & tetap responsif
+struct Oled10sSnapshot {
+    bool valid = false;
+    float laeq_db = 0.0f;
+    float lzeq_db = 0.0f;
+    float dominant_hz = 0.0f;
+    float band_db[22]{};
+    suara_tinyml::TinyMlResult sound_class{};
+};
+static Oled10sSnapshot g_oled_10s{};
 static float  g_live_dom_hz = 0.0f;
 static float  g_live_oct31[suara_dsp::kNumOctave31] = {};
 static float  g_live_fft96[suara_dsp::kNumFftLogPts] = {};
@@ -169,6 +172,118 @@ static float g_bus_voltage_v = 0.0f;
 static float g_current_ma    = 0.0f;
 static float g_power_mw      = 0.0f;
 
+// Plug-and-play u-blox GPS (UART1: RX=GPIO14, TX=GPIO2, 9600 baud NMEA)
+static bool     g_gps_uart_ready  = false;
+static uint32_t g_gps_nmea_count  = 0;
+static bool     g_gps_fix         = false;
+static uint8_t  g_gps_sats        = 0;
+static double   g_gps_lat         = 0.0;
+static double   g_gps_lon         = 0.0;
+static uint32_t g_gps_last_fix_ms = 0;
+
+static int estimateBatteryPct(float busV) {
+    if (busV < 2.5f) return -1;
+    // Auto-detect 1S Li-Ion (3.30..4.20V) vs 2S Li-Ion (6.60..8.40V)
+    const float vMin = (busV > 5.4f) ? 6.60f : 3.30f;
+    const float vMax = (busV > 5.4f) ? 8.40f : 4.20f;
+    float pct = ((busV - vMin) / (vMax - vMin)) * 100.0f;
+    if (pct < 0.0f) pct = 0.0f;
+    if (pct > 100.0f) pct = 100.0f;
+    return static_cast<int>(lroundf(pct));
+}
+
+static bool nmeaChecksumOk(const char* s) {
+    if (!s || s[0] != '$') return false;
+    const char* star = strchr(s, '*');
+    if (!star || strlen(star) < 3) return false;
+    uint8_t calc = 0;
+    for (const char* p = s + 1; p < star; ++p) calc ^= static_cast<uint8_t>(*p);
+    unsigned int expected = 0;
+    if (sscanf(star + 1, "%2x", &expected) != 1) return false;
+    return calc == static_cast<uint8_t>(expected);
+}
+
+static bool parseNmeaCoord(const char* dm, char hemi, double& outDeg) {
+    if (!dm || !dm[0]) return false;
+    const double raw = atof(dm);
+    if (raw <= 0.0) return false;
+    const int deg = static_cast<int>(raw / 100.0);
+    const double mins = raw - static_cast<double>(deg) * 100.0;
+    double val = static_cast<double>(deg) + mins / 60.0;
+    if (hemi == 'S' || hemi == 'W') val = -val;
+    if (fabs(val) > 180.0) return false;
+    outDeg = val;
+    return true;
+}
+
+static void processNmeaLine(char* line) {
+    if (!nmeaChecksumOk(line)) return;
+    ++g_gps_nmea_count;
+    char* star = strchr(line, '*');
+    if (star) *star = '\0';
+
+    char* f[16]{};
+    int nf = 0;
+    char* p = line;
+    while (nf < 16) {
+        f[nf++] = p;
+        char* comma = strchr(p, ',');
+        if (!comma) break;
+        *comma = '\0';
+        p = comma + 1;
+    }
+    if (nf < 7) return;
+
+    // $GPGGA / $GNGGA: f[2]=lat, f[3]=N/S, f[4]=lon, f[5]=E/W, f[6]=fixQ, f[7]=sats
+    if (strlen(f[0]) >= 6 && strcmp(f[0] + 3, "GGA") == 0) {
+        const int fixQ = atoi(f[6]);
+        if (nf > 7) g_gps_sats = static_cast<uint8_t>(atoi(f[7]));
+        double lat = 0.0, lon = 0.0;
+        if (fixQ >= 1 && parseNmeaCoord(f[2], f[3][0], lat) && parseNmeaCoord(f[4], f[5][0], lon)) {
+            g_gps_lat = lat;
+            g_gps_lon = lon;
+            g_gps_fix = true;
+            g_gps_last_fix_ms = millis();
+        }
+    }
+    // $GPRMC / $GNRMC: f[2]=A/V, f[3]=lat, f[4]=N/S, f[5]=lon, f[6]=E/W
+    else if (strlen(f[0]) >= 6 && strcmp(f[0] + 3, "RMC") == 0) {
+        double lat = 0.0, lon = 0.0;
+        if (f[2][0] == 'A' && parseNmeaCoord(f[3], f[4][0], lat) && parseNmeaCoord(f[5], f[6][0], lon)) {
+            g_gps_lat = lat;
+            g_gps_lon = lon;
+            g_gps_fix = true;
+            g_gps_last_fix_ms = millis();
+        }
+    }
+}
+
+static void pollUbloxGps() {
+    if (!g_gps_uart_ready) return;
+    static char s_buf[128]{};
+    static size_t s_len = 0;
+    int budget = 128;
+    while (Serial1.available() > 0 && budget-- > 0) {
+        const char c = static_cast<char>(Serial1.read());
+        if (c == '\r') continue;
+        if (c == '\n') {
+            if (s_len > 6 && s_buf[0] == '$') {
+                s_buf[s_len] = '\0';
+                processNmeaLine(s_buf);
+            }
+            s_len = 0;
+        } else if (s_len + 1u < sizeof(s_buf)) {
+            if (c == '$') s_len = 0;
+            s_buf[s_len++] = c;
+        } else {
+            s_len = 0;
+        }
+    }
+    if (g_gps_fix && (millis() - g_gps_last_fix_ms > 15000u)) {
+        g_gps_fix = false;
+    }
+}
+
 // 1-minute accumulator for 62-day persistent journal (with dominant frequency)
 struct MinuteAccum {
     double sum_a_lin   = 0.0;
@@ -190,9 +305,7 @@ struct MinuteAccum {
 };
 static MinuteAccum g_min_acc{};
 
-// ============================================================================
-// Hardware Init: INMP441 I2S0 (48 kHz, 32-bit STEREO BOTH slots + JTAG pin reset)
-// ============================================================================
+// Hardware Init: INMP441 I2S0 (48 kHz, 32-bit stereo both slots)
 static bool initInmp441() {
     // Critical on ESP32-S3: release GPIO40/41 from default JTAG IOMUX function!
     gpio_reset_pin(static_cast<gpio_num_t>(suara_pins::kI2sSckPin));
@@ -282,9 +395,7 @@ static bool probeInmp441Pins(int sck, int ws, int sd, uint32_t& out_nzl, uint32_
     return true;
 }
 
-// ============================================================================
 // Hardware Init: OV5640 Onboard DVP Camera (PSRAM Frame Buffers)
-// ============================================================================
 static bool initCamera() {
     camera_config_t cfg{};
     cfg.ledc_channel = LEDC_CHANNEL_0;
@@ -336,9 +447,7 @@ static bool initCamera() {
     return true;
 }
 
-// ============================================================================
-// Optional Aux I2C Probe & INA219 Reader (Zero External Library Required)
-// ============================================================================
+// Optional Aux I2C Probe and INA219 Reader
 static bool i2cProbe(uint8_t addr) {
     Wire.beginTransmission(addr);
     return Wire.endTransmission() == 0;
@@ -374,7 +483,9 @@ static void initAuxI2c() {
 static void formatOledLocationIndicator(char* out, size_t cap) {
     if (!out || cap == 0) return;
     out[0] = '\0';
-    if (g_loc_has_coords) {
+    if (g_gps_fix) {
+        snprintf(out, cap, "%.3f,%.3f", g_gps_lat, g_gps_lon);
+    } else if (g_loc_has_coords) {
         snprintf(out, cap, "%.3f,%.3f", g_loc_lat, g_loc_lon);
     } else if (g_verified_location.length() > 0) {
         snprintf(out, cap, "%s", g_verified_location.c_str());
@@ -385,28 +496,81 @@ static void refreshOledDisplay() {
     if (!g_oled_ready) return;
     char iso[32]{};
     char clock[16] = "--:--:-- UTC";
-    const int64_t now = static_cast<int64_t>(time(nullptr)) * 1000;
-    if (sonometri_poc::formatUtc(now, iso, sizeof(iso), true)) {
+    const time_t nowSec = time(nullptr);
+    const int64_t nowMs = static_cast<int64_t>(nowSec) * 1000;
+    uint8_t pageMode = 1u;
+    if (sonometri_poc::formatUtc(nowMs, iso, sizeof(iso), true)) {
         snprintf(clock, sizeof(clock), "%.8s UTC", iso + 11);
+        const int secInMin = static_cast<int>(nowSec % 60);
+        // Jadwal tampilan OLED statis per menit sesuai detik UTC:
+        //   00..19 -> Halaman 0 (Octave Band 22 pita dari rekap 60 detik)
+        //   20..39 -> Halaman 1 (LAeq, LZeq, Battery, Loc, Waktu UTC, Node dari rekap 60 detik)
+        //   40..59 -> Halaman 2 (Klasifikasi Jenis Suara dari rekap 60 detik)
+        if (secInMin < 20)      pageMode = 0u;
+        else if (secInMin < 40) pageMode = 1u;
+        else                    pageMode = 2u;
+    } else {
+        const uint32_t slot = (millis() / 20000u) % 3u;
+        pageMode = static_cast<uint8_t>(slot);
     }
-    static bool pageClockStarted = false;
-    static uint32_t pageClockStartMs = 0;
-    const bool measured = g_sonometri_display.sequence != 0;
-    if (measured && !pageClockStarted) {
-        pageClockStarted = true;
-        pageClockStartMs = millis();
+
+    // Tampilkan snapshot statis 10 detik (diperbarui setiap 10 detik dari 5 x 96.000 sampel)
+    // Jika 10 detik pertama belum selesai, fallback ke rekap 60 detik terakhir
+    Oled10sSnapshot snap10{};
+    if (g_state_mtx && xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(10)) == pdTRUE) {
+        snap10 = g_oled_10s;
+        xSemaphoreGive(g_state_mtx);
     }
-    const bool spectrum = pageClockStarted && (((millis() - pageClockStartMs) / 20000u) % 2u) == 1u;
-    const bool batteryOk = sonometri_poc::kIna219MeasuresBattery && g_ina219_ready && g_bus_voltage_v > 0.0f;
+    const bool use10s   = snap10.valid;
+    const bool measured = use10s || (g_sonometri_display.sequence != 0);
+    const float dispLa  = use10s ? snap10.laeq_db : g_sonometri_display.laeq_db;
+    const float dispLz  = use10s ? snap10.lzeq_db : g_sonometri_display.lzeq_db;
+    const float dispDom = use10s ? snap10.dominant_hz : g_sonometri_display.dominant_hz;
+    const float* dispBands = use10s ? snap10.band_db : g_sonometri_display.band_db;
+    const suara_tinyml::TinyMlResult& dispCls = snap10.sound_class;
+
+    const bool batteryOk = sonometri_poc::kIna219MeasuresBattery && g_ina219_ready && g_bus_voltage_v > 0.5f;
+    const int  batteryPct = batteryOk ? estimateBatteryPct(g_bus_voltage_v) : -1;
     char locOled[24]{};
     formatOledLocationIndicator(locOled, sizeof(locOled));
-    const bool hasLoc = (g_verified_location.length() > 0) || g_loc_has_coords;
+    const bool hasLoc = g_gps_fix || (g_verified_location.length() > 0) || g_loc_has_coords;
     const uint8_t dotStep = static_cast<uint8_t>((millis() / 1000u) % 3u);
-    g_oled.renderSonometriMinute(measured, g_sonometri_display.laeq_db, g_sonometri_display.lzeq_db,
-        g_sonometri_display.band_db, clock, spectrum, batteryOk, hasLoc,
-        g_sonometri_display.dominant_hz, g_sono_measure_phase.load(std::memory_order_relaxed),
-        g_node_id.c_str(), locOled[0] ? locOled : nullptr, dotStep);
+    const bool mlEnabled = g_tinyml_enabled.load(std::memory_order_relaxed);
+    const bool minReady  = (g_sonometri_display.sequence != 0);
+    const int  wifiRssi  = (WiFi.status() == WL_CONNECTED) ? static_cast<int>(WiFi.RSSI()) : 0;
+    g_oled.renderSonometriMinute(measured, dispLa, dispLz, dispBands,
+        clock, pageMode, batteryOk, hasLoc, dispDom,
+        g_sono_measure_phase.load(std::memory_order_relaxed),
+        g_node_id.c_str(), locOled[0] ? locOled : nullptr, dotStep,
+        dispCls.label, dispCls.confidence_pct, dispCls.model_loaded,
+        mlEnabled, minReady,
+        g_sonometri_display.laeq_db, g_sonometri_display.lzeq_db, g_sonometri_display.dominant_hz,
+        g_meter.isHpfOrder5Enabled(),
+        g_cloud_tx_ok, g_cloud_pending.load(std::memory_order_relaxed), wifiRssi,
+        g_bus_voltage_v, batteryPct);
     if (!g_oled.ready()) g_oled_ready = false;
+}
+
+static void setTinyMlEnabled(bool en, bool persist = true) {
+    g_tinyml_enabled.store(en, std::memory_order_relaxed);
+    if (persist) {
+        Preferences prefs;
+        if (prefs.begin("suara_meta", false)) {
+            prefs.putBool("tinyml_en", en);
+            prefs.end();
+        }
+    }
+    Serial.printf("[TINYML] Mode = %s (OLED detik 40..59: %s)\n",
+                  en ? "ON" : "OFF",
+                  en ? "Klasifikasi Suara" : "Rekap 60s & Status Node");
+#if ARDUINO_USB_CDC_ON_BOOT
+    Serial0.printf("[TINYML] Mode = %s (OLED detik 40..59: %s)\n",
+                   en ? "ON" : "OFF",
+                   en ? "Klasifikasi Suara" : "Rekap 60s & Status Node");
+#endif
+#if SUARA_ENABLE_OLED
+    if (g_oled_ready && g_oled_enabled) refreshOledDisplay();
+#endif
 }
 
 static bool appendMinuteCsv(const char* path, const char* header, const char* row) {
@@ -563,20 +727,158 @@ static void previewAckUplinkTask(void* /*arg*/) {
 
 static QueueHandle_t g_sonometri_cloud_queue = nullptr;
 static constexpr char kSonometriVercelIngestUrl[] = "https://sonometri.vercel.app/api/ingest";
+static constexpr char kSonometriCloudQueue[] = "/sonometri_cloud_pending.jsonl";
+static constexpr uint32_t kMaxCloudPendingLines = 180u;  // 3 hours persistent offline buffer in Flash
 
-static void drainSonometriMinutes() {
+// Cached nearby Wi-Fi BSSIDs for Wi-Fi Positioning System (WPS) without external GPS
+struct WifiApSample {
+    char bssid[18];
+    char ssid[33];
+    int8_t rssi;
+    uint8_t ch;
+};
+static constexpr size_t kMaxWifiAps = 8;
+static WifiApSample g_wifi_aps[kMaxWifiAps]{};
+static size_t g_wifi_ap_count = 0;
+
+static uint32_t countPendingCloudRecordsLocked() {
+    File f = LittleFS.open(kSonometriCloudQueue, FILE_READ);
+    if (!f) return 0;
+    uint32_t cnt = 0;
+    while (f.available()) {
+        String line = f.readStringUntil('\n');
+        line.trim();
+        if (line.length() > 2) ++cnt;
+    }
+    f.close();
+    return cnt;
+}
+
+static bool popFirstPendingCloudRecordLocked() {
+    File src = LittleFS.open(kSonometriCloudQueue, FILE_READ);
+    if (!src) {
+        g_cloud_pending.store(0, std::memory_order_relaxed);
+        return false;
+    }
+    String rest;
+    bool skippedFirst = false;
+    uint32_t rem = 0;
+    while (src.available()) {
+        String line = src.readStringUntil('\n');
+        line.trim();
+        if (line.length() <= 2) continue;
+        if (!skippedFirst) {
+            skippedFirst = true;
+            continue;
+        }
+        rest += line;
+        rest += '\n';
+        ++rem;
+    }
+    src.close();
+    File dst = LittleFS.open(kSonometriCloudQueue, FILE_WRITE);
+    if (!dst) return false;
+    if (rest.length() > 0) dst.print(rest);
+    dst.flush();
+    dst.close();
+    g_cloud_pending.store(rem, std::memory_order_relaxed);
+    return true;
+}
+
+static String buildSonometriCloudPayload(const sonometri_poc::MinuteRecord& r) {
+    char startIso[24]{};
+    if (!sonometri_poc::formatStartTimestamp(r, startIso, sizeof(startIso))) return "";
+    const char* devId = (g_node_id == "Node-2") ? "sonometri-rpi4-01" : "sonometri-esp32s3-01";
+    String body;
+    body.reserve(1600);
+    char hdr[420];
+    snprintf(hdr, sizeof(hdr),
+             "{\"device_id\":\"%s\",\"seq\":%lu,\"recorded_at\":\"%s\","
+             "\"laeq_db\":%.2f,\"lceq_db\":%.2f,\"lzeq_db\":%.2f,"
+             "\"laf_max_db\":%.2f,\"lc_peak_db\":%.2f,"
+             "\"dom_hz\":%.1f,\"sram_free\":%lu,\"psram_free\":%lu,"
+             "\"rssi\":%d,\"oled_ok\":%s,\"source_mode\":\"1_esp32s3\",\"oct31\":[",
+             devId,
+             static_cast<unsigned long>(r.sequence),
+             startIso,
+             r.laeq_db, r.lzeq_db, r.lzeq_db,
+             r.laeq_db, r.lzeq_db,
+             r.dominant_hz,
+             static_cast<unsigned long>(ESP.getFreeHeap()),
+             static_cast<unsigned long>(ESP.getFreePsram()),
+             static_cast<int>(WiFi.RSSI()),
+             g_oled_ready ? "true" : "false");
+    body += hdr;
+    float oct31[31]{};
+    for (size_t j = 0; j < 5; ++j) oct31[j] = r.outside_core_db[j];
+    for (size_t j = 0; j < 22; ++j) oct31[5u + j] = r.band_db[j];
+    for (size_t j = 0; j < 4; ++j) oct31[27u + j] = r.outside_core_db[5u + j];
+    for (size_t i = 0; i < 31; ++i) {
+        if (i > 0) body += ',';
+        char nb[16];
+        snprintf(nb, sizeof(nb), "%.1f", oct31[i]);
+        body += nb;
+    }
+    body += ']';
+    if (g_gps_fix) {
+        char gpsBuf[128];
+        snprintf(gpsBuf, sizeof(gpsBuf),
+                 ",\"geo_lat\":%.5f,\"geo_lon\":%.5f,\"geo_source\":\"GPS u-blox Hardware\",\"geo_accuracy_m\":5",
+                 g_gps_lat, g_gps_lon);
+        body += gpsBuf;
+    }
+    if (g_wifi_ap_count > 0) {
+        body += ",\"wifi_aps\":[";
+        for (size_t i = 0; i < g_wifi_ap_count; ++i) {
+            if (i > 0) body += ',';
+            char ab[112];
+            snprintf(ab, sizeof(ab), "{\"bssid\":\"%s\",\"rssi\":%d,\"ch\":%u,\"ssid\":\"%s\"}",
+                     g_wifi_aps[i].bssid, static_cast<int>(g_wifi_aps[i].rssi),
+                     static_cast<unsigned>(g_wifi_aps[i].ch), g_wifi_aps[i].ssid);
+            body += ab;
+        }
+        body += ']';
+    }
+    body += '}';
+    return body;
+}
+
+static void enqueueCloudRecordPersistent(const sonometri_poc::MinuteRecord& r) {
+    const String body = buildSonometriCloudPayload(r);
+    if (body.length() <= 2) return;
+    if (g_queue_mtx && xSemaphoreTake(g_queue_mtx, pdMS_TO_TICKS(150)) == pdTRUE) {
+        if (countPendingCloudRecordsLocked() >= kMaxCloudPendingLines) {
+            popFirstPendingCloudRecordLocked();
+        }
+        File f = LittleFS.open(kSonometriCloudQueue, FILE_APPEND);
+        if (f) {
+            f.println(body);
+            f.flush();
+            f.close();
+            g_cloud_pending.store(countPendingCloudRecordsLocked(), std::memory_order_relaxed);
+        }
+        xSemaphoreGive(g_queue_mtx);
+    }
+}
+
+// Step 6: Simpan data 60 detik ke penyimpanan lokal, tampilkan ke OLED, dan antrekan persisten ke Flash
+static void dspStep6_SaveLocalAndDisplayOled() {
     sonometri_poc::MinuteRecord r{};
     while (g_sonometri_minutes && xQueueReceive(g_sonometri_minutes, &r, 0) == pdTRUE) {
         g_sonometri_display = r;
-        if (sonometri_poc::kIna219MeasuresBattery && g_ina219_ready && g_bus_voltage_v > 0.0f) {
+        if (sonometri_poc::kIna219MeasuresBattery && g_ina219_ready && g_bus_voltage_v > 0.5f) {
             r.battery_voltage_valid = true;
             r.battery_voltage_v = g_bus_voltage_v;
         }
-        if (g_sonometri_cloud_queue) {
-            xQueueSend(g_sonometri_cloud_queue, &r, 0);
+        enqueueCloudRecordPersistent(r);
+        char gpsLocCsv[40]{};
+        const char* csvLoc = g_verified_location.c_str();
+        if (g_gps_fix) {
+            snprintf(gpsLocCsv, sizeof(gpsLocCsv), "%.5f,%.5f", g_gps_lat, g_gps_lon);
+            csvLoc = gpsLocCsv;
         }
         char row[460];
-        if (!sonometri_poc::formatCsv(r, row, sizeof(row), false, g_node_id.c_str(), g_verified_location.c_str())) {
+        if (!sonometri_poc::formatCsv(r, row, sizeof(row), false, g_node_id.c_str(), csvLoc)) {
             Serial.printf("SONO_LOCAL seq=%lu end_uptime_us=%llu timestamp_unsynced\n",
                           static_cast<unsigned long>(r.sequence), static_cast<unsigned long long>(r.end_uptime_us));
             continue;
@@ -602,29 +904,42 @@ static void drainSonometriMinutes() {
     }
 }
 
-// ============================================================================
-// Core 1 Real-Time Audio Acquisition & IEC 61672 DSP Task
-// ============================================================================
+// Core 1 Real-Time Audio Acquisition and DSP Task (Steps 1 to 5)
 static void audioDspTask(void* /*arg*/) {
     static int32_t dma_stereo[1024]; // 512 stereo pairs (L, R)
     constexpr size_t kDspBlock = 1000u;
     static_assert(suara_dsp::kSampleRateHz % kDspBlock == 0u, "A one-second window must contain whole DSP blocks");
     static int32_t mono_buf[kDspBlock];
     size_t mono_fill = 0;
-    uint32_t octave_seconds = 0;
+    constexpr uint32_t kLiveWindowSec = 2u; // 2 detik = 96.000 sampel (30 jendela = 60 detik eksak)
+    constexpr uint32_t kLiveWindowSamples = suara_dsp::kSampleRateHz * kLiveWindowSec;
+    constexpr uint32_t kWindowsPer10s     = 10u / kLiveWindowSec; // 5 jendela = 10 detik (480.000 sampel) untuk OLED
+    constexpr uint32_t kWindowsPerMinute  = 60u / kLiveWindowSec;
+    uint32_t octave_windows = 0;
+    uint32_t oled10s_windows = 0;
     uint32_t octave_seq = 0;
+    size_t prev_dom_band = 17u; // Default awal 1000 Hz (indeks 17 pada 31 pita 20..20000 Hz)
+    bool has_prev_dom = false;
     double minute_a_energy = 0.0, minute_z_energy = 0.0, minute_raw_energy = 0.0;
+    double minute_band_energy[oct31::kNumBands] = {};
+    double oled10s_band_energy[oct31::kNumBands] = {};
     uint32_t minute_clips = 0;
     uint32_t minute_queue_drops = 0;
     float last_octave_db[oct31::kNumBands]{};
+    float win_octave_db[oct31::kNumBands]{};
     int locked_slot = 1; // Hardware wired L/R=VDD (Right slot=1); auto-detect ignores tri-state floating slot!
-    uint32_t samples_in_sec = 0;
+    uint32_t samples_in_win = 0;
     uint32_t blocks_since_spec = 0;
     int64_t utc_start_target = 0, utc_end_target = 0, last_saved_end = 0;
     int64_t old_wall_offset = 0;
     auto discardMinute = [&]() {
-        mono_fill = samples_in_sec = octave_seconds = blocks_since_spec = 0;
+        mono_fill = samples_in_win = octave_windows = oled10s_windows = blocks_since_spec = 0;
+        has_prev_dom = false;
         minute_a_energy = minute_z_energy = minute_raw_energy = 0.0;
+        for (size_t b = 0; b < oct31::kNumBands; ++b) {
+            minute_band_energy[b] = 0.0;
+            oled10s_band_energy[b] = 0.0;
+        }
         minute_clips = 0;
         g_meter.finalizeWindow();
         float discarded[oct31::kNumBands]{};
@@ -704,23 +1019,111 @@ static void audioDspTask(void* /*arg*/) {
                 if (mono_fill < kDspBlock) continue;
                 g_meter.processI2sBlock(mono_buf, kDspBlock);
                 mono_fill = 0;
-                samples_in_sec += kDspBlock;
-                if (samples_in_sec == suara_dsp::kSampleRateHz && ++octave_seconds == 60u) {
-                    g_meter.finishOctaveWindow(last_octave_db);
-                    ++octave_seq;
-                }
-            // Pure Time-Domain DSP only (FFT disabled): 1/3-octave IIR filterbank computes all 22 bands & dominant band.
-            (void)blocks_since_spec;
+                samples_in_win += kDspBlock;
+                // Pure Time-Domain DSP: setiap 2 detik (96.000 sampel) hitung Leq 31 pita, LAeq/LZeq 2s, dom_hz, dan klasifikasi suara
+                (void)blocks_since_spec;
 
-            if (samples_in_sec >= suara_dsp::kSampleRateHz) {
-                const auto snap = g_meter.finalizeWindow();
-                g_sono_minute_frames.store(octave_seconds * suara_dsp::kSampleRateHz, std::memory_order_relaxed);
+            if (samples_in_win >= kLiveWindowSamples) {
+                // Jendela 2 detik eksak = 96.000 sampel (terkalibrasi Layer1po + Layer2)
+                g_meter.finishOctaveWindow(win_octave_db);
+                float win_laeq_db = 0.0f, win_lzeq_db = 0.0f;
+                g_meter.dspStep5_ComputeLeqFromBands(win_octave_db, win_laeq_db, win_lzeq_db);
+
+                // Deteksi frekuensi dominan setiap 2 detik pada seluruh 31 pita (20 Hz .. 20000 Hz) mengikuti nama band Hz
+                size_t bestBand = 0;
+                float bestDbZ = win_octave_db[0];
+                for (size_t b = 1; b < oct31::kNumBands; ++b) {
+                    if (win_octave_db[b] > bestDbZ) {
+                        bestDbZ = win_octave_db[b];
+                        bestBand = b;
+                    }
+                }
+                if (has_prev_dom && prev_dom_band < oct31::kNumBands && bestBand != prev_dom_band) {
+                    const float prevDbZ = win_octave_db[prev_dom_band];
+                    if (bestDbZ < prevDbZ + 1.0f) {
+                        bestBand = prev_dom_band;
+                    }
+                }
+                prev_dom_band = bestBand;
+                has_prev_dom = true;
+                const float win_dom_hz = (win_octave_db[bestBand] > -100.0f)
+                    ? suara_dsp::kOctave31CentersHz[bestBand]
+                    : 0.0f;
+
+                // Akumulasi energi linear tiap pita untuk snapshot OLED 10 detik (5 x 2s) dan rekap 60 detik (30 x 2s)
+                for (size_t b = 0; b < oct31::kNumBands; ++b) {
+                    const double lin_e = pow(10.0, static_cast<double>(win_octave_db[b]) / 10.0);
+                    oled10s_band_energy[b] += lin_e;
+                    minute_band_energy[b]  += lin_e;
+                }
+                ++oled10s_windows;
+                ++octave_windows;
+
+                // Setiap 10 detik (5 x 96.000 = 480.000 sampel), perbarui snapshot statis untuk OLED
+                Oled10sSnapshot newOled10s{};
+                bool oled10sReady = false;
+                if (oled10s_windows >= kWindowsPer10s) {
+                    float oct10s[oct31::kNumBands]{};
+                    for (size_t b = 0; b < oct31::kNumBands; ++b) {
+                        oct10s[b] = static_cast<float>(10.0 * log10((oled10s_band_energy[b] / static_cast<double>(oled10s_windows)) + 1e-18));
+                        oled10s_band_energy[b] = 0.0;
+                    }
+                    oled10s_windows = 0;
+                    g_meter.dspStep5_ComputeLeqFromBands(oct10s, newOled10s.laeq_db, newOled10s.lzeq_db);
+                    memcpy(newOled10s.band_db, oct10s + 5u, sizeof(newOled10s.band_db));
+                    size_t best10 = 0;
+                    float bestDb10 = oct10s[0];
+                    for (size_t b = 1; b < oct31::kNumBands; ++b) {
+                        if (oct10s[b] > bestDb10) {
+                            bestDb10 = oct10s[b];
+                            best10 = b;
+                        }
+                    }
+                    newOled10s.dominant_hz = (bestDb10 > -100.0f)
+                        ? suara_dsp::kOctave31CentersHz[best10]
+                        : 0.0f;
+                    if (g_tinyml_enabled.load(std::memory_order_relaxed)) {
+                        suara_tinyml::TinyMlInputFrame ml10In{};
+                        memcpy(ml10In.oct31_db, oct10s, sizeof(ml10In.oct31_db));
+                        ml10In.laeq_2s_db  = newOled10s.laeq_db;
+                        ml10In.lzeq_2s_db  = newOled10s.lzeq_db;
+                        ml10In.dominant_hz = newOled10s.dominant_hz;
+                        suara_tinyml::dspStep7_ClassifySoundTinyMl(ml10In, newOled10s.sound_class);
+                    }
+                    newOled10s.valid = true;
+                    oled10sReady = true;
+                }
+
+                auto snap = g_meter.finalizeWindow();
+                snap.laeq_1s_db  = win_laeq_db;
+                snap.lzeq_1s_db  = win_lzeq_db;
+                snap.dominant_hz = win_dom_hz;
+
+                // Step 7: Klasifikasi jenis suara berbasis fitur DSP murni (hanya jalan jika TinyML ON)
+                suara_tinyml::TinyMlResult mlOut{};
+                if (g_tinyml_enabled.load(std::memory_order_relaxed)) {
+                    suara_tinyml::TinyMlInputFrame mlIn{};
+                    memcpy(mlIn.oct31_db, win_octave_db, sizeof(mlIn.oct31_db));
+                    mlIn.laeq_2s_db  = win_laeq_db;
+                    mlIn.lzeq_2s_db  = win_lzeq_db;
+                    mlIn.dominant_hz = win_dom_hz;
+                    mlIn.lf_ratio_db = snap.lf_ratio_db;
+                    mlIn.crest_db    = snap.crest_db;
+                    suara_tinyml::dspStep7_ClassifySoundTinyMl(mlIn, mlOut);
+                }
+
+                g_sono_minute_frames.store(octave_windows * kLiveWindowSamples, std::memory_order_relaxed);
                 minute_a_energy += pow(10.0, snap.laeq_1s_db / 10.0);
                 minute_z_energy += pow(10.0, snap.lzeq_1s_db / 10.0);
                 minute_raw_energy += snap.raw_sum_norm2;
                 minute_clips += snap.clip_count;
-                if (octave_seconds == 60u) {
-                    octave_seconds = 0;
+                if (octave_windows == kWindowsPerMinute) {
+                    for (size_t b = 0; b < oct31::kNumBands; ++b) {
+                        last_octave_db[b] = static_cast<float>(10.0 * log10((minute_band_energy[b] / static_cast<double>(kWindowsPerMinute)) + 1e-18));
+                        minute_band_energy[b] = 0.0;
+                    }
+                    ++octave_seq;
+                    octave_windows = 0;
                     g_sono_minute_frames.store(0, std::memory_order_relaxed);
                     sonometri_poc::MinuteRecord r{};
                     r.end_uptime_us = static_cast<uint64_t>(readEndMono -
@@ -740,8 +1143,8 @@ static void audioDspTask(void* /*arg*/) {
                     last_saved_end = emit_end_utc;
                     utc_end_target = emit_end_utc + sonometri_poc::kUtcMinuteUs;
                     r.sequence = octave_seq;
-                    r.laeq_db = static_cast<float>(10.0 * log10(minute_a_energy / 60.0));
-                    r.lzeq_db = static_cast<float>(10.0 * log10(minute_z_energy / 60.0));
+                    // Step 5: Hitung LAeq dan LZeq 60 detik langsung dari 31 pita terkalibrasi (Layer 1 + Layer 2)
+                    g_meter.dspStep5_ComputeLeqFromBands(last_octave_db, r.laeq_db, r.lzeq_db);
                     r.raw_rms_dbfs = static_cast<float>(10.0 * log10(
                         minute_raw_energy / (60.0 * suara_dsp::kSampleRateHz) + 1e-24));
                     r.clip_count = minute_clips;
@@ -751,17 +1154,17 @@ static void audioDspTask(void* /*arg*/) {
                     memcpy(r.band_db, last_octave_db + 5u, sizeof(r.band_db));
                     for (size_t j = 0; j < 5; ++j) r.outside_core_db[j] = last_octave_db[j];
                     for (size_t j = 5; j < 9; ++j) r.outside_core_db[j] = last_octave_db[22u + j];
-                    // Pure Time-Domain IEC 61260-1 Z-weighted (flat dBZ) dominant 1/3-octave band: matches OLED & Web 1:1
+                    // Deteksi frekuensi dominan 60 detik pada seluruh 31 pita (20 Hz .. 20000 Hz) mengikuti nama band Hz
                     size_t bestBand = 0;
-                    float bestDbZ = r.band_db[0];
-                    for (size_t b = 1; b < sonometri_poc::kBandCount; ++b) {
-                        if (r.band_db[b] > bestDbZ) {
-                            bestDbZ = r.band_db[b];
+                    float bestDbZ = last_octave_db[0];
+                    for (size_t b = 1; b < oct31::kNumBands; ++b) {
+                        if (last_octave_db[b] > bestDbZ) {
+                            bestDbZ = last_octave_db[b];
                             bestBand = b;
                         }
                     }
                     r.dominant_hz = (bestDbZ > -100.0f)
-                        ? static_cast<float>(sonometri_poc::kB200BandFreqsHz[bestBand])
+                        ? suara_dsp::kOctave31CentersHz[bestBand]
                         : 0.0f;
                     if (xSemaphoreTake(g_state_mtx, 0) == pdTRUE) {
                         g_live_dom_hz = r.dominant_hz;
@@ -779,14 +1182,17 @@ static void audioDspTask(void* /*arg*/) {
                                       static_cast<unsigned long>(minute_queue_drops));
                     }
                 }
-                samples_in_sec = 0;
+                samples_in_win = 0;
 
                 if (xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(20)) == pdTRUE) {
                     g_latest_ac = snap;
-                    float slow_oct[oct31::kNumBands]{};
-                    g_meter.readSlowOctaveBands(slow_oct);
+                    g_sound_class = mlOut;
+                    if (oled10sReady) {
+                        g_oled_10s = newOled10s;
+                    }
+                    g_live_dom_hz = win_dom_hz;
                     for (size_t j = 0; j < oct31::kNumBands && j < suara_dsp::kNumOctave31; ++j) {
-                        g_live_oct31[j] = slow_oct[j];
+                        g_live_oct31[j] = win_octave_db[j];
                     }
 
                     // Accumulate 1-minute energy + dominant frequency for local LittleFS storage
@@ -819,10 +1225,7 @@ static void audioDspTask(void* /*arg*/) {
     }
 }
 
-// ============================================================================
-// Core 1 Dedicated Spectral Analyzer Task (LUT FFT + Welch EMA + Parabolic Peak)
-// Completely decoupled from Core 0 I2S DMA -> 0% audio sample drops!
-// ============================================================================
+// Core 1 Dedicated Spectral Analyzer Task (optional FFT diagnostic)
 static void spectrumTask(void* /*arg*/) {
     float* local_snap = static_cast<float*>(
         heap_caps_calloc(suara_dsp::kFftSizeSpec, sizeof(float),
@@ -883,9 +1286,7 @@ static void spectrumTask(void* /*arg*/) {
     }
 }
 
-// ============================================================================
-// Core 0 Vision + SUARA-AVNet-Tiny V7 Inference Task (Cool HW-JPEG 25-30 FPS)
-// ============================================================================
+// Core 0 Vision and TinyML Inference Task (disabled when SUARA_ENABLE_CAMERA_CV = 0)
 static void visionAiTask(void* /*arg*/) {
     while (true) {
         suara_dsp::AcousticSnapshot ac_copy{};
@@ -938,9 +1339,7 @@ static void visionAiTask(void* /*arg*/) {
     }
 }
 
-// ============================================================================
-// Dedicated Port 81 Color MJPEG Stream Server (Zero Software JPEG Encoding!)
-// ============================================================================
+// Port 81 Color MJPEG Stream Server
 static esp_err_t mjpegStreamHandler(httpd_req_t* req) {
     static const char* kStreamContentType = "multipart/x-mixed-replace;boundary=suaraframe";
     static const char* kStreamBoundary    = "\r\n--suaraframe\r\n";
@@ -1027,9 +1426,7 @@ static void startCameraStreamServer() {
     }
 }
 
-// ============================================================================
-// JSON Builders & Embedded Web Dashboard
-// ============================================================================
+// JSON Builders and Embedded Web Dashboard
 static String buildStatusJson() {
     suara_dsp::AcousticSnapshot ac{};
     suara_ai::AvNetV7Output ai{};
@@ -1045,10 +1442,10 @@ static String buildStatusJson() {
              "\"firmware\":\"SUARA-V7-Arduino\",\"build_id\":\"" __DATE__ " " __TIME__ "\",\"board\":\"ESP32-S3-WROOM-N16R8-CAM\","
              "\"uptime_s\":%lu,"
              "\"memory\":{\"sram_free\":%u,\"psram_total\":%u,\"psram_free\":%u,\"flash_mb\":%u},"
-             "\"hardware\":{\"mic_ok\":%s,\"mic_signal\":%s,\"cam_ok\":%s,\"ina219_ok\":%s,\"rtc_ok\":%s,\"oled_ok\":%s,\"ntp_ok\":%s},"
+             "\"hardware\":{\"mic_ok\":%s,\"mic_signal\":%s,\"cam_ok\":%s,\"ina219_ok\":%s,\"gps_uart\":%s,\"gps_fix\":%s,\"rtc_ok\":%s,\"oled_ok\":%s,\"ntp_ok\":%s},"
              "\"acoustics\":{\"laeq_db\":%.2f,\"lceq_db\":%.2f,\"lzeq_db\":%.2f,"
              "\"laf_db\":%.2f,\"laf_max_db\":%.2f,\"lc_peak_db\":%.2f,\"clips\":%lu},"
-             "\"ai\":{\"model\":\"SUARA-AVNet-Tiny-V7\",\"tflite_loaded\":%s,\"fps\":%.1f,\"stream_fps\":%.1f,\"infer_us\":%lu,"
+             "\"ai\":{\"model\":\"SUARA-AVNet-Tiny-V7\",\"tinyml_enabled\":%s,\"tflite_loaded\":%s,\"fps\":%.1f,\"stream_fps\":%.1f,\"infer_us\":%lu,"
              "\"counts\":{\"motorcycle\":%u,\"car\":%u,\"truck\":%u,\"heavy_vehicle\":%u},"
              "\"probs\":{\"motorcycle\":%.2f,\"car\":%.2f,\"truck\":%.2f,\"heavy_vehicle\":%.2f,"
              "\"background\":%.2f,\"unknown_residual\":%.2f},"
@@ -1056,7 +1453,8 @@ static String buildStatusJson() {
              "\"mute_truck\":%.2f,\"mute_heavy_vehicle\":%.2f}},"
              "\"storage\":{\"mounted\":%s,\"records\":%lu,\"last_seq\":%llu,\"last_synced_seq\":%llu,"
              "\"used_bytes\":%u,\"total_bytes\":%u,\"capacity_days\":%.1f},"
-             "\"power\":{\"bus_v\":%.2f,\"current_ma\":%.1f,\"power_mw\":%.1f}"
+             "\"power\":{\"bus_v\":%.2f,\"current_ma\":%.1f,\"power_mw\":%.1f,\"battery_pct\":%d},"
+             "\"gps\":{\"nmea_ok\":%lu,\"fix\":%s,\"sats\":%u,\"lat\":%.5f,\"lon\":%.5f}"
              "}",
              millis() / 1000UL,
              static_cast<unsigned>(ESP.getFreeHeap()),
@@ -1067,12 +1465,15 @@ static String buildStatusJson() {
              ac.signal_ok ? "true" : "false",
              g_cam_ready ? "true" : "false",
              g_ina219_ready ? "true" : "false",
+             g_gps_uart_ready ? "true" : "false",
+             g_gps_fix ? "true" : "false",
              g_rtc_ready ? "true" : "false",
              g_oled_ready ? "true" : "false",
              (time(nullptr) >= 1700000000L) ? "true" : "false",
              ac.laeq_1s_db, ac.lceq_1s_db, ac.lzeq_1s_db,
              ac.laf_db, ac.laf_max_db, ac.lc_peak_db,
              static_cast<unsigned long>(ac.clip_count),
+             g_tinyml_enabled.load(std::memory_order_relaxed) ? "true" : "false",
              ai.tflite_loaded ? "true" : "false",
              ai.measured_fps,
              static_cast<double>(g_stream_fps),
@@ -1089,7 +1490,12 @@ static String buildStatusJson() {
              static_cast<unsigned>(g_storage.usedBytes()),
              static_cast<unsigned>(g_storage.totalBytes()),
              g_storage.retentionDaysCapacity(),
-             g_bus_voltage_v, g_current_ma, g_power_mw);
+             g_bus_voltage_v, g_current_ma, g_power_mw,
+             (g_ina219_ready && g_bus_voltage_v > 0.5f) ? estimateBatteryPct(g_bus_voltage_v) : -1,
+             static_cast<unsigned long>(g_gps_nmea_count),
+             g_gps_fix ? "true" : "false",
+             static_cast<unsigned>(g_gps_sats),
+             g_gps_lat, g_gps_lon);
     return String(buf);
 }
 
@@ -1185,6 +1591,38 @@ static void setupWebServer() {
             xSemaphoreGive(g_state_mtx);
         }
         g_server.send(200, "application/json", "{\"ok\":true}");
+    });
+    g_server.on("/api/hpf5", []() {
+        if (g_server.hasArg("enable")) {
+            const bool en = (g_server.arg("enable").toInt() != 0) ||
+                            g_server.arg("enable").equalsIgnoreCase("true");
+            if (xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(20)) == pdTRUE) {
+                g_meter.setHpfOrder5Enabled(en);
+                xSemaphoreGive(g_state_mtx);
+            }
+        }
+        char resp[64];
+        snprintf(resp, sizeof(resp), "{\"ok\":true,\"hpf_order5\":%s}",
+                 g_meter.isHpfOrder5Enabled() ? "true" : "false");
+        g_server.send(200, "application/json", resp);
+    });
+    g_server.on("/api/tinyml", []() {
+        if (g_server.hasArg("toggle")) {
+            setTinyMlEnabled(!g_tinyml_enabled.load(std::memory_order_relaxed), true);
+        } else if (g_server.hasArg("enable")) {
+            const bool en = (g_server.arg("enable").toInt() != 0) ||
+                            g_server.arg("enable").equalsIgnoreCase("true") ||
+                            g_server.arg("enable").equalsIgnoreCase("on");
+            setTinyMlEnabled(en, true);
+        }
+        const bool en = g_tinyml_enabled.load(std::memory_order_relaxed);
+        char resp[128];
+        snprintf(resp, sizeof(resp),
+                 "{\"ok\":true,\"tinyml_enabled\":%s,\"oled_page_40_59\":\"%s\"}",
+                 en ? "true" : "false",
+                 en ? "KLASIFIKASI SUARA" : "REKAP 60S & STATUS NODE");
+        g_server.sendHeader("Cache-Control", "no-store");
+        g_server.send(200, "application/json", resp);
     });
     g_server.on("/api/cal", []() {
         float new_off = g_meter.calibrationOffsetDb();
@@ -1332,7 +1770,7 @@ static void setupWebServer() {
         g_server.send_P(200, "text/html; charset=utf-8", kSonometriWeb);
     });
     g_server.on("/api/sonometri/status", HTTP_GET, []() {
-        char clock[32]{}, endMinute[24]{}, field[44]{};
+        char clock[32]{}, endMinute[24]{}, field[96]{};
         const auto& r = g_sonometri_display;  // WebServer and OLED both run on the Arduino loop.
         const bool synced = g_sono_ntp_ready.load(std::memory_order_relaxed) &&
             sonometri_poc::formatUtc(static_cast<int64_t>(time(nullptr)) * 1000,
@@ -1349,6 +1787,11 @@ static void setupWebServer() {
         snprintf(field, sizeof(field), ",\"preview_acked\":%lu,\"preview_pending\":%lu",
                  static_cast<unsigned long>(g_preview_acked.load(std::memory_order_relaxed)),
                  static_cast<unsigned long>(g_preview_pending.load(std::memory_order_relaxed)));
+        json += field;
+        snprintf(field, sizeof(field), ",\"cloud_pending\":%lu,\"cloud_tx_ok\":%lu,\"tinyml_enabled\":%s",
+                 static_cast<unsigned long>(g_cloud_pending.load(std::memory_order_relaxed)),
+                 static_cast<unsigned long>(g_cloud_tx_ok),
+                 g_tinyml_enabled.load(std::memory_order_relaxed) ? "true" : "false");
         json += field;
         json += ",\"clock_utc\":";
         if (synced) { json += "\""; json += clock; json += "\""; } else { json += "null"; }
@@ -1384,11 +1827,9 @@ static void setupWebServer() {
     g_server.begin();
 }
 
-// ============================================================================
 // Interactive Serial Diagnostics CLI (115200 baud)
-// ============================================================================
 static void printPinTable() {
-    Serial.println("=== SUARA V7 ESP32-S3 N16R8 Pin Map (0 Conflicts) ===");
+    Serial.println("[PINS] SUARA V7 ESP32-S3 N16R8 Pin Map");
     for (size_t i = 0; i < suara_pins::kPinMapCount; ++i) {
         Serial.printf("  %-8s %-10s -> GPIO%-2d (%s)\n",
                       suara_pins::kPinMap[i].subsystem,
@@ -1403,21 +1844,7 @@ static String g_wifi_last_err = "";
 static const char* kDefaultCloudUrl = "";
 static String g_cloud_url     = kDefaultCloudUrl;
 static String g_cloud_key     = "";
-static uint32_t g_cloud_tx_ok  = 0;
-static uint32_t g_cloud_tx_err = 0;
-static int      g_cloud_last_code = 0;
 static uint32_t g_wifi_last_failover_ms = 0;
-
-// Cached nearby Wi-Fi BSSIDs for Wi-Fi Positioning System (WPS) without external GPS
-struct WifiApSample {
-    char bssid[18];
-    char ssid[33];
-    int8_t rssi;
-    uint8_t ch;
-};
-static constexpr size_t kMaxWifiAps = 8;
-static WifiApSample g_wifi_aps[kMaxWifiAps]{};
-static size_t g_wifi_ap_count = 0;
 
 static void cacheScannedAps(int n) {
     if (n <= 0) return;
@@ -1789,15 +2216,22 @@ static void logBoth(const char* fmt, ...) {
 #endif
 }
 
+// Option A (ultra-low Neon egress < 100 MB/month): disable 4s live_only push and send 60s UTC recaps only.
+// Set true only temporarily when live 4s cloud spectrum updates are explicitly needed during a short demo.
+static constexpr bool kEnableCloudLiveOnlyPush = false;
+
 static void sonometriVercelMinuteTask(void* /*arg*/) {
     WiFiClientSecure* tls = new WiFiClientSecure();
     HTTPClient http;
     bool http_open = false;
-    sonometri_poc::MinuteRecord r{};
-    bool hasPending = false;
     uint32_t lastLivePushMs = 0;
 
-    auto postJson = [&](const String& payload) -> int {
+    if (g_queue_mtx && xSemaphoreTake(g_queue_mtx, pdMS_TO_TICKS(200)) == pdTRUE) {
+        g_cloud_pending.store(countPendingCloudRecordsLocked(), std::memory_order_relaxed);
+        xSemaphoreGive(g_queue_mtx);
+    }
+
+    auto postJson = [&](const String& payload, String* respOut = nullptr) -> int {
         if (!http_open) {
             http.setReuse(true);
             http.setConnectTimeout(6000);
@@ -1813,6 +2247,7 @@ static void sonometriVercelMinuteTask(void* /*arg*/) {
             http.addHeader("Authorization", "Bearer " + g_cloud_key);
         }
         const int code = http.POST(payload);
+        if (respOut) *respOut = (code > 0) ? http.getString() : "";
         if (code < 200 || code >= 300) {
             http.end();
             http_open = false;
@@ -1821,121 +2256,89 @@ static void sonometriVercelMinuteTask(void* /*arg*/) {
     };
 
     for (;;) {
-        if (!hasPending && g_sonometri_cloud_queue) {
-            if (xQueueReceive(g_sonometri_cloud_queue, &r, pdMS_TO_TICKS(400)) == pdTRUE) {
-                hasPending = true;
-            }
-        } else if (!hasPending) {
-            vTaskDelay(pdMS_TO_TICKS(400));
-        }
-
         if (WiFi.status() != WL_CONNECTED) {
             if (http_open) { http.end(); http_open = false; }
             vTaskDelay(pdMS_TO_TICKS(2000));
             continue;
         }
 
-        // Priority 1: Flush completed 60-second B200 minute record into suara_readings & CSV
-        if (hasPending) {
-            char startIso[24]{};
-            if (!sonometri_poc::formatStartTimestamp(r, startIso, sizeof(startIso))) {
-                hasPending = false;
-                continue;
-            }
-            const char* devId = (g_node_id == "Node-2") ? "sonometri-rpi4-01" : "sonometri-esp32s3-01";
-            String body;
-            body.reserve(1600);
-            char hdr[420];
-            snprintf(hdr, sizeof(hdr),
-                     "{\"device_id\":\"%s\",\"seq\":%lu,\"recorded_at\":\"%s\","
-                     "\"laeq_db\":%.2f,\"lceq_db\":%.2f,\"lzeq_db\":%.2f,"
-                     "\"laf_max_db\":%.2f,\"lc_peak_db\":%.2f,"
-                     "\"dom_hz\":%.1f,\"sram_free\":%lu,\"psram_free\":%lu,"
-                     "\"rssi\":%d,\"oled_ok\":%s,\"source_mode\":\"1_esp32s3\",\"oct31\":[",
-                     devId,
-                     static_cast<unsigned long>(r.sequence),
-                     startIso,
-                     r.laeq_db, r.lzeq_db, r.lzeq_db,
-                     r.laeq_db, r.lzeq_db,
-                     r.dominant_hz,
-                     static_cast<unsigned long>(ESP.getFreeHeap()),
-                     static_cast<unsigned long>(ESP.getFreePsram()),
-                     static_cast<int>(WiFi.RSSI()),
-                     g_oled_ready ? "true" : "false");
-            body += hdr;
-            float oct31[31]{};
-            for (size_t j = 0; j < 5; ++j) oct31[j] = r.outside_core_db[j];
-            for (size_t j = 0; j < 22; ++j) oct31[5u + j] = r.band_db[j];
-            for (size_t j = 0; j < 4; ++j) oct31[27u + j] = r.outside_core_db[5u + j];
-            for (size_t i = 0; i < 31; ++i) {
-                if (i > 0) body += ',';
-                char nb[16];
-                snprintf(nb, sizeof(nb), "%.1f", oct31[i]);
-                body += nb;
-            }
-            body += ']';
-            if (g_wifi_ap_count > 0) {
-                body += ",\"wifi_aps\":[";
-                for (size_t i = 0; i < g_wifi_ap_count; ++i) {
-                    if (i > 0) body += ',';
-                    char ab[112];
-                    snprintf(ab, sizeof(ab), "{\"bssid\":\"%s\",\"rssi\":%d,\"ch\":%u,\"ssid\":\"%s\"}",
-                             g_wifi_aps[i].bssid, static_cast<int>(g_wifi_aps[i].rssi),
-                             static_cast<unsigned>(g_wifi_aps[i].ch), g_wifi_aps[i].ssid);
-                    body += ab;
+        // Priority 1: Drain Flash-persistent 60-second UTC recaps (survives power loss & 30-min offline outage)
+        String pendingLine;
+        if (g_cloud_pending.load(std::memory_order_relaxed) > 0 &&
+            g_queue_mtx && xSemaphoreTake(g_queue_mtx, pdMS_TO_TICKS(150)) == pdTRUE) {
+            File f = LittleFS.open(kSonometriCloudQueue, FILE_READ);
+            if (f) {
+                while (f.available()) {
+                    String line = f.readStringUntil('\n');
+                    line.trim();
+                    if (line.length() > 2) { pendingLine = line; break; }
                 }
-                body += ']';
+                f.close();
             }
-            body += '}';
+            if (pendingLine.length() <= 2) {
+                g_cloud_pending.store(0, std::memory_order_relaxed);
+            }
+            xSemaphoreGive(g_queue_mtx);
+        }
 
-            const int code = postJson(body);
-            if (code >= 200 && code < 300) {
+        if (pendingLine.length() > 2) {
+            String resp;
+            const int code = postJson(pendingLine, &resp);
+            const bool ackOk = (code >= 200 && code < 300) && (resp.indexOf("\"ok\":true") >= 0);
+            if (ackOk) {
+                if (g_queue_mtx && xSemaphoreTake(g_queue_mtx, pdMS_TO_TICKS(200)) == pdTRUE) {
+                    popFirstPendingCloudRecordLocked();
+                    xSemaphoreGive(g_queue_mtx);
+                }
                 ++g_cloud_tx_ok;
                 g_cloud_last_code = code;
-                logBoth("[SONO_CLOUD] POST %d OK seq=%lu ts=%s LAeq=%.2f LZeq=%.2f dom=%.1fHz oct2k=%.1f\n",
-                        code, static_cast<unsigned long>(r.sequence), startIso,
-                        r.laeq_db, r.lzeq_db, r.dominant_hz, r.band_db[15]);
-                hasPending = false;
+                logBoth("[SONO_CLOUD] ACK %d OK pending=%lu\n",
+                        code, static_cast<unsigned long>(g_cloud_pending.load(std::memory_order_relaxed)));
                 lastLivePushMs = millis();
             } else {
                 ++g_cloud_tx_err;
                 g_cloud_last_code = code;
-                logBoth("[SONO_CLOUD] POST RETRY code=%d seq=%lu ts=%s\n",
-                        code, static_cast<unsigned long>(r.sequence), startIso);
+                logBoth("[SONO_CLOUD] RETRY code=%d pending=%lu\n",
+                        code, static_cast<unsigned long>(g_cloud_pending.load(std::memory_order_relaxed)));
                 vTaskDelay(pdMS_TO_TICKS(5000));
             }
             continue;
         }
 
-        // Priority 2: Every 4s push lightweight live_only 1/3-octave spectrum (SLOW_1S) when idle
-        const uint32_t nowMs = millis();
-        if (nowMs - lastLivePushMs >= 4000u) {
-            lastLivePushMs = nowMs;
-            float liveOct[31]{};
-            float liveLa = -120.0f, liveLz = -120.0f;
-            if (xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(15)) == pdTRUE) {
-                memcpy(liveOct, g_live_oct31, sizeof(liveOct));
-                liveLa = g_latest_ac.laeq_1s_db;
-                liveLz = g_latest_ac.lzeq_1s_db;
-                xSemaphoreGive(g_state_mtx);
-            }
-            if (liveLa > -90.0f) {
-                const char* devId = (g_node_id == "Node-2") ? "sonometri-rpi4-01" : "sonometri-esp32s3-01";
-                String lbody;
-                lbody.reserve(320);
-                char lhdr[128];
-                snprintf(lhdr, sizeof(lhdr),
-                         "{\"live_only\":true,\"device_id\":\"%s\",\"laeq_db\":%.1f,\"lzeq_db\":%.1f,\"oct31\":[",
-                         devId, liveLa, liveLz);
-                lbody += lhdr;
-                for (size_t i = 0; i < 31; ++i) {
-                    if (i > 0) lbody += ',';
-                    char nb[12];
-                    snprintf(nb, sizeof(nb), "%.1f", liveOct[i]);
-                    lbody += nb;
+        vTaskDelay(pdMS_TO_TICKS(400));
+
+        // Priority 2 (disabled in Option A): optional 4s live_only spectrum push
+        if (kEnableCloudLiveOnlyPush) {
+            const uint32_t nowMs = millis();
+            if (nowMs - lastLivePushMs >= 4000u) {
+                lastLivePushMs = nowMs;
+                float liveOct[31]{};
+                float liveLa = -120.0f, liveLz = -120.0f, liveDom = 0.0f;
+                if (xSemaphoreTake(g_state_mtx, pdMS_TO_TICKS(15)) == pdTRUE) {
+                    memcpy(liveOct, g_live_oct31, sizeof(liveOct));
+                    liveLa  = g_latest_ac.laeq_1s_db;
+                    liveLz  = g_latest_ac.lzeq_1s_db;
+                    liveDom = g_live_dom_hz;
+                    xSemaphoreGive(g_state_mtx);
                 }
-                lbody += "]}";
-                postJson(lbody);
+                if (liveLa > -90.0f) {
+                    const char* devId = (g_node_id == "Node-2") ? "sonometri-rpi4-01" : "sonometri-esp32s3-01";
+                    String lbody;
+                    lbody.reserve(350);
+                    char lhdr[160];
+                    snprintf(lhdr, sizeof(lhdr),
+                             "{\"live_only\":true,\"device_id\":\"%s\",\"laeq_db\":%.1f,\"lzeq_db\":%.1f,\"dom_hz\":%.1f,\"oct31\":[",
+                             devId, liveLa, liveLz, liveDom);
+                    lbody += lhdr;
+                    for (size_t i = 0; i < 31; ++i) {
+                        if (i > 0) lbody += ',';
+                        char nb[12];
+                        snprintf(nb, sizeof(nb), "%.1f", liveOct[i]);
+                        lbody += nb;
+                    }
+                    lbody += "]}";
+                    postJson(lbody);
+                }
             }
         }
     }
@@ -2196,7 +2599,41 @@ static void handleSerialCli() {
     cmd.toLowerCase();
 
     if (cmd == "help") {
-        Serial.println("Commands: help | status | ip | wifi <SSID>|<PASS> | node <Node-1> | loc <Label>|<lat,lon> | preview <URL>|<TOK> | pins | i2cscan | i2sraw | oled on/off | selftest | storage | csv");
+        Serial.println("Commands: help | status | ip | gps | hpf5 on/off | tinyml on/off | calshow | wifi <SSID>|<PASS> | node <Node-1> | loc <Label>|<lat,lon> | preview <URL>|<TOK> | pins | i2cscan | i2sraw | oled on/off | selftest | storage | csv");
+    } else if (cmd == "gps") {
+        const char* st = g_gps_fix ? "FIX" : (g_gps_nmea_count > 0 ? "NO_FIX" : "WAITING_NMEA");
+        logBoth("[GPS] u-blox UART1 (RX=%d,TX=%d) status=%s nmea=%lu sats=%u lat=%.5f lon=%.5f\n",
+                suara_pins::kGpsUartRxPin, suara_pins::kGpsUartTxPin, st,
+                static_cast<unsigned long>(g_gps_nmea_count),
+                static_cast<unsigned>(g_gps_sats), g_gps_lat, g_gps_lon);
+    } else if (cmd == "tinyml on" || cmd == "tinyml true") {
+        setTinyMlEnabled(true, true);
+    } else if (cmd == "tinyml off" || cmd == "tinyml false") {
+        setTinyMlEnabled(false, true);
+    } else if (cmd == "tinyml toggle") {
+        setTinyMlEnabled(!g_tinyml_enabled.load(std::memory_order_relaxed), true);
+    } else if (cmd == "tinyml") {
+        const bool en = g_tinyml_enabled.load(std::memory_order_relaxed);
+        logBoth("[TINYML] Mode = %s (OLED detik 40..59: %s)\n",
+                en ? "ON" : "OFF",
+                en ? "Klasifikasi Suara" : "Rekap 60s & Status Node");
+    } else if (cmd == "hpf5 on" || cmd == "hpf5 true") {
+        g_meter.setHpfOrder5Enabled(true);
+        logBoth("[DSP] HPF Order-5 (fc=14 Hz) = TRUE (aktif)\n");
+    } else if (cmd == "hpf5 off" || cmd == "hpf5 false") {
+        g_meter.setHpfOrder5Enabled(false);
+        logBoth("[DSP] HPF Order-5 (fc=14 Hz) = FALSE (bypass)\n");
+    } else if (cmd == "hpf5") {
+        logBoth("[DSP] HPF Order-5 (fc=14 Hz) = %s\n", g_meter.isHpfOrder5Enabled() ? "TRUE" : "FALSE");
+    } else if (cmd == "calshow") {
+        logBoth("[CAL] Layer1po=%.2f dB | user_offset=%.2f dB | HPF5=%s\n",
+                suara_cal::Layer1po, g_meter.calibrationOffsetDb(),
+                g_meter.isHpfOrder5Enabled() ? "TRUE" : "FALSE");
+        for (size_t i = 0; i < suara_cal::kNumBands31; ++i) {
+            logBoth("  Band[%02u] %7.1f Hz: Layer2=%+6.2f dB (Total=%+6.2f dB)\n",
+                    static_cast<unsigned>(i), suara_dsp::kOctave31CentersHz[i],
+                    suara_cal::kLayer2BandDb[i], suara_cal::Layer1po + suara_cal::kLayer2BandDb[i]);
+        }
     } else if (cmd == "i2sraw") {
         logBoth("I2S slot=%c nz_l=%lu nz_r=%lu\n  L:", g_dbg_slot, static_cast<unsigned long>(g_dbg_nz_l), static_cast<unsigned long>(g_dbg_nz_r));
         for (int i = 0; i < 8; ++i) logBoth(" %ld", static_cast<long>(g_dbg_raw_l[i]));
@@ -2212,7 +2649,7 @@ static void handleSerialCli() {
         float chunk[100];
         float out[oct31::kNumBands];
         for (int t = 0; t < 6; ++t) {
-            fb->init(1.0f, true);
+            fb->init(1.0f, suara_cal::kEnableHpfOrder5);
             const double w = 2.0 * 3.14159265358979323846 * static_cast<double>(kTestHz[t]) / 48000.0;
             uint32_t n = 0;
             uint64_t sum_us = 0, max_us = 0, cnt = 0;
@@ -2262,7 +2699,7 @@ static void handleSerialCli() {
     } else if (cmd == "micdiag") {
         g_mic_ready = false;
         delay(120);
-        Serial.println("=== SUARA INTENSIVE INMP441 DIAGNOSTIC ===");
+        Serial.println("[DIAG] SUARA INMP441 Diagnostic");
         auto runTest = [](const char* name, uint32_t fs, bool msb, bool pulldown) {
             if (g_i2s_rx) { i2s_channel_disable(g_i2s_rx); i2s_del_channel(g_i2s_rx); g_i2s_rx = nullptr; }
             gpio_reset_pin(static_cast<gpio_num_t>(suara_pins::kI2sSckPin));
@@ -2319,11 +2756,11 @@ static void handleSerialCli() {
         runTest("48k_MSB_PD     ", 48000, true,  true);
         if (g_i2s_rx) { i2s_channel_disable(g_i2s_rx); i2s_del_channel(g_i2s_rx); g_i2s_rx = nullptr; }
         g_mic_ready = initInmp441();
-        Serial.println("=== Restored 48kHz Philips ===");
+        Serial.println("[DIAG] Restored 48 kHz Philips");
     } else if (cmd == "rawdump") {
         g_mic_ready = false;
         delay(120);
-        Serial.println("=== DEEP SETTLED 6-MODE I2S TEST (600ms settle each) ===");
+        Serial.println("[DIAG] Deep Settled 6-Mode I2S Test");
         auto testSettled = [](const char* label, i2s_port_t port, uint32_t fs, bool b24, bool bclk_inv, bool ws_inv) {
             if (g_i2s_rx) { i2s_channel_disable(g_i2s_rx); i2s_del_channel(g_i2s_rx); g_i2s_rx = nullptr; }
             gpio_reset_pin(static_cast<gpio_num_t>(suara_pins::kI2sSckPin));
@@ -2395,14 +2832,14 @@ static void handleSerialCli() {
         testSettled("I2S0_48k_WSINV  ", I2S_NUM_0, 48000, false, false, true);
         if (g_i2s_rx) { i2s_channel_disable(g_i2s_rx); i2s_del_channel(g_i2s_rx); g_i2s_rx = nullptr; }
         g_mic_ready = initInmp441();
-        Serial.println("=== RAWDUMP DONE ===");
+        Serial.println("[DIAG] RAWDUMP DONE");
     } else if (cmd == "micscan") {
         g_mic_ready = false;
         delay(120);
         const int combos[][3] = {
             {40, 41, 1}, {41, 40, 1}, {40, 41, 2}, {41, 40, 2}, {42, 41, 1}, {41, 42, 1}, {40, 42, 1}, {39, 40, 1}
         };
-        logBoth("=== INMP441 Pin Combination Scan ===\n");
+        logBoth("[DIAG] INMP441 Pin Combination Scan\n");
         for (auto& c : combos) {
             uint32_t nzl = 0, nzr = 0; int32_t mn = 0, mx = 0;
             probeInmp441Pins(c[0], c[1], c[2], nzl, nzr, mn, mx);
@@ -2413,9 +2850,9 @@ static void handleSerialCli() {
         // Restore default pins
         if (g_i2s_rx) { i2s_channel_disable(g_i2s_rx); i2s_del_channel(g_i2s_rx); g_i2s_rx = nullptr; }
         g_mic_ready = initInmp441();
-        logBoth("=== Restored SCK=40 WS=41 SD=1 ===\n");
+        logBoth("[DIAG] Restored SCK=40 WS=41 SD=1\n");
     } else if (cmd == "i2cscan") {
-        Serial.printf("=== I2C Scan (SDA=%d, SCL=%d) ===\n", kOledI2cSdaPin, kOledI2cSclPin);
+        Serial.printf("[DIAG] I2C Scan (SDA=%d, SCL=%d)\n", kOledI2cSdaPin, kOledI2cSclPin);
         int found = 0;
         for (uint8_t a = 1; a < 127; ++a) {
             if (i2cProbe(a)) {
@@ -2425,7 +2862,7 @@ static void handleSerialCli() {
         }
         if (found == 0) Serial.println("  (no I2C devices found)");
     } else if (cmd == "wifiscan") {
-        logBoth("=== 2.4 GHz Wi-Fi Scan (with BSSID for WPS) ===\n");
+        logBoth("[NET] 2.4 GHz Wi-Fi Scan (with BSSID for WPS)\n");
         int n = WiFi.scanNetworks(false, false, false, 200);
         cacheScannedAps(n);
         for (int i = 0; i < n; ++i) {
@@ -2462,7 +2899,7 @@ static void handleSerialCli() {
     } else if (cmd == "wifi_list") {
         Preferences prefs;
         if (prefs.begin("suara_net", true)) {
-            logBoth("=== Saved Wi-Fi Priority Order ===\n");
+            logBoth("[NET] Saved Wi-Fi Priority Order\n");
             logBoth("  1) EAP Primary : '%s' (enabled=%s user='%s')\n",
                     prefs.getString("eap_ssid", "").c_str(),
                     prefs.getBool("eap_en", false) ? "YES" : "NO",
@@ -2505,7 +2942,7 @@ static void handleSerialCli() {
                       static_cast<unsigned>(g_storage.totalBytes()),
                       g_storage.retentionDaysCapacity());
     } else if (cmd == "selftest") {
-        Serial.println("=== SUARA V7 HARDWARE SELF-TEST ===");
+        Serial.println("[TEST] SUARA V7 Hardware Self-Test");
         Serial.printf("  Flash   : %u MiB\n", static_cast<unsigned>(ESP.getFlashChipSize() / (1024u * 1024u)));
         Serial.printf("  PSRAM   : %s (%u bytes free)\n", psramFound() ? "OK (OPI)" : "MISSING",
                       static_cast<unsigned>(ESP.getFreePsram()));
@@ -2519,9 +2956,7 @@ static void handleSerialCli() {
     }
 }
 
-// ============================================================================
-// Arduino setup() & loop()
-// ============================================================================
+// Arduino setup() and loop()
 static void sonometriHeartbeatTask(void*) {
     for (;;) {
         char line[256];
@@ -2557,9 +2992,9 @@ void setup() {
     g_sono_stage.store(1, std::memory_order_relaxed);
     xTaskCreatePinnedToCore(sonometriHeartbeatTask, "sono_log", 4096, nullptr, 1, nullptr, 1);
     delay(400);
-    Serial.println("\n====================================================");
-    Serial.println("  SUARA V7 — ESP32-S3 WROOM N16R8 CAM (Arduino IDE)");
-    Serial.println("====================================================");
+    Serial.println("\n[BOOT] SUARA V7 ESP32-S3 (HPF Order-5 + Layer1po + Layer2 31-Band Cal)");
+    Serial.printf("[CAL ] Layer1po=%.2f dB | HPF5=%s\n",
+                  suara_cal::Layer1po, suara_cal::kEnableHpfOrder5 ? "TRUE" : "FALSE");
 
     g_state_mtx = xSemaphoreCreateMutex();
     g_cam_mtx   = xSemaphoreCreateMutex();
@@ -2604,6 +3039,8 @@ void setup() {
             g_loc_has_coords = prefs.getBool("loc_has_xy", false);
             g_loc_lat = prefs.getDouble("loc_lat", 0.0);
             g_loc_lon = prefs.getDouble("loc_lon", 0.0);
+            g_tinyml_enabled.store(prefs.getBool("tinyml_en", suara_tinyml::kDefaultTinyMlEnabled),
+                                   std::memory_order_relaxed);
             prefs.end();
         }
         if (prefs.begin("suara_cal", true)) {
@@ -2661,24 +3098,45 @@ void setup() {
                   suara_pins::kI2sSckPin, suara_pins::kI2sWsPin, suara_pins::kI2sSdPin,
                   g_mic_ready ? "OK" : "FAIL");
 
+    pinMode(kTinyMlButtonPin, INPUT_PULLUP);
+    Serial1.begin(9600, SERIAL_8N1, suara_pins::kGpsUartRxPin, suara_pins::kGpsUartTxPin);
+    g_gps_uart_ready = true;
+    Serial.printf("[GPS] u-blox UART1 ready (RX=GPIO%d, TX=GPIO%d, 9600 baud)\n",
+                  suara_pins::kGpsUartRxPin, suara_pins::kGpsUartTxPin);
     setupWebServer();
 
     // Keep audio on Core 1 and cloud traffic on Core 0 with Wi-Fi.
-    g_sonometri_cloud_queue = xQueueCreate(32, sizeof(sonometri_poc::MinuteRecord));
+    // 64-slot queue buffers up to 64 minutes of 1-minute UTC recaps (> 2x safety margin for 30-min offline recovery).
+    g_sonometri_cloud_queue = xQueueCreate(64, sizeof(sonometri_poc::MinuteRecord));
     xTaskCreatePinnedToCore(audioDspTask,            "suara_audio",   8192, nullptr, 6, nullptr, 1);
     xTaskCreatePinnedToCore(sonometriVercelMinuteTask,"sono_cloud",   8192, nullptr, 1, nullptr, 0);
     Serial.println("[CLI] Sequential B200 Ready. Commands: help | status | ip | i2sraw | micscan | wifi_list");
 }
 
 void loop() {
-    // Strictly sequential Core 1 housekeeping: 1) Minute CSV & display handoff, 2) CLI/HTTP, 3) 1 Hz OLED, 4) Wi-Fi failover
-    drainSonometriMinutes();
+    // Step 6: Simpan CSV lokal, update OLED, baca GPS u-blox, layani HTTP/CLI, cek tombol BOOT (GPIO0)
+    dspStep6_SaveLocalAndDisplayOled();
+    pollUbloxGps();
     g_server.handleClient();
     handleSerialCli();
 
     const uint32_t now_ms = millis();
+    static bool     s_btn_pressed = false;
+    static uint32_t s_btn_down_ms = 0;
+    const bool btnLow = (digitalRead(kTinyMlButtonPin) == LOW);
+    if (btnLow && !s_btn_pressed) {
+        s_btn_pressed = true;
+        s_btn_down_ms = now_ms;
+    } else if (!btnLow && s_btn_pressed) {
+        s_btn_pressed = false;
+        const uint32_t held_ms = now_ms - s_btn_down_ms;
+        if (held_ms >= 60u && held_ms < 5000u) {
+            setTinyMlEnabled(!g_tinyml_enabled.load(std::memory_order_relaxed), true);
+        }
+    }
 #if SUARA_ENABLE_OLED
-    static uint32_t last_oled_ms = 0;
+    static time_t   last_oled_sec = 0;
+    static uint32_t last_oled_fallback_ms = 0;
     static uint32_t last_oled_probe_ms = 0;
     if (!g_oled_ready && (now_ms - last_oled_probe_ms >= 3000u)) {
         last_oled_probe_ms = now_ms;
@@ -2687,17 +3145,32 @@ void loop() {
             Serial.printf("[OLED] Hot-plug detected at 0x%02X! Live display started.\n", g_oled.address());
         }
     }
-    if (g_oled_ready && g_oled_enabled && (now_ms - last_oled_ms >= 1000u)) {
-        last_oled_ms = now_ms;
-        refreshOledDisplay();
+    if (g_oled_ready && g_oled_enabled) {
+        const time_t cur_sec = time(nullptr);
+        if (cur_sec >= 1700000000L) {
+            // Sinkron tepat ke pergantian detik UTC agar angka detik tidak pernah meloncat
+            if (cur_sec != last_oled_sec) {
+                last_oled_sec = cur_sec;
+                refreshOledDisplay();
+            }
+        } else if (now_ms - last_oled_fallback_ms >= 1000u) {
+            last_oled_fallback_ms = now_ms;
+            refreshOledDisplay();
+        }
     }
 #endif
 
     static uint32_t last_1s_ms = 0;
     if (now_ms - last_1s_ms >= 1000u) {
         last_1s_ms = now_ms;
+        if (!g_ina219_ready && ((now_ms / 1000u) % 5u == 0u)) {
+            g_ina219_ready = i2cProbe(0x40);
+        }
         if (g_ina219_ready) {
-            readIna219(g_bus_voltage_v, g_current_ma, g_power_mw);
+            if (!readIna219(g_bus_voltage_v, g_current_ma, g_power_mw)) {
+                g_ina219_ready = false;
+                g_bus_voltage_v = g_current_ma = g_power_mw = 0.0f;
+            }
         }
         // Automatic Wi-Fi Priority Failover every 45s ONLY when disconnected
         if (WiFi.status() != WL_CONNECTED && (now_ms - g_wifi_last_failover_ms >= 45000u)) {

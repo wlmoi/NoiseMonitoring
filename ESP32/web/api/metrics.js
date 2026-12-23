@@ -105,7 +105,7 @@ tbody tr:hover td{background:var(--surf2)}
     </div>
     <div class="fstep c2">
       <div class="fstep-k">02 PENGIRIMAN HTTPS</div>
-      <div class="fstep-v" id="fRate">POST tiap 1.0 detik</div>
+      <div class="fstep-v" id="fRate">POST rekap tiap 60 detik</div>
       <div class="fstep-s">TLS Keep Alive ke API Ingest</div>
     </div>
     <div class="fstep c3">
@@ -176,9 +176,9 @@ tbody tr:hover td{background:var(--surf2)}
     <div class="card-hdr">
       <span class="card-t">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        Aliran 15 Paket Masuk Terakhir (Live 1 Detik)
+        Aliran 15 Paket Masuk Terakhir (Rekap 60 Detik)
       </span>
-      <span class="lbl" id="streamCntLbl">Pembaruan otomatis setiap 1 detik (WIB)</span>
+      <span class="lbl" id="streamCntLbl">Pembaruan otomatis setiap 15 detik (WIB)</span>
     </div>
     <div class="tbl-wrap">
       <table>
@@ -306,7 +306,7 @@ async function poll() {
   if (busy || document.hidden) return;
   busy = true;
   try {
-    const res = await fetch('/api/history?mode=metrics&limit=20&tz=WIB', { cache: 'no-store' });
+    const res = await fetch('/api/history?mode=metrics&limit=20&tz=WIB');
     if (!res.ok) {
       document.getElementById('decodedTbody').innerHTML = '<tr><td colspan="3">Gagal memuat HTTP ' + res.status + '</td></tr>';
       return;
@@ -320,7 +320,7 @@ async function poll() {
     const pill = document.getElementById('stPill');
     const la = r ? Number(r.laeq_db) : 0;
     pill.className = d.online ? (la >= 70 ? 'pill alert' : 'pill') : 'pill alert';
-    document.getElementById('stTxt').textContent = d.online ? 'ONLINE LIVE 1S' : 'STANDBY';
+    document.getElementById('stTxt').textContent = d.online ? 'ONLINE REKAP 60S' : 'STANDBY';
 
     if (st) {
       document.getElementById('kTotal').textContent = String(st.total_rows || 0);
@@ -423,7 +423,7 @@ async function poll() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 poll();
-setInterval(poll, 1000);
+setInterval(poll, 15000);
 </script>
 </body>
 </html>`;
@@ -448,7 +448,7 @@ export default async function handler(req, res) {
     const activeDevs = devs.filter(d => d && d.laeq_db != null);
     const fallbackRows = activeDevs.length === 0 ? await queryRecentScalar(1) : [];
     const targets = activeDevs.length > 0 ? activeDevs : fallbackRows;
-    res.setHeader('Cache-Control', 'public, s-maxage=2, stale-while-revalidate=8');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
     const lines = [
       '# HELP sonometri_laeq_db Equivalent continuous A-weighted sound level (dBA)',
       '# TYPE sonometri_laeq_db gauge',

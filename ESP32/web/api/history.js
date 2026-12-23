@@ -1,7 +1,7 @@
 import {
   queryDevices,
   queryRecentScalar,
-  queryLatestEnrichedFast,
+  queryLatestSpectrumOnly,
   queryHistoricalOctave,
   queryTimeSeriesBucketed,
   queryDiurnalProfile,
@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     // Mode 0: Historical 1/3-octave spectra (recorded timestamps + energy-averaged spectrum)
     if (mode === 'octhist') {
       const hist = await queryHistoricalOctave(fromMs, toMs, deviceId, Number(url.searchParams.get('limit') || '60'));
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=10, stale-while-revalidate=20');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=120');
       return res.status(200).json({
         ok: true,
         mode: 'octhist',
@@ -40,14 +40,21 @@ export default async function handler(req, res) {
       });
     }
 
-    // Mode 1: Ultra-lightweight live tick (~2.4 KB, no-store) returning latest + latest 10s batch rows
+    // Mode 1: Ultra-low-egress live tick (Edge-cached 15s, reuses recentBatch to avoid duplicate DB SELECT)
     if (mode === 'live') {
-      const [latest, recentBatch] = await Promise.all([
-        queryLatestEnrichedFast(true, deviceId),
-        queryRecentScalar(10, deviceId).catch(() => [])
+      const [recentBatch, spec] = await Promise.all([
+        queryRecentScalar(10, deviceId).catch(() => []),
+        queryLatestSpectrumOnly(deviceId).catch(() => null)
       ]);
+      let latest = recentBatch.length > 0 ? { ...recentBatch[recentBatch.length - 1] } : null;
+      if (latest && spec) {
+        latest.oct31 = spec.oct31 || null;
+        latest.fft96 = spec.fft96 || null;
+        latest.wave64 = spec.wave64 || null;
+        if (spec.live_ts_ms) latest.live_ts_ms = spec.live_ts_ms;
+      }
       const online = latest ? (Date.now() - Math.max(latest.ts_ms || 0, latest.live_ts_ms || 0)) < 180000 : false;
-      res.setHeader('Cache-Control', 'no-store, max-age=0');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
       return res.status(200).json({
         ok: true,
         mode: 'live',
@@ -59,7 +66,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // Mode 2: Lightweight metrics stream for /api/metrics inspector (scalar-only, no JSONB arrays)
+    // Mode 2: Lightweight metrics stream for /api/metrics inspector (scalar-only, Edge-cached 15s)
     if (mode === 'metrics') {
       const [devices, recent, storage_stats, location] = await Promise.all([
         queryDevices().catch(() => []),
@@ -69,7 +76,7 @@ export default async function handler(req, res) {
       ]);
       const latest = recent.length > 0 ? recent[recent.length - 1] : null;
       const online = latest ? (Date.now() - Math.max(latest.ts_ms || 0, latest.live_ts_ms || 0)) < 180000 : false;
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=1, stale-while-revalidate=2');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
       return res.status(200).json({
         ok: true,
         mode: 'metrics',
@@ -85,25 +92,33 @@ export default async function handler(req, res) {
       });
     }
 
-    // Mode 3: Full dashboard view (bucketed end-to-end series + cached diurnal + 1-row geo + 1-row spectrum)
-    const [devices, recentScalar, latestFull, seriesPts, storage_stats, location, diurnal] = await Promise.all([
+    // Mode 3: Full dashboard view (aligned to 1-minute UTC recap; worst-case end-to-end latency < 3.5 min)
+    const [devices, recentScalar, latestSpec, seriesPts, storage_stats, location, diurnal] = await Promise.all([
       queryDevices().catch(() => []),
       queryRecentScalar(25, deviceId),
-      queryLatestEnrichedFast(true, deviceId),
+      queryLatestSpectrumOnly(deviceId).catch(() => null),
       queryTimeSeriesBucketed(range, deviceId, fromMs, toMs).catch(() => []),
       getStorageStats().catch(() => null),
       getLatestLocationFull(deviceId || 'all').catch(() => null),
       queryDiurnalProfile(dateParam, tzParam, deviceId).catch(() => null)
     ]);
 
+    let latestFull = recentScalar.length > 0 ? { ...recentScalar[recentScalar.length - 1] } : null;
+    if (latestFull && latestSpec) {
+      latestFull.oct31 = latestSpec.oct31 || null;
+      latestFull.fft96 = latestSpec.fft96 || null;
+      latestFull.wave64 = latestSpec.wave64 || null;
+      if (latestSpec.live_ts_ms) latestFull.live_ts_ms = latestSpec.live_ts_ms;
+    }
+
     const points = Array.isArray(seriesPts) ? seriesPts : [];
-    const online = latestFull ? (Date.now() - latestFull.ts_ms) < 180000 : false;
+    const online = latestFull ? (Date.now() - Math.max(latestFull.ts_ms || 0, latestFull.live_ts_ms || 0)) < 180000 : false;
     const summary = computeSummary(points, tzParam);
     if (diurnal && Array.isArray(diurnal.hourly)) {
       summary.hourly = diurnal.hourly;
     }
 
-    res.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=30');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=55, stale-while-revalidate=60');
     return res.status(200).json({
       ok: true,
       mode: 'full',

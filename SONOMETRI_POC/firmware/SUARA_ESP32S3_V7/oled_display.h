@@ -175,11 +175,29 @@ public:
     //   y=0..6   : LAeq (dB) + Dominant Frequency (Hz / kHz)
     //   y=10..39 : 22-band 1/3-Octave real-time bar graph (63 Hz .. 8 kHz)
     //   y=42..63 : 64-point real-time Soundwave (Oscilloscope)
+    // 3-page UTC-second OLED layout:
+    //   pageMode 0 (detik 00..19): 22-band 1/3-octave bar graph (63 Hz .. 8 kHz)
+    //   pageMode 1 (detik 20..39): LAeq, LZeq, Battery, Location, UTC Clock, Node, Dominant Freq
+    //   pageMode 2 (detik 40..59): TinyML ON -> Klasifikasi Suara | TinyML OFF -> Rekap 60s & Status Node
     void renderSonometriMinute(bool valid, float laeq, float lzeq, const float bands[22],
-                               const char* clockUtc, bool showSpectrum, bool batteryOk, bool locationOk,
+                               const char* clockUtc, uint8_t pageMode, bool batteryOk, bool locationOk,
                                float dominantHz = 0.0f, unsigned measurementPhase = 0u,
                                const char* nodeId = "NODE-1", const char* locationText = nullptr,
-                               uint8_t refreshDotStep = 0u) {
+                               uint8_t refreshDotStep = 0u,
+                               const char* soundClassLabel = "MENUNGGU DATA",
+                               float soundClassConfPct = 0.0f,
+                               bool tinyMlLoaded = false,
+                               bool tinyMlEnabled = true,
+                               bool minuteReady = false,
+                               float laeq60 = 0.0f,
+                               float lzeq60 = 0.0f,
+                               float dom60Hz = 0.0f,
+                               bool hpf5Enabled = true,
+                               uint32_t cloudTxOk = 0u,
+                               uint32_t cloudPending = 0u,
+                               int wifiRssi = 0,
+                               float batteryV = 0.0f,
+                               int batteryPct = -1) {
         clear();
         drawTextPx(0, 0, clockUtc);
         if (nodeId && nodeId[0]) {
@@ -210,8 +228,22 @@ public:
                 drawTextPx(0, 44, line2);
             }
         };
-        if (!showSpectrum) {
-            drawTextPx(0, 9, batteryOk ? "BATTERY ON" : "BATTERY --");
+        auto formatBandHz = [](float hz, char* out, size_t cap) {
+            if (fabsf(hz - 31.5f) < 0.25f) {
+                snprintf(out, cap, "31.5");
+            } else {
+                snprintf(out, cap, "%.0f", hz);
+            }
+        };
+        if (pageMode == 1u) {
+            if (batteryOk && batteryV > 0.5f) {
+                char batBuf[18]{};
+                if (batteryPct >= 0) snprintf(batBuf, sizeof(batBuf), "BAT:%.2fV %d%%", batteryV, batteryPct);
+                else snprintf(batBuf, sizeof(batBuf), "BAT:%.2fV", batteryV);
+                drawTextPx(0, 9, batBuf);
+            } else {
+                drawTextPx(0, 9, batteryOk ? "BATTERY ON" : "BATTERY --");
+            }
             if (locationText && locationText[0]) {
                 char locLine[22]{};
                 snprintf(locLine, sizeof(locLine), "LOC:%.17s", locationText);
@@ -219,10 +251,15 @@ public:
             } else {
                 drawTextPx(0, 17, locationOk ? "LOCATION ON" : "LOC:--");
             }
-            char frequency[12] = "F --";
-            if (valid && dominantHz > 0.0f)
-                snprintf(frequency, sizeof(frequency), "F %.0fHz", dominantHz);
-            drawTextPx(72, 9, frequency);
+            char frequency[14] = "F --";
+            if (valid && dominantHz > 0.0f) {
+                char hzNum[10]{};
+                formatBandHz(dominantHz, hzNum, sizeof(hzNum));
+                snprintf(frequency, sizeof(frequency), "F %sHz", hzNum);
+            }
+            const int fw = static_cast<int>(strlen(frequency)) * 6;
+            const int fx = (128 - fw > 64) ? (128 - fw) : 64;
+            drawTextPx(fx, 9, frequency);
             if (!valid) {
                 drawStartState();
             } else {
@@ -236,14 +273,73 @@ public:
                 drawText2x(29, 46, value);
                 drawTextPx(94, 51, "dB(Z)");
             }
+        } else if (pageMode == 2u) {
+            drawHLine(0, 127, 9);
+            if (tinyMlEnabled) {
+                drawTextPx(0, 13, "KLASIFIKASI SUARA");
+                if (!valid) {
+                    drawStartState();
+                } else {
+                    char lbl[22]{};
+                    snprintf(lbl, sizeof(lbl), "%.20s", (soundClassLabel && soundClassLabel[0]) ? soundClassLabel : "UNKNOWN");
+                    drawTextPx(0, 26, lbl);
+
+                    char hzNum[10] = "--";
+                    if (dominantHz > 0.0f) formatBandHz(dominantHz, hzNum, sizeof(hzNum));
+                    char info[24]{};
+                    snprintf(info, sizeof(info), "CONF:%3.0f%% F:%sHZ", soundClassConfPct, hzNum);
+                    drawTextPx(0, 39, info);
+
+                    char foot[24]{};
+                    snprintf(foot, sizeof(foot), "LA:%4.1f  %s", laeq, tinyMlLoaded ? "TINYML" : "DSP-BASE");
+                    drawTextPx(0, 53, foot);
+                }
+            } else {
+                // TinyML OFF -> Halaman Rekap 60 Detik UTC & Status Node B200
+                drawTextPx(0, 13, "REKAP 60S");
+                drawTextPx(92, 13, "ML:OFF");
+                if (!minuteReady) {
+                    drawTextPx(0, 26, "MENUNGGU REKAP");
+                    char waitLine[22]{};
+                    snprintf(waitLine, sizeof(waitLine), "60 DETIK UTC%s", dots);
+                    drawTextPx(0, 39, waitLine);
+                    char stLine[22]{};
+                    snprintf(stLine, sizeof(stLine), "HPF5:%s Q:%lu", hpf5Enabled ? "ON" : "OFF",
+                             static_cast<unsigned long>(cloudPending));
+                    drawTextPx(0, 53, stLine);
+                } else {
+                    char row1[24]{};
+                    snprintf(row1, sizeof(row1), "LA60:%4.1f LZ60:%4.1f", laeq60, lzeq60);
+                    drawTextPx(0, 26, row1);
+
+                    char hz60[10] = "--";
+                    if (dom60Hz > 0.0f) formatBandHz(dom60Hz, hz60, sizeof(hz60));
+                    char row2[24]{};
+                    snprintf(row2, sizeof(row2), "F:%sHZ HPF5:%s", hz60, hpf5Enabled ? "ON" : "OFF");
+                    drawTextPx(0, 39, row2);
+
+                    char row3[24]{};
+                    if (wifiRssi != 0) {
+                        snprintf(row3, sizeof(row3), "TX:%lu Q:%lu %dDB",
+                                 static_cast<unsigned long>(cloudTxOk),
+                                 static_cast<unsigned long>(cloudPending),
+                                 wifiRssi);
+                    } else {
+                        snprintf(row3, sizeof(row3), "TX:%lu Q:%lu OFFLINE",
+                                 static_cast<unsigned long>(cloudTxOk),
+                                 static_cast<unsigned long>(cloudPending));
+                    }
+                    drawTextPx(0, 53, row3);
+                }
+            }
         } else {
             drawHLine(0, 127, 9);
             if (!valid) {
                 drawStartState();
             } else {
-                // Standard IEC 61260-1 default: Z-weighted (unweighted / flat dBZ) 22-band 1/3-octave bar chart
+                // 22-band 1/3-octave bar chart (63 Hz .. 8 kHz, scaled 20..95 dB)
                 for (int b = 0; b < 22; ++b) {
-                    float norm = (bands[b] - 30.0f) / 75.0f;
+                    float norm = (bands[b] - 20.0f) / 75.0f;
                     if (norm < 0.0f) norm = 0.0f;
                     if (norm > 1.0f) norm = 1.0f;
                     const int h = 1 + static_cast<int>(norm * 41.0f);

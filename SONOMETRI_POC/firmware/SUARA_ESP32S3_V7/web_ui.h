@@ -442,6 +442,10 @@ pre.json-box{background:var(--view);color:#d7dde8;padding:12px;border-radius:12p
           <button class="btn" onclick="doCal('reset=1')" type="button">Reset 0 dB</button>
         </div>
         <div style="font-size:.76rem;color:var(--ink2);line-height:1.5">Nilai offset disimpan permanen pada partisi NVS Flash ESP32 S3 sehingga tetap tersimpan meski perangkat dimatikan atau diunggah ulang.</div>
+        <div class="btn-grp" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr)">
+          <button class="btn primary" id="btn-tinyml-toggle" onclick="toggleTinyMl()" type="button">TinyML: ON</button>
+          <span class="status-chip ok" id="tinyml-badge">OLED 40-59s: Klasifikasi Suara</span>
+        </div>
         <div class="toast" id="cal-toast">Kalibrasi tersimpan di NVS</div>
       </div>
     </div>
@@ -1018,12 +1022,29 @@ async function pollStatus(){
     document.getElementById('d-ntp').textContent=d.hardware.ntp_ok?'Sinkron WIB':'Uptime Boot';
     document.getElementById('d-sram').textContent=(d.memory.sram_free/1024).toFixed(0)+' KB';
     document.getElementById('d-oled').textContent=d.hardware.oled_ok?'Aktif 0x3C':'Tidak Terdeteksi';
+    if(d.ai && typeof d.ai.tinyml_enabled==='boolean'){
+      const btn=document.getElementById('btn-tinyml-toggle');
+      const bdg=document.getElementById('tinyml-badge');
+      if(btn){ btn.textContent=d.ai.tinyml_enabled?'TinyML: ON':'TinyML: OFF'; btn.className=d.ai.tinyml_enabled?'btn primary':'btn'; }
+      if(bdg){ bdg.textContent=d.ai.tinyml_enabled?'OLED 40-59s: Klasifikasi Suara':'OLED 40-59s: Rekap 60s & Status Node'; bdg.className=d.ai.tinyml_enabled?'status-chip ok':'status-chip warn'; }
+    }
     document.getElementById('drawer-hw').textContent=`Mikrofon ${d.hardware.mic_ok?'Aktif':'Galat'} OLED ${d.hardware.oled_ok?'Aktif':'Mati'} SRAM ${(d.memory.sram_free/1024).toFixed(0)} KB`;
     document.getElementById('raw').textContent=JSON.stringify(d,null,2);
   }catch(e){
     document.getElementById('live-pill').className='status-chip warn num';
     document.getElementById('live-txt').textContent='MENYAMBUNG';
   }
+}
+async function toggleTinyMl(){
+  try{
+    const r=await fetch('/api/tinyml?toggle=1',{cache:'no-store'});
+    if(r.ok){
+      const d=await r.json();
+      const t=document.getElementById('cal-toast');
+      if(t){ t.textContent=d.tinyml_enabled?'TinyML AKTIF (OLED 40-59s: Klasifikasi)':'TinyML NONAKTIF (OLED 40-59s: Rekap 60s)'; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+      pollStatus();
+    }
+  }catch(e){}
 }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ pollLive(); pollStatus(); } });
 setInterval(pollStatus, 2000); pollStatus();

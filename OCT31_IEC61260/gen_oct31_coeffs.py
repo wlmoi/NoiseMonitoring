@@ -84,13 +84,10 @@ def normalize_sos_gain_distribution(sos):
 
 
 def design_all_filters():
-    """Design DC-blocker, 3 top-octave 1/3-octave BPFs, anti-aliasing LPF, and IEC A-weighting."""
-    # 1. DC-blocker / 1st-order HPF (2.0 Hz @ 48 kHz) — kills DC & sub-Hz wind drift
-    #    with about 0.04 dB loss at the lowest band center.
-    fc_dc = 2.0
-    p_dc = math.exp(-2.0 * math.pi * fc_dc / FS0)
-    b_dc = 0.5 * (1.0 + p_dc)
-    dc_sos = np.array([[b_dc, -b_dc, 0.0, 1.0, -p_dc, 0.0]], dtype=np.float64)
+    """Design Order-5 HPF (14 Hz), 3 top-octave 1/3-octave BPFs, anti-aliasing LPF, and IEC A-weighting."""
+    # 1. Pre-conditioning HPF Butterworth Order-5 (14.0 Hz @ 48 kHz, 3 SOS)
+    #    Replaces legacy 2 Hz DC-blocker and 14 Hz Order-4 HPF.
+    hpf5_sos = signal.butter(5, 14.0, btype="highpass", fs=FS0, output="sos")
 
     # Shared three-biquad prototypes fitted against the base-10 mask at
     # every stage, including the frequency shifts from base-2 decimation.
@@ -120,7 +117,7 @@ def design_all_filters():
         [1.000000000e+00,  1.158018965e-01, 0.000000000e+00, 1.0,  4.258808623e-01, 0.000000000e+00],
     ], dtype=np.float64)
 
-    return dc_sos, bp_sos_list, lpf_sos, a_weight_sos
+    return hpf5_sos, bp_sos_list, lpf_sos, a_weight_sos
 
 
 def verify_lpf_specs(lpf_sos):
@@ -432,9 +429,9 @@ def write_coeffs_header(out_path, dc_sos, bp_sos_list, lpf_sos, a_weight_sos):
             f.write(", ".join(fc_strs[i:i+6]) + (",\n    " if i + 6 < NUM_BANDS else "\n"))
         f.write("};\n\n")
 
-        # DC blocker
-        f.write("// Pre-conditioning DC-Blocker / 1st-order HPF (fc = 2.0 Hz @ 48 kHz)\n")
-        f.write(fmt_sos_cpp(dc_sos, "kDcBlockerSos") + "\n\n")
+        # HPF Order-5 Butterworth (fc = 14.0 Hz, 3 SOS)
+        f.write("// Pre-conditioning HPF Butterworth Order-5 (fc = 14.0 Hz @ 48 kHz, 3 SOS)\n")
+        f.write(fmt_sos_cpp(dc_sos, "kHpfOrder5Sos") + "\n\n")
 
         # Anti-aliasing LPF
         f.write("// Anti-aliasing LPF for Decimation /2 (Elliptic Order-8, fp=9.4 kHz, rp=0.02 dB, rs=85 dB)\n")

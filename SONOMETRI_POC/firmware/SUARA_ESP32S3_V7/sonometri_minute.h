@@ -17,8 +17,8 @@ constexpr unsigned kB200BandFreqsHz[kBandCount] = {
 };
 // Fill from the verified fixed installation record (or set via NVS CLI 'loc'). Never fabricate coordinates.
 constexpr char kVerifiedLocation[] = "";
-// Enable only after verifying the INA219 measures battery terminals.
-constexpr bool kIna219MeasuresBattery = false;
+// Auto-active when physical INA219 responds at I2C 0x40 (SDA=GPIO47, SCL=GPIO21) with valid voltage > 0.5V.
+constexpr bool kIna219MeasuresBattery = true;
 
 struct MinuteRecord {
     uint32_t sequence;
