@@ -933,12 +933,12 @@ export async function queryReadings(rangeKey = '24h', limit = 1200, deviceId = '
   return memRows.filter(r => r.ts_ms >= sinceMs && (untilMs === 0 || r.ts_ms <= untilMs) && (!devList || devList.includes(cleanDeviceId(r.device_id)))).slice(-maxRows);
 }
 
-// Ultra-low-egress recent scalar rows (NO oct31/fft96/wave64 JSONB = 97% smaller!)
+// Ultra-low-egress recent scalar rows (only the single newest row attaches atomic oct31 -> 100% synced, 96% smaller!)
 export async function queryRecentScalar(limit = 25, deviceId = '') {
   const maxRows = Math.min(Math.max(Number(limit) || 25, 1), 100);
   const devList = deviceFilterList(deviceId);
   const cacheKey = `recent:scalar:${devList ? devList[0] : 'all'}:${maxRows}`;
-  const ttlMs = (maxRows <= 1) ? 10000 : 15000;
+  const ttlMs = 5000;
   return cachedQuery(cacheKey, ttlMs, async () => {
     const pg = await getPg();
     if (pg) {
@@ -947,7 +947,8 @@ export async function queryRecentScalar(limit = 25, deviceId = '') {
             `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
                     laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
                     sram_free, psram_free, rssi, oled_ok, source_mode,
-                    (oct31 IS NOT NULL OR fft96 IS NOT NULL) AS has_spec
+                    (oct31 IS NOT NULL OR fft96 IS NOT NULL) AS has_spec,
+                    CASE WHEN ROW_NUMBER() OVER (ORDER BY recorded_at DESC) = 1 THEN oct31 ELSE NULL END AS oct31
                FROM suara_readings
               WHERE device_id = ANY($2::text[])
               ORDER BY recorded_at DESC
@@ -958,7 +959,8 @@ export async function queryRecentScalar(limit = 25, deviceId = '') {
             `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
                     laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db, l10_db, l50_db, l90_db, dom_hz,
                     sram_free, psram_free, rssi, oled_ok, source_mode,
-                    (oct31 IS NOT NULL OR fft96 IS NOT NULL) AS has_spec
+                    (oct31 IS NOT NULL OR fft96 IS NOT NULL) AS has_spec,
+                    CASE WHEN ROW_NUMBER() OVER (ORDER BY recorded_at DESC) = 1 THEN oct31 ELSE NULL END AS oct31
                FROM suara_readings
               ORDER BY recorded_at DESC
               LIMIT $1`,
@@ -970,33 +972,38 @@ export async function queryRecentScalar(limit = 25, deviceId = '') {
         source_mode: cleanSourceMode(r.source_mode),
         recorded_at: r.recorded_at instanceof Date ? r.recorded_at.toISOString() : r.recorded_at,
         ts_ms: Math.round(Number(r.ts_ms)),
-        has_spec: Boolean(r.has_spec)
+        has_spec: Boolean(r.has_spec),
+        ...(Array.isArray(r.oct31) ? { oct31: r.oct31 } : {})
       }));
     }
     if (sqliteDb) {
       const rows = sqliteDb.prepare(
         `SELECT device_id, seq, ts_ms, recorded_at, laeq_db, lceq_db, lzeq_db, laf_max_db, lc_peak_db,
-                l10_db, l50_db, l90_db, dom_hz, sram_free, psram_free, rssi, oled_ok, source_mode,
+                l10_db, l50_db, l90_db, dom_hz, oct31, sram_free, psram_free, rssi, oled_ok, source_mode,
                 (oct31 IS NOT NULL OR fft96 IS NOT NULL) AS has_spec
            FROM suara_readings
           ORDER BY ts_ms DESC
           LIMIT ?`
       ).all(maxRows * 3);
-      return rows.filter(r => !devList || devList.includes(cleanDeviceId(r.device_id))).slice(0, maxRows).reverse().map(r => ({
+      const filtered = rows.filter(r => !devList || devList.includes(cleanDeviceId(r.device_id))).slice(0, maxRows).reverse();
+      return filtered.map((r, idx) => ({
         ...r,
         device_id: cleanDeviceId(r.device_id),
         source_mode: cleanSourceMode(r.source_mode),
         oled_ok: Boolean(r.oled_ok),
-        has_spec: Boolean(r.has_spec)
+        has_spec: Boolean(r.has_spec),
+        oct31: (idx === filtered.length - 1 && r.oct31) ? JSON.parse(r.oct31) : undefined
       }));
     }
-    return memRows.filter(r => !devList || devList.includes(cleanDeviceId(r.device_id))).slice(-maxRows).map(r => ({
+    const memSlice = memRows.filter(r => !devList || devList.includes(cleanDeviceId(r.device_id))).slice(-maxRows);
+    return memSlice.map((r, idx) => ({
       device_id: cleanDeviceId(r.device_id), seq: r.seq, ts_ms: r.ts_ms, recorded_at: r.recorded_at,
       laeq_db: r.laeq_db, lceq_db: r.lceq_db, lzeq_db: r.lzeq_db, laf_max_db: r.laf_max_db,
       lc_peak_db: r.lc_peak_db, l10_db: r.l10_db, l50_db: r.l50_db, l90_db: r.l90_db,
       dom_hz: r.dom_hz, sram_free: r.sram_free, psram_free: r.psram_free, rssi: r.rssi,
       oled_ok: Boolean(r.oled_ok), source_mode: cleanSourceMode(r.source_mode),
-      has_spec: Boolean((Array.isArray(r.oct31) && r.oct31.length) || (Array.isArray(r.fft96) && r.fft96.length))
+      has_spec: Boolean((Array.isArray(r.oct31) && r.oct31.length) || (Array.isArray(r.fft96) && r.fft96.length)),
+      ...(idx === memSlice.length - 1 && Array.isArray(r.oct31) ? { oct31: r.oct31 } : {})
     }));
   });
 }
@@ -1033,22 +1040,22 @@ export async function upsertLiveSpectrum(body = {}) {
   return true;
 }
 
-// Single newest spectrum row ONLY (1.2 KB, cached 15s, single SQL round-trip)
+// Single newest spectrum row ONLY (1.2 KB, cached 5s, returns atomic laeq/lzeq/dom_hz when from live_spectrum)
 export async function queryLatestSpectrumOnly(deviceId = '') {
   const devList = deviceFilterList(deviceId);
   const cacheKey = `latest:spec:${devList ? devList[0] : 'all'}`;
-  return cachedQuery(cacheKey, 15000, async () => {
+  return cachedQuery(cacheKey, 5000, async () => {
     const pg = await getPg();
     if (pg) {
       const res = devList
         ? await pg.query(
-            `(SELECT 0 AS prio, oct31, NULL::jsonb AS fft96, NULL::jsonb AS wave64, ts_ms AS live_ts_ms
+            `(SELECT 0 AS prio, oct31, NULL::jsonb AS fft96, NULL::jsonb AS wave64, ts_ms AS live_ts_ms, laeq_db, lzeq_db, dom_hz
                 FROM suara_live_spectrum
                WHERE oct31 IS NOT NULL AND device_id = ANY($1::text[])
                  AND updated_at >= NOW() - INTERVAL '30 seconds'
                ORDER BY updated_at DESC LIMIT 1)
              UNION ALL
-             (SELECT 1 AS prio, oct31, fft96, wave64, NULL::bigint AS live_ts_ms
+             (SELECT 1 AS prio, oct31, fft96, wave64, NULL::bigint AS live_ts_ms, laeq_db, lzeq_db, dom_hz
                 FROM suara_readings
                WHERE oct31 IS NOT NULL AND device_id = ANY($1::text[])
                ORDER BY recorded_at DESC LIMIT 1)
@@ -1057,13 +1064,13 @@ export async function queryLatestSpectrumOnly(deviceId = '') {
             [devList]
           )
         : await pg.query(
-            `(SELECT 0 AS prio, oct31, NULL::jsonb AS fft96, NULL::jsonb AS wave64, ts_ms AS live_ts_ms
+            `(SELECT 0 AS prio, oct31, NULL::jsonb AS fft96, NULL::jsonb AS wave64, ts_ms AS live_ts_ms, laeq_db, lzeq_db, dom_hz
                 FROM suara_live_spectrum
                WHERE oct31 IS NOT NULL
                  AND updated_at >= NOW() - INTERVAL '30 seconds'
                ORDER BY updated_at DESC LIMIT 1)
              UNION ALL
-             (SELECT 1 AS prio, oct31, fft96, wave64, NULL::bigint AS live_ts_ms
+             (SELECT 1 AS prio, oct31, fft96, wave64, NULL::bigint AS live_ts_ms, laeq_db, lzeq_db, dom_hz
                 FROM suara_readings
                WHERE oct31 IS NOT NULL
                ORDER BY recorded_at DESC LIMIT 1)
@@ -1076,7 +1083,12 @@ export async function queryLatestSpectrumOnly(deviceId = '') {
         oct31: row.oct31 || null,
         fft96: row.fft96 || null,
         wave64: row.wave64 || null,
-        ...(row.live_ts_ms != null ? { live_ts_ms: Number(row.live_ts_ms) } : {})
+        ...(row.live_ts_ms != null ? {
+          live_ts_ms: Number(row.live_ts_ms),
+          laeq_db: row.laeq_db != null ? Number(row.laeq_db) : null,
+          lzeq_db: row.lzeq_db != null ? Number(row.lzeq_db) : null,
+          dom_hz: row.dom_hz != null ? Number(row.dom_hz) : null
+        } : {})
       };
     }
     const nowMs = Date.now();

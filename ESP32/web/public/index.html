@@ -4994,9 +4994,10 @@ function drawOctave(latest) {
 
   // Standard IEC 61260-1 default: Z-weighted (unweighted / flat dBZ) 1/3-octave band levels
   const fullOct = octZ.map(vz => Math.max(0, vz));
-  const is22 = (window.currentOctMode !== '31') && fullOct.length >= 27;
-  const oct = is22 ? fullOct.slice(5, 27) : fullOct;
-  const octZView = is22 ? octZ.slice(5, 27) : octZ;
+  const isLegacy22 = (fullOct.length === 22);
+  const is22 = isLegacy22 || ((window.currentOctMode !== '31') && fullOct.length >= 27);
+  const oct = (!isLegacy22 && is22) ? fullOct.slice(5, 27) : fullOct;
+  const octZView = (!isLegacy22 && is22) ? octZ.slice(5, 27) : octZ;
   const freqs = is22 ? OCT_FREQS.slice(5, 27) : OCT_FREQS;
 
   const bw = pw / oct.length;
@@ -6191,7 +6192,7 @@ async function fetchHistoryOnce(force = false) {
     }
     if (currentNode && currentNode !== 'all') url += '&device_id=' + encodeURIComponent(currentNode);
     if (selectedDiurnalDate) url += '&date=' + encodeURIComponent(selectedDiurnalDate);
-    const res = await fetch(url);
+    const res = await fetch(url, { cache: 'no-store' });
     if (res.ok && mySeq === fetchSeq) {
       const data = await res.json();
       if (data && data.ok) {
@@ -6219,7 +6220,7 @@ async function fetchLiveTick() {
   try {
     let liveUrl = '/api/history?mode=live';
     if (currentNode && currentNode !== 'all') liveUrl += '&device_id=' + encodeURIComponent(currentNode);
-    const res = await fetch(liveUrl);
+    const res = await fetch(liveUrl, { cache: 'no-store' });
     if (res.ok) {
       const d = await res.json();
       if (d && d.ok && d.latest) {
@@ -8695,7 +8696,7 @@ window.addEventListener('resize', () => {
 window.renderKpiLatex();
 applyLang(currentLang);
 fetchHistoryOnce();
-setInterval(() => { if (!document.hidden) fetchLiveTick(); }, 15000);
+setInterval(() => { if (!document.hidden) fetchLiveTick(); }, 10000);
 setInterval(() => { if (!document.hidden) fetchHistoryOnce(); }, 60000);
 </script>
 </body>

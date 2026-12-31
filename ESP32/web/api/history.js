@@ -40,7 +40,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // Mode 1: Ultra-low-egress live tick (Edge-cached 15s, reuses recentBatch to avoid duplicate DB SELECT)
+    // Mode 1: Ultra-low-egress live tick (atomic oct31 from newest row; Edge-cached 5s)
     if (mode === 'live') {
       const [recentBatch, spec] = await Promise.all([
         queryRecentScalar(10, deviceId).catch(() => []),
@@ -48,13 +48,21 @@ export default async function handler(req, res) {
       ]);
       let latest = recentBatch.length > 0 ? { ...recentBatch[recentBatch.length - 1] } : null;
       if (latest && spec) {
-        latest.oct31 = spec.oct31 || null;
+        const hasFresherLive = Boolean(spec.live_ts_ms && spec.live_ts_ms > (latest.ts_ms || 0) && Array.isArray(spec.oct31));
+        if (hasFresherLive) {
+          latest.oct31 = spec.oct31;
+          if (spec.laeq_db != null) latest.laeq_db = spec.laeq_db;
+          if (spec.lzeq_db != null) latest.lzeq_db = spec.lzeq_db;
+          if (spec.dom_hz != null) latest.dom_hz = spec.dom_hz;
+          latest.live_ts_ms = spec.live_ts_ms;
+        } else if (!Array.isArray(latest.oct31) || latest.oct31.length === 0) {
+          latest.oct31 = spec.oct31 || null;
+        }
         latest.fft96 = spec.fft96 || null;
         latest.wave64 = spec.wave64 || null;
-        if (spec.live_ts_ms) latest.live_ts_ms = spec.live_ts_ms;
       }
       const online = latest ? (Date.now() - Math.max(latest.ts_ms || 0, latest.live_ts_ms || 0)) < 180000 : false;
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=5, stale-while-revalidate=10');
       return res.status(200).json({
         ok: true,
         mode: 'live',
@@ -105,10 +113,18 @@ export default async function handler(req, res) {
 
     let latestFull = recentScalar.length > 0 ? { ...recentScalar[recentScalar.length - 1] } : null;
     if (latestFull && latestSpec) {
-      latestFull.oct31 = latestSpec.oct31 || null;
+      const hasFresherLive = Boolean(latestSpec.live_ts_ms && latestSpec.live_ts_ms > (latestFull.ts_ms || 0) && Array.isArray(latestSpec.oct31));
+      if (hasFresherLive) {
+        latestFull.oct31 = latestSpec.oct31;
+        if (latestSpec.laeq_db != null) latestFull.laeq_db = latestSpec.laeq_db;
+        if (latestSpec.lzeq_db != null) latestFull.lzeq_db = latestSpec.lzeq_db;
+        if (latestSpec.dom_hz != null) latestFull.dom_hz = latestSpec.dom_hz;
+        latestFull.live_ts_ms = latestSpec.live_ts_ms;
+      } else if (!Array.isArray(latestFull.oct31) || latestFull.oct31.length === 0) {
+        latestFull.oct31 = latestSpec.oct31 || null;
+      }
       latestFull.fft96 = latestSpec.fft96 || null;
       latestFull.wave64 = latestSpec.wave64 || null;
-      if (latestSpec.live_ts_ms) latestFull.live_ts_ms = latestSpec.live_ts_ms;
     }
 
     const points = Array.isArray(seriesPts) ? seriesPts : [];
@@ -118,7 +134,7 @@ export default async function handler(req, res) {
       summary.hourly = diurnal.hourly;
     }
 
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=55, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=30');
     return res.status(200).json({
       ok: true,
       mode: 'full',
