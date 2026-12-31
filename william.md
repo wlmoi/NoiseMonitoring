@@ -679,6 +679,36 @@ Seluruh arsip asli dari grup TA sebelumnya tetap dipertahankan utuh (tidak dihap
 3. **Efisiensi Cloud & Skalabilitas**: Skema *multi-tier cache* (Edge CDN + L1 + payload skalar 1s / spektrum 5s) memangkas egress database hingga **~98,9%**, dengan jejak penyimpanan Neon PostgreSQL hanya `~5–6%` dari kuota gratis `512 MiB` untuk ribuan baris produksi.
 4. **Verifikasi 0 Konflik Hardware**: Seluruh pemetaan GPIO ESP32-S3-WROOM-1-N16R8 CAM telah diaudit (`0` konflik pin Flash/Octal PSRAM/I2S/I2C/OV5640) di [`ESP32/reports/SUARA_V7_AUDIT_REPORT.md`](https://github.com/wlmoi/NoiseMonitoring/blob/main/ESP32/reports/SUARA_V7_AUDIT_REPORT.md).
 
+---
+
+## 14. Panduan Step-by-Step Arduino IDE (Langsung Play)
+
+Panduan lengkap juga tersedia terpisah di [`ESP32/arduino/README_ARDUINO_IDE.md`](ESP32/arduino/README_ARDUINO_IDE.md). Firmware **0 dependensi library eksternal** — cukup core resmi `esp32` by Espressif Systems v3.x (`3.3.12`).
+
+1. **Tambah URL Board Manager** (`File → Preferences → Additional boards manager URLs`):
+   `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
+2. **Install Core ESP32** (`Tools → Board → Boards Manager`): cari **`esp32`** → install **`esp32 by Espressif Systems` v3.x (`3.3.12`)**.
+3. **Buka Sketch**: `ESP32\arduino\SUARA_ESP32S3_V7\SUARA_ESP32S3_V7.ino` *(jangan pindahkan keluar dari foldernya agar 6 file `.h` ikut terbaca)*.
+4. **Set Menu `Tools` (WAJIB Persis)**:
+   - `Board`: **`ESP32S3 Dev Module`**
+   - `USB Mode`: **`Hardware CDC and JTAG`**
+   - `USB CDC On Boot`: **`Enabled`**
+   - `CPU Frequency`: **`240MHz (WiFi)`**
+   - `Flash Mode`: **`QIO 80MHz`**
+   - `Flash Size`: **`16MB (128Mb)`**
+   - `Partition Scheme`: **`16M Flash (3MB APP/9.9MB FATFS)`**
+   - `PSRAM`: **`OPI PSRAM`** *(WAJIB OPI!)*
+   - `Upload Speed`: **`921600`** *(atau `460800`)*
+   - `Port`: **`COMx`** *(sesuai port ESP32-S3 yang terdeteksi)*
+5. **Upload & Langsung Play**:
+   - Klik **Upload (`Ctrl+U`)** → tunggu sampai `Hard resetting via RTS pin...`.
+   - OLED 1.3" langsung tampil real-time (`DB` IEC 61672-1, `dom_hz`, 22 pita oktaf, gelombang, & IP).
+6. **Cek / Atur Wi-Fi via Serial Monitor (`115200 baud`, `Newline`)**:
+   - `selftest` (cek mic/OLED/PSRAM/LittleFS), `ip` (cek alamat web lokal `http://<IP>/`), `status`, `csv`.
+   - Set Wi-Fi (tersimpan permanen di NVS): `wifi NamaWiFi|Password`, cadangan `wifi_add Backup|Password`, atau Eduroam `wifi_eap eduroam|user@itb.ac.id|password`.
+7. **Buka Dashboard**: Lokal di `http://<IP_ESP32>/` (ekspor CSV lokal `/api/history.csv` lengkap dengan `Waktu WIB`, `LAeq`, `LZeq`, `LAFmax`, `dom_hz`, `dom_hz_peak`) & Cloud di `https://sonometri.vercel.app/`.
+8. **Jika Port/Upload Bermasalah**: Gunakan kabel USB data; tahan tombol **`BOOT`**, tekan & lepas **`RST`**, lalu lepas **`BOOT`** sebelum klik Upload.
+
 
 ---
 
@@ -850,3 +880,46 @@ Pembaruan ini mengunci rilis produksi kurasi akhir pada folder [`SONOMETRI/`](SO
   1. [`SONOMETRI/SONOMETRI_FINAL/`](SONOMETRI/SONOMETRI_FINAL/) (14 berkas `.ino` & `.h` siap langsung dibuka di Arduino IDE 2.x atau diunggah lewat `arduino-cli`).
   2. [`SONOMETRI/PANDUAN_LENGKAP_SONOMETRI_B200.pdf`](SONOMETRI/PANDUAN_LENGKAP_SONOMETRI_B200.pdf) (panduan 8 halaman mencakup SSH, DSP, memori, termal 1,5x, TinyML, pengkabelan INMP441/u-blox/INA219, dan langkah program end-to-end).
   3. [`SONOMETRI/README.md`](SONOMETRI/README.md) (ringkasan cepat build & upload).
+
+
+---
+
+## 17. Finalisasi Produksi 3-Node SONOMETRI, Konsep C OLED, Mitigasi EMI 315 Hz, & Koreksi Sinkronisasi Frekuensi Dominan (30 - 31 Desember 2026)
+
+Pembaruan akhir ini menyatukan seluruh hasil uji lapangan pada **Node-1 (`COM11`)** dan **Node-2 (`COM13`)** menuju rilis siap pakai **3 Node** (`Node-1`, `Node-2`, `Node-3`) dengan firmware tunggal [`SONOMETRI/SONOMETRI_FINAL/`](SONOMETRI/SONOMETRI_FINAL/), panduan end-to-end Arduino IDE & VS Code di [`SONOMETRI/howto.md`](SONOMETRI/howto.md), serta dashboard produksi `https://sonometri.vercel.app`.
+
+### 17.1 Pipeline DSP Final (`96.000` Sampel / 2 Detik), HPF5 Default OFF, & Pemisahan Kalibrasi vs Equalizer
+1. **Akuisisi 2 Detik (`96.000` sampel @ `48 kHz`)**: Setiap jendela filterbank 1/3-oktaf 31 pita (`20 Hz - 20 kHz`) mengintegrasikan tepat `96.000` sampel (`5` jendela = `10 s` untuk OLED, `30` jendela = `60 s` untuk CSV lokal & Cloud).
+2. **HPF Orde-5 (`14 Hz`) Default OFF (`kEnableHpfOrder5 = false`)**: Hasil uji A/B live pada Node-1 menunjukkan selisih `<= 0,15 dB` di ruang lab (`HPF ON`: `LAeq 48,38 dBA`, `LZeq 51,36 dBZ`; `HPF OFF`: `LAeq 48,23 dBA`, `LZeq 51,25 dBZ`). HPF5 dinonaktifkan sebagai bawaan agar respons rendah `12,5 - 20 Hz` terbuka penuh, namun tetap dapat diaktifkan sewaktu-waktu via HTTP `/api/hpf5?enable=1` atau CLI `hpf5 on`.
+3. **Pemisahan Jelas Layer 1 (Kalibrasi Sensitivitas) & Layer 2 (Equalizer per Pita)**:
+   - **Layer 1 (`Layer1po = -25.58 dB`)**: satu angka kalibrasi sensitivitas global di seluruh 31 pita.
+   - **Layer 2 (`Layer2_20Hz .. Layer2_20000Hz`)**: koreksi respons frekuensi spesifik tiap pita (termasuk `Layer2_315Hz = +0.20 dB`) dipertahankan murni tanpa distorsi multiplikatif agar akurasi sinyal keras (`60 - 100 dB`) tetap terjaga (`error <= 0,04 dB` di `60 dB` dan `0,00 dB` di `80 dB`).
+
+### 17.2 Audit A/B & Mitigasi EMI OLED pada Pita `315 Hz`
+1. **Pembuktian Akar Masalah (Uji A/B Live Hardware Node-1)**:
+   - Verifikasi respons filterbank IIR pada `314,98 Hz` terbukti datar (`-0,061 dB`).
+   - Uji A/B **OLED ON vs OLED OFF** membuktikan bahwa saat daya *charge-pump* OLED SH1106 dimatikan, level pita `315 Hz` turun dari `31,0 - 42,7 dB` menjadi **`23,0 dB`** (sejajar dengan `250 Hz = 22,4 dB`) dan `LAeq` turun `6,02 dB` (`52,04 -> 46,02 dBA`). Penyebabnya adalah riak arus *charge-pump* OLED pada rel `3,3V` bersama INMP441 (`PSRR -75 dBFS`).
+2. **Mitigasi Firmware (Aktif di `SONOMETRI_FINAL`)**:
+   - **OLED Low-EMI** ([`oled_display.h`](SONOMETRI/SONOMETRI_FINAL/oled_display.h)): kontras diturunkan ke `0x81, 0x06` dan header halaman `40-59s` diganti dari blok putih penuh (`fillRect`) menjadi garis tipis (`drawHLine` + teks normal) untuk menekan lonjakan arus *charge-pump* sekitar `~70%`.
+   - **Pengurangan Daya Linear Noise Floor EMI (`calSubtractOled315HzEmi`)** ([`calibration_layers.h`](SONOMETRI/SONOMETRI_FINAL/calibration_layers.h)): mengurangkan daya linear noise floor EMI (`kOled315HzEmiFloorDb = 39.50 dB`) khusus saat OLED aktif dan mode simulasi mati, dijepit ke rata-rata daya tetangga `250 Hz` & `400 Hz` agar tidak pernah memotong sinyal akustik asli.
+3. **Hasil Verifikasi Live A/B (Node-1)**:
+   - **Pink Noise**: `250 Hz = 38,45 dB`, **`315 Hz = 39,21 dB`** (live `38,1 dB`, selisih hanya `+0,76 dB`), `400 Hz = 36,64 dB`, `LAeq 60s = 58,61 dBA`, `LZeq 60s = 58,72 dBZ`, status **`BROADBAND`** (nol false positive `TONAL 315 HZ`).
+   - **Nada Murni `300 Hz`**: **`315 Hz = 47,9 dB`** (`+12,6 dB` di atas `250 Hz` dan `+12,9 dB` di atas `400 Hz`), `DOM_HZ = 315,0 Hz`, status **`TONAL 315 HZ`** & **`STEADY`**.
+4. **Rekomendasi Hardware PCB Final**: Gunakan jalur *star-power* terpisah untuk OLED serta filter RC decoupling **`100 - 220 Ohm` + `47 - 100 uF`** pada pin `VDD` INMP441 (jangan `1 kOhm` karena jatuh tegangan `1,4 V` pada arus `1,4 mA` berisiko *brownout*).
+
+### 17.3 Penelusuran & Koreksi Sinkronisasi Frekuensi Dominan (`F`)
+Ditemukan 4 penyebab mengapa `F` terasa tertinggal dibanding `LAeq` dan `LZeq`, seluruhnya telah diperbaiki di [`SONOMETRI_FINAL.ino`](SONOMETRI/SONOMETRI_FINAL/SONOMETRI_FINAL.ino):
+1. **Efek "Bayangan Energi" 10 Detik pada `g_oled_10s.dominant_hz`**: Sebelumnya `newOled10s.dominant_hz` mengambil `argmax(oct10s)` (rata-rata daya linear 10 detik). Saat nada berganti di tengah jendela 10 detik (misal dari Pink Noise `59 dB` ke `300 Hz` `49 dB`), `LAeq` dan `LZeq` langsung bergeser pada detik `:10` berikutnya, tetapi `oct10s` masih didominasi bayangan energi nada lama selama 10 detik tambahan. **Koreksi**: `newOled10s.dominant_hz` kini memakai **`win_dom_hz`** (strict `argmax` dari jendela 2 detik `96.000` sampel terbaru tepat pada batas `:00, :10, :20, :30, :40, :50`) sehingga `F` langsung berubah serentak bersama `LAeq` dan `LZeq`.
+2. **Hysteresis Sticky `+1,0 dB` pada `win_dom_hz`**: Logika lama `if (bestDbZ < prevDbZ + 1.0f) bestBand = prev_dom_band` menahan frekuensi lama walaupun pita baru sudah lebih besar. **Koreksi**: hysteresis dihapus total sehingga `win_dom_hz` murni memilih pita tertinggi dari 31 pita (`20 Hz - 20 kHz`).
+3. **Glitch Penimpaan Sesaat di Batas 60 Detik**: Sebelumnya blok mutex terpisah sempat menimpa `g_live_dom_hz` dan `g_live_oct31` dengan rekap 60 detik sebelum ditimpa balik oleh data live 2 detik. **Koreksi**: seluruh state live (`g_latest_ac`, `g_oled_10s`, `g_live_dom_hz`, `g_live_oct31`, `g_live_top3_hz`, `g_live_top3_db`, `g_live_octave_seq`) diperbarui secara atomik dalam satu kunci mutex tunggal.
+4. **Kartu Top-3 Web Lokal (`web_ui.h`) & Status 10s**: `g_live_top3_hz` & `g_live_top3_db` kini langsung diisi dari 3 pita terbesar `win_octave_db` setiap 2 detik (sebelumnya `0 Hz` karena `spectrumTask` dinonaktifkan), dan field `dom_hz` ditambahkan ke objek `live_10s` pada `/api/sonometri/status`.
+
+### 17.4 UI OLED 3-Halaman Final (Konsep C), CSV Excel-Native, & Audit Bug End-to-End
+1. **Sinkronisasi OLED 10 Detik (`:00, :10, :20, :30, :40, :50`) & Fase `HARDWARE STARTUP`**:
+   - **Startup tunggal**: `HARDWARE STARTUP` -> `SYNCING UTC...` -> `START :00 (XXS)`.
+   - **00 - 19s (Octave Band)**: Skala linear eksak **`25, 40, 55, 70, 85, 100 dB`** (`+15 dB = 9 px`, `3 px` per `5 dB`, nol angka terlewat), garis bantu putus-putus, label `DB` di kiri atas dan `HZ` di ujung kanan sumbu X (`63, 250, 1K, 4K, 8K`).
+   - **20 - 39s (SLM Utama)**: Ukuran font `drawText2x` seragam untuk `LAEQ` dan `LZEQ`, dilengkapi `BAT`, `LOC`, dan `F`.
+   - **40 - 59s (Konsep C Zero-Heat Acoustic Physics Profiler)**: Header simetris `FREQ: <STATUS>` dan `TIME: <STATUS>` dengan nilai rata kanan eksplisit (`LZEQ - LAEQ`, `TONE - NBR` atau `DOM FREQ`, `L10 - L90`, `LAFMAX - LAEQ`) tanpa tanda em-dash/angka misterius.
+2. **CSV 31-Pita Excel-Native & Bug Fix End-to-End**:
+   - Format `timestamp_utc` diubah ke **`YYYY-MM-DD HH:MM:00`** (langsung terbaca sebagai DateTime asli di Excel; JSON API tetap ISO-8601 `T...Z` untuk PostgreSQL `TIMESTAMPTZ`) pada 46 kolom lokal ([`sonometri_minute.h`](SONOMETRI/SONOMETRI_FINAL/sonometri_minute.h)) dan 47 kolom cloud ([`ESP32/web/lib/store.js`](ESP32/web/lib/store.js)), mencakup seluruh 31 pita `20 Hz - 20000 Hz`.
+   - Perbaikan bug `fmtHz` di [`ESP32/web/public/index.html`](ESP32/web/public/index.html) (`10 kHz` dan `20 kHz` sebelumnya terpotong menjadi `1 kHz` / `2 kHz`, sudah dideploy `READY` ke Vercel), proteksi histogram startup `L90` (`laf_db > -60 dB`), auto-rotasi LittleFS di kapasitas `88%`, komentar `[FLOWCHART 0..3]` di `SONOMETRI_FINAL.ino`, serta mode flash cepat `-FlashOnly` (~15 detik) di [`SONOMETRI/upload_sonometri.ps1`](SONOMETRI/upload_sonometri.ps1) dan panduan 3-node lengkap di [`SONOMETRI/howto.md`](SONOMETRI/howto.md).

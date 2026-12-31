@@ -1139,8 +1139,6 @@ static void audioDspTask(void* /*arg*/) {
     uint32_t octave_windows = 0;
     uint32_t oled10s_windows = 0;
     uint32_t octave_seq = 0;
-    size_t prev_dom_band = 17u; // Default awal 1000 Hz (indeks 17 pada 31 pita 20..20000 Hz)
-    bool has_prev_dom = false;
     double minute_a_energy = 0.0, minute_z_energy = 0.0, minute_raw_energy = 0.0;
     double minute_band_energy[oct31::kNumBands] = {};
     double oled10s_band_energy[oct31::kNumBands] = {};
@@ -1155,7 +1153,6 @@ static void audioDspTask(void* /*arg*/) {
     int64_t old_wall_offset = 0;
     auto discardMinute = [&]() {
         mono_fill = samples_in_win = octave_windows = oled10s_windows = blocks_since_spec = 0;
-        has_prev_dom = false;
         minute_a_energy = minute_z_energy = minute_raw_energy = 0.0;
         for (size_t b = 0; b < oct31::kNumBands; ++b) {
             minute_band_energy[b] = 0.0;
@@ -1258,26 +1255,32 @@ static void audioDspTask(void* /*arg*/) {
                 float win_laeq_db = 0.0f, win_lzeq_db = 0.0f;
                 g_meter.dspStep5_ComputeLeqFromBands(win_octave_db, win_laeq_db, win_lzeq_db);
 
-                // Deteksi frekuensi dominan setiap 2 detik pada seluruh 31 pita (20 Hz .. 20000 Hz) mengikuti nama band Hz
-                size_t bestBand = 0;
-                float bestDbZ = win_octave_db[0];
-                for (size_t b = 1; b < oct31::kNumBands; ++b) {
-                    if (win_octave_db[b] > bestDbZ) {
-                        bestDbZ = win_octave_db[b];
-                        bestBand = b;
+                // Deteksi frekuensi dominan murni (strict argmax tanpa hysteresis) + top-3 pita pada 31 pita (20 Hz .. 20000 Hz)
+                // Sinkron 100% langsung dengan win_octave_db / LAeq / LZeq jendela 2 detik (96.000 sampel)
+                size_t topIdx[3] = {0u, 0u, 0u};
+                float  topVal[3] = {-200.0f, -200.0f, -200.0f};
+                for (size_t b = 0; b < oct31::kNumBands; ++b) {
+                    const float v = win_octave_db[b];
+                    if (v > topVal[0]) {
+                        topVal[2] = topVal[1]; topIdx[2] = topIdx[1];
+                        topVal[1] = topVal[0]; topIdx[1] = topIdx[0];
+                        topVal[0] = v;         topIdx[0] = b;
+                    } else if (v > topVal[1]) {
+                        topVal[2] = topVal[1]; topIdx[2] = topIdx[1];
+                        topVal[1] = v;         topIdx[1] = b;
+                    } else if (v > topVal[2]) {
+                        topVal[2] = v;         topIdx[2] = b;
                     }
                 }
-                if (has_prev_dom && prev_dom_band < oct31::kNumBands && bestBand != prev_dom_band) {
-                    const float prevDbZ = win_octave_db[prev_dom_band];
-                    if (bestDbZ < prevDbZ + 1.0f) {
-                        bestBand = prev_dom_band;
-                    }
-                }
-                prev_dom_band = bestBand;
-                has_prev_dom = true;
-                const float win_dom_hz = (win_octave_db[bestBand] > -100.0f)
-                    ? suara_dsp::kOctave31CentersHz[bestBand]
+                const float win_dom_hz = (topVal[0] > -100.0f)
+                    ? suara_dsp::kOctave31CentersHz[topIdx[0]]
                     : 0.0f;
+                float win_top3_hz[3]{};
+                float win_top3_db[3]{};
+                for (size_t k = 0; k < 3u; ++k) {
+                    win_top3_hz[k] = (topVal[k] > -100.0f) ? suara_dsp::kOctave31CentersHz[topIdx[k]] : 0.0f;
+                    win_top3_db[k] = (topVal[k] > -100.0f) ? topVal[k] : 0.0f;
+                }
 
                 // Akumulasi energi linear tiap pita untuk snapshot OLED 10 detik (5 x 2s) dan rekap 60 detik (30 x 2s)
                 for (size_t b = 0; b < oct31::kNumBands; ++b) {
@@ -1300,17 +1303,9 @@ static void audioDspTask(void* /*arg*/) {
                     oled10s_windows = 0;
                     g_meter.dspStep5_ComputeLeqFromBands(oct10s, newOled10s.laeq_db, newOled10s.lzeq_db);
                     memcpy(newOled10s.band_db, oct10s + 5u, sizeof(newOled10s.band_db));
-                    size_t best10 = 0;
-                    float bestDb10 = oct10s[0];
-                    for (size_t b = 1; b < oct31::kNumBands; ++b) {
-                        if (oct10s[b] > bestDb10) {
-                            bestDb10 = oct10s[b];
-                            best10 = b;
-                        }
-                    }
-                    newOled10s.dominant_hz = (bestDb10 > -100.0f)
-                        ? suara_dsp::kOctave31CentersHz[best10]
-                        : 0.0f;
+                    // Gunakan win_dom_hz (argmax murni jendela 2s terbaru) agar F dominan langsung sinkron saat sumber suara berubah
+                    // tanpa tertahan "bayangan energi" 10 detik dari nada sebelumnya yang lebih keras
+                    newOled10s.dominant_hz = win_dom_hz;
                     // Concept C: Zero-Heat Acoustic Physics Profiler (Frequency Char + Time Char)
                     float l10_10s = 0.0f, l90_10s = 0.0f, lafmax_minus_laeq = 0.0f;
                     g_meter.computeRecent10sTimeStats(l10_10s, l90_10s, lafmax_minus_laeq);
@@ -1424,14 +1419,6 @@ static void audioDspTask(void* /*arg*/) {
                     snprintf(r.time_characteristics, sizeof(r.time_characteristics), "%s", minChar.time_label);
                     snprintf(r.freq_char_type, sizeof(r.freq_char_type), "%s", minChar.freq_type);
                     snprintf(r.time_char_type, sizeof(r.time_char_type), "%s", minChar.time_type);
-                    if (xSemaphoreTake(g_state_mtx, 0) == pdTRUE) {
-                        g_live_dom_hz = r.dominant_hz;
-                        for (size_t j = 0; j < oct31::kNumBands && j < suara_dsp::kNumOctave31; ++j) {
-                            g_live_oct31[j] = last_octave_db[j];
-                        }
-                        g_live_octave_seq = octave_seq;
-                        xSemaphoreGive(g_state_mtx);
-                    }
                     minute_a_energy = minute_z_energy = minute_raw_energy = 0.0;
                     minute_clips = 0;
                     if (!g_sonometri_minutes || xQueueSend(g_sonometri_minutes, &r, 0) != pdTRUE) {
@@ -1449,8 +1436,13 @@ static void audioDspTask(void* /*arg*/) {
                         g_oled_10s = newOled10s;
                     }
                     g_live_dom_hz = win_dom_hz;
+                    g_live_octave_seq = octave_seq;
                     for (size_t j = 0; j < oct31::kNumBands && j < suara_dsp::kNumOctave31; ++j) {
                         g_live_oct31[j] = win_octave_db[j];
+                    }
+                    for (size_t k = 0; k < 3u; ++k) {
+                        g_live_top3_hz[k] = win_top3_hz[k];
+                        g_live_top3_db[k] = win_top3_db[k];
                     }
 
                     // Accumulate 1-minute energy + dominant frequency for local LittleFS storage
@@ -2072,12 +2064,12 @@ static void setupWebServer() {
                 xSemaphoreGive(g_state_mtx);
             }
             if (s10.valid && s10.char_profile.valid) {
-                char cbuf[200];
+                char cbuf[224];
                 snprintf(cbuf, sizeof(cbuf),
-                         ",\"live_10s\":{\"laeq\":%.2f,\"lzeq\":%.2f,\"lz_minus_la\":%.2f,"
+                         ",\"live_10s\":{\"laeq\":%.2f,\"lzeq\":%.2f,\"dom_hz\":%.1f,\"lz_minus_la\":%.2f,"
                          "\"lafmax_minus_laeq\":%.2f,\"l10_minus_l90\":%.2f,"
                          "\"freq_characteristics\":\"%s\",\"time_characteristics\":\"%s\"}",
-                         s10.laeq_db, s10.lzeq_db, s10.char_profile.lz_minus_la_db,
+                         s10.laeq_db, s10.lzeq_db, s10.dominant_hz, s10.char_profile.lz_minus_la_db,
                          s10.char_profile.lafmax_minus_laeq_db, s10.char_profile.l10_minus_l90_db,
                          s10.char_profile.freq_label, s10.char_profile.time_label);
                 json += cbuf;
