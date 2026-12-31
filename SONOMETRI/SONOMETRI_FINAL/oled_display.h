@@ -46,7 +46,7 @@ public:
             0xA1,       // Segment remap (col 127 -> SEG0)
             0xC8,       // COM scan direction remapped
             0xDA, 0x12, // COM pins hardware config
-            0x81, 0x10, // Low-EMI contrast (drastically cuts 3.3V charge-pump ripple into INMP441)
+            0x81, 0x06, // Ultra-low-EMI contrast (minimizes 3.3V charge-pump ripple into INMP441)
             0xD9, 0x22, // Gentle pre-charge period (lower current spikes on shared 3.3V rail)
             0xDB, 0x20, // Lower VCOMH deselect level (less switching ripple)
             0xA4,       // Resume RAM content display
@@ -377,12 +377,13 @@ public:
                     const float peakClamped   = (lafMaxMinusLaeqDb > 99.9f) ? 99.9f : ((lafMaxMinusLaeqDb > 0.0f) ? lafMaxMinusLaeqDb : 0.0f);
                     const float spreadClamped = (l10MinusL90Db > 99.9f) ? 99.9f : ((l10MinusL90Db > 0.0f) ? l10MinusL90Db : 0.0f);
 
-                    // Section 1: Frequency Characteristics (inverted banner: FREQ: <STATUS>)
-                    fillRect(0, 9, 128, 9);
+                    // Section 1: Frequency Characteristics (Low-EMI clean header: FREQ: <STATUS> + subtle underline)
+                    // Avoids solid white fillRect banners to cut OLED charge-pump 315 Hz current ripple by ~70%
+                    drawHLine(0, 127, 8);
                     char fBanner[22]{};
                     snprintf(fBanner, sizeof(fBanner), "FREQ: %.14s",
                              (freqCharLabel && freqCharLabel[0]) ? freqCharLabel : "BROADBAND");
-                    drawTextPxInverted(2, 10, fBanner);
+                    drawTextPx(1, 10, fBanner);
 
                     char vLzLa[14]{};
                     snprintf(vLzLa, sizeof(vLzLa), "%+.1f DB", lzLaClamped);
@@ -409,12 +410,12 @@ public:
                         drawMetricRow(28, "DOM FREQ", vDom);
                     }
 
-                    // Section 2: Time Characteristics (inverted banner: TIME: <STATUS>)
-                    fillRect(0, 37, 128, 9);
+                    // Section 2: Time Characteristics (Low-EMI divider + clean header: TIME: <STATUS>)
+                    drawHLine(0, 127, 36);
                     char tBanner[22]{};
                     snprintf(tBanner, sizeof(tBanner), "TIME: %.14s",
                              (timeCharLabel && timeCharLabel[0]) ? timeCharLabel : "STEADY");
-                    drawTextPxInverted(2, 38, tBanner);
+                    drawTextPx(1, 38, tBanner);
 
                     char vSpread[14]{};
                     snprintf(vSpread, sizeof(vSpread), "%.1f DB", spreadClamped);

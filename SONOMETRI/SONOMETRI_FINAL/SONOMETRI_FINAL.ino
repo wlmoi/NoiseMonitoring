@@ -1252,8 +1252,9 @@ static void audioDspTask(void* /*arg*/) {
                 (void)blocks_since_spec;
 
             if (samples_in_win >= kLiveWindowSamples) {
-                // Jendela 2 detik eksak = 96.000 sampel (terkalibrasi Layer1po + Layer2)
+                // Jendela 2 detik eksak = 96.000 sampel (terkalibrasi Layer1po + Layer2 + mitigasi daya EMI OLED 315 Hz)
                 g_meter.finishOctaveWindow(win_octave_db);
+                suara_cal::calSubtractOled315HzEmi(win_octave_db, g_oled_ready && g_oled_enabled && (simMode == 0u));
                 float win_laeq_db = 0.0f, win_lzeq_db = 0.0f;
                 g_meter.dspStep5_ComputeLeqFromBands(win_octave_db, win_laeq_db, win_lzeq_db);
 

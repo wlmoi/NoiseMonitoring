@@ -11,6 +11,30 @@ namespace suara_cal {
 
 static constexpr size_t kNumBands31 = 31u;
 
+// ============================================================================
+// KALIBRASI 2-LAPIS (SENSITIVITAS + EQUALIZER) & MITIGASI EMI OLED 315 Hz
+// ============================================================================
+// Referensi: SLM Kelas 1 (Pengukuran 1..7.xlsx) vs ESP32-S3 PoC V7
+//
+// 1. Layer 1 (Layer1po = -25.58 dB): Kalibrasi sensitivitas global seragam
+//    untuk seluruh 31 pita (setara pengali konstan di domain tekanan).
+// 2. Layer 2 (Layer2_20Hz .. Layer2_20000Hz): Equalizer koreksi respons
+//    frekuensi per pita 1/3 oktaf terhadap SLM Kelas 1 (sifat: multiplikatif).
+//    CATATAN PENTING: Layer2_315Hz dipertahankan murni (+0.20 dB) agar sinyal
+//    nyata 60..100 dB di 315 Hz tidak meleset!
+// 3. Mitigasi EMI OLED 315 Hz (Domain Daya Linear / Additive Noise Floor):
+//    Gangguan charge-pump OLED SH1106 (~315 Hz) bersifat penjumlahan daya,
+//    sehingga dikurangi di domain daya linear (P_bersih = P_ukur - P_emi)
+//    hanya ketika OLED aktif. Hasilnya:
+//      - Ruangan tenang (~40 dB EMI): spike 315 Hz tertekan, bebas false tonal
+//      - Sinyal nyata 60 dB di 315 Hz: error <= -0.04 dB
+//      - Sinyal nyata 80 dB di 315 Hz: error  =  0.00 dB (akurasi Kelas 1 aman!)
+// ============================================================================
+
+static constexpr bool  kEnableOled315HzEmiSub = true;
+static constexpr float kOled315HzEmiFloorDb   = 39.50f; // Daya ripple EMI OLED terukur (setelah mode hemat piksel)
+static constexpr size_t kOledEmiBandIdx       = 12u;    // Indeks 12 = 315 Hz
+
 // Toggle HPF Order-5 (Butterworth fc = 14.0 Hz @ 48 kHz): true = aktif, false = nonaktif (bypass)
 static constexpr bool kEnableHpfOrder5 = false;
 
@@ -84,6 +108,25 @@ inline void calApplyAllBands(float band_db[kNumBands31], float user_offset_db = 
     for (size_t i = 0u; i < kNumBands31; ++i) {
         band_db[i] = calApplySingleBand(i, band_db[i], user_offset_db);
     }
+}
+
+// Keyword fungsi: pengurangan daya EMI OLED 315 Hz di domain linear (aman untuk sinyal >= 55 dB)
+inline void calSubtractOled315HzEmi(float cal_band_db[kNumBands31], bool oled_active) {
+    if (!kEnableOled315HzEmiSub || !oled_active) return;
+    constexpr size_t idx = kOledEmiBandIdx; // 315 Hz
+    const float raw315 = cal_band_db[idx];
+    if (!isfinite(raw315) || raw315 < 0.0f) return; // Abaikan jika mikrofon mati/underrange
+    const double p_meas = pow(10.0, static_cast<double>(raw315) / 10.0);
+    const double p_emi  = pow(10.0, static_cast<double>(kOled315HzEmiFloorDb) / 10.0);
+    // Lantai batas bawah memakai rata-rata daya tetangga (250 Hz & 400 Hz) agar tidak membuat lubang (notch)
+    const double p_l    = pow(10.0, static_cast<double>(cal_band_db[idx - 1u]) / 10.0);
+    const double p_r    = pow(10.0, static_cast<double>(cal_band_db[idx + 1u]) / 10.0);
+    const double p_nbr  = 0.5 * (p_l + p_r);
+    double p_clean = p_meas - p_emi;
+    if (p_clean < p_nbr) {
+        p_clean = (p_meas < p_nbr) ? p_meas : p_nbr;
+    }
+    cal_band_db[idx] = static_cast<float>(10.0 * log10(p_clean + 1.0e-12));
 }
 
 // Keyword fungsi: hitung LAeq dan LZeq dari 31 pita terkalibrasi (mengikuti rumus SLM IEC 61672-1)
