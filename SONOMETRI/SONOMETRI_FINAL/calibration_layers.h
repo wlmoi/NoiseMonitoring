@@ -12,10 +12,10 @@ namespace suara_cal {
 static constexpr size_t kNumBands31 = 31u;
 
 // Toggle HPF Order-5 (Butterworth fc = 14.0 Hz @ 48 kHz): true = aktif, false = nonaktif (bypass)
-static constexpr bool kEnableHpfOrder5 = true;
+static constexpr bool kEnableHpfOrder5 = false;
 
 // Layer 1: Kalibrasi global terhadap Noise Floor (SLM Kelas 1 dikurangi ESP32-S3)
-static constexpr float Layer1po = -26.00f;
+static constexpr float Layer1po = -25.58f;
 
 // Layer 2: Penyesuaian per pita 1/3 oktaf dari 20 Hz sampai 20 kHz (satuan dB)
 // Pita rendah (20..50 Hz) dan 100/160 Hz/20 kHz disesuaikan terhadap lantai derau nyata ESP32-S3 vs SLM Kelas 1

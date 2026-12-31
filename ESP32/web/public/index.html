@@ -1686,6 +1686,7 @@ body.auth-locked{overflow:hidden}
       <select id="nodeSel" class="sel-pill" aria-label="Pilih Node Sensor" style="max-width:190px">
         <option value="sonometri-esp32s3-01">Node-1</option>
         <option value="sonometri-rpi4-01">Node-2</option>
+        <option value="sonometri-esp32s3-03">Node-3</option>
         <option value="all">Semua Node</option>
       </select>
 
@@ -4428,7 +4429,11 @@ function tr(key) {
 
 function fmtHz(hz) {
   if (!Number.isFinite(hz)) return '0 Hz';
-  return hz >= 1000 ? (hz / 1000).toFixed(hz % 1000 === 0 ? 0 : 2).replace(/\.?0+$/, '') + ' kHz' : (Number.isInteger(hz) ? hz : hz.toFixed(1)) + ' Hz';
+  if (hz >= 1000) {
+    const k = hz / 1000;
+    return (Number.isInteger(k) ? String(k) : k.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')) + ' kHz';
+  }
+  return (Number.isInteger(hz) ? String(hz) : hz.toFixed(1)) + ' Hz';
 }
 
 function applyLang(lang) {
@@ -5679,7 +5684,9 @@ function renderAll(data) {
         const st = d.online ? 'ON' : 'OFF';
         const friendly = d.device_id === 'sonometri-esp32s3-01'
           ? 'Node-1'
-          : (d.device_id === 'sonometri-rpi4-01' ? 'Node-2' : d.label);
+          : (d.device_id === 'sonometri-rpi4-01'
+            ? 'Node-2'
+            : (d.device_id === 'sonometri-esp32s3-03' ? 'Node-3' : d.label));
         return '<option value="' + d.device_id + '">' + friendly + ' (' + st + ')</option>';
       });
       opts.push('<option value="all">' + (currentLang === 'en' ? 'All Nodes' : 'Semua Node') + '</option>');

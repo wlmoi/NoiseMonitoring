@@ -255,6 +255,18 @@ public:
         return csv;
     }
 
+    void clearLocal() {
+        if (mounted_ && LittleFS.exists(path_)) {
+            LittleFS.remove(path_);
+        }
+        total_records_ = 0;
+        next_seq_ = 1;
+        last_synced_seq_ = 0;
+        prefs_.putULong("rec_cnt", 0);
+        prefs_.putULong64("next_seq", 1);
+        prefs_.putULong64("sync_seq", 0);
+    }
+
     bool mounted() const { return mounted_; }
     uint32_t recordCount() const { return total_records_; }
     uint64_t lastSeq() const { return next_seq_ > 0 ? next_seq_ - 1u : 0u; }

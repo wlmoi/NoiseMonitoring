@@ -6,7 +6,7 @@
 #include <string.h>
 
 // ============================================================================
-// SUARA V7 — Zero-Dependency OLED 1.3" 128x64 I2C Driver (SH1106 / SSD1306)
+// SUARA V7 - Zero-Dependency OLED 1.3" 128x64 I2C Driver (SH1106 / SSD1306)
 // ============================================================================
 // Wiring on ESP32-S3 WROOM N16R8 CAM (Aux I2C, isolated from OV5640 camera):
 //   VCC -> 3.3V | GND -> GND | SDA -> GPIO47 | SCL -> GPIO21
@@ -61,7 +61,7 @@ public:
         clear();
         drawText(0, 0, "SONOMETRI IEC 61672");
         drawText(0, 2, "OLED 1.3 INCH OK");
-        drawText(0, 4, "MEMUAT SENSOR...");
+        drawText(0, 4, "LOADING SENSOR...");
         flush();
 
         ready_ = true;
@@ -120,6 +120,34 @@ public:
         }
     }
 
+    // Draw 5x7 ASCII text inverted (black glyphs on white pill/banner) for human-scannable headers
+    void drawTextPxInverted(int x, int y, const char* text) {
+        if (!text) return;
+        uint8_t g[5];
+        while (*text && x <= 122) {
+            getGlyph5x7(*text++, g);
+            for (int col = 0; col < 5; ++col) {
+                for (int row = 0; row < 7; ++row) {
+                    if (g[col] & (1u << row)) {
+                        setPixel(x + col, y + row, false);
+                    }
+                }
+            }
+            x += 6;
+        }
+    }
+
+    // Draw a crisp left-label + right-aligned value row for tabular human readability
+    void drawMetricRow(int y, const char* label, const char* value) {
+        if (label && label[0]) drawTextPx(1, y, label);
+        if (value && value[0]) {
+            const int vw = static_cast<int>(strlen(value)) * 6 - 1;
+            int vx = 127 - vw;
+            if (vx < 0) vx = 0;
+            drawTextPx(vx, y, value);
+        }
+    }
+
     // Draw crisp 2x scaled large text (10x14 px per char) at pixel (x, y) for big LAeq readout
     void drawText2x(int x, int y, const char* text) {
         if (!text) return;
@@ -158,6 +186,36 @@ public:
         }
     }
 
+    void clearRect(int x, int y, int w, int h) {
+        for (int yy = y; yy < y + h; ++yy) {
+            for (int xx = x; xx < x + w; ++xx) {
+                setPixel(xx, yy, false);
+            }
+        }
+    }
+
+    void drawVLine(int x, int y0, int y1) {
+        if (y0 > y1) { int t = y0; y0 = y1; y1 = t; }
+        for (int y = y0; y <= y1; ++y) setPixel(x, y, true);
+    }
+
+    // Crisp 3x5 mini uppercase/numeric font (4 px stride) for exact axis ticks (dB / Hz)
+    void drawMiniText3x5(int x, int y, const char* text) {
+        if (!text) return;
+        uint8_t rows[5];
+        while (*text && x <= 125) {
+            getGlyph3x5(*text++, rows);
+            for (int r = 0; r < 5; ++r) {
+                for (int c = 0; c < 3; ++c) {
+                    if (rows[r] & (1u << (2 - c))) {
+                        setPixel(x + c, y + r, true);
+                    }
+                }
+            }
+            x += 4;
+        }
+    }
+
     void drawLine(int x0, int y0, int x1, int y1) {
         int dx = abs(x1 - x0), sx = (x0 < x1) ? 1 : -1;
         int dy = -abs(y1 - y0), sy = (y0 < y1) ? 1 : -1;
@@ -175,19 +233,20 @@ public:
     //   y=0..6   : LAeq (dB) + Dominant Frequency (Hz / kHz)
     //   y=10..39 : 22-band 1/3-Octave real-time bar graph (63 Hz .. 8 kHz)
     //   y=42..63 : 64-point real-time Soundwave (Oscilloscope)
-    // 3-page UTC-second OLED layout:
-    //   pageMode 0 (detik 00..19): 22-band 1/3-octave bar graph (63 Hz .. 8 kHz)
-    //   pageMode 1 (detik 20..39): LAeq, LZeq, Battery, Location, UTC Clock, Node, Dominant Freq
-    //   pageMode 2 (detik 40..59): TinyML ON -> Klasifikasi Suara | TinyML OFF -> Rekap 60s & Status Node
+    // 3-page UTC-second OLED layout (consistent English):
+    //   pageMode 0 (sec 00..19): 22-band 1/3-octave bar graph (63 Hz .. 8 kHz)
+    //   pageMode 1 (sec 20..39): LAeq, LZeq, Battery, Location, UTC Clock, Node, Dominant Freq
+    //   pageMode 2 (sec 40..59): Concept C Zero-Heat Acoustic Profiler (Frequency Char + Time Char)
+    //                            or TinyML Sound Classifier when TinyML is explicitly enabled
     void renderSonometriMinute(bool valid, float laeq, float lzeq, const float bands[22],
                                const char* clockUtc, uint8_t pageMode, bool batteryOk, bool locationOk,
                                float dominantHz = 0.0f, unsigned measurementPhase = 0u,
                                const char* nodeId = "NODE-1", const char* locationText = nullptr,
                                uint8_t refreshDotStep = 0u,
-                               const char* soundClassLabel = "MENUNGGU DATA",
+                               const char* soundClassLabel = "WAITING DATA",
                                float soundClassConfPct = 0.0f,
                                bool tinyMlLoaded = false,
-                               bool tinyMlEnabled = true,
+                               bool tinyMlEnabled = false,
                                bool minuteReady = false,
                                float laeq60 = 0.0f,
                                float lzeq60 = 0.0f,
@@ -197,7 +256,23 @@ public:
                                uint32_t cloudPending = 0u,
                                int wifiRssi = 0,
                                float batteryV = 0.0f,
-                               int batteryPct = -1) {
+                               int batteryPct = -1,
+                               const char* freqCharLabel = "BROADBAND",
+                               const char* timeCharLabel = "STEADY",
+                               bool tonalDetected = false,
+                               float tonePromDb = 0.0f,
+                               float lzMinusLaDb = 0.0f,
+                               float lafMaxMinusLaeqDb = 0.0f,
+                               float l10MinusL90Db = 0.0f,
+                               int secToNextMin = -1) {
+        (void)minuteReady;
+        (void)laeq60;
+        (void)lzeq60;
+        (void)dom60Hz;
+        (void)hpf5Enabled;
+        (void)cloudTxOk;
+        (void)cloudPending;
+        (void)wifiRssi;
         clear();
         drawTextPx(0, 0, clockUtc);
         if (nodeId && nodeId[0]) {
@@ -210,22 +285,19 @@ public:
         const char* dots = (refreshDotStep % 3u == 0u) ? "." : ((refreshDotStep % 3u == 1u) ? ".." : "...");
         auto drawStartState = [&]() {
             char line2[22]{};
-            if (measurementPhase == 1u) {
-                drawTextPx(0, 34, "MENUNGGU SINKRON");
-                snprintf(line2, sizeof(line2), "WAKTU UTC%s", dots);
-                drawTextPx(0, 44, line2);
-            } else if (measurementPhase == 4u) {
-                drawTextPx(0, 34, "SELURUH HARDWARE");
-                snprintf(line2, sizeof(line2), "AKTIF%s", dots);
-                drawTextPx(0, 44, line2);
-            } else if (measurementPhase == 3u) {
-                drawTextPx(0, 34, "PENGUKURAN AWAL");
-                snprintf(line2, sizeof(line2), "BERJALAN%s", dots);
-                drawTextPx(0, 44, line2);
+            if (measurementPhase <= 2u) {
+                // Unified single Hardware Startup phase (Hardware Init + UTC Sync + Wait :00)
+                drawTextPx(0, 30, "HARDWARE STARTUP");
+                if (measurementPhase == 2u && secToNextMin > 0 && secToNextMin <= 60) {
+                    snprintf(line2, sizeof(line2), "START :00 (%02dS)%s", secToNextMin, dots);
+                } else {
+                    snprintf(line2, sizeof(line2), "SYNCING UTC%s", dots);
+                }
+                drawTextPx(0, 42, line2);
             } else {
-                drawTextPx(0, 34, "SELURUH HARDWARE");
-                snprintf(line2, sizeof(line2), "AKTIF%s", dots);
-                drawTextPx(0, 44, line2);
+                drawTextPx(0, 30, "MEASURING 60S");
+                snprintf(line2, sizeof(line2), "IN PROGRESS%s", dots);
+                drawTextPx(0, 42, line2);
             }
         };
         auto formatBandHz = [](float hz, char* out, size_t cap) {
@@ -274,9 +346,9 @@ public:
                 drawTextPx(94, 51, "dB(Z)");
             }
         } else if (pageMode == 2u) {
-            drawHLine(0, 127, 9);
             if (tinyMlEnabled) {
-                drawTextPx(0, 13, "KLASIFIKASI SUARA");
+                drawHLine(0, 127, 8);
+                drawTextPx(0, 13, "SOUND CLASSIFIER");
                 if (!valid) {
                     drawStartState();
                 } else {
@@ -295,60 +367,127 @@ public:
                     drawTextPx(0, 53, foot);
                 }
             } else {
-                // TinyML OFF -> Halaman Rekap 60 Detik UTC & Status Node B200
-                drawTextPx(0, 13, "REKAP 60S");
-                drawTextPx(92, 13, "ML:OFF");
-                if (!minuteReady) {
-                    drawTextPx(0, 26, "MENUNGGU REKAP");
-                    char waitLine[22]{};
-                    snprintf(waitLine, sizeof(waitLine), "60 DETIK UTC%s", dots);
-                    drawTextPx(0, 39, waitLine);
-                    char stLine[22]{};
-                    snprintf(stLine, sizeof(stLine), "HPF5:%s Q:%lu", hpf5Enabled ? "ON" : "OFF",
-                             static_cast<unsigned long>(cloudPending));
-                    drawTextPx(0, 53, stLine);
+                // Concept C: Symmetrical Human-Friendly Acoustic Physics Profiler
+                // Inverted section banners (FREQ: <STATUS> & TIME: <STATUS>) + tabular right-aligned formulas
+                if (!valid) {
+                    drawHLine(0, 127, 8);
+                    drawStartState();
                 } else {
-                    char row1[24]{};
-                    snprintf(row1, sizeof(row1), "LA60:%4.1f LZ60:%4.1f", laeq60, lzeq60);
-                    drawTextPx(0, 26, row1);
+                    const float lzLaClamped   = (lzMinusLaDb > 99.9f) ? 99.9f : ((lzMinusLaDb < -99.9f) ? -99.9f : lzMinusLaDb);
+                    const float peakClamped   = (lafMaxMinusLaeqDb > 99.9f) ? 99.9f : ((lafMaxMinusLaeqDb > 0.0f) ? lafMaxMinusLaeqDb : 0.0f);
+                    const float spreadClamped = (l10MinusL90Db > 99.9f) ? 99.9f : ((l10MinusL90Db > 0.0f) ? l10MinusL90Db : 0.0f);
 
-                    char hz60[10] = "--";
-                    if (dom60Hz > 0.0f) formatBandHz(dom60Hz, hz60, sizeof(hz60));
-                    char row2[24]{};
-                    snprintf(row2, sizeof(row2), "F:%sHZ HPF5:%s", hz60, hpf5Enabled ? "ON" : "OFF");
-                    drawTextPx(0, 39, row2);
+                    // Section 1: Frequency Characteristics (inverted banner: FREQ: <STATUS>)
+                    fillRect(0, 9, 128, 9);
+                    char fBanner[22]{};
+                    snprintf(fBanner, sizeof(fBanner), "FREQ: %.14s",
+                             (freqCharLabel && freqCharLabel[0]) ? freqCharLabel : "BROADBAND");
+                    drawTextPxInverted(2, 10, fBanner);
 
-                    char row3[24]{};
-                    if (wifiRssi != 0) {
-                        snprintf(row3, sizeof(row3), "TX:%lu Q:%lu %dDB",
-                                 static_cast<unsigned long>(cloudTxOk),
-                                 static_cast<unsigned long>(cloudPending),
-                                 wifiRssi);
+                    char vLzLa[14]{};
+                    snprintf(vLzLa, sizeof(vLzLa), "%+.1f DB", lzLaClamped);
+                    drawMetricRow(19, "LZEQ - LAEQ", vLzLa);
+
+                    if (tonalDetected) {
+                        char vTone[14]{};
+                        snprintf(vTone, sizeof(vTone), "+%.1f DB", (tonePromDb > 0.0f) ? tonePromDb : 0.0f);
+                        drawMetricRow(28, "TONE - NBR", vTone);
                     } else {
-                        snprintf(row3, sizeof(row3), "TX:%lu Q:%lu OFFLINE",
-                                 static_cast<unsigned long>(cloudTxOk),
-                                 static_cast<unsigned long>(cloudPending));
+                        char vDom[14] = "-- HZ";
+                        if (dominantHz >= 1000.0f) {
+                            const float khz = dominantHz / 1000.0f;
+                            if (fabsf(khz - roundf(khz)) < 0.05f) {
+                                snprintf(vDom, sizeof(vDom), "%.0f KHZ", khz);
+                            } else {
+                                snprintf(vDom, sizeof(vDom), "%.1f KHZ", khz);
+                            }
+                        } else if (dominantHz > 0.0f) {
+                            char hzNum[10]{};
+                            formatBandHz(dominantHz, hzNum, sizeof(hzNum));
+                            snprintf(vDom, sizeof(vDom), "%s HZ", hzNum);
+                        }
+                        drawMetricRow(28, "DOM FREQ", vDom);
                     }
-                    drawTextPx(0, 53, row3);
+
+                    // Section 2: Time Characteristics (inverted banner: TIME: <STATUS>)
+                    fillRect(0, 37, 128, 9);
+                    char tBanner[22]{};
+                    snprintf(tBanner, sizeof(tBanner), "TIME: %.14s",
+                             (timeCharLabel && timeCharLabel[0]) ? timeCharLabel : "STEADY");
+                    drawTextPxInverted(2, 38, tBanner);
+
+                    char vSpread[14]{};
+                    snprintf(vSpread, sizeof(vSpread), "%.1f DB", spreadClamped);
+                    drawMetricRow(47, "L10 - L90", vSpread);
+
+                    char vPeak[14]{};
+                    snprintf(vPeak, sizeof(vPeak), "+%.1f DB", peakClamped);
+                    drawMetricRow(56, "LAFMAX - LAEQ", vPeak);
                 }
             }
         } else {
-            drawHLine(0, 127, 9);
             if (!valid) {
+                drawHLine(0, 127, 9);
                 drawStartState();
             } else {
-                // 22-band 1/3-octave bar chart (63 Hz .. 8 kHz, scaled 20..95 dB)
-                for (int b = 0; b < 22; ++b) {
-                    float norm = (bands[b] - 20.0f) / 75.0f;
-                    if (norm < 0.0f) norm = 0.0f;
-                    if (norm > 1.0f) norm = 1.0f;
-                    const int h = 1 + static_cast<int>(norm * 41.0f);
-                    fillRect(9 + b * 5, 54 - h, 4, h);
+                // Strictly linear +15 dB = 9 px (3 px per 5 dB) Octave Band Graph: 25..100 dB (75 dB = 45 px exact, y=55..10)
+                // Every single tick labeled (25, 40, 55, 70, 85, 100 dB), zero skipped numbers, dotted guide at each level!
+                clear();
+
+                // 1. Top row (y=0..4): "DB" above Y-axis on left + compact UTC & Node on right
+                drawMiniText3x5(5, 0, "DB");
+                char miniHdr[20]{};
+                char hhmmss[9]{};
+                if (clockUtc && strlen(clockUtc) >= 8u) {
+                    memcpy(hhmmss, clockUtc, 8u);
+                    hhmmss[8] = '\0';
+                } else {
+                    snprintf(hhmmss, sizeof(hhmmss), "--:--:--");
                 }
+                snprintf(miniHdr, sizeof(miniHdr), "%s %.6s", hhmmss, (nodeId && nodeId[0]) ? nodeId : "NODE");
+                const int hw = static_cast<int>(strlen(miniHdr)) * 4 - 1;
+                const int hx = (127 - hw > 20) ? (127 - hw) : 20;
+                drawMiniText3x5(hx, 0, miniHdr);
+
+                // 2. Axes: Y-axis at x=16 (y=8..55), X-axis at y=55 (x=16..115) with "HZ" at right tip
+                drawVLine(16, 8, 55);
+                drawHLine(16, 115, 55);
+
+                // 3. Y-Axis strictly linear ticks & labels (+15 dB = 9 px exact: 100->y10, 85->y19, 70->y28, 55->y37, 40->y46, 25->y55)
+                drawHLine(14, 16, 10);  drawMiniText3x5(1, 8,  "100");
+                drawHLine(14, 16, 19);  drawMiniText3x5(5, 17, "85");
+                drawHLine(14, 16, 28);  drawMiniText3x5(5, 26, "70");
+                drawHLine(14, 16, 37);  drawMiniText3x5(5, 35, "55");
+                drawHLine(14, 16, 46);  drawMiniText3x5(5, 44, "40");
+                drawHLine(14, 16, 55);  drawMiniText3x5(5, 52, "25");
+
+                // Dotted horizontal reference gridlines at 100, 85, 70, 55, and 40 dB
+                for (int gx = 19; gx <= 111; gx += 4) {
+                    setPixel(gx, 10, true);
+                    setPixel(gx, 19, true);
+                    setPixel(gx, 28, true);
+                    setPixel(gx, 37, true);
+                    setPixel(gx, 46, true);
+                }
+
+                // 4. 22 Bars (63 Hz .. 8 kHz): 3 px wide + 1 px gap (x=18..105), exact 3 px per 5 dB above 25 dB (0..45 px)
+                for (int b = 0; b < 22; ++b) {
+                    int h = static_cast<int>(roundf((bands[b] - 25.0f) * 0.6f));
+                    if (h < 0) h = 0;
+                    if (h > 45) h = 45;
+                    if (h > 0) {
+                        fillRect(18 + b * 4, 55 - h, 3, h);
+                    }
+                }
+
+                // 5. X-Axis frequency tick marks & labels (63, 250, 1K, 4K, 8K) + "HZ" cleanly at right tip of X-axis
+                setPixel(19, 56, true);  drawMiniText3x5(16, 58, "63");   // band 0  (63 Hz)
+                setPixel(43, 56, true);  drawMiniText3x5(38, 58, "250");  // band 6  (250 Hz)
+                setPixel(67, 56, true);  drawMiniText3x5(64, 58, "1K");   // band 12 (1 kHz)
+                setPixel(91, 56, true);  drawMiniText3x5(88, 58, "4K");   // band 18 (4 kHz)
+                setPixel(103, 56, true); drawMiniText3x5(100, 58, "8K");  // band 21 (8 kHz)
+                drawMiniText3x5(118, 53, "HZ");                           // right tip of X-axis (y=55)
             }
-            drawTextPx(0, 56, "63HZ");
-            drawTextPx(32, 56, "OCTAVE BAND");
-            drawTextPx(104, 56, "8KHZ");
         }
         flush();
     }
@@ -526,6 +665,34 @@ private:
         Wire.write(0x00); // Command control byte
         Wire.write(cmd);
         return Wire.endTransmission() == 0;
+    }
+
+    static void getGlyph3x5(char c, uint8_t out[5]) {
+        if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+        switch (c) {
+            case '0': { const uint8_t g[5]={0b111,0b101,0b101,0b101,0b111}; memcpy(out,g,5); return; }
+            case '1': { const uint8_t g[5]={0b010,0b110,0b010,0b010,0b111}; memcpy(out,g,5); return; }
+            case '2': { const uint8_t g[5]={0b111,0b001,0b111,0b100,0b111}; memcpy(out,g,5); return; }
+            case '3': { const uint8_t g[5]={0b111,0b001,0b111,0b001,0b111}; memcpy(out,g,5); return; }
+            case '4': { const uint8_t g[5]={0b101,0b101,0b111,0b001,0b001}; memcpy(out,g,5); return; }
+            case '5': { const uint8_t g[5]={0b111,0b100,0b111,0b001,0b111}; memcpy(out,g,5); return; }
+            case '6': { const uint8_t g[5]={0b111,0b100,0b111,0b101,0b111}; memcpy(out,g,5); return; }
+            case '7': { const uint8_t g[5]={0b111,0b001,0b001,0b010,0b010}; memcpy(out,g,5); return; }
+            case '8': { const uint8_t g[5]={0b111,0b101,0b111,0b101,0b111}; memcpy(out,g,5); return; }
+            case '9': { const uint8_t g[5]={0b111,0b101,0b111,0b001,0b111}; memcpy(out,g,5); return; }
+            case 'B': { const uint8_t g[5]={0b110,0b101,0b110,0b101,0b110}; memcpy(out,g,5); return; }
+            case 'D': { const uint8_t g[5]={0b110,0b101,0b101,0b101,0b110}; memcpy(out,g,5); return; }
+            case 'E': { const uint8_t g[5]={0b111,0b100,0b110,0b100,0b111}; memcpy(out,g,5); return; }
+            case 'H': { const uint8_t g[5]={0b101,0b101,0b111,0b101,0b101}; memcpy(out,g,5); return; }
+            case 'K': { const uint8_t g[5]={0b101,0b101,0b110,0b101,0b101}; memcpy(out,g,5); return; }
+            case 'N': { const uint8_t g[5]={0b111,0b101,0b101,0b101,0b101}; memcpy(out,g,5); return; }
+            case 'O': { const uint8_t g[5]={0b111,0b101,0b101,0b101,0b111}; memcpy(out,g,5); return; }
+            case 'Z': { const uint8_t g[5]={0b111,0b001,0b010,0b100,0b111}; memcpy(out,g,5); return; }
+            case ':': { const uint8_t g[5]={0b000,0b010,0b000,0b010,0b000}; memcpy(out,g,5); return; }
+            case '-': { const uint8_t g[5]={0b000,0b000,0b111,0b000,0b000}; memcpy(out,g,5); return; }
+            case '.': { const uint8_t g[5]={0b000,0b000,0b000,0b000,0b010}; memcpy(out,g,5); return; }
+            default:  { memset(out, 0, 5); return; }
+        }
     }
 
     static void getGlyph5x7(char c, uint8_t out[5]) {

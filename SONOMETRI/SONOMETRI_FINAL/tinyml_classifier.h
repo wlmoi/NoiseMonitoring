@@ -45,7 +45,7 @@ struct TinyMlInputFrame {
 };
 
 struct TinyMlResult {
-    char     label[20]      = "MENUNGGU DATA";
+    char     label[20]      = "WAITING DATA";
     float    confidence_pct = 0.0f;
     uint32_t infer_us       = 0u;
     bool     model_loaded   = false; // Set true once TFLite Micro INT8 weights are active
@@ -125,26 +125,26 @@ inline void dspStep7_ClassifySoundTinyMl(const TinyMlInputFrame& in, TinyMlResul
         if (prom > max_prominence) max_prominence = prom;
     }
 
-    // Klasifikasi dasar deterministik dari fitur DSP murni (placeholder sebelum model .tflite di-embed)
+    // Deterministic DSP baseline fallback labels (consistent English)
     if (max_prominence >= 7.0f) {
-        snprintf(out.label, sizeof(out.label), "NADA TONAL");
+        snprintf(out.label, sizeof(out.label), "TONAL NOISE");
         float conf = 65.0f + (max_prominence - 7.0f) * 3.0f;
         out.confidence_pct = (conf > 98.0f) ? 98.0f : conf;
     } else if (in.laeq_2s_db < 48.0f) {
-        snprintf(out.label, sizeof(out.label), "LATAR TENANG");
+        snprintf(out.label, sizeof(out.label), "QUIET BACKGROUND");
         float conf = 70.0f + (48.0f - in.laeq_2s_db) * 1.5f;
         out.confidence_pct = (conf > 95.0f) ? 95.0f : conf;
     } else if ((in.lzeq_2s_db - in.laeq_2s_db) >= 6.0f || (low_avg - mid_avg) >= 5.0f) {
-        snprintf(out.label, sizeof(out.label), "MESIN / DENGUNG");
+        snprintf(out.label, sizeof(out.label), "LOW FREQ NOISE");
         out.confidence_pct = 78.0f;
     } else if (in.laeq_2s_db >= 65.0f) {
-        snprintf(out.label, sizeof(out.label), "LALU LINTAS");
+        snprintf(out.label, sizeof(out.label), "ROAD TRAFFIC");
         out.confidence_pct = 82.0f;
     } else if ((hi_avg - mid_avg) >= 4.0f) {
-        snprintf(out.label, sizeof(out.label), "SUARA TINGGI");
+        snprintf(out.label, sizeof(out.label), "HIGH FREQ NOISE");
         out.confidence_pct = 74.0f;
     } else {
-        snprintf(out.label, sizeof(out.label), "AMBIEN / BICARA");
+        snprintf(out.label, sizeof(out.label), "AMBIENT / SPEECH");
         out.confidence_pct = 72.0f;
     }
 }

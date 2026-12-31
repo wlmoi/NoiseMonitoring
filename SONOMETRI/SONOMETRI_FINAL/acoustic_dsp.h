@@ -64,6 +64,87 @@ struct BiquadSosF32 {
     }
 };
 
+struct AcousticCharProfile {
+    char  freq_label[22]       = "BROADBAND";
+    char  time_label[22]       = "STEADY";
+    char  freq_type[16]        = "BROADBAND";       // Clean CSV enum: TONAL | LOW_FREQ_NOISE | BROADBAND
+    char  time_type[16]        = "STEADY";          // Clean CSV enum: IMPULSIVE | FLUCTUATING | STEADY
+    bool  tonal_detected       = false;
+    float tonal_hz             = 0.0f;
+    float tone_prom_db         = 0.0f;
+    float lz_minus_la_db       = 0.0f;
+    float lafmax_minus_laeq_db = 0.0f;
+    float l10_minus_l90_db     = 0.0f;
+    bool  valid                = false;
+};
+
+// Zero-heat acoustic physics profiler (Murphy & King 2022 Ch. 2 & 8.5.2; ISO 1996-2)
+inline void computeAcousticCharProfile(const float oct31_db[kNumOctave31],
+                                       float laeq_db,
+                                       float lzeq_db,
+                                       float lafmax_minus_laeq_db,
+                                       float l10_minus_l90_db,
+                                       AcousticCharProfile& out) {
+    out = AcousticCharProfile{};
+    out.valid = true;
+    const float lz_la = lzeq_db - laeq_db;
+    out.lz_minus_la_db = lz_la;
+    out.lafmax_minus_laeq_db = (lafmax_minus_laeq_db > 0.0f) ? lafmax_minus_laeq_db : 0.0f;
+    out.l10_minus_l90_db     = (l10_minus_l90_db > 0.0f) ? l10_minus_l90_db : 0.0f;
+
+    // 1. Frequency Char: ISO 1996-2 / Murphy & King Sec. 2.1.3 prominent discrete tone check (63 Hz .. 6.3 kHz)
+    float best_excess = -1.0f;
+    float best_prom   = 0.0f;
+    size_t best_idx   = 17u;
+    for (size_t i = 5u; i <= 25u; ++i) {
+        const float nbr = (oct31_db[i - 1u] > oct31_db[i + 1u]) ? oct31_db[i - 1u] : oct31_db[i + 1u];
+        const float prom = oct31_db[i] - nbr;
+        const float hz = kOctave31CentersHz[i];
+        const float thresh = (hz <= 125.0f) ? 15.0f : ((hz <= 400.0f) ? 8.0f : 5.0f);
+        const float excess = prom - thresh;
+        if (excess >= 0.0f && excess > best_excess) {
+            best_excess = excess;
+            best_prom   = prom;
+            best_idx    = i;
+        }
+    }
+
+    if (best_excess >= 0.0f) {
+        out.tonal_detected = true;
+        out.tonal_hz       = kOctave31CentersHz[best_idx];
+        out.tone_prom_db   = best_prom;
+        snprintf(out.freq_type, sizeof(out.freq_type), "TONAL");
+        if (out.tonal_hz >= 1000.0f) {
+            const float khz = out.tonal_hz / 1000.0f;
+            if (fabsf(khz - roundf(khz)) < 0.05f) {
+                snprintf(out.freq_label, sizeof(out.freq_label), "TONAL %.0f KHZ", khz);
+            } else {
+                snprintf(out.freq_label, sizeof(out.freq_label), "TONAL %.1f KHZ", khz);
+            }
+        } else {
+            snprintf(out.freq_label, sizeof(out.freq_label), "TONAL %.0f HZ", out.tonal_hz);
+        }
+    } else if (lz_la >= 10.0f) {
+        snprintf(out.freq_type, sizeof(out.freq_type), "LOW_FREQ_NOISE");
+        snprintf(out.freq_label, sizeof(out.freq_label), "LOW FREQ NOISE");
+    } else {
+        snprintf(out.freq_type, sizeof(out.freq_type), "BROADBAND");
+        snprintf(out.freq_label, sizeof(out.freq_label), "BROADBAND");
+    }
+
+    // 2. Time Char: Murphy & King Sec. 2.4 & 7.4.5 (Impulsive vs Fluctuating vs Steady)
+    if (out.lafmax_minus_laeq_db >= 10.0f) {
+        snprintf(out.time_type, sizeof(out.time_type), "IMPULSIVE");
+        snprintf(out.time_label, sizeof(out.time_label), "IMPULSIVE");
+    } else if (out.l10_minus_l90_db >= 6.0f) {
+        snprintf(out.time_type, sizeof(out.time_type), "FLUCTUATING");
+        snprintf(out.time_label, sizeof(out.time_label), "FLUCTUATING");
+    } else {
+        snprintf(out.time_type, sizeof(out.time_type), "STEADY");
+        snprintf(out.time_label, sizeof(out.time_label), "STEADY");
+    }
+}
+
 struct AcousticSnapshot {
     float laeq_1s_db      = 0.0f;
     float lceq_1s_db      = 0.0f;
@@ -138,6 +219,81 @@ public:
         sess_las_min_ = 1e30;
         for (size_t i = 0; i < kHistBins; ++i) hist_bins_[i] = 0;
         hist_total_ = 0;
+        laf10s_write_ = 0;
+        laf10s_count_ = 0;
+        laf10s_sample_acc_ = 0;
+        resetMinuteTimeStats();
+    }
+
+    void resetMinuteTimeStats() {
+        for (size_t i = 0; i < kHistBins; ++i) min_hist_bins_[i] = 0;
+        min_laf_count_   = 0;
+        min_laf_max_db_  = -120.0f;
+        min_laf_sum_lin_ = 0.0;
+    }
+
+    // Finalize exact 60-second L10, L90, and LAFmax - LAeq from 125 ms IEC Fast samples, then reset for next minute
+    void finishMinuteTimeStats(float& out_l10_db,
+                               float& out_l90_db,
+                               float& out_lafmax_minus_laeq_db) {
+        if (min_laf_count_ == 0u) {
+            computeRecent10sTimeStats(out_l10_db, out_l90_db, out_lafmax_minus_laeq_db);
+            return;
+        }
+        auto pctFromMinHist = [&](float exceed_pct) -> float {
+            const uint32_t target = static_cast<uint32_t>(ceilf((exceed_pct / 100.0f) * static_cast<float>(min_laf_count_)));
+            uint32_t acc = 0;
+            for (int b = static_cast<int>(kHistBins) - 1; b >= 0; --b) {
+                acc += min_hist_bins_[b];
+                if (acc >= target) return static_cast<float>(b) * 0.5f;
+            }
+            return 0.0f;
+        };
+        out_l10_db = pctFromMinHist(10.0f);
+        out_l90_db = pctFromMinHist(90.0f);
+        const float laeq_min = static_cast<float>(10.0 * log10((min_laf_sum_lin_ / static_cast<double>(min_laf_count_)) + 1e-12));
+        const float diff = min_laf_max_db_ - laeq_min;
+        out_lafmax_minus_laeq_db = (diff > 0.0f) ? diff : 0.0f;
+        resetMinuteTimeStats();
+    }
+
+    // Compute exact 10-second rolling LAFmax - LAeq and L10 - L90 from 125 ms IEC Fast samples (<0.01 ms CPU)
+    void computeRecent10sTimeStats(float& out_l10_db,
+                                   float& out_l90_db,
+                                   float& out_lafmax_minus_laeq_db) const {
+        if (laf10s_count_ == 0u) {
+            out_l10_db = 0.0f;
+            out_l90_db = 0.0f;
+            out_lafmax_minus_laeq_db = 0.0f;
+            return;
+        }
+        float tmp[kLaf10sRingSize];
+        const size_t n = laf10s_count_;
+        double sum_lin = 0.0;
+        float max_db = -120.0f;
+        for (size_t i = 0; i < n; ++i) {
+            const float v = laf10s_ring_[i];
+            tmp[i] = v;
+            if (v > max_db) max_db = v;
+            sum_lin += pow(10.0, static_cast<double>(v) / 10.0);
+        }
+        // Simple insertion sort (n <= 80 -> <10 microseconds on ESP32-S3)
+        for (size_t i = 1; i < n; ++i) {
+            const float key = tmp[i];
+            size_t j = i;
+            while (j > 0 && tmp[j - 1] > key) {
+                tmp[j] = tmp[j - 1];
+                --j;
+            }
+            tmp[j] = key;
+        }
+        const size_t idx_l90 = (n > 1u) ? ((n - 1u) * 10u) / 100u : 0u; // 90% exceedance = 10th percentile
+        const size_t idx_l10 = (n > 1u) ? ((n - 1u) * 90u) / 100u : 0u; // 10% exceedance = 90th percentile
+        out_l90_db = tmp[idx_l90];
+        out_l10_db = tmp[idx_l10];
+        const float laeq_10s = static_cast<float>(10.0 * log10((sum_lin / static_cast<double>(n)) + 1e-12));
+        const float diff = max_db - laeq_10s;
+        out_lafmax_minus_laeq_db = (diff > 0.0f) ? diff : 0.0f;
     }
 
     void reset() {
@@ -236,34 +392,25 @@ public:
                 pz_raw_chunk[i]    = pz_raw;
                 blk_sum_raw2      += x_norm * x_norm;
 
-                // Terapkan Layer1po + user offset untuk detektor Fast/Slow/Peak broadband
+                // Apply Layer1po + user offset for IEC 125 ms Fast/Slow A-weighted time-character detector
+                // Thermal/CPU optimization: skip unused C-weighting (3 biquads) and unused 48 kHz FFT ring copy
                 const float pz_cal = pz_raw * layer1_gain;
-
-                fft_ring_[fft_write_] = pz_cal;
-                fft_write_ = (fft_write_ + 1u) & (kFftSizeSpec - 1u);
-                if (fft_filled_ < kFftSizeSpec) ++fft_filled_;
 
                 float pa = a_sos_[0].process(pz_cal);
                 pa = a_sos_[1].process(pa);
                 pa = a_sos_[2].process(pa);
                 pa = a_sos_[3].process(pa);
 
-                float pc = c_sos_[0].process(pz_cal);
-                pc = c_sos_[1].process(pc);
-                pc = c_sos_[2].process(pc);
-
                 const float pa2 = pa * pa;
-                const float pc2 = pc * pc;
                 const float pz2 = pz_cal * pz_cal;
 
                 blk_sum_a2 += pa2;
-                blk_sum_c2 += pc2;
+                blk_sum_c2 += pz2;
                 blk_sum_z2 += pz2;
 
-                const float abs_pc = fabsf(pc);
-                if (abs_pc > win_peak_c_) win_peak_c_ = abs_pc;
                 const float abs_pa = fabsf(pa);
                 if (abs_pa > win_peak_a_) win_peak_a_ = abs_pa;
+                if (abs_pa > win_peak_c_) win_peak_c_ = abs_pa;
 
                 fast_energy_ += fast_alpha_ * (pa2 - fast_energy_);
                 slow_energy_ += slow_alpha_ * (pa2 - slow_energy_);
@@ -271,6 +418,26 @@ public:
                 if (fast_energy_ < win_fast_min_) win_fast_min_ = fast_energy_;
                 if (slow_energy_ > win_slow_max_) win_slow_max_ = slow_energy_;
                 if (slow_energy_ < win_slow_min_) win_slow_min_ = slow_energy_;
+
+                // Record one 125 ms IEC Fast LAF sample every 6,000 samples (8 Hz -> 10s ring + 60s minute histogram)
+                if (++laf10s_sample_acc_ >= 6000u) {
+                    laf10s_sample_acc_ = 0u;
+                    const double p0_sq = kRefPressurePa * kRefPressurePa;
+                    const float laf_db = static_cast<float>(10.0 * log10((static_cast<double>(fast_energy_) / p0_sq) + 1e-12));
+                    if (isfinite(laf_db) && laf_db > -60.0f) {
+                        laf10s_ring_[laf10s_write_] = laf_db;
+                        laf10s_write_ = (laf10s_write_ + 1u) % kLaf10sRingSize;
+                        if (laf10s_count_ < kLaf10sRingSize) ++laf10s_count_;
+
+                        int mbin = static_cast<int>(floorf(laf_db * 2.0f));
+                        if (mbin < 0) mbin = 0;
+                        if (mbin >= static_cast<int>(kHistBins)) mbin = static_cast<int>(kHistBins) - 1;
+                        min_hist_bins_[mbin]++;
+                        min_laf_count_++;
+                        if (laf_db > min_laf_max_db_) min_laf_max_db_ = laf_db;
+                        min_laf_sum_lin_ += pow(10.0, static_cast<double>(laf_db) / 10.0);
+                    }
+                }
             }
 
             dspStep3_FilterBankOct31(pz_raw_chunk, n);
@@ -344,11 +511,13 @@ public:
             out.lae_sel_db      = out.laeq_session_db + 10.0f * log10f(static_cast<float>(sess_secs_));
             out.session_secs    = sess_secs_;
 
-            int bin = static_cast<int>(floorf(out.laf_db * 2.0f));
-            if (bin < 0) bin = 0;
-            if (bin >= static_cast<int>(kHistBins)) bin = static_cast<int>(kHistBins) - 1;
-            hist_bins_[bin]++;
-            hist_total_++;
+            if (isfinite(out.laf_db) && out.laf_db > -60.0f) {
+                int bin = static_cast<int>(floorf(out.laf_db * 2.0f));
+                if (bin < 0) bin = 0;
+                if (bin >= static_cast<int>(kHistBins)) bin = static_cast<int>(kHistBins) - 1;
+                hist_bins_[bin]++;
+                hist_total_++;
+            }
 
             out.l10_db = computePercentileExceedance(10.0f);
             out.l50_db = computePercentileExceedance(50.0f);
@@ -702,6 +871,17 @@ private:
     double sess_las_min_ = 1e30;
     uint32_t hist_bins_[kHistBins] = {};
     uint32_t hist_total_ = 0;
+
+    static constexpr size_t kLaf10sRingSize = 80u; // 80 x 125 ms = 10.0 s rolling window
+    float    laf10s_ring_[kLaf10sRingSize] = {};
+    size_t   laf10s_write_ = 0;
+    size_t   laf10s_count_ = 0;
+    uint32_t laf10s_sample_acc_ = 0;
+
+    uint16_t min_hist_bins_[kHistBins] = {};
+    uint32_t min_laf_count_   = 0;
+    float    min_laf_max_db_  = -120.0f;
+    double   min_laf_sum_lin_ = 0.0;
 
     float fft_ring_[kFftSizeSpec] = {};
     size_t fft_write_ = 0;

@@ -136,7 +136,9 @@ async function lookupDbWifiAnchors(aps, deviceId = DEFAULT_DEVICE_ID) {
   const normDev = cleanDeviceId(deviceId);
   const cacheKey = `loc:anchor:${normDev}:${macs.slice(0, 6).join(',')}`;
   return cachedQuery(cacheKey, 300000, async () => {
-    const devKeys = Array.from(new Set([`DEVICE:${normDev}`, 'DEVICE:sonometri-esp32s3-01', 'DEVICE:suara-esp32s3-01']));
+    const devKeys = normDev === DEFAULT_DEVICE_ID
+      ? ['DEVICE:sonometri-esp32s3-01', 'DEVICE:suara-esp32s3-01']
+      : [`DEVICE:${normDev}`];
     const pg = await getPg();
     if (pg) {
       // Prefer exact BSSID match, or pinned device GPS anchor
@@ -820,7 +822,8 @@ export async function queryDevices() {
   return cachedQuery('devices:list', 45000, async () => {
     const defaults = new Map([
       ['sonometri-esp32s3-01', { device_id: 'sonometri-esp32s3-01', label: 'Node 1: ESP32 S3 (1_esp32s3)', source_mode: '1_esp32s3', online: false, laeq_db: null, ts_ms: null, geo_city: null }],
-      ['sonometri-rpi4-01',    { device_id: 'sonometri-rpi4-01',    label: 'Node 2: Raspberry Pi 4 (2_rpi4)', source_mode: '2_rpi4', online: false, laeq_db: null, ts_ms: null, geo_city: null }]
+      ['sonometri-rpi4-01',    { device_id: 'sonometri-rpi4-01',    label: 'Node 2: SONOMETRI (2_esp32s3)', source_mode: '2_esp32s3', online: false, laeq_db: null, ts_ms: null, geo_city: null }],
+      ['sonometri-esp32s3-03', { device_id: 'sonometri-esp32s3-03', label: 'Node 3: ESP32 S3 (3_esp32s3)', source_mode: '3_esp32s3', online: false, laeq_db: null, ts_ms: null, geo_city: null }]
     ]);
     const pg = await getPg();
     if (pg) {
@@ -837,9 +840,11 @@ export async function queryDevices() {
         const prev = defaults.get(id);
         if (!prev || !prev.ts_ms || tsMs > prev.ts_ms) {
           const src = cleanSourceMode(r.source_mode);
-          const lbl = id.includes('rpi4')
-            ? `Node 2: Raspberry Pi 4 (${src})`
-            : (id === 'sonometri-esp32s3-01' ? `Node 1: ESP32 S3 (${src})` : `${id} (${src})`);
+          const lbl = id === 'sonometri-esp32s3-01'
+            ? `Node 1: ESP32 S3 (${src})`
+            : (id === 'sonometri-rpi4-01'
+              ? `Node 2: ${src.includes('rpi4') ? 'Raspberry Pi 4' : 'ESP32 S3'} (${src})`
+              : (id === 'sonometri-esp32s3-03' ? `Node 3: ESP32 S3 (${src})` : `${id} (${src})`));
           defaults.set(id, {
             device_id: id,
             label: lbl,
@@ -882,7 +887,7 @@ export async function queryReadings(rangeKey = '24h', limit = 1200, deviceId = '
   const pg = await getPg();
   if (pg) {
     let sql = `SELECT device_id, seq, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
-                      laeq_db, lzeq_db, dom_hz, oct31, sram_free, psram_free, rssi, oled_ok, source_mode,
+                      laeq_db, lzeq_db, laf_max_db, l10_db, l90_db, dom_hz, oct31, sram_free, psram_free, rssi, oled_ok, source_mode,
                       client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m
                  FROM suara_readings
                 WHERE recorded_at >= TO_TIMESTAMP($1 / 1000.0)`;
@@ -909,7 +914,7 @@ export async function queryReadings(rangeKey = '24h', limit = 1200, deviceId = '
 
   if (sqliteDb) {
     const rows = sqliteDb.prepare(
-      `SELECT device_id, seq, ts_ms, recorded_at, laeq_db, lzeq_db, dom_hz, oct31, sram_free, psram_free, rssi, oled_ok, source_mode,
+      `SELECT device_id, seq, ts_ms, recorded_at, laeq_db, lzeq_db, laf_max_db, l10_db, l90_db, dom_hz, oct31, sram_free, psram_free, rssi, oled_ok, source_mode,
               client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m
          FROM suara_readings
         WHERE ts_ms >= ? AND (? = 0 OR ts_ms <= ?)
@@ -1738,35 +1743,118 @@ export function computeSummary(rows, tzParam = 'WIB') {
 }
 
 export function toCsv(rows) {
-  const BAND_FREQS_22 = [63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000];
-  const bandCols = BAND_FREQS_22.map(f => `band_${f}Hz`);
-  const header = ['recorded_at', 'device_id', 'seq', 'laeq_db', 'lzeq_db', 'dom_hz', ...bandCols, 'geo_lat', 'geo_lon', 'geo_city'].join(',') + '\n';
+  // Clean strictly-typed 31-band (20 Hz .. 20 kHz) CSV schema for direct Excel/Python/MATLAB processing:
+  //   string: timestamp_utc, device_id, geo_city, freq_char_type, time_char_type
+  //   int   : seq
+  //   float : laeq_dBA, lzeq_dBZ, dominant_freq_Hz, band_20Hz..band_20000Hz, geo_lat, geo_lon, deltas, tonal_freq_Hz, tonal_prominence_dB
+  const BAND_FREQS_31 = [
+    20, 25, 31.5, 40, 50,
+    63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630,
+    800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000,
+    10000, 12500, 16000, 20000
+  ];
+  const bandCols = BAND_FREQS_31.map(f => `band_${f}Hz`);
+  const header = [
+    'timestamp_utc', 'device_id', 'seq', 'laeq_dBA', 'lzeq_dBZ', 'dominant_freq_Hz',
+    ...bandCols,
+    'geo_lat', 'geo_lon', 'geo_city',
+    'lzeq_minus_laeq_dB', 'lafmax_minus_laeq_dB', 'l10_minus_l90_dB',
+    'tonal_freq_Hz', 'tonal_prominence_dB',
+    'freq_char_type', 'time_char_type'
+  ].join(',') + '\n';
   const csvEsc = v => {
     if (v === null || v === undefined) return '';
     const s = String(v);
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  // Native Excel / Google Sheets / pandas / MATLAB DateTime format: "YYYY-MM-DD HH:MM:SS" (UTC)
+  const fmtExcelUtc = raw => {
+    if (raw === null || raw === undefined || raw === '') return '';
+    const d = raw instanceof Date ? raw : new Date(raw);
+    if (Number.isNaN(d.getTime())) return String(raw);
+    return d.toISOString().slice(0, 19).replace('T', ' ');
   };
   const body = rows.map(r => {
     let oct = r.oct31;
     if (typeof oct === 'string') {
       try { oct = JSON.parse(oct); } catch { oct = null; }
     }
-    const bands = BAND_FREQS_22.map((_, i) => {
-      if (!Array.isArray(oct) || oct.length < 27) return '';
-      const v = Number(oct[5 + i]);
+    const bands = BAND_FREQS_31.map((_, i) => {
+      if (!Array.isArray(oct) || i >= oct.length) return '';
+      const v = Number(oct[i]);
       return (Number.isFinite(v) && v > -110) ? v.toFixed(2) : '';
     });
+
+    const toNum = v => (v === null || v === undefined || v === '') ? NaN : Number(v);
+    const laeq = toNum(r.laeq_db);
+    const lzeq = toNum(r.lzeq_db);
+    const domHz = toNum(r.dom_hz);
+    const lafMax = toNum(r.laf_max_db);
+    const l10 = toNum(r.l10_db);
+    const l90 = toNum(r.l90_db);
+    const seqVal = toNum(r.seq);
+
+    const lzMinusLa = (Number.isFinite(lzeq) && Number.isFinite(laeq)) ? (lzeq - laeq) : null;
+    const peakDelta = (Number.isFinite(lafMax) && Number.isFinite(laeq) && lafMax > -110) ? Math.max(0, lafMax - laeq) : null;
+    const spread = (Number.isFinite(l10) && Number.isFinite(l90) && l10 > -110 && l90 > -110) ? Math.max(0, l10 - l90) : null;
+
+    // Derive clean typed Frequency & Time Characteristics (ISO 1996-2 / Murphy & King)
+    let freqType = 'BROADBAND';
+    let tonalFreq = 0.0;
+    let tonalProm = 0.0;
+    if (Array.isArray(oct) && oct.length >= 27) {
+      let bestExcess = -1, bestProm = 0, bestFreq = 0;
+      for (let i = 5; i <= 25; i++) {
+        const cur = Number(oct[i]), prev = Number(oct[i - 1]), next = Number(oct[i + 1]);
+        if (!Number.isFinite(cur) || !Number.isFinite(prev) || !Number.isFinite(next)) continue;
+        const prom = cur - Math.max(prev, next);
+        const f = BAND_FREQS_31[i];
+        const thresh = (f <= 125) ? 15 : ((f <= 400) ? 8 : 5);
+        const excess = prom - thresh;
+        if (excess >= 0 && excess > bestExcess) {
+          bestExcess = excess; bestProm = prom; bestFreq = f;
+        }
+      }
+      if (bestExcess >= 0) {
+        freqType = 'TONAL';
+        tonalFreq = bestFreq;
+        tonalProm = bestProm;
+      } else if (lzMinusLa !== null && lzMinusLa >= 10) {
+        freqType = 'LOW_FREQ_NOISE';
+      }
+    } else if (lzMinusLa !== null && lzMinusLa >= 10) {
+      freqType = 'LOW_FREQ_NOISE';
+    }
+
+    let timeType = '';
+    if (peakDelta !== null && peakDelta >= 10) {
+      timeType = 'IMPULSIVE';
+    } else if (spread !== null && spread >= 6) {
+      timeType = 'FLUCTUATING';
+    } else if (spread !== null || peakDelta !== null) {
+      timeType = 'STEADY';
+    }
+
+    const latVal = (r.geo_lat !== null && r.geo_lat !== undefined) ? Number(r.geo_lat) : NaN;
+    const lonVal = (r.geo_lon !== null && r.geo_lon !== undefined) ? Number(r.geo_lon) : NaN;
     return [
-      r.recorded_at instanceof Date ? r.recorded_at.toISOString() : (r.recorded_at ?? ''),
+      fmtExcelUtc(r.recorded_at),
       r.device_id ?? '',
-      r.seq ?? '',
-      r.laeq_db ?? '',
-      r.lzeq_db ?? '',
-      r.dom_hz ?? '',
+      Number.isFinite(seqVal) ? Math.trunc(seqVal) : '',
+      Number.isFinite(laeq) ? laeq.toFixed(2) : '',
+      Number.isFinite(lzeq) ? lzeq.toFixed(2) : '',
+      Number.isFinite(domHz) ? domHz.toFixed(1) : '',
       ...bands,
-      r.geo_lat ?? '',
-      r.geo_lon ?? '',
-      csvEsc(r.geo_city ?? '')
+      Number.isFinite(latVal) ? latVal.toFixed(5) : '',
+      Number.isFinite(lonVal) ? lonVal.toFixed(5) : '',
+      csvEsc(r.geo_city ?? ''),
+      lzMinusLa !== null ? lzMinusLa.toFixed(2) : '',
+      peakDelta !== null ? peakDelta.toFixed(2) : '',
+      spread !== null ? spread.toFixed(2) : '',
+      tonalFreq.toFixed(1),
+      tonalProm.toFixed(2),
+      freqType,
+      timeType
     ].join(',');
   }).join('\n');
   return header + body + (body ? '\n' : '');

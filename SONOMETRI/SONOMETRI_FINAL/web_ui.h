@@ -348,7 +348,7 @@ pre.json-box{background:var(--view);color:#d7dde8;padding:12px;border-radius:12p
     <div class="sec-head">
       <div>
         <div class="lbl">02 Analisis Frekuensi IEC 61260</div>
-        <h2 class="sec-title">Spektrum Sepertiga Oktaf (63 Hz – 8 kHz)</h2>
+        <h2 class="sec-title">Spektrum Sepertiga Oktaf (63 Hz - 8 kHz)</h2>
       </div>
       <div class="btn-grp">
         <button class="btn active" data-viz="oct" type="button">Pita 1/3 Oktaf</button>
@@ -367,7 +367,7 @@ pre.json-box{background:var(--view);color:#d7dde8;padding:12px;border-radius:12p
         <div>
           <div class="card-hdr" style="margin-bottom:8px">
             <span class="card-t">Pita Sepertiga Oktaf Time-Domain (IIR Multi-Rate)</span>
-            <span class="lbl num">B200 · 63 Hz – 8 kHz</span>
+            <span class="lbl num">B200 (63 Hz - 8 kHz)</span>
           </div>
           <canvas id="cv-oct" class="vp" width="840" height="250"></canvas>
         </div>
@@ -864,7 +864,7 @@ function drawOctave(oct){
       const py=H-22-((Math.max(20,Math.min(120,octPk[i]))-20)/100)*(H-32);
       ctx.fillStyle='#f0a06a'; ctx.fillRect(x, py-1, Math.max(3,bw-3), 2);
     }
-    if(i%3===0 || i===n-1){ ctx.fillStyle='#b8bcc4'; ctx.fillText(bandLbl[i]||'', x-2, H-6); }
+    if(i%3===0 || i===n-1){ ctx.fillStyle='#b8bcc4'; ctx.textAlign=(i===n-1)?'right':'left'; ctx.fillText(bandLbl[i]||'', (i===n-1)?(W-4):(x-2), H-6); ctx.textAlign='left'; }
   }
 }
 
