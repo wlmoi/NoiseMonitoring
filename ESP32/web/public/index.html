@@ -5421,12 +5421,9 @@ function wire24BarHover(canvasId, tipId) {
     const v = g.vals[idx];
     const c = g.cnts[idx];
     const vm = g.minsArr ? g.minsArr[idx] : Math.min(60, c);
-    const statusTxt = vm >= 60
-      ? ('Lengkap (' + vm + '/60 menit)')
-      : (vm > 0 ? ('Tidak lengkap (' + vm + '/60 menit)') : 'Tidak lengkap (0/60 menit)');
     tip.innerHTML = '<div><b>Jam ' + hrDisp + ' ' + currentTz + '</b></div>' +
       '<div>' + g.opts.label + ': <b>' + (v !== null ? (fmtNum(v, 1) + ' ' + g.opts.unit) : 'Belum ada data') + '</b></div>' +
-      '<div style="opacity:.9">B200: ' + statusTxt + '</div>' +
+      (vm > 0 ? '<div style="opacity:.85">' + vm + '/60 menit terekam</div>' : '') +
       (c > 0 ? '<div style="opacity:.8">' + c + ' baris tercatat</div>' : '');
     placeTip(tip, rect.width, mx, 175);
   };
@@ -6150,9 +6147,6 @@ function onDiurnalMove(e) {
   const val = arr[hr];
   const cnt = curDiurnal && Array.isArray(curDiurnal.hourly_counts) ? curDiurnal.hourly_counts[hr] : 0;
   const vm = curDiurnal && Array.isArray(curDiurnal.hourly_valid_mins) ? curDiurnal.hourly_valid_mins[hr] : Math.min(60, cnt);
-  const b200Status = vm >= 60
-    ? (currentLang === 'en' ? ('Complete (' + vm + '/60 min)') : ('Lengkap (' + vm + '/60 menit)'))
-    : (currentLang === 'en' ? ('Incomplete (' + vm + '/60 min)') : ('Tidak lengkap (' + vm + '/60 menit)'));
   const mn = curDiurnal && Array.isArray(curDiurnal.hourly_min) ? curDiurnal.hourly_min[hr] : null;
   const mxv = curDiurnal && Array.isArray(curDiurnal.hourly_max) ? curDiurnal.hourly_max[hr] : null;
   const dLbl = curDiurnal ? fmtDateLabel(curDiurnal.selected_date) : '';
@@ -6160,7 +6154,7 @@ function onDiurnalMove(e) {
     '<div><b>' + dLbl + '</b></div>' +
     '<div>' + tr('hour_lbl') + ' ' + String(hr).padStart(2, '0') + ':00' + (currentLang === 'en' ? ' to ' : ' hingga ') + String(hr).padStart(2, '0') + ':59 ' + currentTz + '</div>' +
     '<div>' + (val !== null && Number.isFinite(val) ? ('LAeq ' + fmtNum(val, 1) + ' dBA') : tr('no_hour_data')) + '</div>' +
-    '<div>B200: ' + b200Status + '</div>' +
+    (vm > 0 ? ('<div>' + vm + '/60 ' + (currentLang === 'en' ? 'min recorded' : 'menit terekam') + '</div>') : '') +
     (val !== null && Number.isFinite(val) && mn !== null ? ('<div>Min ' + fmtNum(mn, 1) + (currentLang === 'en' ? ', Max ' : ', Maks ') + fmtNum(mxv, 1) + ' dBA (' + cnt + (currentLang === 'en' ? ' samples)' : ' sampel)') + '</div>') : '');
   placeTip(diurnalTipEl, rect.width, mx, 190);
 }
@@ -6226,7 +6220,7 @@ async function fetchLiveTick() {
       if (d && d.ok && d.latest) {
         const merged = { ...lastData, online: d.online, backend: d.backend || lastData.backend, latest: d.latest };
         const incoming = (Array.isArray(d.recent_batch) && d.recent_batch.length > 0) ? d.recent_batch : [d.latest];
-        if (currentRange === '1h' && Array.isArray(lastData.points)) {
+        if ((currentRange === '1h' || currentRange === '6h' || currentRange === '24h' || currentRange === 'all') && Array.isArray(lastData.points)) {
           const pts = lastData.points;
           const tailTs = pts.length > 0 ? pts[pts.length - 1].ts_ms : 0;
           const freshPts = incoming.filter(p => p && p.ts_ms > tailTs);

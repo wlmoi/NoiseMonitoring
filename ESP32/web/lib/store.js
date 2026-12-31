@@ -1127,10 +1127,18 @@ export async function queryLatestEnrichedFast(includeSpectrum = true, deviceId =
   if (!recent || recent.length === 0) return null;
   const latest = { ...recent[recent.length - 1] };
   if (spec) {
-    latest.oct31 = spec.oct31 || null;
+    const hasFresherLive = Boolean(spec.live_ts_ms && spec.live_ts_ms > (latest.ts_ms || 0) && Array.isArray(spec.oct31));
+    if (hasFresherLive) {
+      latest.oct31 = spec.oct31;
+      if (spec.laeq_db != null) latest.laeq_db = spec.laeq_db;
+      if (spec.lzeq_db != null) latest.lzeq_db = spec.lzeq_db;
+      if (spec.dom_hz != null) latest.dom_hz = spec.dom_hz;
+      latest.live_ts_ms = spec.live_ts_ms;
+    } else if (!Array.isArray(latest.oct31) || latest.oct31.length === 0) {
+      latest.oct31 = spec.oct31 || null;
+    }
     latest.fft96 = spec.fft96 || null;
     latest.wave64 = spec.wave64 || null;
-    if (spec.live_ts_ms) latest.live_ts_ms = spec.live_ts_ms;
   }
   return latest;
 }
