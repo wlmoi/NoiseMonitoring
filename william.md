@@ -1027,3 +1027,28 @@ Format tiap baris: **Keputusan** -> **Alasan** -> **Alternatif yang ditolak** ->
    - **Simulasi Kasus Bising 2 Jam Nonstop** (hujan deras, proyek konstruksi, atau lalu lintas padat):
      - **Event Audio Recorder `.WAV` (`48 kHz`, 16-bit PCM = `96 KB/s`)**: 2 jam = **`~691 MB`**. Partisi LittleFS (`9,87 MB`) langsung **penuh dalam 1 menit 42 detik**, memicu penulisan Flash terus-menerus, peningkatan suhu, boros baterai, dan risiko mengganggu pencatatan CSV utama.
      - **Arsitektur SONOMETRI Aktif (Rekap 60s + 31 Pita + Konsep C)**: 2 jam = hanya **`120` baris CSV = `~45 KB`** (**`0,45%`** dari LittleFS), suhu tetap dingin, daya hemat, dan profil kebisingan tetap terekam utuh.
+
+
+### 18.8 Perbandingan Multi-Platform (ESP32-S3 N16R8 vs STM32F4/H7, Teensy 4.1, RP2350, ESP32 Classic, & Raspberry Pi) (1 Januari 2027, 10:12 WIB)
+
+Untuk menjawab secara objektif mengapa **`ESP32-S3-WROOM-1-N16R8`** dipilih sebagai pemroses utama sistem **3-Node SONOMETRI** dibandingkan alternatif MCU/SBC populer lainnya:
+
+| Parameter | **ESP32-S3 N16R8 (Dipilih)** | **STM32F407 / F411** | **STM32H743 / H750** | **Teensy 4.1 (i.MX RT1062)** | **RP2350 (Pico 2 W)** | **ESP32 Classic** | **RPi Zero 2 W / RPi 4** |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **CPU & Arsitektur** | **Dual-Core LX7 240 MHz** | Single Cortex-M4F 100 - 168 MHz | Single Cortex-M7F 480 MHz | Single Cortex-M7 600 MHz | Dual Cortex-M33 150 MHz | Dual LX6 240 MHz | Quad Cortex-A53/A72 1 - 1,5 GHz |
+| **FPU & Akselerasi DSP** | **FP32 Hardware + Vector SIMD (PIE)** | FP32 + CMSIS-DSP | **FP64 + FP32** + CMSIS-DSP | **FP64 + FP32** | FP32 + DSP ext | FP32 (tanpa Vector SIMD) | FP64 + NEON SIMD |
+| **Internal SRAM** | **512 KB** | 128 - 192 KB | **1 MB** (H743) | **1 MB** | 520 KB | 520 KB | 512 MB - 4 GB (LPDDR) |
+| **PSRAM On-Module** | **8 MB Octal PSRAM (terintegrasi)** | **0** (butuh IC eksternal) | **0** (butuh SDRAM eksternal) | 0 (harus solder manual) | **0** | 0 (WROVER max 4 MB QSPI) | RAM sistem |
+| **Flash Internal** | **16 MB** (LittleFS 9,87 MB = 16 hari) | 512 KB - 1 MB (wajib SD card) | 128 KB - 2 MB (wajib QSPI/SD) | 8 MB (+ slot SD) | 4 MB (sempit tanpa SD) | 4 MB (sempit untuk log) | Wajib MicroSD (OS Linux) |
+| **I2S 24-bit Hardware** | **2x I2S + GDMA native** | 2x I2S/SPI + DMA | 4x SAI/I2S + DMA | 2x I2S/TDM + DMA | Tidak ada (emulasi PIO) | 2x I2S + DMA | 1x I2S (driver ALSA) |
+| **Wi-Fi + TLS + SNTP Built-in** | **YA (2,4 GHz + WPA2-EAP eduroam + HW AES/SHA)** | **TIDAK** (wajib modul Wi-Fi luar) | **TIDAK** (wajib modul Wi-Fi luar) | **TIDAK** (wajib modul luar) | Ya (CYW43439, EAP terbatas) | Ya (tanpa USB CDC native) | Ya (Linux stack) |
+| **Daya Aktif Total (DSP + Wi-Fi)** | **`~0,75 - 0,85 W`** (10 Ah > 24 jam) | `~0,6 - 0,9 W` (+ modul Wi-Fi) | `~1,0 - 1,5 W` (+ modul Wi-Fi) | `~0,9 - 1,3 W` (+ modul Wi-Fi) | `~0,5 - 0,7 W` | `~0,8 - 1,0 W` | **`2,5 - 5,0 W`** (boros baterai) |
+| **Ketahanan Mati Listrik** | **Sangat tinggi** (FreeRTOS + LittleFS) | Sangat tinggi | Sangat tinggi | Sangat tinggi | Sangat tinggi | Sangat tinggi | **Rendah** (SD Linux rentan corrupt) |
+| **Estimasi Biaya / Node Siap Cloud** | **`~Rp 100 - 130 rb`** | `~Rp 200 - 300 rb` (+ Wi-Fi) | `~Rp 380 - 550 rb` (+ Wi-Fi) | `~Rp 650 - 800 rb` (+ Wi-Fi) | `~Rp 130 - 180 rb` (+ SD) | `~Rp 70 - 100 rb` | `~Rp 450 rb - 1,3 jt` |
+
+#### Kesimpulan Rasionalitas Pemilihan `ESP32-S3-WROOM-1-N16R8`:
+1. **Mengapa STM32 (F4 / H7 / WB) Tidak Dipilih**: Tidak ada Wi-Fi built-in (termasuk seri STM32WB yang hanya BLE/Zigbee), sehingga wajib menambah chip Wi-Fi kedua (2 MCU, 2 firmware, 2 jalur power, harga naik 2 - 3x per node). Selain itu, CPU 480 MHz FP64 pada STM32H7 *overkill* karena filter bank 31-pita kita sudah mencapai galat `< 0,16 dB` hanya dengan beban CPU **`37,7%`** pada ESP32-S3, dan batas akurasi fisik ada pada kapsul MEMS INMP441.
+2. **True Single-Chip Autonomous Node**: Satu modul ber-shield logam menggabungkan Dual-Core 240 MHz + 16 MB Flash + 8 MB Octal PSRAM + I2S GDMA + Wi-Fi WPA2-Enterprise (`eduroam`) + akselerator TLS hardware pada daya `< 0,85 W`.
+3. **Isolasi Dual-Core Deterministik**: Core 1 (Pri 6) khusus menangani akuisisi I2S 48 kHz + DSP 31-pita, sementara Core 0 (Pri 1) menangani Wi-Fi/TLS/SNTP sehingga terbukti **0 dropped samples**.
+4. **Headroom `8 MB Octal PSRAM` (`7,98 MB` Bebas) & `16 MB` Flash Built-in**: Memberi retensi offline `16 - 17 hari` tanpa MicroSD wajib serta ruang ekspansi sampling `96.000` sampel / TinyML tanpa perlu desain jalur SDRAM eksternal di PCB.
+5. **Skalabilitas Biaya 3 Node**: Total biaya 3 node ESP32-S3 N16R8 (`~Rp 350 rb`) lebih rendah daripada 1 unit STM32H7 + modul Wi-Fi maupun 1 unit Raspberry Pi 4, dengan 1 codebase firmware tunggal.
