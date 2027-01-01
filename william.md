@@ -1003,3 +1003,27 @@ Format tiap baris: **Keputusan** -> **Alasan** -> **Alternatif yang ditolak** ->
 | Node-3 | **Belum di-flash** | Jalankan `upload_sonometri.ps1 -Upload -FlashOnly -Port COMx` lalu CLI `node Node-3` |
 | Kalibrasi akhir vs SLM kelas 1 / kalibrator 94 dB | **Belum** | `Layer1po` masih baseline `-25,58 dB` |
 | EMI 315 Hz di hardware | **Belum** | Perlu RC decoupling & star-power di PCB final |
+
+
+### 18.7 Evaluasi Pemilihan ESP32-S3-WROOM-1-N16R8, Eksploitasi 8 MB Octal PSRAM untuk Sampling, & Penolakan Event Audio Recorder `.WAV` (1 Januari 2027, 09:55 WIB)
+
+1. **Mengapa `ESP32-S3-WROOM-1-N16R8` Sudah Optimal (Sweet-Spot Terbaik)**:
+   - Varian **`N16R8` (16 MB QIO Flash + 8 MB Octal PSRAM)** sudah berada di kelas teratas lini resmi `ESP32-S3-WROOM-1`.
+   - Varian lebih besar seperti `N32R8V` (32 MB Flash) tidak diperlukan karena firmware aplikasi baru memakai `42%` (`1,27 MB` dari `3 MB`) dan LittleFS `9,87 MB` sudah memuat `16 - 17 hari` CSV 31-pita.
+   - Chip di atasnya seperti `ESP32-P4` (400 MHz dual RISC-V) tidak memiliki Wi-Fi internal sehingga justru menambah IC/komponen eksternal.
+   - **Upgrade hardware yang lebih relevan di tahap PCB/outdoor**:
+     - Memakai modul **`ESP32-S3-WROOM-1U-N16R8`** (konektor antena eksternal IPEX/u.FL) untuk casing outdoor atau lokasi jauh dari router Wi-Fi (`+3` sampai `+6 dB` margin sinyal).
+     - Memakai **board non-CAM / Custom PCB** (tanpa jalur kamera OV5640 yang tidak dipakai) dengan rail daya `3,3 V` + LDO/RC decoupling terpisah untuk INMP441 dan OLED agar EMI `315 Hz` hilang tuntas di level hardware.
+
+2. **Arsitektur Memori Hibrida: Menjaga Real-Time di Internal SRAM sambil Mengeksploitasi `8 MB Octal PSRAM` (`7,98 MB` Bebas)**:
+   - **Jalur Real-Time Kritis Tetap di Internal SRAM (`512 KB`)**: DMA I2S0 (`32 KB`) dan state filter bank IIR 31-pita (`1.872 B`) wajib berada di Internal SRAM agar bebas *cache-miss* bus OPI SPI saat Flash LittleFS menulis atau Wi-Fi/TLS sedang aktif (`0` dropped samples).
+   - **Eksploitasi `7,98 MB` Octal PSRAM Bebas untuk Sampling & Analisis Tingkat Lanjut (Tetap Privacy-Preserving)**:
+     - **Buffer Jendela Penuh `96.000` Sampel (`384 KB` `float32` = `< 5%` PSRAM)**: Menampung satu blok penuh 2 detik audio mentah di PSRAM untuk analisis spektrum resolusi tinggi (`0,5 Hz`) secara *on-demand* (saat kalibrasi/inspeksi nada) tanpa mengganggu jalur akuisisi real-time Core 1.
+     - **Tensor Arena & Mel-Spectrogram TinyML (`300 KB - 1 MB` di PSRAM)**: Saat klasifikasi sumber suara di edge diaktifkan, seluruh tensor arena `TFLite Micro` dan matriks spektrogram 2D ditempatkan di PSRAM sehingga heap Internal SRAM untuk Wi-Fi/TLS tetap lega.
+     - **Ring Buffer Histori Metrik 2-Detik di RAM**: Menyimpan ribuan snapshot `2 detik` (`LAeq`, `LZeq`, 31 pita) di PSRAM untuk pemantauan grafik resolusi tinggi di web lokal dengan `0` keausan Flash.
+
+3. **Alasan Penolakan Fitur Event Audio Recorder (`.WAV` Ring Buffer) secara Kuantitatif & Etis**:
+   - **Privacy-by-Design**: Sebagai instrumen pemantau kebisingan lingkungan/kampus/permukiman sesuai semangat IEC 61672, alat sengaja hanya menyimpan besaran energi akustik dan karakter fisika sinyal (Konsep C: `IMPULSIVE`, `FLUCTUATING`, `STEADY`, `TONAL`, `LOW FREQ NOISE`, `BROADBAND`), tanpa pernah merekam suara/percakapan manusia.
+   - **Simulasi Kasus Bising 2 Jam Nonstop** (hujan deras, proyek konstruksi, atau lalu lintas padat):
+     - **Event Audio Recorder `.WAV` (`48 kHz`, 16-bit PCM = `96 KB/s`)**: 2 jam = **`~691 MB`**. Partisi LittleFS (`9,87 MB`) langsung **penuh dalam 1 menit 42 detik**, memicu penulisan Flash terus-menerus, peningkatan suhu, boros baterai, dan risiko mengganggu pencatatan CSV utama.
+     - **Arsitektur SONOMETRI Aktif (Rekap 60s + 31 Pita + Konsep C)**: 2 jam = hanya **`120` baris CSV = `~45 KB`** (**`0,45%`** dari LittleFS), suhu tetap dingin, daya hemat, dan profil kebisingan tetap terekam utuh.
