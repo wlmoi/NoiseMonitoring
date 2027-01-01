@@ -923,3 +923,83 @@ Ditemukan 4 penyebab mengapa `F` terasa tertinggal dibanding `LAeq` dan `LZeq`, 
 2. **CSV 31-Pita Excel-Native & Bug Fix End-to-End**:
    - Format `timestamp_utc` diubah ke **`YYYY-MM-DD HH:MM:00`** (langsung terbaca sebagai DateTime asli di Excel; JSON API tetap ISO-8601 `T...Z` untuk PostgreSQL `TIMESTAMPTZ`) pada 46 kolom lokal ([`sonometri_minute.h`](SONOMETRI/SONOMETRI_FINAL/sonometri_minute.h)) dan 47 kolom cloud ([`ESP32/web/lib/store.js`](ESP32/web/lib/store.js)), mencakup seluruh 31 pita `20 Hz - 20000 Hz`.
    - Perbaikan bug `fmtHz` di [`ESP32/web/public/index.html`](ESP32/web/public/index.html) (`10 kHz` dan `20 kHz` sebelumnya terpotong menjadi `1 kHz` / `2 kHz`, sudah dideploy `READY` ke Vercel), proteksi histogram startup `L90` (`laf_db > -60 dB`), auto-rotasi LittleFS di kapasitas `88%`, komentar `[FLOWCHART 0..3]` di `SONOMETRI_FINAL.ino`, serta mode flash cepat `-FlashOnly` (~15 detik) di [`SONOMETRI/upload_sonometri.ps1`](SONOMETRI/upload_sonometri.ps1) dan panduan 3-node lengkap di [`SONOMETRI/howto.md`](SONOMETRI/howto.md).
+
+
+---
+
+## 18. Audit Design Choices SONOMETRI_FINAL (Alasan di Balik Setiap Keputusan Desain)
+
+**Tanggal audit:** 1 Januari 2027, 08:25 WIB (01:25 UTC)
+**Diaudit terhadap:** commit `3131f54` (`origin/main`), firmware yang sedang berjalan di **Node-1 (`COM11`, MAC `28:84:85:8c:02:f0`)** dan **Node-2 (`COM13`, MAC `28:84:85:65:5c:0c`, di-flash 31 Desember 2026 23:59 WIB)**, serta produksi web `https://sonometri.vercel.app` (deployment `sonometri-6u2xfcrur`, Ready).
+**Metode:** pembacaan langsung konstanta di kode (`calibration_layers.h`, `acoustic_dsp.h`, `oled_display.h`, `SONOMETRI_FINAL.ino`, `ESP32/web/lib/store.js`, `ESP32/web/api/history.js`) + data uji live A/B pada 30 sampai 31 Desember 2026.
+
+Format tiap baris: **Keputusan** -> **Alasan** -> **Alternatif yang ditolak** -> **Bukti / lokasi kode**.
+
+### 18.1 Akuisisi & DSP
+
+| # | Keputusan | Alasan | Alternatif yang Ditolak | Bukti / Lokasi |
+| :-- | :-- | :-- | :-- | :-- |
+| 1 | **Sampling 48 kHz, 24-bit I2S (INMP441)** | Nyquist 24 kHz menutup pita `20 kHz` (tepi atas `22,6 kHz`). 24-bit memberi rentang dinamik digital jauh di atas SNR mikrofon (`61 dBA`). | 44,1 kHz (tepi pita `20 kHz` terlalu mepet Nyquist). | `suara_dsp::kSampleRateHz` |
+| 2 | **Jendela integrasi 2 detik = `96.000` sampel** | Pita terendah (`20 Hz`, lebar `~4,6 Hz`) butuh waktu integrasi panjang agar varians statistik kecil. 2 s juga membagi 10 s (OLED) dan 60 s (CSV) secara eksak (5 dan 30 jendela). | 1 s (varians pita rendah lebih besar), 125 ms (hanya cocok untuk detektor Fast). | `kLiveWindowSec = 2u`, `kWindowsPer10s = 5`, `kWindowsPerMinute = 30` |
+| 3 | **Filter bank IIR time-domain multirate Base-2, bukan FFT** | FFT 4096 di 48 kHz hanya `11,72 Hz/bin`, padahal pita `63 Hz` lebarnya `~14,5 Hz` (1 bin), sehingga tidak bisa memenuhi mask IEC 61260-1. IIR multirate memakai 1 set koefisien untuk 10 oktaf (frekuensi ternormalisasi identik setelah desimasi ÷2), cuma `1.872 B` SRAM, dan kontinu tanpa reset. | FFT 4096 (resolusi rendah, `~48 KiB` SRAM); filter Python di Raspberry Pi dengan reset per detik (galat `-1,5 dB` di `20 Hz`). | `oct31_filterbank.h`, Bab 14.2 |
+| 4 | **Float32 di filter, double64 di akumulator energi** | ESP32-S3 punya FPU hardware float32 (1 siklus FMA). Akumulasi energi berjam-jam butuh mantissa 53-bit agar tidak drift. | Full double64 (emulasi software, `~15x` lebih lambat, CPU naik, chip lebih panas). | `commitChunk()` memakai `double total_sum_sq` |
+| 5 | **HPF orde-5 14 Hz default OFF (`kEnableHpfOrder5 = false`)** | Uji A/B live Node-1: selisih `<= 0,15 dB` di lab. Mematikannya membuka respons `12,5 - 20 Hz` dan hemat 3 biquad per sampel. INMP441 sendiri sudah punya HPF internal di sekitar `~10 Hz`. Masih bisa dinyalakan via `/api/hpf5?enable=1` atau CLI `hpf5 on` untuk lokasi berangin. | Selalu ON (memotong data infrasonik yang diminta). | `calibration_layers.h:39` |
+| 6 | **Kalibrasi setelah filter bank, bukan sebelumnya** | Sinyal dibiarkan di skala penuh saat melewati biquad, sehingga dynamic range di dalam filter tetap maksimal. Karena sistemnya linear, mengalikan gain sebelum atau sesudah filter secara matematis sama, tapi sesudah filter lebih aman dari sisi presisi angka. | Kalibrasi di depan filter (secara matematis setara, presisi numerik sedikit lebih buruk). | `dspStep4_ApplyCalibrationLayers()` |
+| 7 | **Kalibrasi 2 lapis terpisah: Layer 1 (sensitivitas, 1 angka) & Layer 2 (equalizer, 1 angka per pita)** | Dua pertanyaan berbeda: "berapa angka digital untuk 1 Pa?" (berubah kalau alat bergeser, dicek pakai kalibrator 94 dB) vs "di frekuensi mana mikrofon terlalu peka atau kurang peka?" (relatif tetap per jenis mikrofon + casing). Memisahkan keduanya membuat kalibrasi ulang lapangan cukup mengubah 1 angka. | 1 tabel gabungan 31 angka (kalibrasi ulang harus mengubah 31 angka). | `Layer1po = -25.58f`, `Layer2_*` di `calibration_layers.h` |
+| 8 | **Layer 1 berupa pengurangan dB (`-25,58 dB`), bukan penguat** | Dalam dB, menambah atau mengurangi = mengalikan gain linear (`10^(-25,58/20) = 0,0526x`). Angkanya negatif karena sinyal digital mentah lebih besar daripada tekanan Pascal sebenarnya setelah konversi sensitivitas nominal. | Tidak ada; ini hanya cara penulisan. | `updateCalGain()` |
+
+### 18.2 Mitigasi EMI 315 Hz
+
+| # | Keputusan | Alasan | Alternatif yang Ditolak | Bukti / Lokasi |
+| :-- | :-- | :-- | :-- | :-- |
+| 9 | **`Layer2_315Hz` tetap `+0,20 dB` (jujur)** | Filter di `314,98 Hz` terbukti datar (`-0,061 dB`). Masalahnya bukan respons mikrofon, tapi derau listrik dari OLED. | Menurunkan `Layer2_315Hz` ke `-10 dB` (ditolak: sinyal asli `60 - 100 dB` di 315 Hz ikut turun 10 dB, akurasi kelas 1 rusak). | `calibration_layers.h:58` |
+| 10 | **Pengurangan daya linear noise floor (`kOled315HzEmiFloorDb = 39,50 dB`), dijepit ke rata-rata 250 & 400 Hz** | Derau EMI bersifat aditif (menjumlah daya), jadi cara benar menghilangkannya adalah mengurangi daya, bukan mengali gain. Dijepit ke tetangga supaya tidak pernah lebih rendah dari lantai alami. Galat di sinyal asli: `<= 0,04 dB` di 60 dB, `0,00 dB` di 80 dB. Hanya aktif saat OLED ON dan mode simulasi OFF. | Gain negatif (rusak di sinyal keras); mematikan OLED total (kehilangan display). | `calSubtractOled315HzEmi()`; bukti A/B: OLED OFF -> 315 Hz turun dari `31 - 42,7 dB` ke `23,0 dB`, LAeq turun `6,02 dB` |
+| 11 | **OLED low-EMI: kontras `0x06`, header garis tipis (bukan blok putih)** | Arus charge-pump SH1106 sebanding dengan jumlah piksel menyala. Blok putih penuh = lonjakan arus = riak di rel 3,3 V yang dibagi dengan INMP441. | Kontras default `0x7F` dan banner terbalik (riak lebih tinggi `~70%`). | `oled_display.h` init `0x81, 0x06`, `drawHLine` |
+| 12 | **Solusi permanen di PCB: star-power + RC `100 - 220 Ohm` & `47 - 100 uF`** | Software hanya meredam; sumber derau harus diputus di hardware. | `1 kOhm + 1 uF` (ditolak: jatuh tegangan `~1,4 V` di arus `1,4 mA`, INMP441 bisa brownout di bawah `1,8 V`). | Bab 17.2 |
+
+### 18.3 Frekuensi Dominan & Karakteristik (Konsep C)
+
+| # | Keputusan | Alasan | Alternatif yang Ditolak | Bukti / Lokasi |
+| :-- | :-- | :-- | :-- | :-- |
+| 13 | **`F` = argmax murni 31 pita, tanpa hysteresis** | Pengguna melihat `F` telat dibanding LAeq/LZeq. Hysteresis `+1 dB` menahan pita lama. | Hysteresis `+1 dB` (dihapus 31 Des 2026). | `win_dom_hz` di `audioDspTask` |
+| 14 | **`F` di OLED 10 s memakai jendela 2 s terbaru, bukan rata-rata 10 s** | Rata-rata daya 10 s menyimpan "bayangan" nada lama yang lebih keras sampai 10 s. LAeq/LZeq tetap rata-rata 10 s (memang definisinya Leq), tapi `F` adalah "apa yang dominan sekarang". CSV 60 s tetap memakai argmax dari rata-rata 60 s agar konsisten dengan kolom pita di baris yang sama. | argmax rata-rata 10 s (telat sampai 10 s). | `newOled10s.dominant_hz = win_dom_hz` |
+| 15 | **Konsep C "Zero-Heat Profiler" di halaman 40 - 59 s, TinyML default OFF** | Semua indikator (`LZeq - LAeq`, `TONE - NBR`, `L10 - L90`, `LAFmax - LAeq`) dihitung dari data yang sudah ada, jadi beban CPU tambahan `~0%` dan ESP32 tidak makin panas. TinyML tetap bisa dinyalakan via tombol BOOT / web / CLI. | TinyML selalu ON (beban CPU + panas, belum ada model terlatih final). | `computeAcousticCharProfile()`, `kDefaultTinyMlEnabled` |
+| 16 | **Histogram L10/L90 mengabaikan `LAF <= -60 dB`** | Sampel nol saat startup masuk bin 0 dan membuat `L10 - L90 = 45 dB` palsu di menit pertama. | Tanpa guard (bug menit pertama). | `acoustic_dsp.h` guard `laf_db > -60.0f` |
+
+### 18.4 Waktu, Tampilan, & Arsitektur Task
+
+| # | Keputusan | Alasan | Alternatif yang Ditolak | Bukti / Lokasi |
+| :-- | :-- | :-- | :-- | :-- |
+| 17 | **Rekap menit ditutup tepat di `:00 UTC` (SNTP)** | 3 node dan cloud harus bisa dibandingkan baris-per-baris di timestamp yang sama. | Interval berbasis uptime (tiap node geser sendiri). | `sonometri_poc::nextMinute()` |
+| 18 | **OLED update tiap 10 s di `:00, :10, :20...`, 3 halaman per 20 s** | Angka statis 10 s lebih mudah dibaca manusia daripada angka yang berubah tiap detik, dan semua halaman membaca snapshot yang sama sehingga tidak ada angka yang saling bertentangan. | Refresh 8 FPS (angka loncat-loncat, arus OLED lebih tinggi). | `g_oled_10s`, `refreshOledDisplay()` |
+| 19 | **Skala grafik OLED linear `25, 40, 55, 70, 85, 100 dB` (`+15 dB = 9 px`)** | Tidak ada angka yang terlewat, jarak antar garis sama, batas 55 & 70 dB (Kepmen LH 48/1996) tepat jatuh di garis bantu. | `0 - 95 dB` (batang kecil, tidak kelihatan bergerak di ruangan tenang). | `oled_display.h` |
+| 20 | **Audio di Core 1 prioritas 6, cloud di Core 0 prioritas 1** | Wi-Fi stack ESP32 berjalan di Core 0. Memisahkan audio ke Core 1 dengan prioritas tertinggi menjamin `0` sampel hilang walau TLS handshake atau scan Wi-Fi sedang berjalan. | Satu core untuk semua (risiko DMA overflow saat TLS). | `SONOMETRI_FINAL.ino:3536-3537` |
+| 21 | **Fase startup tunggal `HARDWARE STARTUP` -> `SYNCING UTC` -> `START :00 (XXS)`** | Pengguna cukup melihat 1 fase, dan tahu persis berapa detik lagi pengukuran dimulai. Mikrofon dinyalakan setelah Wi-Fi tersambung agar lonjakan RF saat boot tidak masuk sinyal. | 3 fase terpisah (membingungkan). | `drawStartState()`, urutan `setup()` |
+
+### 18.5 Penyimpanan, Cloud, & Website
+
+| # | Keputusan | Alasan | Alternatif yang Ditolak | Bukti / Lokasi |
+| :-- | :-- | :-- | :-- | :-- |
+| 22 | **CSV lokal 46 kolom, cloud 47 kolom, semua tipe data eksplisit** | `timestamp_utc` = `YYYY-MM-DD HH:MM:00` (langsung DateTime di Excel), angka murni float/int tanpa satuan di sel, enum string untuk karakteristik, sel kosong untuk nilai tidak valid. Cloud menambah `seq`, `geo_lat`, `geo_lon` dan memakai `device_id`. | ISO-8601 `T...Z` di CSV (Excel membacanya sebagai teks). JSON API tetap ISO-8601 untuk PostgreSQL. | `sonometri_minute.h`, `store.js fmtExcelUtc` |
+| 23 | **LittleFS auto-rotasi di 88%** | Operasi 24/7 tidak pernah macet saat flash penuh (`~16 - 17 hari` data), sisa 12% untuk wear-leveling. | Berhenti menulis saat penuh. | `appendMinuteCsv()` |
+| 24 | **Antrean cloud persisten di flash, maks 180 baris (3 jam), hapus hanya setelah ACK** | Tahan mati listrik/reboot; data tidak hilang saat Wi-Fi putus. Server idempoten (`ON CONFLICT (device_id, recorded_at) DO NOTHING`) sehingga kirim ulang tidak membuat duplikat. | Antrean RAM (hilang saat reboot). | `kMaxCloudPendingLines = 180u` |
+| 25 | **Hanya kirim rekap 60 s, push live 4 s dimatikan (`kEnableCloudLiveOnlyPush = false`)** | Kuota Neon gratis `5 GB/bulan` egress. Rekap menit memakai `< 100 MB/bulan` untuk 3 node. | Push spektrum tiap 1 s / 4 s (pernah menghabiskan `96%` kuota dalam 4 hari). | `SONOMETRI_FINAL.ino:2619` |
+| 26 | **Stagger upload Node-1 `+1 s`, Node-2 `+4 s`, Node-3 `+7 s`** | Menghindari 3 TLS handshake + 3 insert Neon di detik yang sama. | Semua kirim di `:00`. | `cloudStaggerSecForNode()` |
+| 27 | **Website: `oct31` diambil atomik di query SQL yang sama dengan LAeq/LZeq/F** | Sebelumnya cache skalar dan cache spektrum punya TTL sendiri, sehingga angka menit baru bisa tampil bersama grafik menit lama. Sekarang satu baris = satu sumber kebenaran; diverifikasi `LZeq` hasil jumlah 31 batang = `48,83 dB` vs `LZeq` tampil `48,84 dB`. | 2 cache terpisah (bug 31 Des 2026). | `queryRecentScalar()` (`ROW_NUMBER() = 1`), `history.js` |
+| 28 | **Live tick web tiap 10 s, `cache: 'no-store'`, jeda saat tab tersembunyi** | Data baru hanya datang tiap 60 s; polling 10 s cukup menangkapnya dalam `< 15 s` tanpa membebani Neon. | Polling 1 s (boros egress). | `index.html` `setInterval(fetchLiveTick, 10000)` |
+| 29 | **Tooltip jam menampilkan `X/60 menit terekam`, bukan label "B200: Tidak lengkap"** | Informasi faktual netral; label status evaluatif dihapus atas permintaan. | Label `Lengkap/Tidak lengkap`. | commit `3131f54` |
+| 30 | **Tidak menyentuh tampilan SLM utama web** | Permintaan eksplisit pengguna; perbaikan web dibatasi ke bug (`fmtHz` 10/20 kHz, sinkronisasi spektrum, CSV). | | |
+
+### 18.6 Status Pemenuhan Spesifikasi per 1 Januari 2027
+
+| Aspek | Status | Catatan |
+| :-- | :-- | :-- |
+| DSP, filter bank 31 pita, LAeq/LZeq/F | **Memenuhi** | Terverifikasi live (1 kHz, 16 kHz, 300 Hz, pink noise) |
+| Sinkronisasi UTC & rekap 60 s | **Memenuhi** | Timestamp identik ESP32 vs cloud (uji 16:44:00 UTC) |
+| Penyimpanan offline >= 14 hari | **Memenuhi** | `~16 - 17 hari` + auto-rotasi |
+| Konsistensi ESP32 -> CSV -> Cloud -> Web | **Memenuhi** | Identik sampai 2 desimal |
+| Node-1 | **Siap** | Mikrofon aktif |
+| Node-2 | **Firmware siap** | Saat cek 17:00 UTC, INMP441 belum mengirim sinyal (`-34,74 dB`); periksa kabel `SCK/WS/SD/VDD/GND` |
+| Node-3 | **Belum di-flash** | Jalankan `upload_sonometri.ps1 -Upload -FlashOnly -Port COMx` lalu CLI `node Node-3` |
+| Kalibrasi akhir vs SLM kelas 1 / kalibrator 94 dB | **Belum** | `Layer1po` masih baseline `-25,58 dB` |
+| EMI 315 Hz di hardware | **Belum** | Perlu RC decoupling & star-power di PCB final |
