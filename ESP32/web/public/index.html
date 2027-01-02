@@ -1541,6 +1541,81 @@ body.auth-locked{overflow:hidden}
   .dsp-sim-card,#sec-about .about-hero,#sec-about .be-spot{padding:16px}
   .sim-cv-wrap,.sim-cv-wrap.tall,.sim-cv-wrap.wide{height:186px}
 }
+/* COMPACT ZERO-SCROLL DATA BENTO UI */
+#sec-data.active{
+  display:flex;flex-direction:column;gap:10px;
+  height:calc(100vh - 102px);min-height:540px;max-height:820px;overflow:hidden;
+}
+.data-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  flex:0 0 auto;
+}
+.data-bar-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.data-db-pill{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);font-size:.74rem;color:var(--ink2);font-weight:700;
+}
+.data-db-mini{width:64px;height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden}
+.data-db-mini .prog-fill{height:100%}
+.data-csv-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.data-csv-grp .btn{padding:5px 9px;font-size:.74rem;border-radius:8px;gap:4px}
+.data-csv-grp .btn svg{width:13px;height:13px}
+.data-kpis{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:0 0 auto;
+}
+.data-kpi{
+  background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;
+  display:flex;flex-direction:column;gap:2px;box-shadow:var(--sh);
+}
+.data-kpi-k{font-size:.69rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3)}
+.data-kpi-v{font-family:var(--mono);font-size:1.05rem;font-weight:800;color:var(--navy);line-height:1.2}
+.data-kpi-s{font-size:.7rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.data-bento{
+  display:grid;grid-template-columns:1fr 1.35fr;gap:10px;flex:1;min-height:0;overflow:hidden;
+}
+.data-col-l{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+.data-card{
+  background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+  box-shadow:var(--sh);display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden;
+}
+.data-card.grow{flex:1}
+.data-chdr{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;flex:0 0 auto;
+}
+.data-ct{
+  display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:800;color:var(--navy);
+}
+.data-ct svg{width:15px;height:15px;color:var(--blue)}
+.data-chdr .btn,.data-chdr .sel-pill{padding:3px 8px;font-size:.72rem;border-radius:7px}
+.data-map-box{
+  flex:1;min-height:90px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#eef4fb;
+}
+.data-map-box iframe{width:100%;height:100%;border:0;display:block}
+.data-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex:0 0 auto;
+  font-size:.71rem;color:var(--ink2);padding-top:2px;
+}
+.data-foot b{color:var(--navy);font-weight:700}
+.data-chart-box{position:relative;flex:1;min-height:95px;width:100%}
+.data-chart-box canvas{width:100%;height:100%;display:block}
+.data-tbl-box{
+  flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:10px;
+}
+.data-tbl-box table{width:100%;border-collapse:collapse;font-size:.76rem}
+.data-tbl-box th{
+  position:sticky;top:0;z-index:1;background:#f4f8fd;padding:6px 8px;
+  font-size:.7rem;text-align:left;color:var(--navy);border-bottom:1px solid var(--line);
+}
+.data-tbl-box td{padding:5px 8px;border-bottom:1px solid #eef3f9}
+.data-tbl-box tr:last-child td{border-bottom:none}
+@media(max-width:960px){
+  #sec-data.active{height:auto;max-height:none;overflow:visible}
+  .data-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .data-bento{grid-template-columns:1fr;overflow:visible}
+  .data-map-box{height:180px}
+  .data-chart-box{height:180px}
+  .data-tbl-box{max-height:300px}
+}
 </style>
 </head>
 <body>
@@ -1858,310 +1933,149 @@ body.auth-locked{overflow:hidden}
     </div>
   </section>
 
-  <!-- ==================== 02. DATA ==================== -->
+  <!-- ==================== 02. DATA (COMPACT ZERO-SCROLL BENTO) ==================== -->
   <section id="sec-data" class="sec">
-    <div class="sec-head">
-      <div>
-        <h2 class="sec-title" data-i18n="data_title">Analitik Data, Lokasi Alat, dan Unduhan Permanen</h2>
+    <div class="data-bar">
+      <div class="data-bar-l">
+        <h2 class="sec-title" data-i18n="data_title" style="margin:0;font-size:1.15rem">Data</h2>
+        <div class="data-db-pill" title="Cloud Storage">
+          <span id="dbUsedVal">0.0 MB</span>
+          <div class="data-db-mini"><div class="prog-fill" id="dbProgFill" style="width:1%"></div></div>
+          <span id="dbRowsVal">0</span>
+          <span style="opacity:.65" id="dbDays60s">0d</span>
+        </div>
       </div>
-      <div class="btn-grp" style="flex-wrap:wrap">
-        <a class="btn primary" href="/api/export.csv?range=1h">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>CSV 1 Jam</span>
-        </a>
-        <a class="btn primary" href="/api/export.csv?range=5h">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>CSV 5 Jam</span>
-        </a>
-        <a class="btn primary" href="/api/export.csv?range=24h">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>CSV 1 Hari</span>
-        </a>
-        <a class="btn primary" href="/api/export.csv?range=7d">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>CSV 7 Hari</span>
-        </a>
-        <a class="btn" href="/api/export.csv?range=all">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <span>CSV Semua</span>
-        </a>
+      <div class="data-csv-grp">
+        <a class="btn primary" href="/api/export.csv?range=1h"><span>CSV 1H</span></a>
+        <a class="btn primary" href="/api/export.csv?range=5h"><span>5H</span></a>
+        <a class="btn primary" href="/api/export.csv?range=24h"><span>24H</span></a>
+        <a class="btn primary" href="/api/export.csv?range=7d"><span>7D</span></a>
+        <a class="btn" href="/api/export.csv?range=all"><span>ALL</span></a>
+        <a class="btn" href="/api/metrics" target="_blank" rel="noopener"><span>API</span></a>
       </div>
     </div>
 
-    <!-- DEVICE LOCATION CARD (IP GEOLOCATION + OPENSTREETMAP) -->
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span data-i18n="loc_title">Lokasi Perangkat Berbasis Wi Fi WPS dan GPS (OpenStreetMap)</span>
-        </span>
-        <div class="btn-grp">
-          <button class="btn primary" id="btnLockGps" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
-            <span data-i18n="btn_lock_gps">Kunci Lokasi GPS HP</span>
-          </button>
-          <a class="btn" href="/api/location" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            <span data-i18n="btn_api_loc">API GET Lokasi</span>
-          </a>
-          <a class="btn cyan" id="osmExternalLink" href="https://www.openstreetmap.org/?mlat=-6.89056&mlon=107.61083#map=17/-6.89056/107.61083" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            <span data-i18n="btn_open_osm">Buka di OpenStreetMap</span>
-          </a>
-        </div>
+    <div class="data-kpis">
+      <div class="data-kpi">
+        <span class="data-kpi-k" data-i18n="k_avg">LAeq Avg</span>
+        <span class="data-kpi-v" id="sAvg">0.0 dBA</span>
+        <span class="data-kpi-s" id="sMinMax">Min 0.0 / Max 0.0</span>
       </div>
-
-      <div class="map-grid">
-        <div class="map-frame-wrap">
-          <iframe id="osmFrame" title="Peta Lokasi Perangkat SONOMETRI" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-            src="https://www.openstreetmap.org/export/embed.html?bbox=107.5957,-6.9015,107.6257,-6.8815&layer=mapnik&marker=-6.8915,107.6107"></iframe>
-        </div>
-
-        <div style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">
-          <div class="g2" style="gap:10px">
-            <div class="kpi">
-              <div class="kpi-top">
-                <span class="kpi-k" data-i18n="loc_ip">IP Publik Gateway</span>
-                <span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
-              </div>
-              <div class="kpi-v" id="locIp" style="font-size:.98rem">Menunggu IP</div>
-              <div class="kpi-s" data-i18n="loc_ip_sub">Terdeteksi otomatis saat ingest</div>
-            </div>
-
-            <div class="kpi">
-              <div class="kpi-top">
-                <span class="kpi-k" data-i18n="loc_city">Kota dan Wilayah</span>
-                <span class="kpi-ic cyn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
-              </div>
-              <div class="kpi-v" id="locCity" style="font-size:.98rem">Bandung, ID</div>
-              <div class="kpi-s" id="locSource">IP Geolocation Vercel Edge</div>
-            </div>
-          </div>
-
-          <div class="kpi">
-            <div class="kpi-top">
-              <span class="kpi-k" data-i18n="loc_coord">Koordinat Estimasi (Lintang, Bujur)</span>
-              <span class="kpi-ic nvy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></span>
-            </div>
-            <div class="kpi-v" id="locCoord">-6.8906, 107.6108</div>
-            <div class="kpi-s" id="locAddress" style="font-weight:700;color:var(--navy);margin-top:2px">Labtek VIII, Jalan Ganesha, Coblong, Bandung</div>
-            <div class="kpi-s" id="locAccNote" data-i18n="loc_note">Menggunakan Wi Fi Positioning System (BSSID sekitar via BeaconDB, Mylnikov GET, dan Fingerprint Kampus ITB Ganesha) serta kalibrasi 1 klik GPS HP.</div>
-          </div>
-        </div>
+      <div class="data-kpi">
+        <span class="data-kpi-k" data-i18n="k_over55">&gt; 55 dBA</span>
+        <span class="data-kpi-v" id="sOver55">0.0%</span>
+        <span class="data-kpi-s" id="sOver70">&gt; 70 dBA: 0.0%</span>
+      </div>
+      <div class="data-kpi">
+        <span class="data-kpi-k">Energy Mean</span>
+        <span class="data-kpi-v" id="dsEnergyMean">-</span>
+        <span class="data-kpi-s" id="dsCount">0 / 0</span>
+      </div>
+      <div class="data-kpi">
+        <span class="data-kpi-k">Median</span>
+        <span class="data-kpi-v" id="dsMedian">-</span>
+        <span class="data-kpi-s" id="sMem">0 KiB SRAM</span>
       </div>
     </div>
 
-    <!-- LIVE CLOUD & LOCAL MEMORY CAPACITY -->
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-          <span data-i18n="cap_title">Pemantauan Sisa Memori Cloud dan Estimasi Hari Rekaman</span>
-        </span>
-        <span class="lbl" id="dbUsedBadge">Neon PostgreSQL 512 MB</span>
+    <div class="data-bento">
+      <div class="data-col-l">
+        <!-- LOCATION -->
+        <div class="data-card grow">
+          <div class="data-chdr">
+            <span class="data-ct">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span data-i18n="loc_title">Lokasi</span>
+            </span>
+            <div class="btn-grp" style="gap:4px">
+              <button class="btn primary" id="btnLockGps" type="button"><span data-i18n="btn_lock_gps">GPS</span></button>
+              <a class="btn cyan" id="osmExternalLink" href="https://www.openstreetmap.org/?mlat=-6.89056&mlon=107.61083#map=17/-6.89056/107.61083" target="_blank" rel="noopener"><span data-i18n="btn_open_osm">OSM</span></a>
+              <a class="btn" href="/api/location" target="_blank" rel="noopener"><span data-i18n="btn_api_loc">API</span></a>
+            </div>
+          </div>
+          <div class="data-map-box">
+            <iframe id="osmFrame" title="Peta Lokasi SONOMETRI" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=107.5957,-6.9015,107.6257,-6.8815&layer=mapnik&marker=-6.8915,107.6107"></iframe>
+          </div>
+          <div class="data-foot">
+            <span id="locCity" style="font-weight:700;color:var(--navy)">Bandung</span>
+            <span class="mono" id="locCoord">-6.8906, 107.6108</span>
+            <span class="mono" id="locIp" style="opacity:.75">-</span>
+          </div>
+        </div>
+
+        <!-- 24H DIURNAL -->
+        <div class="data-card grow">
+          <div class="data-chdr">
+            <span class="data-ct">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+              <span data-i18n="diurnal_title">24H</span>
+            </span>
+            <div class="diurnal-ctrls" style="gap:4px">
+              <select id="diurnalDateSel" class="sel-pill" aria-label="Tanggal" style="max-width:130px">
+                <option value="">Tanggal...</option>
+              </select>
+              <select id="tzSel" class="sel-pill" aria-label="Zona Waktu">
+                <option value="WIB">WIB</option>
+                <option value="WITA">WITA</option>
+                <option value="WIT">WIT</option>
+                <option value="UTC">UTC</option>
+              </select>
+              <span class="diurnal-badge" id="diurnalCovBadge" style="padding:2px 7px;font-size:.68rem">24H</span>
+            </div>
+          </div>
+          <div class="data-chart-box" id="diurnalWrap">
+            <canvas id="diurnalCanvas"></canvas>
+            <div class="chart-tip" id="diurnalTip"></div>
+          </div>
+        </div>
       </div>
-      <div class="prog-track"><div class="prog-fill" id="dbProgFill" style="width:1%"></div></div>
-      <div class="g4" style="margin-top:10px">
-        <div class="kpi">
-          <div class="kpi-k" data-i18n="cap_used">Terpakai di Cloud</div>
-          <div class="kpi-v" id="dbUsedVal">0.0 MB</div>
-          <div class="kpi-s" id="dbFreeSub">Sisa 512 MB gratis</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-k" data-i18n="cap_rows">Total Baris Cloud</div>
-          <div class="kpi-v" id="dbRowsVal">0</div>
-          <div class="kpi-s" id="dbRowSizeSub">Rata rata 0 byte per baris</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-k" data-i18n="cap_days1s">Estimasi pada 1 Detik</div>
-          <div class="kpi-v" id="dbDays1s">0 Hari</div>
-          <div class="kpi-s" data-i18n="cap_days1s_sub">Mode ringkas 1 detik (86.400 baris per hari)</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-k" data-i18n="cap_days60s">Estimasi pada 1 Menit</div>
-          <div class="kpi-v" id="dbDays60s">0 Hari</div>
-          <div class="kpi-s" data-i18n="cap_days60s_sub">Lokal ESP32 LittleFS 62 hari berputar</div>
-        </div>
-      </div>
-      <details class="be-dd" id="beLinksDd">
-        <summary class="be-dd-sum">
-          <span class="be-dd-left">
-            <span class="be-dd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg></span>
-            <span data-i18n="be_bar_title">Tautan Langsung Website Backend dan Tabel Database</span>
-            <span class="be-dd-cnt" data-i18n="be_dd_cnt">6 Tautan</span>
+
+      <!-- RECORDS & EXACT SELECTION -->
+      <div class="data-card">
+        <div class="data-chdr">
+          <span class="data-ct">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span data-i18n="log_title">Rekaman</span>
+            <span class="lbl" id="logCountLbl" style="font-weight:700;opacity:.75">0</span>
           </span>
-          <svg class="be-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
-        </summary>
-        <div class="be-dd-body">
-          <div class="btn-grp">
-            <a class="btn primary" href="/api/metrics" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              <span data-i18n="be_btn_metrics">Inspektor Paket Live (Tabel 1 Detik)</span>
-            </a>
-            <a class="btn cyan" href="/api/history?mode=live" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              <span data-i18n="be_btn_live">API JSON Live</span>
-            </a>
-            <a class="btn" href="/api/history?mode=full&amp;range=1h" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-              <span data-i18n="be_btn_hist">API Riwayat dan Storage DB</span>
-            </a>
-            <a class="btn" href="/api/export.csv?range=24h&amp;inline=1" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span data-i18n="be_btn_csv">Lihat Tabel CSV Langsung</span>
-            </a>
-            <a class="btn" href="https://console.neon.tech" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              <span data-i18n="be_btn_neon">Console Neon DB</span>
-            </a>
-            <a class="btn" href="https://vercel.com/dashboard" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              <span data-i18n="be_btn_vercel">Dashboard Vercel Logs</span>
-            </a>
+          <div class="btn-grp" style="gap:4px">
+            <select id="dsGranSel" class="sel-pill" aria-label="Filter">
+              <option value="all">All</option>
+              <option value="day">Day</option>
+              <option value="hour">Hour</option>
+              <option value="minute">Min</option>
+            </select>
+            <select id="dsBucketSel" class="sel-pill" aria-label="Bucket" style="max-width:130px">
+              <option value="all">All</option>
+            </select>
+            <button class="btn primary" id="btnDsSelectBucket" type="button">OK</button>
+            <button class="btn" id="btnDsSelectAll" type="button">All</button>
+            <button class="btn" id="btnDsDeselectAll" type="button">Clear</button>
           </div>
         </div>
-      </details>
-    </div>
-
-    <!-- SUMMARY KPIS & HARDWARE TELEMETRY -->
-    <div class="g4" style="margin-bottom:14px">
-      <div class="kpi">
-        <div class="kpi-top">
-          <span class="kpi-k" data-i18n="k_avg">LAeq Rata Energi</span>
-          <span class="kpi-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></span>
+        <div class="data-tbl-box">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:28px">#</th>
+                <th data-i18n="th_time">Waktu</th>
+                <th>LAeq</th>
+                <th>LZeq</th>
+                <th>F (Hz)</th>
+                <th data-i18n="th_src">Node</th>
+              </tr>
+            </thead>
+            <tbody id="logTbody">
+              <tr><td colspan="6" style="text-align:center;color:var(--ink3)">Memuat...</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="kpi-v" id="sAvg">0.0 dBA</div>
-        <div class="kpi-s" id="sMinMax">Min 0.0 Maks 0.0</div>
-      </div>
-
-      <div class="kpi">
-        <div class="kpi-top">
-          <span class="kpi-k" data-i18n="k_over55">Melebihi 55 dBA</span>
-          <span class="kpi-ic amb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+        <div class="data-foot">
+          <span>Arith: <b class="mono" id="dsArithMean">-</b></span>
+          <span class="mono" id="dsMinMax">Min - / Max -</span>
+          <span>Total: <b class="mono" id="sCount">0</b></span>
         </div>
-        <div class="kpi-v" id="sOver55">0.0%</div>
-        <div class="kpi-s" id="sOver70">Di atas 70 dBA sebesar 0.0%</div>
-      </div>
-
-      <div class="kpi">
-        <div class="kpi-top">
-          <span class="kpi-k" data-i18n="k_rec">Rekaman Rentang Ini</span>
-          <span class="kpi-ic cyn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
-        </div>
-        <div class="kpi-v" id="sCount">0</div>
-        <div class="kpi-s" data-i18n="k_rec_sub">Permanen di Database Cloud</div>
-      </div>
-
-      <div class="kpi">
-        <div class="kpi-top">
-          <span class="kpi-k" data-i18n="k_hw">Memori ESP32 S3</span>
-          <span class="kpi-ic nvy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span>
-        </div>
-        <div class="kpi-v" id="sMem">0 KiB</div>
-        <div class="kpi-s" id="sOled">OLED SH1106</div>
-      </div>
-    </div>
-
-    <!-- DIURNAL 24H CHART -->
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
-          <span data-i18n="diurnal_title">Profil Kebisingan Diurnal 24 Jam</span>
-        </span>
-        <div class="diurnal-ctrls">
-          <select id="diurnalDateSel" class="sel-pill" aria-label="Pilih Tanggal Rekaman Diurnal">
-            <option value="">Memuat tanggal...</option>
-          </select>
-          <select id="tzSel" class="sel-pill" aria-label="Pilih Zona Waktu Lokal">
-            <option value="WIB">WIB (Jakarta)</option>
-            <option value="WITA">WITA (Makassar)</option>
-            <option value="WIT">WIT (Jayapura)</option>
-            <option value="UTC">UTC</option>
-          </select>
-        </div>
-      </div>
-      <div class="diurnal-meta" id="diurnalMeta">
-        <span id="diurnalDateInfo">Menyiapkan data diurnal 24 jam (WIB)...</span>
-        <span class="diurnal-badge" id="diurnalCovBadge">Memeriksa 24 Jam</span>
-      </div>
-      <div class="chart-box sm" id="diurnalWrap">
-        <canvas id="diurnalCanvas"></canvas>
-        <div class="chart-tip" id="diurnalTip"></div>
-      </div>
-    </div>
-
-    <!-- INTERACTIVE DATA STATISTICS & EXACT SELECTION (MEAN, MEDIAN, MINUTE/HOUR/DAY) -->
-    <div class="card" id="dataStatsCard">
-      <div class="card-hdr">
-        <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>Statistik Data &amp; Pemilihan Eksak (Menit / Jam / Hari Tercatat)</span>
-        </span>
-        <div class="btn-grp">
-          <select id="dsGranSel" class="sel-pill" aria-label="Granularitas Timeframe">
-            <option value="all">Semua Tercatat</option>
-            <option value="day">Hari Tertentu</option>
-            <option value="hour">Jam Tertentu</option>
-            <option value="minute">Menit Tertentu (Eksak)</option>
-          </select>
-          <select id="dsBucketSel" class="sel-pill" aria-label="Pilih Bucket Timeframe" style="max-width:210px">
-            <option value="all">Semua data pada rentang</option>
-          </select>
-          <button class="btn primary" id="btnDsSelectBucket" type="button">Pilih Grup</button>
-          <button class="btn" id="btnDsSelectAll" type="button">Pilih Semua</button>
-          <button class="btn" id="btnDsDeselectAll" type="button">Hapus Pilihan</button>
-        </div>
-      </div>
-      <div class="g4" style="margin-top:8px">
-        <div class="kpi">
-          <div class="kpi-k">Rekaman Dipilih</div>
-          <div class="kpi-v" id="dsCount">0 / 0</div>
-          <div class="kpi-s" id="dsScopeSub">Centang baris di bawah untuk pilih eksak</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-k">Energy Mean (LAeq / LZeq)</div>
-          <div class="kpi-v" id="dsEnergyMean">-</div>
-          <div class="kpi-s">Rata-rata energi logaritmik B200</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-k">Arithmetic Mean (LAeq / LZeq)</div>
-          <div class="kpi-v" id="dsArithMean">-</div>
-          <div class="kpi-s">Rata-rata aritmetik subset terpilih</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-k">Median (LAeq / LZeq)</div>
-          <div class="kpi-v" id="dsMedian">-</div>
-          <div class="kpi-s" id="dsMinMax">Min - / Maks -</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- RECENT LOG TABLE -->
-    <div class="card">
-      <div class="card-hdr">
-        <span class="card-t">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-          <span data-i18n="log_title">Riwayat Rekaman Tercatat (Pilih Eksak)</span>
-        </span>
-        <span class="lbl" id="logCountLbl" data-i18n="log_sub">Rekaman Rentang Aktif</span>
-      </div>
-      <div class="tbl-wrap" style="max-height:340px;overflow:auto">
-        <table>
-          <thead>
-            <tr>
-              <th>Pilih</th>
-              <th data-i18n="th_time">Waktu</th>
-              <th>LAeq (dBA)</th>
-              <th>LZeq (dBZ)</th>
-              <th>Pita Puncak (Hz)</th>
-              <th data-i18n="th_src">Sumber</th>
-            </tr>
-          </thead>
-          <tbody id="logTbody">
-            <tr><td colspan="6" style="text-align:center;color:var(--ink3)">Memuat data</td></tr>
-          </tbody>
-        </table>
       </div>
     </div>
   </section>
@@ -3696,7 +3610,7 @@ const I18N = {
     wave_title: 'Gelombang Audio Waktu Nyata (ADC 0 hingga 100)',
     wave_leg_amp: 'Skala ADC Digital 0 hingga 100 (25 Bit/Div vertikal, 16 Sample/Div horizontal, satuan Bit digital I2S 24 Bit bukan Volt analog)',
     data_kicker: '02 Statistik Persentil, Peta Lokasi IP, Memori, dan CSV',
-    data_title: 'Analitik Data, Lokasi Alat, dan Unduhan Permanen',
+    data_title: 'Data',
     btn_csv_all: 'Unduh CSV Permanen',
     btn_csv_31d: 'CSV 31 Hari',
     btn_csv_7d: 'CSV 7 Hari',
@@ -3729,10 +3643,10 @@ const I18N = {
     pct_l10_desc: 'Tingkat kebisingan yang terlampaui selama 10 persen durasi pantau (puncak aktivitas lalu lintas)',
     pct_l50_desc: 'Nilai tengah distribusi tingkat kebisingan sepanjang rentang pengamatan',
     pct_l90_desc: 'Tingkat kebisingan latar belakang lingkungan yang selalu hadir selama 90 persen waktu',
-    loc_title: 'Lokasi Perangkat Berbasis Wi Fi WPS dan GPS (OpenStreetMap)',
-    btn_lock_gps: 'Kunci Lokasi GPS HP',
-    btn_api_loc: 'API GET Lokasi',
-    btn_open_osm: 'Buka di OpenStreetMap',
+    loc_title: 'Lokasi',
+    btn_lock_gps: 'GPS',
+    btn_api_loc: 'API',
+    btn_open_osm: 'OSM',
     loc_ip: 'IP Publik Gateway',
     loc_ip_sub: 'Terdeteksi otomatis saat ingest',
     loc_city: 'Kota dan Wilayah',
@@ -3745,17 +3659,17 @@ const I18N = {
     cap_days1s_sub: 'Mode ringkas 1 detik (86.400 baris per hari)',
     cap_days60s: 'Estimasi pada 1 Menit',
     cap_days60s_sub: 'Lokal ESP32 LittleFS 62 hari berputar',
-    k_avg: 'LAeq Rata Energi',
-    k_over55: 'Melebihi 55 dBA',
-    k_rec: 'Rekaman Rentang Ini',
-    k_rec_sub: 'Permanen di Database Cloud',
-    k_hw: 'Memori ESP32 S3',
-    diurnal_title: 'Profil Kebisingan Diurnal 24 Jam',
-    log_title: 'Riwayat Rekaman Terbaru',
-    log_sub: '25 Baris Terakhir',
+    k_avg: 'LAeq Avg',
+    k_over55: '> 55 dBA',
+    k_rec: 'Rekaman',
+    k_rec_sub: 'Cloud',
+    k_hw: 'RAM',
+    diurnal_title: '24H',
+    log_title: 'Rekaman',
+    log_sub: '0',
     th_time: 'Waktu',
-    th_dom: 'Dominan',
-    th_src: 'Sumber',
+    th_dom: 'F (Hz)',
+    th_src: 'Node',
     about_kicker: '03 Dokumentasi Teknis End to End, Memori, Lokasi, dan Referensi',
     about_title: 'Tentang Instrumen Pemantau Kebisingan SONOMETRI',
     ah_title: 'Platform Pemantauan Kebisingan Mandiri Berbasis ESP32 S3',
@@ -4105,7 +4019,7 @@ const I18N = {
     wave_title: 'Real Time Audio Waveform (ADC 0 to 100)',
     wave_leg_amp: 'Digital ADC Scale 0 to 100 (25 Bit/Div vertical, 16 Sample/Div horizontal, digital 24 Bit I2S units not analog Volts)',
     data_kicker: '02 Percentile Statistics, IP Location Map, Storage, and CSV',
-    data_title: 'Data Analytics, Device Location, and Permanent Downloads',
+    data_title: 'Data',
     btn_csv_all: 'Download Permanent CSV',
     btn_csv_31d: 'CSV 31 Days',
     btn_csv_7d: 'CSV 7 Days',
@@ -4138,10 +4052,10 @@ const I18N = {
     pct_l10_desc: 'Sound level exceeded for 10 percent of monitoring time (intermittent traffic peaks)',
     pct_l50_desc: 'Median level of the measured noise distribution across the selected window',
     pct_l90_desc: 'Residual ambient background noise floor present for 90 percent of the time',
-    loc_title: 'Device Location via Wi Fi WPS and GPS (OpenStreetMap)',
-    btn_lock_gps: 'Lock Phone GPS',
-    btn_api_loc: 'GET Location API',
-    btn_open_osm: 'Open in OpenStreetMap',
+    loc_title: 'Location',
+    btn_lock_gps: 'GPS',
+    btn_api_loc: 'API',
+    btn_open_osm: 'OSM',
     loc_ip: 'Public Gateway IP',
     loc_ip_sub: 'Detected automatically on ingest',
     loc_city: 'City and Region',
@@ -4154,17 +4068,17 @@ const I18N = {
     cap_days1s_sub: 'Compact 1 second mode (86,400 rows per day)',
     cap_days60s: 'Estimate at 1 Minute',
     cap_days60s_sub: 'Local ESP32 LittleFS 62 day rolling ring',
-    k_avg: 'Energy Mean LAeq',
-    k_over55: 'Exceeding 55 dBA',
-    k_rec: 'Records in Window',
-    k_rec_sub: 'Permanent in Cloud Database',
-    k_hw: 'ESP32 S3 Memory',
-    diurnal_title: '24 Hour Diurnal Noise Profile',
-    log_title: 'Latest Recorded Telemetry',
-    log_sub: 'Last 25 Rows',
-    th_time: 'Timestamp',
-    th_dom: 'Dominant',
-    th_src: 'Source',
+    k_avg: 'LAeq Avg',
+    k_over55: '> 55 dBA',
+    k_rec: 'Records',
+    k_rec_sub: 'Cloud',
+    k_hw: 'RAM',
+    diurnal_title: '24H',
+    log_title: 'Records',
+    log_sub: '0',
+    th_time: 'Time',
+    th_dom: 'F (Hz)',
+    th_src: 'Node',
     about_kicker: '03 End to End Engineering Docs, Memory, Location, and References',
     about_title: 'About the SONOMETRI Noise Monitoring Instrument',
     ah_title: 'Standalone Noise Monitoring Platform Powered by ESP32 S3',
@@ -5163,7 +5077,7 @@ function drawDiurnal(hourly) {
   const canvas = document.getElementById('diurnalCanvas');
   if (!canvas || !canvas.offsetParent) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { l: 46, r: 22, t: 22, b: 40 };
+  const pad = { l: 38, r: 20, t: 14, b: 28 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
 
@@ -5217,12 +5131,12 @@ function drawDiurnal(hourly) {
       ctx.fillStyle = '#dbe5f2';
       ctx.fillRect(x, pad.t + ph - 4, Math.max(3, bw - 4), 4);
     }
-    if (hr % 3 === 0 || hr === 23) {
+    if (hr % 4 === 0 || hr === 23) {
       ctx.fillStyle = '#475569';
-      ctx.font = '600 9px ui-monospace,monospace';
+      ctx.font = '600 8.5px ui-monospace,monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(String(hr).padStart(2, '0') + ':00', x + (bw - 4) / 2, h - pad.b + 5);
+      ctx.fillText(String(hr).padStart(2, '0'), x + (bw - 4) / 2, h - pad.b + 4);
     }
   });
 
@@ -5266,12 +5180,10 @@ function updateDiurnalControls(diurnal) {
   if (badge) {
     if (hrs >= 24) {
       badge.className = 'diurnal-badge full';
-      badge.textContent = currentLang === 'en' ? '24 of 24 Hours Complete (SAFE)' : '24 dari 24 Jam Lengkap (AMAN)';
+      badge.textContent = '24/24H';
     } else {
       badge.className = 'diurnal-badge warn';
-      badge.textContent = currentLang === 'en'
-        ? (hrs + ' of 24 Hours Recorded (' + currentTz + ')')
-        : (hrs + ' dari 24 Jam Tercatat (' + currentTz + ')');
+      badge.textContent = hrs + '/24H';
     }
   }
 
@@ -5468,16 +5380,16 @@ function updateLocationCard(loc) {
   const lon = Number(loc.lon);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const acc = Number(loc.accuracy_m);
-  const accPfx = currentLang === 'en' ? 'Accuracy approx ' : 'Akurasi sekitar ';
+  const accPfx = currentLang === 'en' ? '~' : '~';
   const accStr = Number.isFinite(acc) ? (acc >= 1000 ? (accPfx + (acc / 1000).toFixed(1) + ' km') : (accPfx + Math.round(acc) + ' m')) : '';
-  document.getElementById('locIp').textContent = loc.client_ip || 'Gateway ITB';
-  const cityParts = [loc.city, loc.region, loc.country].filter(Boolean);
-  document.getElementById('locCity').textContent = cityParts.length ? cityParts.join(', ') : 'ITB Ganesha, Bandung';
-  document.getElementById('locSource').textContent = (loc.source || 'Wi Fi WPS') + (accStr ? (' ' + accStr) : '');
-  document.getElementById('locCoord').textContent = lat.toFixed(5) + ', ' + lon.toFixed(5);
-  const addrEl = document.getElementById('locAddress');
-  if (addrEl && loc.address) addrEl.textContent = loc.address;
+  setTxt('locIp', loc.client_ip || 'ITB');
+  const cityParts = [loc.city, loc.region].filter(Boolean);
+  setTxt('locCity', cityParts.length ? cityParts.join(', ') : 'ITB Ganesha, Bandung');
+  setTxt('locSource', (loc.source || 'WPS') + (accStr ? (' ' + accStr) : ''));
+  setTxt('locCoord', lat.toFixed(5) + ', ' + lon.toFixed(5));
+  if (loc.address) setTxt('locAddress', loc.address);
 
   const tightZoom = Number.isFinite(acc) && acc <= 300;
   const key = lat.toFixed(4) + ',' + lon.toFixed(4) + (tightZoom ? 'Z' : 'W');
@@ -5617,14 +5529,16 @@ function updateStorageCard(st) {
   const freeMb = Math.max(0, limMb - usedMb);
   const pct = Math.max(0.5, Math.min(100, (usedMb / limMb) * 100));
 
-  document.getElementById('dbProgFill').style.width = pct.toFixed(1) + '%';
-  document.getElementById('dbUsedBadge').textContent = usedMb.toFixed(2) + (currentLang === 'en' ? ' MB of ' : ' MB dari ') + Math.round(limMb) + ' MB (' + pct.toFixed(2) + '%)';
-  document.getElementById('dbUsedVal').textContent = usedMb.toFixed(2) + ' MB';
-  document.getElementById('dbFreeSub').textContent = tr('free_prefix') + ' ' + freeMb.toFixed(1) + ' MB';
-  document.getElementById('dbRowsVal').textContent = String(st.total_rows || 0);
-  document.getElementById('dbRowSizeSub').textContent = tr('avg_row_prefix') + ' ' + (st.avg_bytes_per_row || 0) + ' ' + tr('bytes_per_row');
-  document.getElementById('dbDays1s').textContent = fmtNum(st.est_days_1s, 1) + ' ' + tr('days_unit');
-  document.getElementById('dbDays60s').textContent = Math.round(Number(st.est_days_60s) || 0) + ' ' + tr('days_unit');
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const fillEl = document.getElementById('dbProgFill');
+  if (fillEl) fillEl.style.width = pct.toFixed(1) + '%';
+  setTxt('dbUsedBadge', usedMb.toFixed(1) + '/' + Math.round(limMb) + ' MB');
+  setTxt('dbUsedVal', usedMb.toFixed(1) + ' MB');
+  setTxt('dbFreeSub', freeMb.toFixed(0) + ' MB');
+  setTxt('dbRowsVal', String(st.total_rows || 0) + ' rows');
+  setTxt('dbRowSizeSub', (st.avg_bytes_per_row || 0) + ' B/row');
+  setTxt('dbDays1s', fmtNum(st.est_days_1s, 1) + 'd');
+  setTxt('dbDays60s', '~' + Math.round(Number(st.est_days_60s) || 0) + 'd');
 }
 
 function renderAll(data) {
@@ -5699,11 +5613,12 @@ function renderAll(data) {
   if (data.diurnal) updateDiurnalControls(data.diurnal);
 
   // Summary KPIs
-  document.getElementById('sAvg').textContent = fmtNum(s.laeq_avg, 1) + ' dBA';
-  document.getElementById('sMinMax').textContent = 'Min ' + fmtNum(s.min_laeq, 1) + (currentLang === 'en' ? ' Max ' : ' Maks ') + fmtNum(s.max_laeq, 1);
-  document.getElementById('sOver55').textContent = fmtNum(s.pct_over_55, 1) + '%';
-  document.getElementById('sOver70').textContent = tr('over70_prefix') + ' ' + fmtNum(s.pct_over_70, 1) + '%';
-  document.getElementById('sCount').textContent = String(s.count || 0);
+  const setKpi = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setKpi('sAvg', fmtNum(s.laeq_avg, 1) + ' dBA');
+  setKpi('sMinMax', 'Min ' + fmtNum(s.min_laeq, 1) + ' / Max ' + fmtNum(s.max_laeq, 1));
+  setKpi('sOver55', fmtNum(s.pct_over_55, 1) + '%');
+  setKpi('sOver70', '> 70 dBA: ' + fmtNum(s.pct_over_70, 1) + '%');
+  setKpi('sCount', String(s.count || 0));
 
   // Recent Log Table + Interactive Exact Selection & Data Statistics
   const rawList = (Array.isArray(data.points) && data.points.length > 0) ? data.points : (data.recent_rows || []);
@@ -5999,7 +5914,7 @@ window.updateDataStatisticsAndTable = function(rawList) {
   populateDsBuckets();
   renderDataStatsMetrics();
   const lbl = document.getElementById('logCountLbl');
-  if (lbl) lbl.textContent = rows.length + ' Rekaman Tercatat';
+  if (lbl) lbl.textContent = '(' + rows.length + ')';
   const tb = document.getElementById('logTbody');
   if (!tb) return;
   if (rows.length === 0) {
