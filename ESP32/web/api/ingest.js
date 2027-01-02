@@ -1,4 +1,5 @@
 import { insertReadings, upsertLiveSpectrum, verifyIngestToken, extractGeoFromHeaders, resolveDeviceLocation } from '../lib/store.js';
+import { evaluateAndDispatchAlerts } from '../lib/alerts.js';
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -50,12 +51,19 @@ export default async function handler(req, res) {
       };
     });
     const inserted = await insertReadings(enriched);
+    let alerts = [];
+    if (inserted > 0) {
+      try {
+        alerts = await evaluateAndDispatchAlerts(enriched);
+      } catch {}
+    }
     const nowIso = new Date().toISOString();
     return res.status(200).json({
       ok: true,
       ack: true,
       inserted,
       duplicate: inserted === 0 && enriched.length > 0,
+      alerts_triggered: alerts.length,
       stored_at: nowIso,
       geo: resolvedGeo,
       ts: nowIso

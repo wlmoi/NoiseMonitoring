@@ -783,6 +783,30 @@ async function getPg() {
         dom_hz REAL,
         oct31 JSONB
       );
+      CREATE TABLE IF NOT EXISTS suara_alert_cursor (
+        device_id TEXT PRIMARY KEY,
+        above_noise BOOLEAN NOT NULL DEFAULT FALSE,
+        last_ts_ms BIGINT NOT NULL DEFAULT 0,
+        last_security_status TEXT NOT NULL DEFAULT 'UNARMED',
+        last_theft_alert_ms BIGINT NOT NULL DEFAULT 0,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE TABLE IF NOT EXISTS suara_alert_queue (
+        id BIGSERIAL PRIMARY KEY,
+        device_id TEXT NOT NULL,
+        alert_type TEXT NOT NULL DEFAULT 'NOISE_HIGH',
+        ts_ms BIGINT NOT NULL,
+        laeq_db REAL,
+        threshold_db REAL,
+        message_text TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'pending',
+        try_after_ms BIGINT NOT NULL DEFAULT 0,
+        claimed_at_ms BIGINT,
+        message_id TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_alert_queue_pending
+        ON suara_alert_queue (status, id) WHERE status IN ('pending', 'sending');
     `);
     try {
       await pgPool.query(`
@@ -806,11 +830,21 @@ async function getPg() {
   return pgPool;
 }
 
+export async function getDbHandles() {
+  const pg = await getPg();
+  return { pg, sqliteDb };
+}
+
+export function normalizeDeviceIdPublic(id) {
+  return cleanDeviceId(id);
+}
+
 export async function initLocalSqlite(dbPath) {
   const { DatabaseSync } = await import('node:sqlite');
   sqlitePath = dbPath;
   sqliteDb = new DatabaseSync(dbPath);
   sqliteDb.exec(`
+    PRAGMA busy_timeout = 5000;
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS suara_readings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -841,6 +875,28 @@ export async function initLocalSqlite(dbPath) {
       city TEXT,
       source TEXT DEFAULT 'Kalibrasi GPS HP dan BSSID',
       updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS suara_alert_cursor (
+      device_id TEXT PRIMARY KEY,
+      above_noise INTEGER NOT NULL DEFAULT 0,
+      last_ts_ms INTEGER NOT NULL DEFAULT 0,
+      last_security_status TEXT NOT NULL DEFAULT 'UNARMED',
+      last_theft_alert_ms INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL DEFAULT ''
+    );
+    CREATE TABLE IF NOT EXISTS suara_alert_queue (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      device_id TEXT NOT NULL,
+      alert_type TEXT NOT NULL DEFAULT 'NOISE_HIGH',
+      ts_ms INTEGER NOT NULL,
+      laeq_db REAL,
+      threshold_db REAL,
+      message_text TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'pending',
+      try_after_ms INTEGER NOT NULL DEFAULT 0,
+      claimed_at_ms INTEGER,
+      message_id TEXT,
+      created_at TEXT NOT NULL DEFAULT ''
     );
   `);
   for (const col of [
