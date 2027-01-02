@@ -2890,9 +2890,9 @@ body.auth-locked{overflow:hidden}
               <svg viewBox="0 0 960 226" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hardware Block Diagram SONOMETRI">
                 <!-- LEFT: SENSORS & POWER -->
                 <rect x="10" y="14" width="218" height="58" rx="8" fill="#e6f1fc" stroke="#000000" stroke-width="1.8"/>
-                <text x="119" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">MIC (DIGITAL I2S)</text>
-                <text x="119" y="49" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">MEMS I2S0 - 48 kHz 24-Bit</text>
-                <text x="119" y="63" text-anchor="middle" font-size="9" fill="#0054a6">SCK: GPIO40 | WS: GPIO41 | SD: GPIO1</text>
+                <text x="119" y="33" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">MIC (DIGITAL I2S - EXTENDABLE)</text>
+                <text x="119" y="48" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0f172a">48 kHz 24-Bit - Tiang / Kabel PG9</text>
+                <text x="119" y="62" text-anchor="middle" font-size="9" fill="#0054a6">SCK: GPIO40 | WS: GPIO41 | SD: GPIO1</text>
 
                 <rect x="10" y="84" width="218" height="56" rx="8" fill="#e3f5fd" stroke="#000000" stroke-width="1.8"/>
                 <text x="119" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">GPS u-blox (OPSIONAL)</text>
@@ -2907,7 +2907,7 @@ body.auth-locked{overflow:hidden}
                 <!-- ARROWS LEFT -> MCU -->
                 <line x1="228" y1="43" x2="282" y2="43" stroke="#000000" stroke-width="1.8"/>
                 <polygon points="282,43 273,38 273,48" fill="#000000"/>
-                <text x="255" y="37" text-anchor="middle" font-size="8.5" font-weight="800" fill="#000000">I2S0</text>
+                <text x="255" y="36" text-anchor="middle" font-size="8.2" font-weight="800" fill="#000000">I2S0 Ext.</text>
 
                 <line x1="228" y1="112" x2="282" y2="112" stroke="#000000" stroke-width="1.8"/>
                 <polygon points="282,112 273,107 273,117" fill="#000000"/>
@@ -3232,8 +3232,8 @@ body.auth-locked{overflow:hidden}
             <div class="hw-wire-list" id="hwWireList">
               <button class="hw-wire-card" type="button" data-wire-focus="mic">
                 <span>
-                  <span class="hw-wc-t">MIC (Digital I2S)</span>
-                  <span class="hw-wc-s">I2S0 48 kHz 24-bit - SCK (40), WS (41), SD (1) + 100k pull-down</span>
+                  <span class="hw-wc-t">MIC (Digital I2S - Extendable)</span>
+                  <span class="hw-wc-s">I2S0 48 kHz 24-bit - SCK (40), WS (41), SD (1) + 100k pull-down; bisa di-extend pakai tiang atau kabel shielded via Gland PG9</span>
                 </span>
                 <span class="hw-wc-pins">GPIO 40, 41, 1</span>
               </button>
@@ -3337,9 +3337,9 @@ body.auth-locked{overflow:hidden}
             <div class="about-dv-s">LittleFS 9,87 MB CRC32, auto-sync saat online</div>
           </div>
           <div class="about-dv-card">
-            <div class="about-dv-k">Enklosur Outdoor</div>
-            <div class="about-dv-v">IP65 / IP66</div>
-            <div class="about-dv-s">Gland PG9 + Gasket O-Ring + PTFE Cap, 3 Node</div>
+            <div class="about-dv-k">Enklosur &amp; Mic Ext.</div>
+            <div class="about-dv-v">IP65 / Extendable</div>
+            <div class="about-dv-s">Gland PG9 (Tiang / Kabel Shielded) + Gasket O-Ring + PTFE Cap</div>
           </div>
           <div class="about-dv-card">
             <div class="about-dv-k">Alert &amp; Geofence</div>
@@ -6340,19 +6340,22 @@ if (btnCollapseAllEl) {
       <text x="91" y="370" text-anchor="middle" font-size="7.4" fill="#94a3b8">Plug-and-Play Auto Detect</text>
     </g>
 
-    <!-- GROUP 3: MIC DIGITAL I2S (RIGHT TOP) -->
+    <!-- GROUP 3: MIC DIGITAL I2S (RIGHT TOP - EXTENDABLE VIA PG9 / SHIELDED CABLE) -->
     <g class="pcb-grp" data-pcb-g="mic">
       <path d="M408 110 H470" stroke="#38bdf8" stroke-width="2.4" class="pcb-wire-anim"/>
       <path d="M408 158 H446 V126 H470" stroke="#38bdf8" stroke-width="2.4" class="pcb-wire-anim"/>
       <path d="M408 174 H454 V142 H470" stroke="#38bdf8" stroke-width="2.4" class="pcb-wire-anim"/>
-      <rect x="470" y="56" width="156" height="106" rx="9" fill="#132238" stroke="#38bdf8" stroke-width="2"/>
-      <rect x="470" y="56" width="156" height="22" rx="7" fill="#0054a6"/>
-      <text x="548" y="70.5" text-anchor="middle" font-size="9.2" font-weight="800" fill="#ffffff">MIC (DIGITAL I2S)</text>
-      <text x="548" y="94" text-anchor="middle" font-size="8.6" font-weight="700" fill="#e0f2fe">I2S0 48 kHz / 24-Bit GDMA</text>
-      <text x="548" y="112" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" fill="#7dd3fc">SD  -&gt; GPIO1  (+100k)</text>
-      <text x="548" y="128" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" fill="#7dd3fc">WS  -&gt; GPIO41</text>
-      <text x="548" y="144" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" fill="#7dd3fc">SCK -&gt; GPIO40</text>
-      <text x="548" y="156" text-anchor="middle" font-size="7.2" fill="#94a3b8">Auto-Deteksi Slot L / R</text>
+      <rect x="415" y="88" width="48" height="16" rx="4" fill="#0f2942" stroke="#38bdf8" stroke-width="1.2"/>
+      <text x="439" y="99" text-anchor="middle" font-size="6.8" font-family="JetBrains Mono,monospace" font-weight="800" fill="#7dd3fc">EXT PG9</text>
+      <rect x="470" y="54" width="156" height="114" rx="9" fill="#132238" stroke="#38bdf8" stroke-width="2"/>
+      <rect x="470" y="54" width="156" height="22" rx="7" fill="#0054a6"/>
+      <text x="548" y="68.5" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">MIC (I2S - EXTENDABLE)</text>
+      <text x="548" y="91" text-anchor="middle" font-size="8.4" font-weight="700" fill="#e0f2fe">I2S0 48 kHz / 24-Bit GDMA</text>
+      <text x="548" y="108" text-anchor="middle" font-size="8.3" font-family="JetBrains Mono,monospace" fill="#7dd3fc">SD  -&gt; GPIO1  (+100k)</text>
+      <text x="548" y="123" text-anchor="middle" font-size="8.3" font-family="JetBrains Mono,monospace" fill="#7dd3fc">WS  -&gt; GPIO41</text>
+      <text x="548" y="138" text-anchor="middle" font-size="8.3" font-family="JetBrains Mono,monospace" fill="#7dd3fc">SCK -&gt; GPIO40</text>
+      <text x="548" y="152" text-anchor="middle" font-size="7.4" font-weight="700" fill="#38bdf8">Extendable: Tiang / Kabel PG9</text>
+      <text x="548" y="163" text-anchor="middle" font-size="7" fill="#94a3b8">Auto-Deteksi Slot L / R</text>
     </g>
 
     <!-- GROUP 4: LOCKED PINS (RIGHT MIDDLE) -->
@@ -6395,7 +6398,7 @@ if (btnCollapseAllEl) {
 
   const PRESETS = {
     all:    { s: 1.0,  x: 0,    y: 0,    tag: '40 PINS',    n: 'Tampilan penuh 40 pin ESP32-S3-WROOM-1-N16R8 & semua jalur aktif' },
-    mic:    { s: 1.38, x: -75,  y: 68,   tag: 'I2S0 48kHz', n: 'Jalur MIC Digital I2S0: SD (GPIO1 + 100k), WS (GPIO41), SCK (GPIO40)' },
+    mic:    { s: 1.38, x: -75,  y: 68,   tag: 'I2S0 EXT',   n: 'Jalur MIC Digital I2S0 (Extendable via Tiang / Kabel Shielded PG9): SD (GPIO1 + 100k), WS (GPIO41), SCK (GPIO40)' },
     oled:   { s: 1.42, x: -75,  y: -78,  tag: 'I2C 400kHz', n: 'Bus Aux I2C: SDA (GPIO47), SCL (GPIO21) -> OLED 0x3C & INA219 0x40' },
     modem:  { s: 1.32, x: 75,   y: 12,   tag: '4G / WI-FI', n: 'Modem 4G MiFi / Hotspot Utama + Failover Wi-Fi Kampus (HTTPS TLS 1.3 + Scan BSSID)' },
     gps:    { s: 1.32, x: 75,   y: -72,  tag: 'UART1 9600', n: 'GPS u-blox (Opsional): RX (GPIO14), TX (GPIO2) untuk akurasi < 10 m' },
@@ -9228,12 +9231,12 @@ var cad3dCtl = null;
       run() { cadAssemblyStep = 3; activeView = 'solid'; isLidOpen = false; isTransparent = false; isAutoSpin = false; syncExplodeSlider(0); setCamView(2.75, 2.05, 2.85, 0, -0.05, 0, true); }
     },
     {
-      k: 'STEP 05 / 05 - TIANG MIC & CAP HUJAN (ARAH TURUN -Y)',
-      k_en: 'STEP 05 / 05 - MIC MAST & RAIN CAP (DROP -Y)',
-      t: 'Susun Vertikal: Gland PG9 -> Tiang -> Mic -> Cap',
-      t_en: 'Vertical Stack: PG9 Gland -> Mast -> Mic -> Rain Cap',
-      d: 'Pasang lurus dari atas ke bawah (-Y): kunci tiang mic ke gland PG9 ber-seal karet, dudukkan modul MIC digital di puncak tiang, lalu tutup dengan Acoustic Cap + membran PTFE hidrofobik agar bebas hujan.',
-      d_en: 'Assemble top-down (-Y): tighten the mic mast through the sealed PG9 gland, seat the digital MIC capsule at the mast top, and snap on the acoustic rain cap with hydrophobic PTFE membrane.',
+      k: 'STEP 05 / 05 - TIANG / EXTENDABLE MIC & CAP HUJAN (-Y)',
+      k_en: 'STEP 05 / 05 - EXTENDABLE MIC MAST & RAIN CAP (DROP -Y)',
+      t: 'Susun Vertikal: Gland PG9 -> Tiang / Kabel Ext. -> Mic -> Cap',
+      t_en: 'Vertical Stack: PG9 Gland -> Mast / Ext. Cable -> Mic -> Cap',
+      d: 'Pasang lurus dari atas ke bawah (-Y): kunci tiang mic ke gland PG9 ber-seal karet (atau extend kapsul MIC keluar kotak memakai kabel I2S shielded melewati gland PG9), lalu tutup dengan Acoustic Cap + membran PTFE hidrofobik agar bebas hujan.',
+      d_en: 'Assemble top-down (-Y): tighten the mic mast through the sealed PG9 gland (or extend the digital MIC capsule remotely via shielded I2S cable through the same PG9 gland), then snap on the acoustic rain cap with hydrophobic PTFE membrane.',
       run() { cadAssemblyStep = 4; activeView = 'solid'; isLidOpen = false; isTransparent = false; isAutoSpin = true; syncExplodeSlider(0); setCamView(3.25, 2.45, 3.35, 0.15, 0.55, -0.20, false); }
     }
   ];

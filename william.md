@@ -1196,6 +1196,8 @@ Bab ini mencatat seluruh rangkaian pembersihan repository, peningkatan kualitas 
 | `20:11 WIB` | `ab981f0` | Web UI (Charts) | Menyeragamkan seluruh sumbu Y grafik dB (`24H Bar LAeq/LZeq`, `Time Series`, `1/3 Octave`, `DATA 24H`) menjadi skala linear **`25` sampai `100 dB` (`step 15`: `25, 40, 55, 70, 85, 100`)** selaras dengan OLED. |
 | `20:16 WIB` | `482f5d5` | 3D WebGL (`CAD`) | Audit seluruh 20 mesh `sonometri_cad_assembly.glb` (`0 NaN`, `21.940` segitiga valid), perbaikan floor grounding + `DoubleSide` + rigid axial explode, dan penambahan **Panduan 5 Langkah Rakit Kotak IP65/IP66 + Panah Arah 3D**. |
 | `20:28 WIB` | `d9a7769` | Web UI (`Hardware`) | Merombak tab `Hardware & Pinout` menjadi **Interactive ESP32-S3-WROOM-1-N16R8 Vector PCB & Wiring Studio** dengan animasi jalur kabel bercahaya, integrasi blok **Modem 4G / Wi-Fi**, 3 bar memori bersegmen, dan **6 Kartu Variabel Desain Utama**. |
+| `20:43 WIB` | `5b58670` | Web UI & Backend | Mengompresi header global menjadi 4 kontrol ramping, memindahkan kontrol node kontekstual ke `SLM` & `DATA`, serta membangun **Mode `Compare` Multi-Node Simultan** (`multi_node` SQL `GROUP BY device_id`) agar 2-3 node tampil bersamaan pada Time Series, 24H Bar, 1/3 Oktaf, dan Peta. |
+| `20:48 WIB` | `HEAD` | Hardware & CAD UI | Menambahkan spesifikasi **MIC Extendable** (tiang maupun kabel I2S shielded melewati Gland PG9 kedap air) pada Hardware Block Diagram, PCB Wiring Studio (`EXT PG9`), Variabel Desain, dan Step 5 panduan rakit `CAD Assembly`. |
 
 ### 20.2 Kurasi Workspace & Penghematan Disk `-82,3%` (2 Januari 2027, 19:22 WIB)
 1. **Sampah Lokal & Build Cache Untracked Dihapus (`~3,68 GB`)**:
