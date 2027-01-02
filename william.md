@@ -1172,3 +1172,77 @@ Seluruh kontribusi Ridwan pada PR #3 digabungkan utuh ke branch `main` tanpa mer
    - Endpoint `POST /api/alerts` (`test` / `finish`) dan `GET /api/alerts?action=claim` dilindungi Bearer token `SONOMETRI_ALERT_KEY` dengan perbandingan *constant-time* `timingSafeEqual(sha256(...))`.
    - Dipisahkan dari `INGEST_API_KEY` agar pemblokiran spam dari internet terhadap `/api/alerts` sama sekali tidak memutus jalur pengiriman data `POST /api/ingest` dari Node-1, Node-2, dan Node-3 yang sudah ter-flash di lapangan.
 3. **Zero Secrets in Git**: Baik `NTFY_TOPIC` (berentropi `40-bit` acak) maupun `SONOMETRI_ALERT_KEY` (berentropi `96-bit` acak) hanya tersimpan terenkripsi sebagai **Type: Secret** pada Vercel Production Environment Variables (`wlmois-projects/sonometri`), dan tidak pernah ditulis ke repository publik.
+
+
+---
+
+## 20. Kurasi Workspace, Redesign Compact UI, Audit 3D CAD IP65/IP66, & Interactive ESP32-S3 PCB Studio (2 Januari 2027, 12:24 - 20:31 WIB)
+
+Bab ini mencatat seluruh rangkaian pembersihan repository, peningkatan kualitas visual & konsistensi grafik pada **`https://sonometri.vercel.app`**, audit keamanan mesh 3D CAD, hingga perancangan studio wiring PCB interaktif yang seluruhnya telah terverifikasi live di Vercel Production.
+
+### 20.1 Log Perubahan Kronologis (2 Januari 2027)
+
+| Waktu (WIB) | Commit | Subsistem | Ringkasan Perubahan & Dampak Teknis |
+| :--- | :--- | :--- | :--- |
+| `12:24 WIB` | `827aa5f` | Docs & Mermaid | Merapikan diagram blok backend Mermaid di `README.md`, `ESP32/web/README.md`, dan `william.md` menjadi tata letak 2 jalur simetris bebas garis silang (*zero-crossing*). |
+| `19:22 WIB` | `8d52faf` | Workspace & Git | Kurasi disk lokal & binary legacy: ukuran workspace turun dari **`~4,75 GB`** menjadi **`842,11 MB`** (hemat **`~3,91 GB` / `-82,3%`**) dengan seluruh modul aktif tetap utuh (`3/3 PASS`). |
+| `19:36 WIB` | `f4ecd7d` | Web UI (`ABOUT`) | Merampingkan tab `ABOUT` (`-677 baris`) menjadi **Unified 5-Tab System Explorer** tanpa menyentuh `3D View`, `SONOMETRI Development Team STEI ITB`, maupun tab `SLM`. |
+| `19:44 WIB` | `f1b7d7a` | Web UI (Global) | Fix bug CSS `var(--line)` yang hilang di `:root`, tambah font **Plus Jakarta Sans** & **JetBrains Mono**, tab navigasi desktop langsung (`SLM` \| `DATA` \| `ABOUT`), layar login `SONOMETRI`, serta indikator live Alert Rp 0 di tab `DATA`. |
+| `19:47 WIB` | `897215e` | Web UI (`ABOUT`) | Mengganti diagram sempit & 4 kartu duplikat dengan **2 Block Diagram Vektor Ber-Border Hitam (`#000000`)** sesuai palet ITB (`01 - Hardware` & `02 - Software/Backend`) serta label generik **`MIC`** & **`OLED`**. |
+| `19:53 WIB` | `5c4149c` | Web UI (`SLM`) | Menambahkan tautan klik resmi **`Kepmen LH 48/1996`**, memperbesar font legenda menjadi `0,88rem` bebas terpotong, dan menambahkan sumbu X & Y eksplisit (`Waktu - Jam (WIB)`) pada `24 Hour Bar Chart`. |
+| `19:57 WIB` | `9827160` | Web UI (`DATA`) & API | Menyeragamkan 4 kartu KPI tab `DATA` ke palet biru ITB (tanpa warna-warni), menggabungkan 5 tombol CSV menjadi **1 Dropdown `CSV`** (`1 Jam`, `5 Jam`, `24 Jam`, `3 Hari`, `7 Hari`, `All`), serta menambahkan rentang **`'3d'` (`72 jam`)** di `ESP32/web/lib/store.js`. |
+| `20:01 WIB` | `ff24ad3` | Web UI (Header) | Membersihkan navbar atas & layar login menjadi murni **`SONOMETRI`** dan menyederhanakan header tab `ABOUT` menjadi baris judul terbuka yang bersih (`Tentang SONOMETRI` / `About SONOMETRI`). |
+| `20:07 WIB` | `5aa4066` | Web UI (`SLM` & `ABOUT`) | Menyamakan skala & aturan 3 warna `24 Hour Bar Chart` antara `LAeq (dBA)` dan `LZeq (dBZ)` (`< 55` Biru, `55 - 70` Oren, `>= 70` Merah) serta menambahkan panduan arti warna **Biru / Oren / Merah** di tab `ABOUT`. |
+| `20:11 WIB` | `ab981f0` | Web UI (Charts) | Menyeragamkan seluruh sumbu Y grafik dB (`24H Bar LAeq/LZeq`, `Time Series`, `1/3 Octave`, `DATA 24H`) menjadi skala linear **`25` sampai `100 dB` (`step 15`: `25, 40, 55, 70, 85, 100`)** selaras dengan OLED. |
+| `20:16 WIB` | `482f5d5` | 3D WebGL (`CAD`) | Audit seluruh 20 mesh `sonometri_cad_assembly.glb` (`0 NaN`, `21.940` segitiga valid), perbaikan floor grounding + `DoubleSide` + rigid axial explode, dan penambahan **Panduan 5 Langkah Rakit Kotak IP65/IP66 + Panah Arah 3D**. |
+| `20:28 WIB` | `d9a7769` | Web UI (`Hardware`) | Merombak tab `Hardware & Pinout` menjadi **Interactive ESP32-S3-WROOM-1-N16R8 Vector PCB & Wiring Studio** dengan animasi jalur kabel bercahaya, integrasi blok **Modem 4G / Wi-Fi**, 3 bar memori bersegmen, dan **6 Kartu Variabel Desain Utama**. |
+
+### 20.2 Kurasi Workspace & Penghematan Disk `-82,3%` (2 Januari 2027, 19:22 WIB)
+1. **Sampah Lokal & Build Cache Untracked Dihapus (`~3,68 GB`)**:
+   - `SONOMETRI_POC/traffic_ai/data/` (`2.261 MB`), `_archive_legacy_builds/` (`1.124 MB`), `ESP32/build/` (`225 MB`), `SONOMETRI_POC/firmware/SUARA_ESP32S3_V7/build/` (`52 MB`), `ESP32/managed_components/` (`5,3 MB`), `beforePoC.csv` (`6,6 MB`), serta sisa lokal `.Xil/`, `clockInfo.txt`, `.pytest_cache/`, dan `OCT31_IEC61260/__pycache__/`.
+2. **Binary & ZIP Duplikat Dihapus dari Git (`~182 MB`)**:
+   - `ESP32/arduino/` (`121,6 MB`, digantikan `SONOMETRI/SONOMETRI_FINAL/`), `ESP32/artifacts/` (`40,9 MB`), `Matlab.zip` (`17,1 MB`), `ESP32_SUARA_All_In_One.zip` (`2,8 MB`), dan `New_Software.zip` (`0,2 MB`).
+   - `.gitignore` diperbarui agar folder cache build, `.Xil/`, `clockInfo.txt`, dan dataset eksperimen tidak kembali mengotori `git status`.
+3. **Yang Tetap Dipertahankan Utuh (`842,11 MB`)**:
+   - `SONOMETRI/SONOMETRI_FINAL/` (termasuk cache `build/` lokal agar `-FlashOnly` Node-3 tetap ~15 detik), `ESP32/web/` (Root Directory Vercel), `ESP32/tests/` (`3/3 PASS`), `SONOMETRI_POC/` (source), `Rpi4/`, `wokwi_poc/`, `Matlab/`, `B200/`, `Hardware/`, `New_Software/`, `Software/`, `docs/`, dan seluruh laporan/lampiran TA.
+
+### 20.3 Redesign Compact Tab `ABOUT`, Dual Block Diagrams, & Indikator Warna (2 Januari 2027, 19:36 - 20:07 WIB)
+1. **Unified 5-Tab System Explorer (`#aboutSystemDeck`)**:
+   - Menggantikan tumpukan 15 blok / 8 accordion panjang (`~4.600 - 9.500 px`) menjadi 1 panel bertab compact: **`Overview & Arsitektur`**, **`Filter Bank Lab`**, **`Hardware & Pinout`**, **`Evolusi & Panduan`**, dan **`Standar & Referensi`**.
+   - `Filter Bank Lab` otomatis berhenti (*pause*) saat tab tidak aktif (`0%` CPU latar) dan langsung melakukan resize canvas ketika tab diklik.
+   - Bagian favorit **`3D View`** dan **`SONOMETRI Development Team STEI ITB`** dipertahankan utuh.
+2. **Dual Block Diagrams Ber-Border Hitam (`#000000`) & Palet Website ITB**:
+   - **01 - Hardware Block Diagram**: Menampilkan **`MIC (Digital I2S)`** (tidak mengunci satu tipe kapsul agar kompatibel INMP441 / ICS-43434), **`GPS u-blox (Opsional)`**, **`Daya 5V/3.3V + INA219`**, inti **`ESP32-S3-WROOM-1-N16R8`** (4 subsistem CPU/SRAM/PSRAM/Flash), **`OLED Display`**, **`Modem 4G / Wi-Fi + BSSID`**, dan **`Armada 3 Node (1 Firmware)`**.
+   - **02 - Software, DSP & Cloud Backend Block Diagram**: Alur 4 tahap bebas garis silang dari Edge DSP -> 6 API Vercel (`SONOMETRI_ALERT_KEY`) -> Neon PG 16 (5 tabel + L1/L2 Cache 98,9% + Mesin Alert/Anti-Theft) -> Web Dashboard/CSV 46 Kolom, **`ntfy.sh` Rp 0 Multi-HP**, dan Adapter Backup/OpenWA PR #3.
+3. **Panduan Arti Warna Biru / Oren / Merah (`Kepmen LH 48/1996`)**:
+   - Ditampilkan langsung di atas kedua diagram blok pada tab `ABOUT`: **Biru (`< 55 dB`)** = Aman / Normal, **Oren (`55 - 70 dB`)** = Waspada / Sedang, dan **Merah (`>= 70 dB`)** = Bising Intens (alert HP aktif `>= 75 dBA`).
+
+### 20.4 Konsistensi Grafik, Sumbu Y `25 - 100 dB`, & Ekspor CSV Dropdown `3 Hari` (2 Januari 2027, 19:44 - 20:11 WIB)
+1. **Perbaikan Bug & Tipografi Global**:
+   - Menambahkan variabel `--line: #d7e2f1` pada `:root` untuk memulihkan seluruh garis tepi kartu, peta, dan tabel pada tab `DATA`.
+   - Mengaktifkan font **Plus Jakarta Sans** dan **JetBrains Mono** (`display=swap`), menambahkan tab navigasi desktop langsung (`SLM` \| `DATA` \| `ABOUT`) di header, serta membersihkan branding atas menjadi murni **`SONOMETRI`**.
+2. **Dropdown Ekspor `CSV` & Dukungan Backend `3d`**:
+   - Seluruh tombol ekspor diringkas menjadi 1 dropdown **`CSV`** dengan pilihan **`1 Jam`**, **`5 Jam`**, **`24 Jam`**, **`3 Hari`**, **`7 Hari`**, dan **`All`** (otomatis terikat pada filter `device_id` node aktif).
+   - Menambahkan `'3d': 3 * 24 * 3600e3` pada `queryReadings()` di `ESP32/web/lib/store.js`, terverifikasi live `GET /api/export.csv?range=3d&inline=1` mengembalikan **`HTTP 200` (`121.953 bytes`)**.
+3. **Penyeragaman Grafik & Sumbu Y `25 - 100 dB` (Selaras OLED)**:
+   - Menambahkan tautan resmi klik **`Kepmen LH 48/1996`** pada legenda *Time Series* & *1/3 Octave*, menaikkan font legenda ke **`0,88rem`** bebas terpotong, dan menambahkan sumbu X & Y eksplisit (`Waktu - Jam (WIB)`) pada `24 Hour Bar Chart`.
+   - Menyamakan warna 3 tingkat antara `LAeq (dBA)` dan `LZeq (dBZ)` (memperbaiki bug lama saat `LZeq` memakai `maxV: 105` dan hanya 2 warna Navy/Merah).
+   - Menyeragamkan seluruh grafik dB (`24H Bar LAeq/LZeq`, `Time Series`, `1/3 Octave`, dan `DATA 24H Diurnal`) ke skala linear **`25, 40, 55, 70, 85, 100 dB` (`step 15`)** sehingga garis batas Kepmen **`55 dB`** dan **`70 dB`** berimpit tepat pada garis grid utama dan konsisten dengan layar OLED.
+
+### 20.5 Audit Mesh `CAD Assembly` (20 Parts) & Panduan 5 Langkah Rakit Kotak IP65/IP66 (2 Januari 2027, 20:16 WIB)
+1. **Audit Biner `ESP32/web/public/assets/models/sonometri_cad_assembly.glb`**:
+   - Total **`20 / 20` mesh** (`21.940` segitiga, `414.784 bytes`, live **`HTTP 200`**), **`0 NaN`**, dan **`20/20` normal valid**.
+2. **Perbaikan 3 Bug Render & Explode**:
+   - **Floor Grounding**: Mengangkat root model agar `01_Base_Enclosure` (`Y = -1,515`) duduk rata pada lantai grid (`Y = -1,03`).
+   - **Mesh Safety**: Mengaktifkan `THREE.DoubleSide` pada seluruh 20 mesh agar dinding casing tipis tidak tembus pandang, ditambah `polygonOffset` pada komponen rata permukaan (`Optical Glass`, `GPS Patch`, `WiFi Antenna`, `MEMS Can`).
+   - **Rigid Axial Explode (`CAD_EXPLODE_VECS`)**: Mengelompokkan seluruh 20 bagian secara kaku (8 part ESP32-S3, 2 part GPS, 4 part modul depan, lid atas, tiang mic, 2 part mic digital, dan cap hujan) agar tidak ada komponen yang terlepas atau melenceng saat di-explode.
+3. **Panduan 5 Langkah + Panah Arah Pemasangan 3D (`CAD_STORY_STEPS`)**:
+   - Khusus mode `CAD Assembly`, tombol `Play` dan 5 titik tahap memandu langkah demi langkah perakitan ke **kotak waterproof IP65/IP66** (`150x110x70 mm` / `200x120x75 mm`) lengkap dengan panah 3D arah pemasangan: **(1)** Basis box IP65 & bor gland PG9 (`-Y`), **(2)** Turunkan ESP32-S3 & GPS ke standoff `6 - 8 mm` (`-Y`), **(3)** Geser modul depan/jendela OLED + seal silikon (`-Z`), **(4)** Tutup lid di atas O-ring gasket + 4 baut sudut (`-Y`), **(5)** Susun vertikal Gland PG9 -> Tiang Mic -> MIC Digital -> Acoustic Cap + PTFE (`-Y`).
+
+### 20.6 Interactive ESP32-S3 PCB & Wiring Studio + Modem 4G & Variabel Desain (2 Januari 2027, 20:28 WIB)
+1. **Studio PCB Vektor Interaktif 40 Pin (`ESP32-S3-WROOM-1-N16R8`)**:
+   - Menggantikan foto statis dengan papan PCB vektor presisi 40 pin asli (20 pin kiri `3V3..5V`, 20 pin kanan `TX..GND`, antena meander emas, perisai RF, tombol `RST`/`BOOT`, dual USB-C `UART`/`OTG`) beserta tombol toggle **`Foto`** untuk referensi asli.
+   - Dilengkapi animasi aliran sinyal tembaga bercahaya ke 6 subsistem: **`MIC (40, 41, 1)`**, **`OLED & INA219 (47, 21)`**, **`Modem 4G / Wi-Fi`** (terhubung langsung ke antena PCB + suplai 5V untuk uplink lapangan & failover Wi-Fi kampus), **`GPS (14, 2)`**, **`Power (3V3, 5V, GND)`**, dan **`Pin Terkunci (35-37 PSRAM, 19-20 USB)`**.
+   - Sinkron penuh dua arah: klik/hover kartu wiring kanan, filter atas, atau klik pin langsung di papan otomatis meredupkan pin lain, menyorot jalur aktif, dan memperbarui HUD teknis.
+2. **Panel Memori Bersegmen & 6 Variabel Desain Utama (`#hwDesignVars`)**:
+   - Menampilkan 3 kartu memori bersegmen (`Internal SRAM 512 KiB`, `Octal PSRAM 8,00 MiB / 98,2% Free`, `SPI Flash 16,0 MiB / 16 Hari LittleFS`) dan 6 kartu variabel desain inti (`DSP 48 kHz/24-bit`, `Daya < 0,85 W`, `Modem 4G MiFi + Wi-Fi`, `Offline Buffer 16 - 17 Hari`, `Enklosur IP65/IP66`, dan `Alert Rp 0 Selamanya`).
