@@ -4334,7 +4334,7 @@ function drawTimeSeries(points) {
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
 
-  const minDb = 30, maxDb = 100;
+  const minDb = 25, maxDb = 100;
   const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
 
   // Shaded Kepmen LH 48/1996 threshold bands for clear visual boundaries
@@ -4349,7 +4349,7 @@ function drawTimeSeries(points) {
   ctx.font = '700 11px "JetBrains Mono",ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  for (let db = 30; db <= 100; db += 10) {
+  for (let db = 25; db <= 100; db += 15) {
     const y = yOf(db);
     ctx.strokeStyle = '#e2ebf6';
     ctx.lineWidth = 1;
@@ -4613,17 +4613,17 @@ function drawOctave(latest) {
   const canvas = document.getElementById('octCanvas');
   if (!canvas || !canvas.offsetParent) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { l: 44, r: 22, t: 22, b: 40 };
+  const pad = { l: 46, r: 28, t: 24, b: 42 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
 
-  const minDb = 0, maxDb = 95;
+  const minDb = 25, maxDb = 100;
   const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
 
-  ctx.font = '600 9.5px ui-monospace,monospace';
+  ctx.font = '700 10.5px "JetBrains Mono",ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  [0, 20, 40, 60, 80, 95].forEach(db => {
+  [25, 40, 55, 70, 85, 100].forEach(db => {
     const y = yOf(db);
     ctx.strokeStyle = '#e5edf7';
     ctx.lineWidth = 1;
@@ -4832,17 +4832,17 @@ function drawDiurnal(hourly) {
   const canvas = document.getElementById('diurnalCanvas');
   if (!canvas || !canvas.offsetParent) return;
   const { ctx, w, h } = prepCanvas(canvas);
-  const pad = { l: 38, r: 20, t: 14, b: 28 };
+  const pad = { l: 44, r: 26, t: 18, b: 34 };
   const pw = w - pad.l - pad.r;
   const ph = h - pad.t - pad.b;
 
-  const minDb = 30, maxDb = 95;
+  const minDb = 25, maxDb = 100;
   const yOf = db => pad.t + ph * (1 - Math.max(0, Math.min(1, (db - minDb) / (maxDb - minDb))));
 
-  ctx.font = '600 9.5px ui-monospace,monospace';
+  ctx.font = '700 10.5px "JetBrains Mono",ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  [30, 50, 70, 90].forEach(db => {
+  [25, 40, 55, 70, 85, 100].forEach(db => {
     const y = yOf(db);
     ctx.strokeStyle = '#e5edf7';
     ctx.lineWidth = 1;
@@ -4988,14 +4988,23 @@ function drawSingle24Bar(canvasId, valuesByHr, countsByHr, opts) {
   ctx.font = '700 10.5px "JetBrains Mono",ui-monospace,monospace';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  const steps = 4;
+  const steps = 5;
   for (let s = 0; s <= steps; s++) {
     const v = minV + ((maxV - minV) * s) / steps;
     const y = yOf(v);
-    ctx.strokeStyle = '#e5edf7';
-    ctx.lineWidth = 1;
+    const isRef = (Math.round(v) === 55 || Math.round(v) === 70);
+    ctx.save();
+    if (isRef) {
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = Math.round(v) === 70 ? 'rgba(155,27,48,0.45)' : 'rgba(217,119,6,0.45)';
+      ctx.lineWidth = 1.2;
+    } else {
+      ctx.strokeStyle = '#e5edf7';
+      ctx.lineWidth = 1;
+    }
     ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
-    ctx.fillStyle = '#334155';
+    ctx.restore();
+    ctx.fillStyle = Math.round(v) === 70 ? '#9B1B30' : (Math.round(v) === 55 ? '#b45309' : '#334155');
     ctx.fillText(String(Math.round(v)), pad.l - 6, y);
   }
 
@@ -5064,11 +5073,11 @@ function drawSlm24BarCharts(data) {
 
   const bar24Color = v => v >= 70 ? '#9B1B30' : (v >= 55 ? '#d97706' : '#457B9D');
   drawSingle24Bar('bar24LaeqCanvas', hLa, hCnt, {
-    minV: 20, maxV: 100, unit: 'dBA', label: 'LAeq', validMinsByHr: hMins,
+    minV: 25, maxV: 100, unit: 'dBA', label: 'LAeq', validMinsByHr: hMins,
     colorFn: bar24Color
   });
   drawSingle24Bar('bar24LzeqCanvas', hLz, hCnt, {
-    minV: 20, maxV: 100, unit: 'dBZ', label: 'LZeq', validMinsByHr: hMins,
+    minV: 25, maxV: 100, unit: 'dBZ', label: 'LZeq', validMinsByHr: hMins,
     colorFn: bar24Color
   });
 }
