@@ -1312,19 +1312,117 @@ body.auth-locked{overflow:hidden}
   border:none;box-shadow:none;padding:0;margin:0;border-radius:0;background:transparent;
 }
 #sec-about .about-panel .sim-cv-wrap.tall{height:215px}
-#sec-about .about-hw-split{display:grid;grid-template-columns:1.08fr 1fr;gap:12px;align-items:start}
-#sec-about .about-hw-split .pin-stage{height:255px;margin-bottom:0}
-#sec-about .about-hw-split .pin-toolbar{margin-bottom:8px;gap:6px}
-#sec-about .about-hw-split .btn{padding:5px 8px;font-size:.7rem}
-#sec-about .about-mini-mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-#sec-about .about-mm-item{
-  background:#f8fafc;border:1px solid var(--ab-border);border-radius:10px;padding:8px 9px;
+#sec-about .about-hw-split{display:grid;grid-template-columns:1.22fr 1fr;gap:14px;align-items:start}
+#sec-about .about-hw-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px;
 }
-#sec-about .about-mm-k{font-size:.66rem;font-weight:800;color:#64748b;text-transform:uppercase}
-#sec-about .about-mm-v{font-family:var(--mono);font-size:.78rem;font-weight:800;color:#0f172a;margin:2px 0 5px}
-#sec-about .about-mm-bar{height:5px;border-radius:999px;background:#e2e8f0;overflow:hidden}
-#sec-about .about-mm-fill{height:100%;border-radius:999px;background:#0054a6}
-#sec-about .about-mm-s{font-size:.68rem;color:#475569;margin-top:4px;line-height:1.3}
+#sec-about .about-hw-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#sec-about .hw-fbtn{
+  border:1px solid var(--bdr2);background:#ffffff;color:var(--navy);
+  font-size:.71rem;font-weight:800;padding:5px 9px;border-radius:8px;cursor:pointer;
+  transition:all .15s ease;
+}
+#sec-about .hw-fbtn:hover{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+#sec-about .hw-fbtn.active{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  color:#ffffff;border-color:var(--blue);box-shadow:0 3px 9px rgba(0,84,166,.22);
+}
+#sec-about .hw-fbtn.locked-btn.active{background:var(--red);border-color:var(--red)}
+#sec-about .about-dvars{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px;
+}
+#sec-about .about-dv-card{
+  background:#ffffff;border:1.6px solid #000000;border-radius:10px;padding:8px 10px;
+  box-shadow:0 2px 0 rgba(0,0,0,.88);transition:transform .16s ease,background .16s ease;
+}
+#sec-about .about-dv-card:hover{transform:translateY(-2px);background:#f7faff}
+#sec-about .about-dv-k{
+  font-family:var(--mono);font-size:.61rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--blue);
+}
+#sec-about .about-dv-v{
+  font-family:var(--mono);font-size:.82rem;font-weight:800;color:var(--navy);margin:3px 0 2px;
+}
+#sec-about .about-dv-s{font-size:.67rem;color:var(--ink2);line-height:1.35}
+@media(max-width:1020px){
+  #sec-about .about-dvars{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  #sec-about .about-dvars{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#sec-about .about-pcb-stage{
+  position:relative;height:418px;border-radius:14px;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#12274a 0%,#081326 78%);
+  border:2px solid #000000;box-shadow:0 4px 0 rgba(0,0,0,.9);
+  cursor:grab;user-select:none;
+}
+#sec-about .about-pcb-stage.dragging{cursor:grabbing}
+#sec-about .about-pcb-viewport{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  transform-origin:center center;transition:transform .22s cubic-bezier(.22,1,.36,1);
+}
+#sec-about .about-pcb-stage.dragging .about-pcb-viewport{transition:none}
+#sec-about .about-pcb-viewport svg{width:100%;height:100%;display:block}
+#sec-about .about-pcb-photo{
+  display:none;position:absolute;left:50%;top:50%;max-width:none;height:96%;
+  transform:translate(-50%,-50%) scale(1);border-radius:8px;
+}
+#sec-about .about-pcb-stage.photo-mode .about-pcb-viewport{display:none}
+#sec-about .about-pcb-stage.photo-mode .about-pcb-photo{display:block}
+#sec-about .about-pcb-hud{
+  position:absolute;left:10px;right:10px;bottom:10px;z-index:5;
+  background:rgba(8,19,38,.90);backdrop-filter:blur(8px);
+  border:1px solid rgba(125,211,252,.28);border-radius:10px;
+  padding:7px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:.73rem;font-weight:700;color:#e0f2fe;pointer-events:none;
+}
+#sec-about .about-pcb-hud-badge{
+  font-family:var(--mono);font-size:.65rem;font-weight:800;padding:2px 7px;border-radius:999px;
+  background:rgba(22,155,215,.22);color:#7dd3fc;border:1px solid rgba(125,211,252,.35);white-space:nowrap;
+}
+#sec-about .pcb-grp{transition:opacity .22s ease,filter .22s ease}
+#sec-about .pcb-grp.dim{opacity:.14}
+#sec-about .pcb-grp.hi{opacity:1;filter:drop-shadow(0 0 6px rgba(56,189,248,.65))}
+#sec-about .pcb-wire-anim{stroke-dasharray:6 5;animation:pcbFlow 1.2s linear infinite}
+@keyframes pcbFlow{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+#sec-about .pcb-pin-hit{cursor:pointer}
+#sec-about .pcb-pin-hit:hover circle{stroke:#ffffff;stroke-width:2}
+#sec-about .hw-wire-list{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+#sec-about .hw-wire-card{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:#ffffff;border:1.5px solid var(--bdr);border-left:4px solid var(--blue);
+  border-radius:11px;padding:8px 11px;cursor:pointer;
+  transition:all .16s ease;text-align:left;width:100%;
+}
+#sec-about .hw-wire-card:hover,#sec-about .hw-wire-card.active{
+  border-color:#000000;background:#eff6ff;transform:translateX(2px);
+  box-shadow:0 4px 12px rgba(0,84,166,.10);
+}
+#sec-about .hw-wire-card.c-cyan{border-left-color:var(--cyan)}
+#sec-about .hw-wire-card.c-steel{border-left-color:var(--green)}
+#sec-about .hw-wire-card.c-amber{border-left-color:var(--amber)}
+#sec-about .hw-wire-card.c-red{border-left-color:var(--red)}
+#sec-about .hw-wire-card.c-red:hover,#sec-about .hw-wire-card.c-red.active{background:var(--red-bg)}
+#sec-about .hw-wc-t{font-size:.79rem;font-weight:800;color:var(--navy);display:block}
+#sec-about .hw-wc-s{font-size:.7rem;color:var(--ink2);display:block;margin-top:1px}
+#sec-about .hw-wc-pins{
+  font-family:var(--mono);font-size:.71rem;font-weight:800;padding:3px 8px;border-radius:7px;
+  background:var(--surf2);border:1px solid var(--bdr2);color:var(--blue);white-space:nowrap;flex-shrink:0;
+}
+#sec-about .hw-wire-card.c-red .hw-wc-pins{background:#ffffff;color:var(--red);border-color:#fca5a5}
+#sec-about .about-mini-mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:0}
+#sec-about .about-mm-item{
+  background:linear-gradient(180deg,#ffffff 0%,#f7faff 100%);
+  border:1.5px solid var(--bdr);border-top:2.5px solid var(--blue);
+  border-radius:11px;padding:9px 10px;
+}
+#sec-about .about-mm-top{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+#sec-about .about-mm-k{font-size:.64rem;font-weight:800;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+#sec-about .about-mm-pct{font-family:var(--mono);font-size:.66rem;font-weight:800;color:var(--blue)}
+#sec-about .about-mm-v{font-family:var(--mono);font-size:.88rem;font-weight:800;color:var(--navy);margin:2px 0 6px}
+#sec-about .about-mm-bar{display:flex;gap:2px;height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+#sec-about .about-mm-fill{height:100%;border-radius:999px;background:var(--blue)}
+#sec-about .about-mm-s{font-size:.68rem;color:var(--ink2);margin-top:5px;line-height:1.35}
 #sec-about .about-qguide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 #sec-about .about-qg-item{
   background:#f8fafc;border:1px solid var(--ab-border);border-radius:10px;padding:9px 10px;
@@ -2664,9 +2762,9 @@ body.auth-locked{overflow:hidden}
                 <text x="822" y="63" text-anchor="middle" font-size="9" fill="#0054a6">Low-EMI Mode - Refresh Sinkron 10s</text>
 
                 <rect x="694" y="84" width="256" height="56" rx="8" fill="#e6f1fc" stroke="#000000" stroke-width="1.8"/>
-                <text x="822" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">WI-FI 2.4 GHz + SCAN BSSID</text>
-                <text x="822" y="119" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">HTTPS TLS 1.3 + WPA2-EAP / Hotspot</text>
-                <text x="822" y="132" text-anchor="middle" font-size="9" fill="#0054a6">Pindai MAC AP Sekitar (WPS Geofence)</text>
+                <text x="822" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">MODEM 4G / WI-FI + BSSID</text>
+                <text x="822" y="119" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Modem MiFi 4G / Hotspot / WPA2-EAP</text>
+                <text x="822" y="132" text-anchor="middle" font-size="9" fill="#0054a6">HTTPS TLS 1.3 + Scan BSSID Geofence</text>
 
                 <rect x="694" y="152" width="256" height="60" rx="8" fill="#0054a6" stroke="#000000" stroke-width="1.8"/>
                 <text x="822" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">ARMADA 3 NODE (1 FIRMWARE)</text>
@@ -2893,70 +2991,156 @@ body.auth-locked{overflow:hidden}
         </div>
       </div>
 
-      <!-- TAB 3: HARDWARE, PIN PLANNING INTERAKTIF & MEMORI -->
+      <!-- TAB 3: INTERACTIVE ESP32-S3 PCB & WIRING STUDIO -->
       <div class="about-panel" id="aboutPanel-hardware" role="tabpanel">
+        <div class="about-hw-toolbar">
+          <div class="about-hw-pills" role="group" aria-label="Filter Jalur Pin">
+            <button class="hw-fbtn active" type="button" data-pin-focus="all" data-i18n="pf_all">Semua Pin</button>
+            <button class="hw-fbtn" type="button" data-pin-focus="mic" data-i18n="pf_mic">MIC (40, 41, 1)</button>
+            <button class="hw-fbtn" type="button" data-pin-focus="oled" data-i18n="pf_oled">OLED &amp; INA219 (47, 21)</button>
+            <button class="hw-fbtn" type="button" data-pin-focus="modem">Modem 4G / Wi-Fi</button>
+            <button class="hw-fbtn" type="button" data-pin-focus="gps">GPS (14, 2)</button>
+            <button class="hw-fbtn" type="button" data-pin-focus="pwr" data-i18n="pf_pwr">Daya (3V3, 5V)</button>
+            <button class="hw-fbtn locked-btn" type="button" data-pin-focus="locked">Locked</button>
+          </div>
+          <div class="btn-grp" style="gap:4px">
+            <button class="hw-fbtn" id="pinModeToggle" type="button" title="Beralih antara PCB Vektor Interaktif dan Foto Referensi">Foto</button>
+            <button class="hw-fbtn" id="pinZoomOut" type="button">-</button>
+            <span class="lbl" id="pinZoomLbl" style="min-width:38px;text-align:center">100%</span>
+            <button class="hw-fbtn" id="pinZoomIn" type="button">+</button>
+            <button class="hw-fbtn" id="pinZoomReset" type="button">Reset</button>
+          </div>
+        </div>
+
         <div class="about-hw-split">
-          <div>
-            <div class="pin-toolbar">
-              <div class="btn-grp">
-                <button class="btn primary" type="button" data-pin-focus="all" data-i18n="pf_all">Semua Pin</button>
-                <button class="btn" type="button" data-pin-focus="mic" data-i18n="pf_mic">MIC (40, 41, 1)</button>
-                <button class="btn" type="button" data-pin-focus="oled" data-i18n="pf_oled">OLED (47, 21)</button>
-                <button class="btn" type="button" data-pin-focus="pwr" data-i18n="pf_pwr">Daya (3V3, 5V)</button>
-              </div>
-              <div class="btn-grp">
-                <button class="btn" id="pinZoomOut" type="button">-</button>
-                <span class="lbl" id="pinZoomLbl" style="min-width:38px;text-align:center">100%</span>
-                <button class="btn" id="pinZoomIn" type="button">+</button>
-                <button class="btn cyan" id="pinZoomReset" type="button">Reset</button>
-              </div>
-            </div>
-            <div class="pin-stage" id="pinStage">
-              <img id="pinImg" src="/assets/esp32s3-pinout.jpg" alt="Diagram Pinout ESP32-S3-WROOM-1-N16R8">
-              <div class="pin-hud" id="pinHud" data-i18n="pin_hud">Geser untuk pan, scroll atau klik fokus untuk zoom</div>
+          <!-- LEFT: DARK BLUEPRINT INTERACTIVE PCB STUDIO -->
+          <div class="about-pcb-stage" id="pinStage">
+            <div class="about-pcb-viewport" id="pcbViewport"></div>
+            <img class="about-pcb-photo" id="pinImg" src="/assets/esp32s3-pinout.jpg" alt="Foto Referensi Pinout ESP32-S3-WROOM-1-N16R8">
+            <div class="about-pcb-hud">
+              <span id="pinHud" data-i18n="pin_hud">Klik subsistem atau pin pada papan untuk menyorot jalur kabel ESP32-S3</span>
+              <span class="about-pcb-hud-badge" id="pinHudTag">ESP32-S3 N16R8</span>
             </div>
           </div>
 
+          <!-- RIGHT: INTERACTIVE CLICKABLE WIRING CARDS + VISUAL MEMORY GAUGES -->
           <div>
-            <div class="tbl-wrap" style="margin-bottom:0">
-              <table style="font-size:.74rem">
-                <thead>
-                  <tr>
-                    <th>Komponen</th>
-                    <th>Pin ESP32-S3</th>
-                    <th>Fungsi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td><b>MIC (Digital I2S)</b></td><td class="mono" style="color:var(--blue)">GPIO40, 41, 1</td><td>I2S0 48 kHz 24-bit (SCK, WS, SD)</td></tr>
-                  <tr><td><b>OLED Display</b></td><td class="mono" style="color:var(--cyan)">GPIO47, 21</td><td>I2C 0x3C Low-EMI (SDA, SCL)</td></tr>
-                  <tr><td><b>INA219 (Opsional)</b></td><td class="mono" style="color:var(--cyan)">GPIO47, 21</td><td>Sensor baterai 10 Ah (I2C 0x40)</td></tr>
-                  <tr><td><b>GPS u-blox (Opsional)</b></td><td class="mono" style="color:var(--amber)">GPIO14, 2</td><td>UART1 9600 NMEA (RX, TX)</td></tr>
-                  <tr><td><b>Pin Sistem Terkunci</b></td><td class="mono" style="color:var(--red)">GPIO35-37, 19-20</td><td>OPI PSRAM 8 MiB &amp; USB CDC</td></tr>
-                </tbody>
-              </table>
+            <div class="hw-wire-list" id="hwWireList">
+              <button class="hw-wire-card" type="button" data-wire-focus="mic">
+                <span>
+                  <span class="hw-wc-t">MIC (Digital I2S)</span>
+                  <span class="hw-wc-s">I2S0 48 kHz 24-bit - SCK (40), WS (41), SD (1) + 100k pull-down</span>
+                </span>
+                <span class="hw-wc-pins">GPIO 40, 41, 1</span>
+              </button>
+              <button class="hw-wire-card c-cyan" type="button" data-wire-focus="oled">
+                <span>
+                  <span class="hw-wc-t">OLED Display</span>
+                  <span class="hw-wc-s">Aux I2C 400 kHz alamat 0x3C - Mode Low-EMI, SDA (47), SCL (21)</span>
+                </span>
+                <span class="hw-wc-pins">GPIO 47, 21</span>
+              </button>
+              <button class="hw-wire-card c-steel" type="button" data-wire-focus="oled">
+                <span>
+                  <span class="hw-wc-t">INA219 Sensor Baterai (Opsional)</span>
+                  <span class="hw-wc-s">Paralel di bus I2C 0x40 - Pemantauan tegangan &amp; arus 10 Ah</span>
+                </span>
+                <span class="hw-wc-pins">GPIO 47, 21</span>
+              </button>
+              <button class="hw-wire-card c-steel" type="button" data-wire-focus="modem">
+                <span>
+                  <span class="hw-wc-t">Modem 4G MiFi / Wi-Fi Failover</span>
+                  <span class="hw-wc-s">Uplink 4G lapangan &amp; failover Wi-Fi kampus - HTTPS TLS 1.3 + BSSID</span>
+                </span>
+                <span class="hw-wc-pins">2.4 GHz + 5V</span>
+              </button>
+              <button class="hw-wire-card c-amber" type="button" data-wire-focus="gps">
+                <span>
+                  <span class="hw-wc-t">GPS u-blox (Opsional)</span>
+                  <span class="hw-wc-s">UART1 9600 baud NMEA - RX (GPIO14), TX (GPIO2), akurasi &lt; 10 m</span>
+                </span>
+                <span class="hw-wc-pins">GPIO 14, 2</span>
+              </button>
+              <button class="hw-wire-card c-red" type="button" data-wire-focus="locked">
+                <span>
+                  <span class="hw-wc-t">Pin Sistem Terkunci (Jangan Dipakai)</span>
+                  <span class="hw-wc-s">Dipakai internal Octal PSRAM 8 MiB (35-37) &amp; USB CDC (19-20)</span>
+                </span>
+                <span class="hw-wc-pins">35-37, 19-20</span>
+              </button>
             </div>
 
             <div class="about-mini-mem">
               <div class="about-mm-item">
-                <div class="about-mm-k">Internal SRAM</div>
+                <div class="about-mm-top">
+                  <span class="about-mm-k">Internal SRAM</span>
+                  <span class="about-mm-pct">Real-Time</span>
+                </div>
                 <div class="about-mm-v">512 KiB</div>
-                <div class="about-mm-bar"><div class="about-mm-fill" style="width:76%"></div></div>
-                <div class="about-mm-s">Filter 1.872 B + GDMA + TLS</div>
+                <div class="about-mm-bar">
+                  <span class="about-mm-fill" style="width:18%;background:#1b2a6b" title="Filter 1.872 B + GDMA"></span>
+                  <span class="about-mm-fill" style="width:54%;background:#0054a6" title="Wi-Fi + TLS 1.3"></span>
+                </div>
+                <div class="about-mm-s">Filter 1.872 B + GDMA + TLS (bebas cache-miss)</div>
               </div>
               <div class="about-mm-item">
-                <div class="about-mm-k">Octal PSRAM</div>
+                <div class="about-mm-top">
+                  <span class="about-mm-k">Octal PSRAM</span>
+                  <span class="about-mm-pct">98,2% Free</span>
+                </div>
                 <div class="about-mm-v">8.00 MiB</div>
-                <div class="about-mm-bar"><div class="about-mm-fill" style="width:2%;background:#0891b2"></div></div>
-                <div class="about-mm-s">7,98 MiB bebas (headroom DSP)</div>
+                <div class="about-mm-bar">
+                  <span class="about-mm-fill" style="width:4%;background:#169bd7" title="Terpakai 1,8%"></span>
+                </div>
+                <div class="about-mm-s">7,98 MiB bebas (headroom sampling &amp; DSP)</div>
               </div>
               <div class="about-mm-item">
-                <div class="about-mm-k">SPI Flash</div>
+                <div class="about-mm-top">
+                  <span class="about-mm-k">SPI Flash</span>
+                  <span class="about-mm-pct">16 Hari</span>
+                </div>
                 <div class="about-mm-v">16.0 MiB</div>
-                <div class="about-mm-bar"><div class="about-mm-fill" style="width:42%;background:#059669"></div></div>
-                <div class="about-mm-s">App 1,33 MB + 16 hari LittleFS</div>
+                <div class="about-mm-bar">
+                  <span class="about-mm-fill" style="width:10%;background:#1b2a6b" title="App 1,33 MB"></span>
+                  <span class="about-mm-fill" style="width:62%;background:#457B9D" title="LittleFS 9,87 MB"></span>
+                </div>
+                <div class="about-mm-s">App 1,33 MB (42%) + LittleFS 9,87 MB CRC32</div>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- KEY DESIGN VARIABLES & SYSTEM PARAMETERS STRIP -->
+        <div class="about-dvars" id="hwDesignVars">
+          <div class="about-dv-card">
+            <div class="about-dv-k">DSP &amp; Sampling</div>
+            <div class="about-dv-v">48 kHz / 24-Bit</div>
+            <div class="about-dv-s">31 Band IIR (20 Hz - 20 kHz), CPU 37,7%, 0 drop</div>
+          </div>
+          <div class="about-dv-card">
+            <div class="about-dv-k">Daya &amp; Baterai</div>
+            <div class="about-dv-v">&lt; 0,85 W / Node</div>
+            <div class="about-dv-s">Powerbank 10 Ah USB-C (&gt; 24 jam) + INA219</div>
+          </div>
+          <div class="about-dv-card">
+            <div class="about-dv-k">Modem &amp; Uplink</div>
+            <div class="about-dv-v">4G MiFi + Wi-Fi</div>
+            <div class="about-dv-s">Auto-failover Hotspot/Eduroam, HTTPS TLS 1.3</div>
+          </div>
+          <div class="about-dv-card">
+            <div class="about-dv-k">Offline Buffer</div>
+            <div class="about-dv-v">16 - 17 Hari</div>
+            <div class="about-dv-s">LittleFS 9,87 MB CRC32, auto-sync saat online</div>
+          </div>
+          <div class="about-dv-card">
+            <div class="about-dv-k">Enklosur Outdoor</div>
+            <div class="about-dv-v">IP65 / IP66</div>
+            <div class="about-dv-s">Gland PG9 + Gasket O-Ring + PTFE Cap, 3 Node</div>
+          </div>
+          <div class="about-dv-card">
+            <div class="about-dv-k">Alert &amp; Geofence</div>
+            <div class="about-dv-v">Rp 0 Selamanya</div>
+            <div class="about-dv-s">Noise 75/72 dBA + Anti-Theft (ntfy / PR #3)</div>
           </div>
         </div>
       </div>
@@ -5238,51 +5422,315 @@ if (btnCollapseAllEl) {
   tabs.forEach(btn => btn.addEventListener('click', () => selectAboutTab(btn.dataset.aboutTab)));
 })();
 
-// Interactive Zoom & Pan Pinout Viewer
+// Interactive ESP32-S3-WROOM-1-N16R8 Vector PCB & Wiring Studio (+ Photo Toggle & Zoom/Pan)
 (function initPinViewer() {
   const stage = document.getElementById('pinStage');
+  const vp = document.getElementById('pcbViewport');
   const img = document.getElementById('pinImg');
   const lbl = document.getElementById('pinZoomLbl');
   const hud = document.getElementById('pinHud');
-  if (!stage || !img) return;
+  const hudTag = document.getElementById('pinHudTag');
+  const modeBtn = document.getElementById('pinModeToggle');
+  if (!stage || !vp) return;
+
+  // Exact physical 2x20 pin order verified directly from user's ESP32-S3-WROOM-1-N16R8 board
+  const LEFT_PINS = [
+    { l: '3V3', g: 'pwr', info: '3.3V Star Power -> MIC & OLED VDD' },
+    { l: 'RST', g: 'idle', info: 'EN / Chip Reset' },
+    { l: '4', g: 'idle', info: 'GPIO4 (Bebas / ADC1)' },
+    { l: '5', g: 'idle', info: 'GPIO5 (Bebas / ADC1)' },
+    { l: '6', g: 'idle', info: 'GPIO6 (Bebas / ADC1)' },
+    { l: '7', g: 'idle', info: 'GPIO7 (Bebas / ADC1)' },
+    { l: '15', g: 'idle', info: 'GPIO15 (Bebas)' },
+    { l: '16', g: 'idle', info: 'GPIO16 (Bebas)' },
+    { l: '17', g: 'idle', info: 'GPIO17 (Bebas)' },
+    { l: '18', g: 'idle', info: 'GPIO18 (Bebas)' },
+    { l: '8', g: 'idle', info: 'GPIO8 (Bebas)' },
+    { l: '3', g: 'idle', info: 'GPIO3 (Bebas)' },
+    { l: '46', g: 'idle', info: 'GPIO46 (Strapping)' },
+    { l: '9', g: 'idle', info: 'GPIO9 (Bebas)' },
+    { l: '10', g: 'idle', info: 'GPIO10 (Bebas)' },
+    { l: '11', g: 'idle', info: 'GPIO11 (Bebas)' },
+    { l: '12', g: 'idle', info: 'GPIO12 (Bebas)' },
+    { l: '13', g: 'idle', info: 'GPIO13 (Bebas)' },
+    { l: '14', g: 'gps', info: 'GPIO14 -> GPS u-blox RX (UART1 9600)' },
+    { l: '5V', g: 'pwr', info: '5V Input USB-C / Powerbank 10 Ah' }
+  ];
+  const RIGHT_PINS = [
+    { l: 'TX', g: 'idle', info: 'GPIO43 (UART0 TX Serial Monitor)' },
+    { l: 'RX', g: 'idle', info: 'GPIO44 (UART0 RX Serial Monitor)' },
+    { l: '1', g: 'mic', info: 'GPIO1 -> MIC I2S0 SD (+ 100k pull-down GND)' },
+    { l: '2', g: 'gps', info: 'GPIO2 -> GPS u-blox TX (UART1 9600)' },
+    { l: '42', g: 'idle', info: 'GPIO42 (Bebas)' },
+    { l: '41', g: 'mic', info: 'GPIO41 -> MIC I2S0 WS (Word Select)' },
+    { l: '40', g: 'mic', info: 'GPIO40 -> MIC I2S0 SCK (Serial Clock)' },
+    { l: '39', g: 'idle', info: 'GPIO39 (Bebas)' },
+    { l: '38', g: 'idle', info: 'GPIO38 (Bebas)' },
+    { l: '37', g: 'locked', info: 'GPIO37 -> LOCKED Octal PSRAM (Dilarang dipakai!)' },
+    { l: '36', g: 'locked', info: 'GPIO36 -> LOCKED Octal PSRAM (Dilarang dipakai!)' },
+    { l: '35', g: 'locked', info: 'GPIO35 -> LOCKED Octal PSRAM (Dilarang dipakai!)' },
+    { l: '0', g: 'idle', info: 'GPIO0 (BOOT Button - Toggle Mode)' },
+    { l: '45', g: 'idle', info: 'GPIO45 (Strapping)' },
+    { l: '48', g: 'idle', info: 'GPIO48 (Onboard RGB LED)' },
+    { l: '47', g: 'oled', info: 'GPIO47 -> OLED (0x3C) & INA219 (0x40) SDA' },
+    { l: '21', g: 'oled', info: 'GPIO21 -> OLED (0x3C) & INA219 (0x40) SCL' },
+    { l: '20', g: 'locked', info: 'GPIO20 -> LOCKED Native USB D- (Dilarang dipakai!)' },
+    { l: '19', g: 'locked', info: 'GPIO19 -> LOCKED Native USB D+ (Dilarang dipakai!)' },
+    { l: 'GND', g: 'pwr', info: 'GND Bersama (Star-Ground ke MIC & OLED)' }
+  ];
+
+  const GRP_COL = { mic: '#38bdf8', oled: '#169bd7', gps: '#fbbf24', pwr: '#f59e0b', locked: '#ef4444', idle: '#64748b' };
+  const yPin = i => 78 + i * 16.0;
+
+  let pinsSvg = '';
+  LEFT_PINS.forEach((p, i) => {
+    const y = yPin(i);
+    const col = GRP_COL[p.g];
+    const isAct = p.g !== 'idle';
+    pinsSvg += `<g class="pcb-grp pcb-pin-hit" data-pcb-g="${p.g}" data-pin-info="${p.info}">
+      <circle cx="238" cy="${y}" r="${isAct ? 5.2 : 3.8}" fill="${isAct ? col : '#1e293b'}" stroke="${isAct ? '#ffffff' : '#d4af37'}" stroke-width="${isAct ? 1.5 : 1.1}"/>
+      <text x="249" y="${y + 3}" font-size="8.2" font-family="JetBrains Mono,monospace" font-weight="${isAct ? '800' : '600'}" fill="${isAct ? '#f8fafc' : '#94a3b8'}">${p.l}</text>
+    </g>`;
+  });
+  RIGHT_PINS.forEach((p, i) => {
+    const y = yPin(i);
+    const col = GRP_COL[p.g];
+    const isAct = p.g !== 'idle';
+    pinsSvg += `<g class="pcb-grp pcb-pin-hit" data-pcb-g="${p.g}" data-pin-info="${p.info}">
+      <circle cx="402" cy="${y}" r="${isAct ? 5.2 : 3.8}" fill="${isAct ? col : '#1e293b'}" stroke="${isAct ? '#ffffff' : '#d4af37'}" stroke-width="${isAct ? 1.5 : 1.1}"/>
+      <text x="391" y="${y + 3}" text-anchor="end" font-size="8.2" font-family="JetBrains Mono,monospace" font-weight="${isAct ? '800' : '600'}" fill="${isAct ? '#f8fafc' : '#94a3b8'}">${p.l}</text>
+    </g>`;
+  });
+
+  vp.innerHTML = `<svg viewBox="0 0 640 442" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive ESP32-S3-WROOM-1-N16R8 Pinout & Wiring Studio">
+    <defs>
+      <pattern id="pcbGrid" width="18" height="18" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="0.85" fill="#38bdf8" opacity="0.22"/>
+      </pattern>
+      <linearGradient id="shieldMetal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e2e8f0"/>
+        <stop offset="48%" stop-color="#94a3b8"/>
+        <stop offset="100%" stop-color="#cbd5e1"/>
+      </linearGradient>
+      <linearGradient id="usbMetal" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#cbd5e1"/>
+        <stop offset="100%" stop-color="#64748b"/>
+      </linearGradient>
+    </defs>
+
+    <rect width="640" height="442" fill="url(#pcbGrid)"/>
+
+    <!-- ESP32-S3-WROOM-1-N16R8 PCB CHASSIS -->
+    <rect x="266" y="18" width="108" height="46" rx="4" fill="#0b1220" stroke="#334155" stroke-width="1.4"/>
+    <path d="M278 52 V30 H292 V46 H306 V30 H320 V46 H334 V30 H352 V46 H362" stroke="#d4af37" stroke-width="2.2" fill="none" opacity="0.85"/>
+    <rect x="224" y="60" width="192" height="346" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+    <rect x="266" y="66" width="108" height="94" rx="5" fill="url(#shieldMetal)" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="320" y="97" text-anchor="middle" font-size="9.5" font-weight="800" font-family="JetBrains Mono,monospace" fill="#0f172a">ESP32-S3</text>
+    <text x="320" y="112" text-anchor="middle" font-size="8.5" font-weight="800" font-family="JetBrains Mono,monospace" fill="#1e293b">WROOM-1</text>
+    <rect x="285" y="122" width="70" height="17" rx="4" fill="#1b2a6b"/>
+    <text x="320" y="133.5" text-anchor="middle" font-size="8.5" font-weight="800" font-family="JetBrains Mono,monospace" fill="#7dd3fc">N16R8</text>
+    <text x="320" y="152" text-anchor="middle" font-size="6.8" font-family="JetBrains Mono,monospace" fill="#334155">16MB FLASH | 8MB OPI</text>
+
+    <!-- ONBOARD COMPONENTS & DUAL USB-C -->
+    <rect x="286" y="182" width="68" height="14" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+    <text x="320" y="216" text-anchor="middle" font-size="8.5" font-weight="800" font-family="JetBrains Mono,monospace" fill="#7dd3fc" opacity="0.85">SONOMETRI</text>
+    <text x="320" y="229" text-anchor="middle" font-size="7.2" font-family="JetBrains Mono,monospace" fill="#94a3b8">240 MHz DUAL-CORE</text>
+    <rect x="276" y="330" width="22" height="18" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+    <circle cx="287" cy="339" r="4" fill="#e2e8f0"/>
+    <text x="287" y="357" text-anchor="middle" font-size="6.8" font-family="JetBrains Mono,monospace" fill="#94a3b8">RST</text>
+    <rect x="342" y="330" width="22" height="18" rx="3" fill="#334155" stroke="#94a3b8" stroke-width="1"/>
+    <circle cx="353" cy="339" r="4" fill="#e2e8f0"/>
+    <text x="353" y="357" text-anchor="middle" font-size="6.8" font-family="JetBrains Mono,monospace" fill="#94a3b8">BOOT</text>
+    <circle cx="310" cy="340" r="3" fill="#10b981"/>
+    <circle cx="320" cy="340" r="3" fill="#38bdf8"/>
+    <circle cx="330" cy="340" r="3" fill="#f59e0b"/>
+    <rect x="268" y="376" width="38" height="36" rx="4" fill="url(#usbMetal)" stroke="#0f172a" stroke-width="1.4"/>
+    <text x="287" y="397" text-anchor="middle" font-size="7.2" font-weight="800" font-family="JetBrains Mono,monospace" fill="#0f172a">UART</text>
+    <rect x="334" y="376" width="38" height="36" rx="4" fill="url(#usbMetal)" stroke="#0f172a" stroke-width="1.4"/>
+    <text x="353" y="397" text-anchor="middle" font-size="7.2" font-weight="800" font-family="JetBrains Mono,monospace" fill="#0f172a">OTG</text>
+
+    <!-- GROUP 1: POWER 5V / 3.3V / GND (LEFT TOP) -->
+    <g class="pcb-grp" data-pcb-g="pwr">
+      <path d="M168 78 H232" stroke="#f59e0b" stroke-width="2.4" class="pcb-wire-anim"/>
+      <path d="M168 104 H196 V382 H232" stroke="#f59e0b" stroke-width="2" fill="none" stroke-dasharray="5 4" opacity="0.9"/>
+      <path d="M408 382 H430 V424 H182 V118 H168" stroke="#94a3b8" stroke-width="1.8" fill="none" stroke-dasharray="4 4" opacity="0.8"/>
+      <rect x="14" y="34" width="154" height="94" rx="9" fill="#132238" stroke="#f59e0b" stroke-width="1.8"/>
+      <rect x="14" y="34" width="154" height="22" rx="7" fill="#d97706"/>
+      <text x="91" y="48.5" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">POWER 5V / 3.3V</text>
+      <text x="91" y="71" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fef3c7">3V3 Star -&gt; MIC &amp; OLED</text>
+      <text x="91" y="87" text-anchor="middle" font-size="8.2" fill="#cbd5e1">5V USB-C Powerbank 10 Ah</text>
+      <text x="91" y="103" text-anchor="middle" font-size="8" font-family="JetBrains Mono,monospace" fill="#fbbf24">3V3 | 5V | GND</text>
+      <text x="91" y="118" text-anchor="middle" font-size="7.4" fill="#94a3b8">Suplai ESP32 + Modem 4G</text>
+    </g>
+
+    <!-- GROUP 1B: MODEM 4G MiFi / WI-FI UPLINK (LEFT MIDDLE -> PCB ANTENNA) -->
+    <g class="pcb-grp" data-pcb-g="modem">
+      <path d="M168 184 H206 V36 H264" stroke="#38bdf8" stroke-width="2.2" fill="none" class="pcb-wire-anim"/>
+      <path d="M174 176 Q216 158 258 46" stroke="#7dd3fc" stroke-width="1.4" fill="none" stroke-dasharray="3 4" opacity="0.7"/>
+      <rect x="14" y="150" width="154" height="106" rx="9" fill="#132238" stroke="#38bdf8" stroke-width="1.8"/>
+      <rect x="14" y="150" width="154" height="22" rx="7" fill="#457B9D"/>
+      <text x="91" y="164.5" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">MODEM 4G / WI-FI</text>
+      <text x="91" y="187" text-anchor="middle" font-size="8.5" font-weight="700" fill="#e0f2fe">MiFi 4G Lapangan / Hotspot</text>
+      <text x="91" y="203" text-anchor="middle" font-size="8.2" fill="#cbd5e1">Failover Wi-Fi Kampus EAP</text>
+      <text x="91" y="220" text-anchor="middle" font-size="8.1" font-family="JetBrains Mono,monospace" fill="#7dd3fc">2.4 GHz -> TLS 1.3</text>
+      <text x="91" y="236" text-anchor="middle" font-size="7.6" fill="#bae6fd">Push 60s + Scan BSSID</text>
+      <text x="91" y="249" text-anchor="middle" font-size="7.2" fill="#94a3b8">Daya 5V USB Paralel</text>
+    </g>
+
+    <!-- GROUP 2: GPS u-blox OPSIONAL (LEFT BOTTOM) -->
+    <g class="pcb-grp" data-pcb-g="gps">
+      <path d="M168 366 H232" stroke="#fbbf24" stroke-width="2.4" class="pcb-wire-anim"/>
+      <path d="M168 338 H188 V24 H438 V126 H408" stroke="#fbbf24" stroke-width="1.8" fill="none" class="pcb-wire-anim" opacity="0.85"/>
+      <rect x="14" y="284" width="154" height="96" rx="9" fill="#132238" stroke="#fbbf24" stroke-width="1.8"/>
+      <rect x="14" y="284" width="154" height="22" rx="7" fill="#b45309"/>
+      <text x="91" y="298.5" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">GPS u-blox (OPSIONAL)</text>
+      <text x="91" y="321" text-anchor="middle" font-size="8.6" font-weight="700" fill="#fef3c7">UART1 9600 Baud NMEA</text>
+      <text x="91" y="337" text-anchor="middle" font-size="8.2" fill="#cbd5e1">Anti-Theft Geofence &lt; 10 m</text>
+      <text x="91" y="355" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" fill="#fbbf24">RX: GPIO14 | TX: GPIO2</text>
+      <text x="91" y="370" text-anchor="middle" font-size="7.4" fill="#94a3b8">Plug-and-Play Auto Detect</text>
+    </g>
+
+    <!-- GROUP 3: MIC DIGITAL I2S (RIGHT TOP) -->
+    <g class="pcb-grp" data-pcb-g="mic">
+      <path d="M408 110 H470" stroke="#38bdf8" stroke-width="2.4" class="pcb-wire-anim"/>
+      <path d="M408 158 H446 V126 H470" stroke="#38bdf8" stroke-width="2.4" class="pcb-wire-anim"/>
+      <path d="M408 174 H454 V142 H470" stroke="#38bdf8" stroke-width="2.4" class="pcb-wire-anim"/>
+      <rect x="470" y="56" width="156" height="106" rx="9" fill="#132238" stroke="#38bdf8" stroke-width="2"/>
+      <rect x="470" y="56" width="156" height="22" rx="7" fill="#0054a6"/>
+      <text x="548" y="70.5" text-anchor="middle" font-size="9.2" font-weight="800" fill="#ffffff">MIC (DIGITAL I2S)</text>
+      <text x="548" y="94" text-anchor="middle" font-size="8.6" font-weight="700" fill="#e0f2fe">I2S0 48 kHz / 24-Bit GDMA</text>
+      <text x="548" y="112" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" fill="#7dd3fc">SD  -&gt; GPIO1  (+100k)</text>
+      <text x="548" y="128" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" fill="#7dd3fc">WS  -&gt; GPIO41</text>
+      <text x="548" y="144" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" fill="#7dd3fc">SCK -&gt; GPIO40</text>
+      <text x="548" y="156" text-anchor="middle" font-size="7.2" fill="#94a3b8">Auto-Deteksi Slot L / R</text>
+    </g>
+
+    <!-- GROUP 4: LOCKED PINS (RIGHT MIDDLE) -->
+    <g class="pcb-grp" data-pcb-g="locked">
+      <path d="M408 222 H470" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <path d="M408 238 H470" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <path d="M408 254 H470" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <path d="M408 350 H442 V264 H470" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.8"/>
+      <path d="M408 366 H448 V264" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.8"/>
+      <rect x="470" y="184" width="156" height="86" rx="9" fill="#23121b" stroke="#ef4444" stroke-width="1.8"/>
+      <rect x="470" y="184" width="156" height="22" rx="7" fill="#9B1B30"/>
+      <text x="548" y="198.5" text-anchor="middle" font-size="8.8" font-weight="800" fill="#ffffff">PIN SISTEM TERKUNCI</text>
+      <text x="548" y="222" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" font-weight="700" fill="#fca5a5">GPIO 35, 36, 37</text>
+      <text x="548" y="235" text-anchor="middle" font-size="7.8" fill="#fecdd3">Bus Internal OPI PSRAM 8 MiB</text>
+      <text x="548" y="251" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" font-weight="700" fill="#fca5a5">GPIO 19, 20</text>
+      <text x="548" y="263" text-anchor="middle" font-size="7.6" fill="#fecdd3">Native USB D+ / D-</text>
+    </g>
+
+    <!-- GROUP 5: OLED + INA219 I2C (RIGHT BOTTOM) -->
+    <g class="pcb-grp" data-pcb-g="oled">
+      <path d="M408 318 H470" stroke="#169bd7" stroke-width="2.4" class="pcb-wire-anim"/>
+      <path d="M408 334 H470" stroke="#169bd7" stroke-width="2.4" class="pcb-wire-anim"/>
+      <rect x="470" y="290" width="156" height="98" rx="9" fill="#132238" stroke="#169bd7" stroke-width="2"/>
+      <rect x="470" y="290" width="156" height="22" rx="7" fill="#169bd7"/>
+      <text x="548" y="304.5" text-anchor="middle" font-size="9" font-weight="800" fill="#ffffff">OLED + INA219 (I2C)</text>
+      <text x="548" y="328" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" fill="#bae6fd">SDA -&gt; GPIO47</text>
+      <text x="548" y="344" text-anchor="middle" font-size="8.4" font-family="JetBrains Mono,monospace" fill="#bae6fd">SCL -&gt; GPIO21</text>
+      <text x="548" y="361" text-anchor="middle" font-size="8" fill="#e0f2fe">OLED 0x3C (Low-EMI 10s)</text>
+      <text x="548" y="376" text-anchor="middle" font-size="7.8" fill="#94a3b8">INA219 0x40 (Sensor Daya)</text>
+    </g>
+
+    <!-- 40 EXACT GOLD PINS -->
+    ${pinsSvg}
+  </svg>`;
 
   let scale = 1.0, tx = 0, ty = 0;
   let dragging = false, sx = 0, sy = 0, stx = 0, sty = 0;
-
-  function applyTransform(note) {
-    scale = Math.max(0.85, Math.min(3.5, scale));
-    img.style.transform = 'translate(calc(-50% + ' + tx.toFixed(0) + 'px), calc(-50% + ' + ty.toFixed(0) + 'px)) scale(' + scale.toFixed(2) + ')';
-    if (lbl) lbl.textContent = Math.round(scale * 100) + '%';
-    if (note && hud) hud.textContent = note;
-  }
+  let photoMode = false;
+  let activeFocus = 'all';
 
   const PRESETS = {
-    all:  { s: 1.0, x: 0,    y: 0,    n: 'Tampilan penuh seluruh pin ESP32 S3 WROOM N16R8' },
-    mic:  { s: 2.2, x: -165, y: 120,  n: 'Fokus MIC I2S0: SCK GPIO40, WS GPIO41, SD GPIO1 (sisi kanan atas)' },
-    oled: { s: 2.3, x: -160, y: -45,  n: 'Fokus OLED I2C: SDA GPIO47, SCL GPIO21 (sisi kanan bawah)' },
-    pwr:  { s: 2.0, x: 150,  y: 125,  n: 'Fokus Daya: 3V3 (kiri atas), 5V (kiri bawah), GND (kanan bawah)' }
+    all:    { s: 1.0,  x: 0,    y: 0,    tag: '40 PINS',    n: 'Tampilan penuh 40 pin ESP32-S3-WROOM-1-N16R8 & semua jalur aktif' },
+    mic:    { s: 1.38, x: -75,  y: 68,   tag: 'I2S0 48kHz', n: 'Jalur MIC Digital I2S0: SD (GPIO1 + 100k), WS (GPIO41), SCK (GPIO40)' },
+    oled:   { s: 1.42, x: -75,  y: -78,  tag: 'I2C 400kHz', n: 'Bus Aux I2C: SDA (GPIO47), SCL (GPIO21) -> OLED 0x3C & INA219 0x40' },
+    modem:  { s: 1.32, x: 75,   y: 12,   tag: '4G / WI-FI', n: 'Modem 4G MiFi / Hotspot Utama + Failover Wi-Fi Kampus (HTTPS TLS 1.3 + Scan BSSID)' },
+    gps:    { s: 1.32, x: 75,   y: -72,  tag: 'UART1 9600', n: 'GPS u-blox (Opsional): RX (GPIO14), TX (GPIO2) untuk akurasi < 10 m' },
+    pwr:    { s: 1.32, x: 75,   y: 56,   tag: '5V / 3.3V',  n: 'Catu Daya: 3V3 Star-Power (kiri atas), 5V USB-C (kiri bawah), GND (kanan bawah)' },
+    locked: { s: 1.42, x: -75,  y: -14,  tag: 'LOCKED',     n: 'Pin Terkunci: GPIO35-37 (OPI PSRAM 8 MiB) & GPIO19-20 (USB CDC)' }
   };
 
+  function applyTransform() {
+    scale = Math.max(0.85, Math.min(3.0, scale));
+    if (photoMode && img) {
+      img.style.transform = 'translate(calc(-50% + ' + tx.toFixed(0) + 'px), calc(-50% + ' + ty.toFixed(0) + 'px)) scale(' + scale.toFixed(2) + ')';
+    } else {
+      vp.style.transform = 'translate(' + tx.toFixed(0) + 'px,' + ty.toFixed(0) + 'px) scale(' + scale.toFixed(2) + ')';
+    }
+    if (lbl) lbl.textContent = Math.round(scale * 100) + '%';
+  }
+
+  function setPinFocus(key, zoomTo) {
+    activeFocus = key || 'all';
+    const p = PRESETS[activeFocus] || PRESETS.all;
+    document.querySelectorAll('[data-pin-focus]').forEach(b => b.classList.toggle('active', b.dataset.pinFocus === activeFocus));
+    document.querySelectorAll('#hwWireList [data-wire-focus]').forEach(c => c.classList.toggle('active', activeFocus !== 'all' && c.dataset.wireFocus === activeFocus));
+    vp.querySelectorAll('.pcb-grp').forEach(g => {
+      const gg = g.getAttribute('data-pcb-g');
+      if (activeFocus === 'all') {
+        g.classList.remove('dim', 'hi');
+      } else {
+        const hit = (gg === activeFocus);
+        g.classList.toggle('dim', !hit);
+        g.classList.toggle('hi', hit);
+      }
+    });
+    if (hud) hud.textContent = p.n;
+    if (hudTag) hudTag.textContent = p.tag;
+    if (zoomTo) {
+      scale = photoMode ? (activeFocus === 'all' ? 1.0 : 1.9) : p.s;
+      tx = p.x; ty = p.y;
+      applyTransform();
+    }
+  }
+
   document.querySelectorAll('[data-pin-focus]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const p = PRESETS[btn.dataset.pinFocus] || PRESETS.all;
-      scale = p.s; tx = p.x; ty = p.y;
-      document.querySelectorAll('[data-pin-focus]').forEach(b => b.classList.toggle('primary', b === btn));
-      applyTransform(p.n);
+    btn.addEventListener('click', () => setPinFocus(btn.dataset.pinFocus, true));
+  });
+  document.querySelectorAll('#hwWireList [data-wire-focus]').forEach(card => {
+    card.addEventListener('click', () => setPinFocus(card.dataset.wireFocus, true));
+    card.addEventListener('mouseenter', () => setPinFocus(card.dataset.wireFocus, false));
+  });
+  const wireList = document.getElementById('hwWireList');
+  if (wireList) wireList.addEventListener('mouseleave', () => {
+    const activeBtn = document.querySelector('[data-pin-focus].active');
+    setPinFocus(activeBtn ? activeBtn.dataset.pinFocus : 'all', false);
+  });
+
+  vp.querySelectorAll('.pcb-pin-hit').forEach(pinEl => {
+    pinEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const info = pinEl.getAttribute('data-pin-info');
+      const g = pinEl.getAttribute('data-pcb-g');
+      if (g && g !== 'idle') setPinFocus(g, false);
+      if (hud && info) hud.textContent = info;
     });
   });
 
-  document.getElementById('pinZoomIn').addEventListener('click', () => { scale *= 1.25; applyTransform(); });
-  document.getElementById('pinZoomOut').addEventListener('click', () => { scale /= 1.25; applyTransform(); });
-  document.getElementById('pinZoomReset').addEventListener('click', () => {
+  if (modeBtn) {
+    modeBtn.addEventListener('click', () => {
+      photoMode = !photoMode;
+      stage.classList.toggle('photo-mode', photoMode);
+      modeBtn.classList.toggle('active', photoMode);
+      modeBtn.textContent = photoMode ? 'PCB SVG' : 'Foto';
+      scale = 1.0; tx = 0; ty = 0;
+      applyTransform();
+    });
+  }
+
+  document.getElementById('pinZoomIn')?.addEventListener('click', () => { scale *= 1.22; applyTransform(); });
+  document.getElementById('pinZoomOut')?.addEventListener('click', () => { scale /= 1.22; applyTransform(); });
+  document.getElementById('pinZoomReset')?.addEventListener('click', () => {
     scale = 1.0; tx = 0; ty = 0;
-    document.querySelectorAll('[data-pin-focus]').forEach(b => b.classList.toggle('primary', b.dataset.pinFocus === 'all'));
-    applyTransform(PRESETS.all.n);
+    setPinFocus('all', true);
   });
 
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
-    scale *= (e.deltaY < 0) ? 1.15 : 0.87;
+    scale *= (e.deltaY < 0) ? 1.14 : 0.88;
     applyTransform();
   }, { passive: false });
 
@@ -5305,7 +5753,7 @@ if (btnCollapseAllEl) {
   stage.addEventListener('touchmove', (e) => { if (e.touches[0]) moveDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
   stage.addEventListener('touchend', endDrag);
 
-  applyTransform();
+  setPinFocus('all', true);
 })();
 
 document.getElementById('btnLockGps').addEventListener('click', () => {
