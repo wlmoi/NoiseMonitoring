@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0054a6">
-<title>SONOMETRI - TA22 Noise Monitoring</title>
+<title>SONOMETRI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
@@ -1223,24 +1223,11 @@ body.auth-locked{overflow:hidden}
 
 #sec-about .about-slim-hdr{
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  background:#ffffff;border:1px solid var(--ab-border);border-radius:14px;
-  padding:11px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.04);
+  padding:2px 2px 12px;margin-bottom:2px;
 }
 #sec-about .about-slim-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#sec-about .about-slim-title{margin:0;font-size:1.06rem;font-weight:800;letter-spacing:-.02em;color:#0f172a}
-#sec-about .about-slim-kicker{
-  font-family:var(--mono);font-size:.66rem;font-weight:800;letter-spacing:.07em;
-  text-transform:uppercase;color:#0054a6;background:#eff6ff;border:1px solid rgba(0,84,166,.16);
-  padding:3px 8px;border-radius:999px;
-}
-#sec-about .about-slim-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#sec-about .about-slim-pill{
-  font-family:var(--mono);font-size:.68rem;font-weight:800;color:#0f172a;
-  background:#e6f1fc;border:1.5px solid #000000;padding:3px 9px;border-radius:999px;
-}
-#sec-about .about-slim-pill.p2{background:#e3f5fd}
-#sec-about .about-slim-pill.p3{background:#fef3c7}
-#sec-about .about-slim-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#sec-about .about-slim-title{margin:0;font-size:1.24rem;font-weight:900;letter-spacing:-.02em;color:var(--navy)}
+#sec-about .about-slim-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #sec-about .about-deck{
   background:#ffffff;border:1px solid var(--ab-border);border-radius:18px;
   padding:14px 16px 16px;margin-bottom:14px;box-shadow:var(--ab-shadow);
@@ -1905,7 +1892,6 @@ body.auth-locked{overflow:hidden}
       </div>
       <img src="/assets/stei-itb-logo.jpg" alt="Logo STEI ITB">
     </div>
-    <div class="login-kicker">STEI ITB - TA2627.01.022</div>
     <h2 class="login-title">SONOMETRI</h2>
     <p class="login-sub">Masukkan username dan password untuk mengakses pemantauan kebisingan real-time.</p>
     <div class="login-err" id="loginErr">Username atau password salah.</div>
@@ -1941,7 +1927,6 @@ body.auth-locked{overflow:hidden}
       </div>
       <div class="brand-txt">
         <div class="brand-t">SONOMETRI</div>
-        <div class="brand-s">TA2627.01.022 - STEI ITB</div>
       </div>
     </div>
 
@@ -2392,22 +2377,16 @@ body.auth-locked{overflow:hidden}
 
   <!-- ==================== 04. ABOUT ==================== -->
   <section id="sec-about" class="sec">
-    <!-- SLIM COMPACT HEADER STRIP -->
+    <!-- CLEAN MINIMAL ABOUT HEADER -->
     <div class="about-slim-hdr">
       <div class="about-slim-l">
-        <span class="about-slim-kicker">STEI ITB - TA2627.01.022</span>
-        <h2 class="about-slim-title" data-i18n="about_title">Tentang Instrumen Pemantau Kebisingan SONOMETRI</h2>
-        <div class="about-slim-pills">
-          <span class="about-slim-pill">3x ESP32-S3 N16R8</span>
-          <span class="about-slim-pill p2">31 Band (20 Hz - 20 kHz)</span>
-          <span class="about-slim-pill p3">Rp 0 Forever Alerts</span>
-        </div>
+        <h2 class="about-slim-title" data-i18n="about_title">Tentang SONOMETRI</h2>
       </div>
       <div class="about-slim-r">
-        <a class="be-ghost-btn" href="https://github.com/wlmoi/NoiseMonitoring/blob/main/william.md" target="_blank" rel="noopener" style="padding:7px 11px;border-radius:9px;font-weight:700;text-decoration:none">Docs (william.md)</a>
+        <a class="be-ghost-btn" href="https://github.com/wlmoi/NoiseMonitoring/blob/main/william.md" target="_blank" rel="noopener" style="padding:7px 12px;border-radius:9px;font-weight:700;text-decoration:none">Docs</a>
         <a class="be-spot-cta btn-venom" href="/api/metrics" target="_blank" rel="noopener" style="padding:7px 12px;border-radius:9px;font-size:.76rem;text-decoration:none">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          <span data-i18n="bes_cta">Buka Website Backend Live</span>
+          <span data-i18n="bes_cta">Live Backend</span>
         </a>
       </div>
     </div>
@@ -3173,7 +3152,7 @@ const I18N = {
     bes_kicker: 'LETAK WEBSITE BACKEND LIVE SONOMETRI',
     bes_title: 'SONOMETRI Inspektor Paket dan Server Cloud Backend',
     bes_desc: 'Untuk memantau langsung apakah paket dari ESP32 S3 atau Raspberry Pi 4 benar benar masuk ke server cloud tiap 1 detik, buka halaman Backend Inspektor Paket. Di sana tampil JSON terakhir, total baris Neon PostgreSQL, lokasi Wi Fi WPS Labtek VIII STEI ITB, sisa SRAM PSRAM, hingga tabel 15 paket masuk terbaru.',
-    bes_cta: 'Buka Website Backend Live',
+    bes_cta: 'Live Backend',
     bes_m1: 'Node 1 ESP32 S3 dan Node 2 Raspberry Pi 4 (48 kHz 24 Bit)',
     bes_m2_v: 'POST Tiap 1.0 Detik',
     bes_m2: 'TLS Keep Alive langsung ke endpoint /api/ingest Vercel',
@@ -3328,7 +3307,7 @@ const I18N = {
     th_dom: 'F (Hz)',
     th_src: 'Node',
     about_kicker: '03 Dokumentasi Teknis End to End, Memori, Lokasi, dan Referensi',
-    about_title: 'Tentang Instrumen Pemantau Kebisingan SONOMETRI',
+    about_title: 'Tentang SONOMETRI',
     ah_title: 'Platform Pemantauan Kebisingan Mandiri Berbasis ESP32 S3',
     ah_desc: 'Pelajari alur kerja Filter Bank 1/3 Oktaf Time-Domain (IEC 61260-1), arsitektur perangkat keras Node-1, pemisahan Backend dan Frontend, ekspor CSV 31 kolom, serta verifikasi B200 rev. 004.',
     hw_pin_title: 'Hardware Utama dan Pin Planning ESP32 S3 (Zoom Interaktif)',
@@ -3585,7 +3564,7 @@ const I18N = {
     bes_kicker: 'WHERE TO FIND THE SONOMETRI LIVE BACKEND WEBSITE',
     bes_title: 'SONOMETRI Packet Inspector and Cloud Backend Server',
     bes_desc: 'To inspect directly whether packets from ESP32 S3 or Raspberry Pi 4 are arriving at the cloud server every second, open the Live Backend Packet Inspector. It displays the latest JSON payload, Neon PostgreSQL row count, STEI ITB Labtek VIII Wi Fi WPS location, free SRAM PSRAM, and a live 15 packet stream table.',
-    bes_cta: 'Open Live Backend Website',
+    bes_cta: 'Live Backend',
     bes_m1: 'Node 1 ESP32 S3 and Node 2 Raspberry Pi 4 (48 kHz 24 Bit)',
     bes_m2_v: 'POST Every 1.0 Second',
     bes_m2: 'TLS Keep Alive straight to Vercel /api/ingest endpoint',
@@ -3740,7 +3719,7 @@ const I18N = {
     th_dom: 'F (Hz)',
     th_src: 'Node',
     about_kicker: '03 End to End Engineering Docs, Memory, Location, and References',
-    about_title: 'About the SONOMETRI Noise Monitoring Instrument',
+    about_title: 'About SONOMETRI',
     ah_title: 'Standalone Noise Monitoring Platform Powered by ESP32 S3',
     ah_desc: 'Explore how the 1/3-Octave Time-Domain Filter Bank (IEC 61260-1) works, Node-1 hardware architecture, Backend vs Frontend separation, 31-column CSV exports, and B200 rev. 004 verification.',
     hw_pin_title: 'Core Hardware and ESP32 S3 Pin Planning (Interactive Zoom)',
