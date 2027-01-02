@@ -6783,14 +6783,14 @@ var cad3dCtl = null;
     },
     cad: {
       id: {
-        pin: 'CAD ASSEMBLY (20 BAGIAN)',
-        title: 'Model CAD Perakitan Awal',
-        desc: 'Geometri CAD asli repositori berisi dasar casing, tutup atas, tiang mikrofon, dan modul elektronika.'
+        pin: 'CAD ASSEMBLY (20 BAGIAN - IP65/IP66)',
+        title: 'Panduan Rakit Kotak IP65/IP66 (5 Tahap)',
+        desc: 'Klik Play atau 5 titik tahap di atas untuk melihat urutan & arah pemasangan (-Y turun / -Z masuk) saat merakit SONOMETRI ke kotak waterproof IP65/IP66. Seluruh 20 mesh terverifikasi utuh.'
       },
       en: {
-        pin: 'CAD ASSEMBLY (20 PARTS)',
-        title: 'Reference CAD Assembly',
-        desc: 'Repository CAD geometry covering the base enclosure, top lid, microphone mast, and electronics modules.'
+        pin: 'CAD ASSEMBLY (20 PARTS - IP65/IP66)',
+        title: 'IP65/IP66 Enclosure Assembly Guide (5 Steps)',
+        desc: 'Press Play or click the 5 step dots above to inspect the exact stacking order and insertion directions (-Y drop / -Z slide) for an IP65/IP66 waterproof box. All 20 meshes verified.'
       }
     },
     hw: {
@@ -6890,16 +6890,61 @@ var cad3dCtl = null;
     'HW_SlipFit_Pads': [0, -0.18, 0],
     'Shell_IP65_Base': [0, -0.46, 0],
     'Shell_Mounting_Metal': [0, -0.54, -0.28],
-    '04_Mic_Acoustic_Cap': [0, 1.05, 0],
-    'Casing_Mic_Wand': [0, 0.62, 0],
-    '02_Top_Lid': [0, 0.48, 0],
-    '01_Base_Enclosure': [0, -0.52, 0],
-    '05_OV5640_Camera_Cradle': [0, 0.15, 0.45],
-    'HW_INMP441_PCB': [0.22, 0.72, 0],
-    'HW_INMP441_MEMS_Can': [0.22, 0.78, 0],
-    'HW_GPS_NEO6M_PCB': [-0.35, 0.12, 0],
-    'HW_GPS_Ceramic_Patch': [-0.35, 0.18, 0]
+    '04_Mic_Acoustic_Cap': [0, 1.38, 0],
+    'Casing_Mic_Wand': [0, 0.88, 0],
+    '02_Top_Lid': [0, 0.56, 0],
+    '01_Base_Enclosure': [0, -0.34, 0],
+    '05_OV5640_Camera_Cradle': [0, 0.06, 0.56],
+    'HW_OV5640_PCB': [0, 0.06, 0.56],
+    'HW_OV5640_Lens_Barrel': [0, 0.06, 0.56],
+    'HW_OV5640_Optical_Glass': [0, 0.06, 0.56],
+    'HW_WROOM1_N16R8_Shield': [0, 0.24, 0],
+    'HW_WiFi_PCB_Antenna': [0, 0.24, 0],
+    'HW_USBC_UART': [0, 0.24, 0],
+    'HW_USBC_OTG': [0, 0.24, 0],
+    'HW_PinHeader_L': [0, 0.24, 0],
+    'HW_PinHeader_R': [0, 0.24, 0],
+    'HW_MicroSD_Slot': [0, 0.24, 0],
+    'HW_INMP441_PCB': [0, 1.14, 0],
+    'HW_INMP441_MEMS_Can': [0, 1.14, 0],
+    'HW_GPS_NEO6M_PCB': [0, 0.30, 0],
+    'HW_GPS_Ceramic_Patch': [0, 0.30, 0]
   };
+
+  // Dedicated rigid axial explode vectors for CAD Assembly (20/20 parts strictly grouped, zero detached pieces)
+  const CAD_EXPLODE_VECS = {
+    '01_Base_Enclosure': [0, -0.34, 0],
+    'HW_ESP32S3_PCB': [0, 0.24, 0],
+    'HW_WROOM1_N16R8_Shield': [0, 0.24, 0],
+    'HW_WiFi_PCB_Antenna': [0, 0.24, 0],
+    'HW_USBC_UART': [0, 0.24, 0],
+    'HW_USBC_OTG': [0, 0.24, 0],
+    'HW_PinHeader_L': [0, 0.24, 0],
+    'HW_PinHeader_R': [0, 0.24, 0],
+    'HW_MicroSD_Slot': [0, 0.24, 0],
+    'HW_GPS_NEO6M_PCB': [0, 0.30, 0],
+    'HW_GPS_Ceramic_Patch': [0, 0.30, 0],
+    '05_OV5640_Camera_Cradle': [0, 0.06, 0.56],
+    'HW_OV5640_PCB': [0, 0.06, 0.56],
+    'HW_OV5640_Lens_Barrel': [0, 0.06, 0.56],
+    'HW_OV5640_Optical_Glass': [0, 0.06, 0.56],
+    '02_Top_Lid': [0, 0.58, 0],
+    'Casing_Mic_Wand': [0, 0.90, 0],
+    'HW_INMP441_PCB': [0, 1.14, 0],
+    'HW_INMP441_MEMS_Can': [0, 1.14, 0],
+    '04_Mic_Acoustic_Cap': [0, 1.38, 0]
+  };
+
+  // Rigid sub-assembly groups for CAD step-by-step IP65/IP66 directional assembly
+  const CAD_GROUPS = {
+    base: new Set(['01_Base_Enclosure']),
+    mcu: new Set(['HW_ESP32S3_PCB', 'HW_WROOM1_N16R8_Shield', 'HW_WiFi_PCB_Antenna', 'HW_USBC_UART', 'HW_USBC_OTG', 'HW_PinHeader_L', 'HW_PinHeader_R', 'HW_MicroSD_Slot', 'HW_GPS_NEO6M_PCB', 'HW_GPS_Ceramic_Patch']),
+    front: new Set(['05_OV5640_Camera_Cradle', 'HW_OV5640_PCB', 'HW_OV5640_Lens_Barrel', 'HW_OV5640_Optical_Glass']),
+    lid: new Set(['02_Top_Lid']),
+    mic: new Set(['Casing_Mic_Wand', 'HW_INMP441_PCB', 'HW_INMP441_MEMS_Can', '04_Mic_Acoustic_Cap'])
+  };
+  let cadAssemblyStep = -1; // -1 = all 20 parts shown normally; 0..4 = progressive IP65 step-by-step assembly
+  let cadArrowGroup = null;
 
   function updateModelCard() {
     const info = (MODEL_DESC[activeModel] || MODEL_DESC.pipro)[currentLang === 'en' ? 'en' : 'id'];
@@ -7347,9 +7392,98 @@ var cad3dCtl = null;
     return root;
   }
 
+  const CAD_COPLANAR_NAMES = new Set([
+    'HW_OV5640_Optical_Glass', 'HW_GPS_Ceramic_Patch', 'HW_WiFi_PCB_Antenna', 'HW_INMP441_MEMS_Can'
+  ]);
+
+  function make3dArrow(fromArr, toArr, colorHex) {
+    const g = new THREE.Group();
+    const p1 = new THREE.Vector3(fromArr[0], fromArr[1], fromArr[2]);
+    const p2 = new THREE.Vector3(toArr[0], toArr[1], toArr[2]);
+    const dir = new THREE.Vector3().subVectors(p2, p1);
+    const len = dir.length();
+    if (len < 0.05) return g;
+    const headLen = Math.min(0.18, len * 0.36);
+    const shaftLen = Math.max(0.04, len - headLen);
+    const mat = new THREE.MeshStandardMaterial({
+      color: colorHex, emissive: colorHex, emissiveIntensity: 0.42, roughness: 0.3, metalness: 0.15
+    });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, shaftLen, 14), mat);
+    shaft.position.y = shaftLen / 2;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.068, headLen, 16), mat);
+    head.position.y = shaftLen + headLen / 2;
+    g.add(shaft, head);
+    g.position.copy(p1);
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    return g;
+  }
+
+  function updateCadArrows() {
+    if (!THREE || !scene) return;
+    if (cadArrowGroup) {
+      scene.remove(cadArrowGroup);
+      cadArrowGroup = null;
+    }
+    if (activeModel !== 'cad' || !currentGroup) return;
+    const yOff = currentGroup.position.y;
+    const g = new THREE.Group();
+    g.name = 'CAD_DIRECTION_ARROWS';
+
+    if (cadAssemblyStep === 0) {
+      // Step 1: Prepare IP65/IP66 box & top gland drill axis (-Y)
+      g.add(make3dArrow([0.30, 0.18 + yOff, -0.35], [0.30, -0.78 + yOff, -0.35], 0x169bd7));
+      g.add(make3dArrow([-0.45, -0.25 + yOff, 0.0], [-0.45, -0.82 + yOff, 0.0], 0x0054a6));
+    } else if (cadAssemblyStep === 1) {
+      // Step 2: Drop ESP32-S3 + GPS straight down (-Y) onto standoffs
+      g.add(make3dArrow([0.25, -0.22 + yOff, -0.35], [0.25, -1.10 + yOff, -0.35], 0x169bd7));
+      g.add(make3dArrow([-0.50, -0.22 + yOff, -0.25], [-0.50, -1.10 + yOff, -0.25], 0xd97706));
+    } else if (cadAssemblyStep === 2) {
+      // Step 3: Slide front bezel / window module straight inward (-Z)
+      g.add(make3dArrow([0.0, -1.02 + yOff, 2.15], [0.0, -1.02 + yOff, 1.18], 0x169bd7));
+    } else if (cadAssemblyStep === 3) {
+      // Step 4: Lower IP65 top lid straight down (-Y) onto perimeter rubber gasket
+      g.add(make3dArrow([-0.68, 0.42 + yOff, -0.95], [-0.68, -0.52 + yOff, -0.95], 0x0054a6));
+      g.add(make3dArrow([0.68, 0.42 + yOff, 0.95], [0.68, -0.52 + yOff, 0.95], 0x0054a6));
+    } else if (cadAssemblyStep === 4) {
+      // Step 5: Stack Mic Mast -> Digital Mic -> Acoustic Rain Cap straight down (-Y)
+      g.add(make3dArrow([0.30, 2.65 + yOff, -0.38], [0.30, 1.72 + yOff, -0.38], 0xd97706));
+      g.add(make3dArrow([0.30, 0.85 + yOff, -0.38], [0.30, -0.48 + yOff, -0.38], 0x169bd7));
+    } else if (tgtExplode > 0.25) {
+      // Exploded overview directional guides (-Y vertical stack & -Z front slide)
+      g.add(make3dArrow([0.30, 2.85 + yOff, -0.38], [0.30, 2.25 + yOff, -0.38], 0x169bd7));
+      g.add(make3dArrow([0.0, -0.95 + yOff, 2.18], [0.0, -0.95 + yOff, 1.62], 0xd97706));
+    }
+
+    if (g.children.length > 0) {
+      cadArrowGroup = g;
+      scene.add(cadArrowGroup);
+    }
+  }
+
   function enhanceModelHardware(grp, key) {
     if (!THREE || key === 'esp32s3' || key === 'hw' || grp.userData.ta22Enhanced) return;
     grp.userData.ta22Enhanced = true;
+    if (key === 'cad') {
+      // Harden all 20 CAD meshes: ground flush onto studio floor (-1.03), enable DoubleSide, prevent z-fighting
+      const box = new THREE.Box3().setFromObject(grp);
+      if (Number.isFinite(box.min.y)) {
+        grp.position.y = -1.03 - box.min.y;
+      }
+      grp.traverse(o => {
+        if (!o.isMesh) return;
+        if (o.geometry && !o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+        if (o.material && !Array.isArray(o.material)) {
+          o.material.side = THREE.DoubleSide;
+          if (CAD_COPLANAR_NAMES.has(o.name)) {
+            o.material.polygonOffset = true;
+            o.material.polygonOffsetFactor = -1;
+            o.material.polygonOffsetUnits = -1;
+          }
+          o.material.needsUpdate = true;
+        }
+      });
+      return;
+    }
     grp.traverse(o => {
       if (o.isMesh && o.name === 'Shell_Sonometri_Logo') o.visible = false;
       if (o.isMesh && o.name && o.name.startsWith('HW_Powerbank_')) {
@@ -7367,9 +7501,10 @@ var cad3dCtl = null;
     if (gEmb) gEmb.visible = (activeMic === 'embedded');
     if (g1m) g1m.visible = (activeMic === 'cable1m');
     if (g30m) g30m.visible = (activeMic === 'cable30m');
+    if (activeModel === 'cad') return; // Keep CAD Assembly 20-part mast strictly governed by step-by-step / lid state
     currentGroup.traverse(obj => {
       if (!obj.isMesh) return;
-      if (obj.name === 'CAD_Mic_Wand_Real' || obj.name === 'CAD_Mic_Cap_Real' || obj.name === 'Casing_Mic_Wand' || obj.name === '04_Mic_Acoustic_Cap') {
+      if (obj.name === 'CAD_Mic_Wand_Real' || obj.name === 'CAD_Mic_Cap_Real') {
         if (activeMic !== 'embedded') obj.visible = false;
       }
     });
@@ -7391,6 +7526,15 @@ var cad3dCtl = null;
         obj.material.emissiveIntensity = 0.85;
         obj.material.needsUpdate = true;
         return;
+      }
+      if (activeModel === 'cad' && cadAssemblyStep >= 0) {
+        const nm = obj.name;
+        const allow = CAD_GROUPS.base.has(nm)
+          || (cadAssemblyStep >= 1 && CAD_GROUPS.mcu.has(nm))
+          || (cadAssemblyStep >= 2 && CAD_GROUPS.front.has(nm))
+          || (cadAssemblyStep >= 3 && CAD_GROUPS.lid.has(nm))
+          || (cadAssemblyStep >= 4 && CAD_GROUPS.mic.has(nm));
+        if (!allow) { obj.visible = false; return; }
       }
       if (isLidOpen && activeModel !== 'hw' && LID_CUTAWAY_NAMES.has(obj.name)) {
         obj.visible = false;
@@ -7440,11 +7584,29 @@ var cad3dCtl = null;
         const idx = obj.userData.partIdx || 0;
         const ang = (idx / 10) * Math.PI * 2;
         obj.position.set(bp.x + Math.cos(ang) * 0.45 * val, bp.y + (idx % 3) * 0.25 * val, bp.z + Math.sin(ang) * 0.45 * val);
+      } else if (activeModel === 'cad') {
+        // Progressive directional offset during IP65 step-by-step mode, or rigid 20-part axial explode
+        if (cadAssemblyStep >= 0 && val <= 0.02) {
+          let ox = 0, oy = 0, oz = 0;
+          if (cadAssemblyStep === 1 && CAD_GROUPS.mcu.has(obj.name)) oy = 0.42;
+          else if (cadAssemblyStep === 2 && CAD_GROUPS.front.has(obj.name)) oz = 0.54;
+          else if (cadAssemblyStep === 3 && CAD_GROUPS.lid.has(obj.name)) oy = 0.58;
+          else if (cadAssemblyStep === 4) {
+            if (obj.name === 'Casing_Mic_Wand') oy = 0.42;
+            else if (obj.name === 'HW_INMP441_PCB' || obj.name === 'HW_INMP441_MEMS_Can') oy = 0.68;
+            else if (obj.name === '04_Mic_Acoustic_Cap') oy = 0.94;
+          }
+          obj.position.set(bp.x + ox, bp.y + oy, bp.z + oz);
+        } else {
+          const vec = CAD_EXPLODE_VECS[obj.name] || [0, 0, 0];
+          obj.position.set(bp.x + vec[0] * val, bp.y + vec[1] * val, bp.z + vec[2] * val);
+        }
       } else {
         const vec = EXPLODE_VECS[obj.name] || [0, 0.05, 0];
         obj.position.set(bp.x + vec[0] * val, bp.y + vec[1] * val, bp.z + vec[2] * val);
       }
     });
+    updateCadArrows();
   }
 
   async function loadGlbModel(key) {
@@ -7611,11 +7773,24 @@ var cad3dCtl = null;
   window.addEventListener('resize', onResize);
 
   function switchModel(k) {
+    stopStory();
     activeModel = k;
+    cadAssemblyStep = (k === 'cad') ? 0 : -1;
     updateModelBtns();
-    updateModelCard();
-    if (initialized) { loadGlbModel(k); startRender(); }
-    else bootWebgl();
+    if (k === 'cad') {
+      applyStoryStep(0, true);
+    } else {
+      updateModelCard();
+    }
+    if (initialized) {
+      loadGlbModel(k).then(() => {
+        if (k === 'cad') { applyStoryStep(0, false); }
+        else { updateCadArrows(); }
+      });
+      startRender();
+    } else {
+      bootWebgl();
+    }
   }
   function setCamView(px, py, pz, tx, ty, tz, stopSpin) {
     if (stopSpin) isAutoSpin = false;
@@ -7637,6 +7812,7 @@ var cad3dCtl = null;
 
   function applyViewMode(mode) {
     activeView = mode;
+    if (activeModel === 'cad') cadAssemblyStep = -1;
     if (mode === 'solid') {
       isTransparent = false; isLidOpen = false;
       syncExplodeSlider(0);
@@ -7654,6 +7830,7 @@ var cad3dCtl = null;
     }
     applyShellMaterial();
     applyMicMode();
+    applyExplode(tgtExplode);
   }
 
   if (modelSelect) modelSelect.addEventListener('change', () => switchModel(modelSelect.value));
@@ -7669,11 +7846,13 @@ var cad3dCtl = null;
 
   if (explodeBtn) explodeBtn.addEventListener('click', () => {
     stopStory();
+    cadAssemblyStep = -1;
     isLidOpen = false;
     activeView = isTransparent ? 'clear' : 'solid';
     syncExplodeSlider((tgtExplode < 0.4) ? 0.85 : 0);
     applyShellMaterial();
     applyMicMode();
+    applyExplode(tgtExplode);
   });
   if (labelBtn) labelBtn.addEventListener('click', () => {
     showLabels = !showLabels;
@@ -7682,8 +7861,11 @@ var cad3dCtl = null;
   });
   if (explodeRange) explodeRange.addEventListener('input', () => {
     stopStory();
+    cadAssemblyStep = -1;
     if (Number(explodeRange.value) > 4 && isLidOpen) { isLidOpen = false; activeView = 'solid'; applyShellMaterial(); applyMicMode(); }
     syncExplodeSlider(Number(explodeRange.value) / 100);
+    applyShellMaterial();
+    applyExplode(tgtExplode);
   });
   if (spinBtn) spinBtn.addEventListener('click', () => {
     isAutoSpin = !isAutoSpin;
@@ -7691,16 +7873,66 @@ var cad3dCtl = null;
   });
   if (resetBtn) resetBtn.addEventListener('click', () => {
     stopStory();
+    cadAssemblyStep = (activeModel === 'cad') ? 0 : -1;
     activeView = 'solid'; activeMic = 'embedded';
     isTransparent = false; isLidOpen = false; isAutoSpin = true;
     syncExplodeSlider(0);
     applyShellMaterial();
     applyMicMode();
-    applyStoryStep(0, true);
+    applyStoryStep(0, activeModel !== 'cad');
     setCamView(3.1, 2.35, 3.4, 0, 0.10, 0, false);
   });
 
-  // 5-Chapter Smooth Storytelling Tour
+  // 5-Step Directional IP65/IP66 Box Assembly Sequence (Specifically for CAD Assembly 20 Parts)
+  const CAD_STORY_STEPS = [
+    {
+      k: 'STEP 01 / 05 - KOTAK IP65/IP66 (BASIS)',
+      k_en: 'STEP 01 / 05 - IP65/IP66 BOX BASE',
+      t: 'Siapkan Kotak Waterproof IP65/IP66 & Lubang Gland',
+      t_en: 'Prepare IP65/IP66 Waterproof Box & Gland Holes',
+      d: 'Beli junction box IP65/IP66 standar (ABS/PC 150x110x70 mm atau 200x120x75 mm) ber-gasket karet. Bor lubang atas untuk cable gland PG9/M16 (arah panah biru) dan pasang standoff nilon M3 di dasar box.',
+      d_en: 'Use an off-the-shelf IP65/IP66 box (ABS/PC 150x110x70 mm or 200x120x75 mm) with rubber gasket. Drill top hole for PG9/M16 cable gland (blue arrow) and mount M3 nylon standoffs on the base.',
+      run() { cadAssemblyStep = 0; activeView = 'solid'; isLidOpen = false; isTransparent = false; isAutoSpin = false; syncExplodeSlider(0); setCamView(2.65, 1.95, 2.75, 0, -0.35, 0, true); }
+    },
+    {
+      k: 'STEP 02 / 05 - SUSUN ELEKTRONIKA (ARAH TURUN -Y)',
+      k_en: 'STEP 02 / 05 - MOUNT ELECTRONICS (DROP -Y)',
+      t: 'Pasang ESP32-S3, GPS, & Power ke Standoff Dasar',
+      t_en: 'Mount ESP32-S3, GPS & Power onto Base Standoffs',
+      d: 'Turunkan modul ESP32-S3 dan GPS lurus ke bawah (-Y, ikuti panah biru & oren) ke standoff M3 setinggi 6 - 8 mm agar PCB aman dari embun/kondensasi di dasar kotak IP65.',
+      d_en: 'Drop the ESP32-S3 and GPS boards straight down (-Y, following the blue and orange arrows) onto 6 - 8 mm M3 standoffs so electronics stay clear of base condensation.',
+      run() { cadAssemblyStep = 1; activeView = 'solid'; isLidOpen = false; isTransparent = false; isAutoSpin = false; syncExplodeSlider(0); setCamView(2.35, 2.25, 2.35, 0, -0.25, -0.1, true); }
+    },
+    {
+      k: 'STEP 03 / 05 - MODUL DEPAN / OLED (ARAH MASUK -Z)',
+      k_en: 'STEP 03 / 05 - FRONT MODULE / OLED (SLIDE -Z)',
+      t: 'Masukkan Cradle Depan & Seal Jendela IP65',
+      t_en: 'Insert Front Module Cradle & Seal IP65 Window',
+      d: 'Geser dudukan modul depan / OLED lurus ke dalam (-Z, ikuti panah biru) ke dinding depan kotak. Lapisi sekeliling jendela akrilik/bezel dengan sealant silikon netral agar rating IP65/IP66 tetap terjaga.',
+      d_en: 'Slide the front OLED/module cradle straight inward (-Z, blue arrow) onto the front cutout. Seal the acrylic window perimeter with neutral silicone to preserve the IP65/IP66 rating.',
+      run() { cadAssemblyStep = 2; activeView = 'solid'; isLidOpen = false; isTransparent = false; isAutoSpin = false; syncExplodeSlider(0); setCamView(2.15, 1.35, 3.25, 0, -0.25, 0.55, true); }
+    },
+    {
+      k: 'STEP 04 / 05 - TUTUP LID & GASKET (ARAH TURUN -Y)',
+      k_en: 'STEP 04 / 05 - CLOSE LID & IP65 GASKET (DROP -Y)',
+      t: 'Pasang Tutup Atas & Kencangkan 4 Baut Sudut',
+      t_en: 'Seat Top Lid & Tighten 4 Corner Screws',
+      d: 'Pastikan karet O-ring gasket duduk rata di alur kotak, lalu turunkan tutup atas lurus ke bawah (-Y, ikuti 2 panah biru) dan kencangkan 4 baut sudut secara menyilang agar kedap air.',
+      d_en: 'Verify the perimeter rubber O-ring sits flat in its groove, lower the top lid straight down (-Y, blue arrows), and tighten all 4 corner screws in a cross pattern for a watertight seal.',
+      run() { cadAssemblyStep = 3; activeView = 'solid'; isLidOpen = false; isTransparent = false; isAutoSpin = false; syncExplodeSlider(0); setCamView(2.75, 2.05, 2.85, 0, -0.05, 0, true); }
+    },
+    {
+      k: 'STEP 05 / 05 - TIANG MIC & CAP HUJAN (ARAH TURUN -Y)',
+      k_en: 'STEP 05 / 05 - MIC MAST & RAIN CAP (DROP -Y)',
+      t: 'Susun Vertikal: Gland PG9 -> Tiang -> Mic -> Cap',
+      t_en: 'Vertical Stack: PG9 Gland -> Mast -> Mic -> Rain Cap',
+      d: 'Pasang lurus dari atas ke bawah (-Y): kunci tiang mic ke gland PG9 ber-seal karet, dudukkan modul MIC digital di puncak tiang, lalu tutup dengan Acoustic Cap + membran PTFE hidrofobik agar bebas hujan.',
+      d_en: 'Assemble top-down (-Y): tighten the mic mast through the sealed PG9 gland, seat the digital MIC capsule at the mast top, and snap on the acoustic rain cap with hydrophobic PTFE membrane.',
+      run() { cadAssemblyStep = 4; activeView = 'solid'; isLidOpen = false; isTransparent = false; isAutoSpin = true; syncExplodeSlider(0); setCamView(3.25, 2.45, 3.35, 0.15, 0.55, -0.20, false); }
+    }
+  ];
+
+  // 5-Chapter Smooth Storytelling Tour (for ESP32-S3 / RPi4 / Dual Kit)
   const STORY_STEPS = [
     {
       k: '01 / 05 ENKLOSUR UTUH',
@@ -7735,15 +7967,17 @@ var cad3dCtl = null;
   ];
 
   function applyStoryStep(idx, silentCam) {
-    storyIdx = ((idx % STORY_STEPS.length) + STORY_STEPS.length) % STORY_STEPS.length;
-    const st = STORY_STEPS[storyIdx];
+    const steps = (activeModel === 'cad') ? CAD_STORY_STEPS : STORY_STEPS;
+    storyIdx = ((idx % steps.length) + steps.length) % steps.length;
+    const st = steps[storyIdx];
+    const isEn = currentLang === 'en';
     const elPin = document.getElementById('n3dInfoPin');
     const elTitle = document.getElementById('n3dInfoTitle');
     const elDesc = document.getElementById('n3dInfoDesc');
-    if (elPin) elPin.textContent = st.k;
-    if (elTitle) elTitle.textContent = st.t;
-    if (elDesc) elDesc.textContent = st.d;
-    if (storyFill) storyFill.style.width = (((storyIdx + 1) / STORY_STEPS.length) * 100).toFixed(0) + '%';
+    if (elPin) elPin.textContent = (isEn && st.k_en) ? st.k_en : st.k;
+    if (elTitle) elTitle.textContent = (isEn && st.t_en) ? st.t_en : st.t;
+    if (elDesc) elDesc.textContent = (isEn && st.d_en) ? st.d_en : st.d;
+    if (storyFill) storyFill.style.width = (((storyIdx + 1) / steps.length) * 100).toFixed(0) + '%';
     document.querySelectorAll('#n3dStoryDots .n3d-dot').forEach(d => {
       d.classList.toggle('active', Number(d.dataset.storyIdx) === storyIdx);
     });
@@ -7751,6 +7985,7 @@ var cad3dCtl = null;
       st.run();
       applyShellMaterial();
       applyMicMode();
+      applyExplode(tgtExplode);
       updateViewModeButtons();
     }
   }
@@ -7768,11 +8003,13 @@ var cad3dCtl = null;
     if (storyPlayBtn) storyPlayBtn.classList.add('playing');
     if (storyPlayTxt) storyPlayTxt.textContent = 'Pause';
     if (storyPlayIcon) storyPlayIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
-    applyStoryStep((storyIdx + 1) % STORY_STEPS.length, false);
+    const len = (activeModel === 'cad') ? CAD_STORY_STEPS.length : STORY_STEPS.length;
+    applyStoryStep((storyIdx + 1) % len, false);
     if (storyTimer) clearInterval(storyTimer);
     storyTimer = setInterval(() => {
       if (!storyPlaying || currentSec !== 'about' || document.hidden) return;
-      applyStoryStep((storyIdx + 1) % STORY_STEPS.length, false);
+      const curLen = (activeModel === 'cad') ? CAD_STORY_STEPS.length : STORY_STEPS.length;
+      applyStoryStep((storyIdx + 1) % curLen, false);
     }, 4500);
   }
 
