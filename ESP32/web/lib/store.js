@@ -1332,7 +1332,7 @@ export async function queryHistoricalOctave(fromMs = 0, toMs = 0, deviceId = '',
       }
       params.push(maxRows);
       const res = await pg.query(
-        `SELECT EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
+        `SELECT device_id, EXTRACT(EPOCH FROM recorded_at)*1000 AS ts_ms, recorded_at,
                 laeq_db, lzeq_db, oct31
            FROM suara_readings
           WHERE ${conds.join(' AND ')}
@@ -1341,6 +1341,7 @@ export async function queryHistoricalOctave(fromMs = 0, toMs = 0, deviceId = '',
         params
       );
       rows = res.rows.map(r => ({
+        device_id: cleanDeviceId(r.device_id),
         ts_ms: Math.round(Number(r.ts_ms)),
         recorded_at: r.recorded_at instanceof Date ? r.recorded_at.toISOString() : r.recorded_at,
         laeq_db: r.laeq_db != null ? Number(r.laeq_db) : null,
@@ -1364,6 +1365,7 @@ export async function queryHistoricalOctave(fromMs = 0, toMs = 0, deviceId = '',
         .filter(r => !devList || devList.includes(cleanDeviceId(r.device_id)))
         .slice(0, maxRows)
         .map(r => ({
+          device_id: cleanDeviceId(r.device_id),
           ts_ms: Number(r.ts_ms),
           recorded_at: r.recorded_at,
           laeq_db: r.laeq_db != null ? Number(r.laeq_db) : null,
@@ -1378,6 +1380,7 @@ export async function queryHistoricalOctave(fromMs = 0, toMs = 0, deviceId = '',
         .slice(-maxRows)
         .reverse()
         .map(r => ({
+          device_id: cleanDeviceId(r.device_id),
           ts_ms: Number(r.ts_ms),
           recorded_at: r.recorded_at,
           laeq_db: r.laeq_db != null ? Number(r.laeq_db) : null,
@@ -1386,20 +1389,308 @@ export async function queryHistoricalOctave(fromMs = 0, toMs = 0, deviceId = '',
         }));
     }
 
-    let avg_oct31 = null;
-    if (rows.length > 0) {
-      const bandLen = rows[0].oct31.length;
-      avg_oct31 = Array.from({ length: bandLen }, (_, i) => {
+    const avgBands = list => {
+      if (!list.length) return null;
+      const bandLen = list[0].oct31.length;
+      return Array.from({ length: bandLen }, (_, i) => {
         let eSum = 0, cnt = 0;
-        for (const r of rows) {
+        for (const r of list) {
           const v = Number(r.oct31[i]);
           if (Number.isFinite(v) && v > 0) { eSum += Math.pow(10, v / 10); cnt++; }
         }
         return cnt > 0 ? Number((10 * Math.log10(eSum / cnt)).toFixed(2)) : 0;
       });
+    };
+    const avg_oct31 = avgBands(rows);
+    const by_device = {};
+    if (!devList && rows.length > 0) {
+      const grouped = new Map();
+      for (const r of rows) {
+        const id = cleanDeviceId(r.device_id);
+        if (!grouped.has(id)) grouped.set(id, []);
+        grouped.get(id).push(r);
+      }
+      for (const [id, list] of grouped.entries()) {
+        by_device[id] = { count: list.length, avg_oct31: avgBands(list) };
+      }
     }
-    return { count: rows.length, avg_oct31, records: rows };
+    return { count: rows.length, avg_oct31, by_device, records: rows };
   });
+}
+
+// Simultaneous latest 1/3-octave spectra for ALL nodes (1 SQL query, cached 5s)
+export async function queryMultiNodeSpectra() {
+  return cachedQuery('latest:spec:multi', 5000, async () => {
+    const out = {};
+    const pg = await getPg();
+    if (pg) {
+      const res = await pg.query(`
+        SELECT DISTINCT ON (norm_id)
+          norm_id AS device_id, prio, oct31, ts_ms, laeq_db, lzeq_db, dom_hz
+        FROM (
+          (SELECT
+            CASE WHEN device_id = 'suara-esp32s3-01' THEN 'sonometri-esp32s3-01' ELSE device_id END AS norm_id,
+            0 AS prio, oct31, ts_ms, laeq_db, lzeq_db, dom_hz, updated_at AS sort_at
+          FROM suara_live_spectrum
+          WHERE oct31 IS NOT NULL AND updated_at >= NOW() - INTERVAL '30 seconds')
+          UNION ALL
+          (SELECT DISTINCT ON (CASE WHEN device_id = 'suara-esp32s3-01' THEN 'sonometri-esp32s3-01' ELSE device_id END)
+            CASE WHEN device_id = 'suara-esp32s3-01' THEN 'sonometri-esp32s3-01' ELSE device_id END AS norm_id,
+            1 AS prio, oct31, (EXTRACT(EPOCH FROM recorded_at)*1000)::bigint AS ts_ms, laeq_db, lzeq_db, dom_hz, recorded_at AS sort_at
+          FROM suara_readings
+          WHERE oct31 IS NOT NULL
+          ORDER BY CASE WHEN device_id = 'suara-esp32s3-01' THEN 'sonometri-esp32s3-01' ELSE device_id END, recorded_at DESC)
+        ) sub
+        ORDER BY norm_id, prio ASC, sort_at DESC
+      `);
+      for (const r of res.rows) {
+        const id = cleanDeviceId(r.device_id);
+        if (Array.isArray(r.oct31) && r.oct31.length >= 22) {
+          out[id] = {
+            device_id: id,
+            ts_ms: Number(r.ts_ms),
+            laeq_db: r.laeq_db != null ? Number(r.laeq_db) : null,
+            lzeq_db: r.lzeq_db != null ? Number(r.lzeq_db) : null,
+            dom_hz: r.dom_hz != null ? Number(r.dom_hz) : null,
+            oct31: r.oct31.map(Number),
+            live: Number(r.prio) === 0
+          };
+        }
+      }
+      return out;
+    }
+    const nowMs = Date.now();
+    for (const [k, v] of liveSpecMem.entries()) {
+      const id = cleanDeviceId(k);
+      if ((nowMs - v.ts_ms) < 30000 && Array.isArray(v.oct31)) {
+        out[id] = { device_id: id, ts_ms: v.ts_ms, laeq_db: v.laeq_db, lzeq_db: v.lzeq_db, dom_hz: v.dom_hz, oct31: v.oct31.map(Number), live: true };
+      }
+    }
+    if (sqliteDb) {
+      const rows = sqliteDb.prepare(
+        `SELECT device_id, ts_ms, laeq_db, lzeq_db, dom_hz, oct31 FROM suara_readings WHERE oct31 IS NOT NULL ORDER BY ts_ms DESC LIMIT 200`
+      ).all();
+      for (const r of rows) {
+        const id = cleanDeviceId(r.device_id);
+        if (out[id]) continue;
+        try {
+          const parsed = JSON.parse(r.oct31);
+          if (Array.isArray(parsed) && parsed.length >= 22) {
+            out[id] = { device_id: id, ts_ms: Number(r.ts_ms), laeq_db: numOrNull(r.laeq_db), lzeq_db: numOrNull(r.lzeq_db), dom_hz: numOrNull(r.dom_hz), oct31: parsed.map(Number), live: false };
+          }
+        } catch {}
+      }
+      return out;
+    }
+    for (let i = memRows.length - 1; i >= 0; i--) {
+      const r = memRows[i];
+      const id = cleanDeviceId(r.device_id);
+      if (!out[id] && Array.isArray(r.oct31) && r.oct31.length >= 22) {
+        out[id] = { device_id: id, ts_ms: Number(r.ts_ms), laeq_db: numOrNull(r.laeq_db), lzeq_db: numOrNull(r.lzeq_db), dom_hz: numOrNull(r.dom_hz), oct31: r.oct31.map(Number), live: false };
+      }
+    }
+    return out;
+  });
+}
+
+// Simultaneous per-node bucketed time-series for Compare Mode (1 SQL query, cached 45-180s)
+export async function queryMultiNodeTimeSeries(rangeKey = '24h', fromMs = 0, toMs = 0) {
+  const cfg = {
+    '1h':  { spanMs: 3600e3,             bucketSec: 10,   ttlMs: 45000 },
+    '6h':  { spanMs: 6 * 3600e3,         bucketSec: 60,   ttlMs: 60000 },
+    '24h': { spanMs: 24 * 3600e3,        bucketSec: 240,  ttlMs: 60000 },
+    '7d':  { spanMs: 7 * 24 * 3600e3,    bucketSec: 1800, ttlMs: 180000 },
+    '31d': { spanMs: 31 * 24 * 3600e3,   bucketSec: 7200, ttlMs: 180000 },
+    'all': { spanMs: null,               bucketSec: 3600, ttlMs: 180000 }
+  };
+  const isCustom = rangeKey === 'custom' && Number(fromMs) > 0 && Number(toMs) > Number(fromMs);
+  const keyNorm = isCustom ? 'custom' : ((rangeKey in cfg) ? rangeKey : '24h');
+  const spanMs = isCustom ? (Number(toMs) - Number(fromMs)) : cfg[keyNorm].spanMs;
+  const bucketSec = isCustom
+    ? (spanMs <= 2 * 3600e3 ? 60 : (spanMs <= 12 * 3600e3 ? 60 : (spanMs <= 48 * 3600e3 ? 240 : (spanMs <= 10 * 24 * 3600e3 ? 1800 : 3600))))
+    : cfg[keyNorm].bucketSec;
+  const ttlMs = isCustom ? 15000 : cfg[keyNorm].ttlMs;
+  const cacheKey = isCustom
+    ? `series:multi:custom:${Math.floor(Number(fromMs) / 60000)}:${Math.floor(Number(toMs) / 60000)}`
+    : `series:multi:${keyNorm}`;
+
+  return cachedQuery(cacheKey, ttlMs, async () => {
+    const sinceMs = isCustom ? Number(fromMs) : (spanMs ? (Date.now() - spanMs) : 0);
+    const untilMs = isCustom ? Number(toMs) : 0;
+    const byDev = {};
+    const pg = await getPg();
+    if (pg) {
+      const conds = ['laeq_db > 0', 'recorded_at >= TO_TIMESTAMP($1 / 1000.0)'];
+      const params = [sinceMs, bucketSec];
+      if (untilMs > 0) {
+        params.push(untilMs);
+        conds.push(`recorded_at <= TO_TIMESTAMP($${params.length} / 1000.0)`);
+      }
+      const res = await pg.query(
+        `SELECT
+           CASE WHEN device_id = 'suara-esp32s3-01' THEN 'sonometri-esp32s3-01' ELSE device_id END AS norm_id,
+           (FLOOR(EXTRACT(EPOCH FROM recorded_at) / $2) * $2)::bigint * 1000 AS ts_ms,
+           COUNT(*)::int AS cnt,
+           ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 2) AS laeq_db,
+           ROUND((10 * LOG(AVG(POWER(10.0, COALESCE(lzeq_db, laeq_db) / 10.0))))::numeric, 2) AS lzeq_db,
+           ROUND(MIN(laeq_db)::numeric, 1) AS min_laeq,
+           ROUND(MAX(laeq_db)::numeric, 1) AS max_laeq,
+           ROUND(AVG(dom_hz)::numeric, 1) AS dom_hz
+         FROM suara_readings
+         WHERE ${conds.join(' AND ')}
+         GROUP BY 1, 2
+         ORDER BY 2 DESC
+         LIMIT 1800`,
+        params
+      );
+      for (const r of res.rows.reverse()) {
+        const id = cleanDeviceId(r.norm_id);
+        if (!byDev[id]) byDev[id] = [];
+        byDev[id].push({
+          device_id: id,
+          ts_ms: Number(r.ts_ms),
+          recorded_at: new Date(Number(r.ts_ms)).toISOString(),
+          cnt: Number(r.cnt || 1),
+          laeq_db: Number(r.laeq_db),
+          lzeq_db: r.lzeq_db != null ? Number(r.lzeq_db) : null,
+          min_laeq: r.min_laeq != null ? Number(r.min_laeq) : null,
+          max_laeq: r.max_laeq != null ? Number(r.max_laeq) : null,
+          dom_hz: r.dom_hz != null ? Number(r.dom_hz) : null
+        });
+      }
+      for (const id of Object.keys(byDev)) {
+        if (byDev[id].length > 500) byDev[id] = byDev[id].slice(-500);
+      }
+      return byDev;
+    }
+
+    const baseRows = await queryReadings(isCustom ? 'all' : keyNorm, 4000, '');
+    const filtered = isCustom ? baseRows.filter(r => r.ts_ms >= sinceMs && r.ts_ms <= untilMs) : baseRows;
+    for (const r of filtered) {
+      const id = cleanDeviceId(r.device_id);
+      if (!byDev[id]) byDev[id] = [];
+      byDev[id].push({
+        device_id: id,
+        ts_ms: Number(r.ts_ms),
+        recorded_at: r.recorded_at,
+        cnt: 1,
+        laeq_db: Number(r.laeq_db),
+        lzeq_db: r.lzeq_db != null ? Number(r.lzeq_db) : null,
+        min_laeq: Number(r.laeq_db),
+        max_laeq: Number(r.laeq_db),
+        dom_hz: r.dom_hz != null ? Number(r.dom_hz) : null
+      });
+    }
+    for (const id of Object.keys(byDev)) {
+      if (byDev[id].length > 500) byDev[id] = byDev[id].slice(-500);
+    }
+    return byDev;
+  });
+}
+
+// Simultaneous per-node 24-hour diurnal profiles for Compare Mode (1 SQL query, cached 60s)
+export async function queryMultiNodeDiurnal(selectedDate = '', tzParam = 'WIB') {
+  const tz = resolveTz(tzParam);
+  const dateKey = String(selectedDate || 'all');
+  return cachedQuery(`diurnal:multi:${tz.code}:${dateKey}`, 60000, async () => {
+    const out = {};
+    const ensureDev = id => {
+      if (!out[id]) {
+        out[id] = {
+          hourly: Array(24).fill(null),
+          hourly_lzeq: Array(24).fill(null),
+          hourly_counts: Array(24).fill(0),
+          hourly_valid_mins: Array(24).fill(0)
+        };
+      }
+      return out[id];
+    };
+    const pg = await getPg();
+    if (pg) {
+      const isAll = dateKey === 'all' || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey);
+      const res = isAll
+        ? await pg.query(
+            `SELECT
+               CASE WHEN device_id = 'suara-esp32s3-01' THEN 'sonometri-esp32s3-01' ELSE device_id END AS norm_id,
+               EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
+               COUNT(*)::bigint AS cnt,
+               COUNT(DISTINCT EXTRACT(MINUTE FROM recorded_at AT TIME ZONE $1))::int AS valid_mins,
+               ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+               ROUND((10 * LOG(AVG(POWER(10.0, lzeq_db / 10.0)) FILTER (WHERE lzeq_db > 0)))::numeric, 1) AS lzeq_avg
+             FROM suara_readings
+             WHERE laeq_db > 0
+             GROUP BY 1, 2
+             ORDER BY 1, 2`,
+            [tz.iana]
+          )
+        : await pg.query(
+            `SELECT
+               CASE WHEN device_id = 'suara-esp32s3-01' THEN 'sonometri-esp32s3-01' ELSE device_id END AS norm_id,
+               EXTRACT(HOUR FROM recorded_at AT TIME ZONE $1)::int AS hr,
+               COUNT(*)::bigint AS cnt,
+               COUNT(DISTINCT EXTRACT(MINUTE FROM recorded_at AT TIME ZONE $1))::int AS valid_mins,
+               ROUND((10 * LOG(AVG(POWER(10.0, laeq_db / 10.0))))::numeric, 1) AS laeq_avg,
+               ROUND((10 * LOG(AVG(POWER(10.0, lzeq_db / 10.0)) FILTER (WHERE lzeq_db > 0)))::numeric, 1) AS lzeq_avg
+             FROM suara_readings
+             WHERE laeq_db > 0
+               AND TO_CHAR(recorded_at AT TIME ZONE $1, 'YYYY-MM-DD') = $2
+             GROUP BY 1, 2
+             ORDER BY 1, 2`,
+            [tz.iana, dateKey]
+          );
+      for (const r of res.rows) {
+        const id = cleanDeviceId(r.norm_id);
+        const h = Number(r.hr);
+        if (h >= 0 && h < 24) {
+          const d = ensureDev(id);
+          d.hourly[h] = Number(r.laeq_avg);
+          d.hourly_lzeq[h] = r.lzeq_avg != null ? Number(r.lzeq_avg) : null;
+          d.hourly_counts[h] = Number(r.cnt || 0);
+          d.hourly_valid_mins[h] = Math.min(60, Number(r.valid_mins || 0));
+        }
+      }
+      return out;
+    }
+
+    const rows = sqliteDb
+      ? sqliteDb.prepare(`SELECT device_id, ts_ms, laeq_db, lzeq_db FROM suara_readings WHERE laeq_db > 0 ORDER BY ts_ms DESC LIMIT 200000`).all()
+      : memRows;
+    const isAll = dateKey === 'all' || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey);
+    const acc = new Map();
+    for (const r of rows) {
+      const v = Number(r.laeq_db);
+      if (!Number.isFinite(v) || v <= 0) continue;
+      const localMs = Number(r.ts_ms) + tz.offsetMin * 60000;
+      const dt = new Date(localMs);
+      if (!isAll && dt.toISOString().slice(0, 10) !== dateKey) continue;
+      const hr = dt.getUTCHours();
+      const id = cleanDeviceId(r.device_id);
+      if (!acc.has(id)) acc.set(id, { eA: Array(24).fill(0), cA: Array(24).fill(0), eZ: Array(24).fill(0), cZ: Array(24).fill(0) });
+      const b = acc.get(id);
+      b.eA[hr] += Math.pow(10, v / 10); b.cA[hr]++;
+      const vz = Number(r.lzeq_db);
+      if (Number.isFinite(vz) && vz > 0) { b.eZ[hr] += Math.pow(10, vz / 10); b.cZ[hr]++; }
+    }
+    for (const [id, b] of acc.entries()) {
+      const d = ensureDev(id);
+      for (let h = 0; h < 24; h++) {
+        d.hourly[h] = b.cA[h] > 0 ? Number((10 * Math.log10(b.eA[h] / b.cA[h])).toFixed(1)) : null;
+        d.hourly_lzeq[h] = b.cZ[h] > 0 ? Number((10 * Math.log10(b.eZ[h] / b.cZ[h])).toFixed(1)) : null;
+        d.hourly_counts[h] = b.cA[h];
+        d.hourly_valid_mins[h] = Math.min(60, b.cA[h]);
+      }
+    }
+    return out;
+  });
+}
+
+// Per-node locations map for Compare Mode (reuses cached 30s loc:<id> entries)
+export async function queryMultiNodeLocations(deviceIds = ['sonometri-esp32s3-01', 'sonometri-rpi4-01', 'sonometri-esp32s3-03']) {
+  const ids = [...new Set(deviceIds.map(cleanDeviceId))];
+  const locs = await Promise.all(ids.map(id => getLatestLocationFull(id).catch(() => null)));
+  const out = {};
+  ids.forEach((id, idx) => { if (locs[idx]) out[id] = locs[idx]; });
+  return out;
 }
 
 export async function queryTimeSeriesBucketed(rangeKey = '24h', deviceId = '', fromMs = 0, toMs = 0) {

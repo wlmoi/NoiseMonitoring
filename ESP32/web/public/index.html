@@ -192,18 +192,150 @@ button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.
 .dd-i-t{font-size:.84rem;font-weight:800;line-height:1.2}
 .dd-i-s{font-size:.7rem;color:var(--ink2);margin-top:2px;line-height:1.25}
 
-/* LANGUAGE TOGGLE ID EN */
-.lang-sw{
-  display:inline-flex;align-items:center;gap:2px;
-  background:var(--surf2);border:1px solid var(--bdr2);border-radius:11px;padding:3px;
+/* COMPACT LANGUAGE TOGGLE + HEADER OVERFLOW MENU */
+.lang-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--surf2);border:1px solid var(--bdr2);border-radius:10px;
+  padding:6px 10px;color:var(--navy);font-family:var(--mono);
+  font-size:.73rem;font-weight:800;letter-spacing:.04em;cursor:pointer;
+  transition:all .15s ease;
 }
-.lang-btn{
-  border:none;background:transparent;color:var(--ink2);
-  font-size:.73rem;font-weight:800;letter-spacing:.05em;
-  padding:5px 9px;border-radius:8px;cursor:pointer;transition:all .15s;
+.lang-pill:hover{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+.lang-pill svg{width:13px;height:13px;color:var(--blue);flex-shrink:0}
+
+.hdr-more{position:relative;display:inline-flex}
+.hdr-more-btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:10px;
+  background:var(--surf2);border:1px solid var(--bdr2);color:var(--navy);
+  cursor:pointer;transition:all .15s ease;
 }
-.lang-btn:hover{color:var(--navy)}
-.lang-btn.active{background:var(--blue);color:#fff}
+.hdr-more-btn:hover,.hdr-more.open .hdr-more-btn{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+.hdr-more-btn svg{width:17px;height:17px}
+.hdr-live-dot{
+  position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;
+  background:#94a3b8;border:1.5px solid #ffffff;transition:background .2s;
+}
+.hdr-live-dot.on{background:#10b981;box-shadow:0 0 0 2px rgba(16,185,129,.28)}
+.hdr-live-dot.alert{background:#dc2626;box-shadow:0 0 0 2px rgba(220,38,38,.3)}
+.hdr-more-panel{
+  position:absolute;top:calc(100% + 8px);right:0;min-width:210px;
+  background:#ffffff;border:1px solid var(--bdr2);border-radius:13px;padding:6px;
+  box-shadow:0 16px 36px rgba(15,23,42,.14);z-index:85;
+  display:none;flex-direction:column;gap:2px;
+}
+.hdr-more.open .hdr-more-panel{display:flex}
+.hdr-more-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;padding:8px 10px;border:none;border-radius:9px;background:transparent;
+  color:var(--navy);font-size:.78rem;font-weight:700;text-align:left;cursor:pointer;
+  text-decoration:none !important;transition:background .12s ease;
+}
+.hdr-more-item:hover{background:var(--blue-bg);color:var(--blue)}
+.hdr-more-item.danger{color:#b91c1c}
+.hdr-more-item.danger:hover{background:#fef2f2;color:#dc2626}
+.hdr-more-ic{display:inline-flex;align-items:center;gap:8px}
+.hdr-more-tag{
+  font-family:var(--mono);font-size:.64rem;font-weight:800;padding:2px 6px;
+  border-radius:6px;background:#eef4fc;color:var(--blue);
+}
+.hdr-more-sep{height:1px;background:var(--surf3);margin:4px 6px}
+
+/* CONTEXTUAL LIVE FLEET CONTROL BAR (SLM & DATA ONLY) */
+.fleet-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:#ffffff;border:1px solid var(--bdr);border-radius:14px;
+  padding:8px 12px;margin-bottom:14px;box-shadow:0 3px 12px rgba(15,23,42,.04);
+}
+.fleet-pills{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fleet-pill{
+  --nc:#0054a6;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 11px;border-radius:10px;
+  background:#f8fafc;border:1.5px solid var(--bdr);
+  color:var(--ink2);font-size:.76rem;font-weight:800;cursor:pointer;
+  transition:all .15s ease;user-select:none;
+}
+.fleet-pill:hover{border-color:var(--nc);background:#ffffff;color:var(--navy)}
+.fleet-pill.active{
+  background:#ffffff;border-color:var(--nc);color:var(--navy);
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--nc) 18%, transparent), 0 3px 10px rgba(15,23,42,.06);
+}
+.fleet-pill.cmp-off{opacity:.48;border-style:dashed}
+.fleet-pill .fp-chk{
+  display:none;width:14px;height:14px;border-radius:4px;align-items:center;justify-content:center;
+  border:1.5px solid var(--nc);color:#ffffff;font-size:.66rem;font-weight:900;line-height:1;
+}
+.fleet-pills.is-compare .fleet-pill[data-fleet-node] .fp-chk{display:inline-flex}
+.fleet-pills.is-compare .fleet-pill.active[data-fleet-node] .fp-chk{background:var(--nc)}
+.fleet-pill .fp-dot{
+  width:7px;height:7px;border-radius:50%;background:#94a3b8;flex-shrink:0;
+}
+.fleet-pill.is-on .fp-dot{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.22)}
+.fleet-pill .fp-swatch{
+  width:8px;height:8px;border-radius:2px;background:var(--nc);flex-shrink:0;display:none;
+}
+.fleet-pills.is-compare .fleet-pill[data-fleet-node] .fp-swatch{display:inline-block}
+.fleet-pill .fp-val{
+  font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--ink3);
+  padding:1px 5px;border-radius:5px;background:#eef2f7;
+}
+.fleet-pill.is-on .fp-val{background:#ecfdf5;color:#047857}
+.fleet-sep{width:1px;height:22px;background:var(--bdr);margin:0 2px}
+.fleet-cmp-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;
+  background:#f1f5f9;border:1.5px solid var(--bdr2);color:var(--navy);
+  font-size:.76rem;font-weight:800;cursor:pointer;transition:all .16s ease;
+}
+.fleet-cmp-btn:hover{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+.fleet-cmp-btn.active{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  border-color:var(--navy);color:#ffffff;box-shadow:0 4px 12px rgba(0,84,166,.24);
+}
+.fleet-cmp-btn svg{width:14px;height:14px;flex-shrink:0}
+.fleet-hint{
+  font-size:.71rem;font-weight:700;color:var(--blue);
+  background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;
+  padding:4px 9px;display:none;
+}
+.fleet-bar.is-compare .fleet-hint{display:inline-flex;align-items:center;gap:5px}
+.fleet-meta{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fleet-online-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  font-family:var(--mono);font-size:.71rem;font-weight:800;
+  background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;
+}
+.fleet-online-pill.has-on{background:#ecfdf5;color:#047857;border-color:#6ee7b7}
+.fleet-online-pill .fod{width:7px;height:7px;border-radius:50%;background:#94a3b8}
+.fleet-online-pill.has-on .fod{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.22)}
+
+/* COMPACT FLEET PILLS INSIDE DATA BAR */
+.fleet-pills.mini .fleet-pill{padding:4px 8px;font-size:.71rem;border-radius:8px;gap:5px}
+.fleet-pills.mini .fleet-pill .fp-val{display:none}
+.fleet-pills.mini .fleet-cmp-btn{padding:4px 9px;font-size:.71rem;border-radius:8px}
+
+/* COMPARE LEGEND CHIPS & NODE TABLE BADGE */
+.cmp-leg,.cmp-leg-inline{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cmp-leg-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.76rem;font-weight:800;color:var(--navy);
+}
+.cmp-leg-chip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.node-tag{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;
+  font-family:var(--mono);font-size:.68rem;font-weight:800;color:#ffffff;
+}
+.loc-multi-bar{
+  display:none;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:7px;
+}
+.loc-multi-bar.show{display:flex}
+.loc-pin-btn{
+  --nc:#0054a6;display:inline-flex;align-items:center;gap:5px;
+  padding:3px 8px;border-radius:7px;border:1.5px solid var(--bdr);background:#f8fafc;
+  font-size:.7rem;font-weight:800;color:var(--ink2);cursor:pointer;transition:all .14s;
+}
+.loc-pin-btn i{width:7px;height:7px;border-radius:50%;background:var(--nc);display:inline-block}
+.loc-pin-btn.active{border-color:var(--nc);background:#ffffff;color:var(--navy);box-shadow:0 1px 4px rgba(15,23,42,.08)}
 
 /* STATUS PILL */
 .pill{
@@ -2119,34 +2251,42 @@ body.auth-locked{overflow:hidden}
         </div>
       </div>
 
-      <!-- BILINGUAL LANGUAGE SWITCH -->
-      <div class="lang-sw" role="group" aria-label="Language Switch">
-        <button class="lang-btn active" id="langId" type="button" data-lang="id">ID</button>
-        <button class="lang-btn" id="langEn" type="button" data-lang="en">EN</button>
+      <!-- COMPACT BILINGUAL TOGGLE (1 BUTTON) -->
+      <button class="lang-pill" id="langToggleBtn" type="button" title="Ganti Bahasa (ID / EN)" aria-label="Switch Language">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="langCurTxt">ID</span>
+      </button>
+
+      <!-- COMPACT UTILITY MENU (LIVE BACKEND, ALERTS, LOGOUT) -->
+      <div class="hdr-more" id="hdrMoreDropdown">
+        <button class="hdr-more-btn" id="hdrMoreTrigger" type="button" aria-haspopup="true" aria-expanded="false" title="Menu Sistem (Live Backend, Alert, Keluar)">
+          <span class="hdr-live-dot" id="hdrLiveDot" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></svg>
+        </button>
+        <div class="hdr-more-panel" role="menu" aria-label="Menu Utilitas Sistem">
+          <a class="hdr-more-item" id="hdrBackendLink" href="/api/metrics" target="_blank" rel="noopener" role="menuitem">
+            <span class="hdr-more-ic">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span data-i18n="hdr_backend">Live Backend</span>
+            </span>
+            <span class="hdr-more-tag">API</span>
+          </a>
+          <a class="hdr-more-item" href="/api/alerts" target="_blank" rel="noopener" role="menuitem">
+            <span class="hdr-more-ic">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span>Alert Status</span>
+            </span>
+            <span class="hdr-more-tag">Rp 0</span>
+          </a>
+          <div class="hdr-more-sep"></div>
+          <button class="hdr-more-item danger" id="btnLogout" type="button" role="menuitem">
+            <span class="hdr-more-ic">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Keluar</span>
+            </span>
+          </button>
+        </div>
       </div>
-
-      <!-- MULTI-NODE SOURCE SELECTOR -->
-      <select id="nodeSel" class="sel-pill" aria-label="Pilih Node Sensor" style="max-width:190px">
-        <option value="sonometri-esp32s3-01">Node-1</option>
-        <option value="sonometri-rpi4-01">Node-2</option>
-        <option value="sonometri-esp32s3-03">Node-3</option>
-        <option value="all">Semua Node</option>
-      </select>
-
-      <!-- NODE ON/OFF STATUS PILL -->
-      <div class="pill warn" id="livePill">
-        <span class="dot"></span>
-        <span id="livePillTxt">OFF</span>
-      </div>
-
-      <!-- DIRECT BACKEND LIVE LINK (HIGHLIGHTED) -->
-      <a class="btn-backend-glow" id="hdrBackendLink" href="/api/metrics" target="_blank" rel="noopener" title="Buka Website Backend Live SONOMETRI (/api/metrics)">
-        <span class="be-dot" aria-hidden="true"></span>
-        <span data-i18n="hdr_backend">BACKEND LIVE</span>
-      </a>
-
-      <!-- LOGOUT BUTTON -->
-      <button class="btn-logout" id="btnLogout" type="button" title="Keluar dan kunci kembali dasbor">Keluar</button>
 
       <!-- ITB & STEI ITB LOGOS (TOP RIGHT WITH OFFICIAL LINKS) -->
       <div class="inst-logos" aria-label="Institusi">
@@ -2166,14 +2306,47 @@ body.auth-locked{overflow:hidden}
 
   <!-- ==================== 01. SLM ==================== -->
   <section id="sec-slm" class="sec active">
-    <div class="sec-head">
+    <div class="sec-head" style="margin-bottom:10px">
       <div>
         <h1 class="sec-title" data-i18n="slm_title">Sound Level Meter dan Spektrum 1/3 Oktaf</h1>
       </div>
-      <div class="btn-grp">
-        <span class="diurnal-badge" id="nodeActiveBadge" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1">Node-1 OFF</span>
+      <div class="fleet-meta">
+        <span class="fleet-online-pill" id="fleetOnlinePill"><span class="fod"></span><span id="fleetOnlineTxt">0/3 ON</span></span>
         <span class="lbl" id="lastUpdateTxt">Menunggu data</span>
       </div>
+    </div>
+
+    <!-- CONTEXTUAL LIVE NODE & COMPARE BAR (SLM) -->
+    <div class="fleet-bar" id="slmFleetBar">
+      <div class="fleet-pills" data-fleet-group="slm" role="group" aria-label="Pilih Node atau Bandingkan Bersamaan">
+        <button class="fleet-pill active" type="button" data-fleet-node="sonometri-esp32s3-01" style="--nc:#0054a6">
+          <span class="fp-chk" aria-hidden="true">&#10003;</span>
+          <span class="fp-dot" aria-hidden="true"></span>
+          <span class="fp-swatch" aria-hidden="true"></span>
+          <span class="fp-name">Node-1</span>
+          <span class="fp-val">OFF</span>
+        </button>
+        <button class="fleet-pill" type="button" data-fleet-node="sonometri-rpi4-01" style="--nc:#0d9488">
+          <span class="fp-chk" aria-hidden="true">&#10003;</span>
+          <span class="fp-dot" aria-hidden="true"></span>
+          <span class="fp-swatch" aria-hidden="true"></span>
+          <span class="fp-name">Node-2</span>
+          <span class="fp-val">OFF</span>
+        </button>
+        <button class="fleet-pill" type="button" data-fleet-node="sonometri-esp32s3-03" style="--nc:#7c3aed">
+          <span class="fp-chk" aria-hidden="true">&#10003;</span>
+          <span class="fp-dot" aria-hidden="true"></span>
+          <span class="fp-swatch" aria-hidden="true"></span>
+          <span class="fp-name">Node-3</span>
+          <span class="fp-val">OFF</span>
+        </button>
+        <span class="fleet-sep" aria-hidden="true"></span>
+        <button class="fleet-cmp-btn" type="button" data-fleet-compare="1" title="Tampilkan dan bandingkan beberapa node secara bersamaan di semua grafik">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span data-i18n="btn_compare_nodes">Compare</span>
+        </button>
+      </div>
+      <span class="fleet-hint" id="slmCompareHint">Mode Compare: klik Node-1/2/3 untuk nyalakan atau sembunyikan grafik bersamaan</span>
     </div>
 
     <!-- 24 HOUR BAR CHART (LAeq & LZeq PER JAM, 00 hingga 24) -->
@@ -2184,6 +2357,7 @@ body.auth-locked{overflow:hidden}
           <span data-i18n="slm_card_meter">24 Hour Bar Chart</span>
         </span>
         <div class="oct-ctrl-row" style="flex-wrap:wrap">
+          <div class="cmp-leg" id="bar24CompareLeg" style="display:none"></div>
           <select id="slm24DateSel" class="sel-pill" aria-label="Pilih Hari 24 Hour Bar Chart" style="max-width:210px">
             <option value="">Memuat tanggal...</option>
           </select>
@@ -2254,6 +2428,7 @@ body.auth-locked{overflow:hidden}
         <div class="chart-tip" id="tsTip"></div>
       </div>
       <div class="legend-row">
+        <span id="tsCompareLeg" class="cmp-leg-inline" style="display:none"></span>
         <span class="leg-item" id="legTsLaeq"><span class="leg-dot" style="background:#457B9D"></span>LAeq (dBA)</span>
         <span class="leg-item" id="legTsLzeq" style="display:none"><span class="leg-dot" style="background:#1B3A57"></span>LZeq (dBZ)</span>
         <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="ref_55">Batas Permukiman 55 dBA</span></span>
@@ -2298,9 +2473,10 @@ body.auth-locked{overflow:hidden}
         <div class="chart-tip" id="octTip"></div>
       </div>
       <div class="legend-row">
-        <span class="leg-item"><span class="leg-dot" style="background:#457B9D"></span><span data-i18n="oct_leg_norm">Di bawah 55 dBZ</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="oct_leg_mod">55 hingga 70 dBZ</span></span>
-        <span class="leg-item"><span class="leg-dot" style="background:#9B1B30"></span><span data-i18n="oct_leg_high">Intens di atas 70 dBZ</span></span>
+        <span id="octCompareLeg" class="cmp-leg-inline" style="display:none"></span>
+        <span class="leg-item oct-single-leg"><span class="leg-dot" style="background:#457B9D"></span><span data-i18n="oct_leg_norm">Di bawah 55 dBZ</span></span>
+        <span class="leg-item oct-single-leg"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="oct_leg_mod">55 hingga 70 dBZ</span></span>
+        <span class="leg-item oct-single-leg"><span class="leg-dot" style="background:#9B1B30"></span><span data-i18n="oct_leg_high">Intens di atas 70 dBZ</span></span>
         <a class="leg-ref-link" href="https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf" target="_blank" rel="noopener" title="Buka PDF Resmi Kepmen LH No. 48 Tahun 1996">
           <span data-i18n="ref_kepmen">Kepmen LH 48/1996</span>
           <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -2314,6 +2490,33 @@ body.auth-locked{overflow:hidden}
     <div class="data-bar">
       <div class="data-bar-l">
         <h2 class="sec-title" data-i18n="data_title" style="margin:0;font-size:1.15rem">Data</h2>
+        <div class="fleet-pills mini" data-fleet-group="data" role="group" aria-label="Pilih Node pada Data">
+          <button class="fleet-pill active" type="button" data-fleet-node="sonometri-esp32s3-01" style="--nc:#0054a6">
+            <span class="fp-chk" aria-hidden="true">&#10003;</span>
+            <span class="fp-dot" aria-hidden="true"></span>
+            <span class="fp-swatch" aria-hidden="true"></span>
+            <span class="fp-name">N1</span>
+            <span class="fp-val">OFF</span>
+          </button>
+          <button class="fleet-pill" type="button" data-fleet-node="sonometri-rpi4-01" style="--nc:#0d9488">
+            <span class="fp-chk" aria-hidden="true">&#10003;</span>
+            <span class="fp-dot" aria-hidden="true"></span>
+            <span class="fp-swatch" aria-hidden="true"></span>
+            <span class="fp-name">N2</span>
+            <span class="fp-val">OFF</span>
+          </button>
+          <button class="fleet-pill" type="button" data-fleet-node="sonometri-esp32s3-03" style="--nc:#7c3aed">
+            <span class="fp-chk" aria-hidden="true">&#10003;</span>
+            <span class="fp-dot" aria-hidden="true"></span>
+            <span class="fp-swatch" aria-hidden="true"></span>
+            <span class="fp-name">N3</span>
+            <span class="fp-val">OFF</span>
+          </button>
+          <button class="fleet-cmp-btn" type="button" data-fleet-compare="1" title="Bandingkan beberapa node bersamaan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Compare</span>
+          </button>
+        </div>
         <div class="data-db-pill" title="Kapasitas database cloud Neon PostgreSQL (512 MB)">
           <span style="opacity:.65">DB</span>
           <span id="dbUsedVal">0.0 MB</span>
@@ -2391,6 +2594,7 @@ body.auth-locked{overflow:hidden}
               <a class="btn cyan" id="osmExternalLink" href="https://www.openstreetmap.org/?mlat=-6.89056&mlon=107.61083#map=17/-6.89056/107.61083" target="_blank" rel="noopener"><span data-i18n="btn_open_osm">OSM</span></a>
             </div>
           </div>
+          <div class="loc-multi-bar" id="locMultiBar" role="group" aria-label="Pilih Pin Lokasi Node"></div>
           <div class="data-map-box">
             <iframe id="osmFrame" title="Peta Lokasi SONOMETRI" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
               src="https://www.openstreetmap.org/export/embed.html?bbox=107.5957,-6.9015,107.6257,-6.8815&layer=mapnik&marker=-6.8915,107.6107"></iframe>
@@ -3395,7 +3599,8 @@ const I18N = {
     dom_note: 'Interpolasi log parabolik 3 titik sekitar bin puncak FFT 4096',
     lcpk_sub: 'Puncak Impuls Sesaat',
     lcpk_note: 'Amplitudo maksimum sesaat sinyal berbobot C terhadap p0 20 uPa',
-    hdr_backend: 'BACKEND LIVE',
+    hdr_backend: 'Live Backend',
+    btn_compare_nodes: 'Compare',
     bes_kicker: 'LETAK WEBSITE BACKEND LIVE SONOMETRI',
     bes_title: 'SONOMETRI Inspektor Paket dan Server Cloud Backend',
     bes_desc: 'Untuk memantau langsung apakah paket dari ESP32 S3 atau Raspberry Pi 4 benar benar masuk ke server cloud tiap 1 detik, buka halaman Backend Inspektor Paket. Di sana tampil JSON terakhir, total baris Neon PostgreSQL, lokasi Wi Fi WPS Labtek VIII STEI ITB, sisa SRAM PSRAM, hingga tabel 15 paket masuk terbaru.',
@@ -3814,7 +4019,8 @@ const I18N = {
     dom_note: 'Three point log parabolic interpolation around the 4096 FFT peak bin',
     lcpk_sub: 'Instantaneous Impulse Peak',
     lcpk_note: 'Instantaneous maximum absolute C weighted pressure relative to p0 20 uPa',
-    hdr_backend: 'LIVE BACKEND',
+    hdr_backend: 'Live Backend',
+    btn_compare_nodes: 'Compare',
     bes_kicker: 'WHERE TO FIND THE SONOMETRI LIVE BACKEND WEBSITE',
     bes_title: 'SONOMETRI Packet Inspector and Cloud Backend Server',
     bes_desc: 'To inspect directly whether packets from ESP32 S3 or Raspberry Pi 4 are arriving at the cloud server every second, open the Live Backend Packet Inspector. It displays the latest JSON payload, Neon PostgreSQL row count, STEI ITB Labtek VIII Wi Fi WPS location, free SRAM PSRAM, and a live 15 packet stream table.',
@@ -4254,8 +4460,18 @@ function applyLang(lang) {
   currentLang = lang === 'en' ? 'en' : 'id';
   localStorage.setItem('sonometri_lang', currentLang);
   document.documentElement.lang = currentLang;
-  document.getElementById('langId').classList.toggle('active', currentLang === 'id');
-  document.getElementById('langEn').classList.toggle('active', currentLang === 'en');
+  const langIdEl = document.getElementById('langId');
+  const langEnEl = document.getElementById('langEn');
+  if (langIdEl) langIdEl.classList.toggle('active', currentLang === 'id');
+  if (langEnEl) langEnEl.classList.toggle('active', currentLang === 'en');
+  const langCurTxt = document.getElementById('langCurTxt');
+  if (langCurTxt) langCurTxt.textContent = currentLang.toUpperCase();
+  const cmpHint = document.getElementById('slmCompareHint');
+  if (cmpHint) {
+    cmpHint.textContent = currentLang === 'en'
+      ? 'Compare Mode: click Node-1/2/3 to toggle simultaneous overlays'
+      : 'Mode Compare: klik Node-1/2/3 untuk nyalakan atau sembunyikan grafik bersamaan';
+  }
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
     if (k) el.textContent = tr(k);
@@ -4337,6 +4553,28 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDropd
   document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) closeCsv(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCsv(); });
 })();
+// Header Compact Utility Menu (Live Backend, Alerts, Logout)
+(function initHdrMoreMenu() {
+  const wrap = document.getElementById('hdrMoreDropdown');
+  const trig = document.getElementById('hdrMoreTrigger');
+  if (!wrap || !trig) return;
+  const closeMore = () => {
+    wrap.classList.remove('open');
+    trig.setAttribute('aria-expanded', 'false');
+  };
+  trig.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = wrap.classList.toggle('open');
+    trig.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  wrap.querySelectorAll('.hdr-more-item').forEach(el => el.addEventListener('click', closeMore));
+  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) closeMore(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMore(); });
+})();
+
+document.getElementById('langToggleBtn')?.addEventListener('click', () => {
+  applyLang(currentLang === 'id' ? 'en' : 'id');
+});
 document.querySelectorAll('.dd-item, .hdr-tab, .mbtn').forEach(btn => {
   btn.addEventListener('click', () => {
     if (btn.disabled) return;
@@ -4404,18 +4642,145 @@ function detectDefaultTz() {
 let currentTz = detectDefaultTz();
 let selectedDiurnalDate = localStorage.getItem('sonometri_diurnal_date') || '';
 let currentNode = localStorage.getItem('sonometri_node') || 'sonometri-esp32s3-01';
-const nodeSelEl = document.getElementById('nodeSel');
-if (nodeSelEl) {
-  if ([...nodeSelEl.options].some(o => o.value === currentNode)) nodeSelEl.value = currentNode;
-  nodeSelEl.addEventListener('change', () => {
-    currentNode = nodeSelEl.value || 'sonometri-esp32s3-01';
+
+const NODE_ORDER = ['sonometri-esp32s3-01', 'sonometri-rpi4-01', 'sonometri-esp32s3-03'];
+const NODE_META = {
+  'sonometri-esp32s3-01': { short: 'N1', name: 'Node-1', color: '#0054a6' },
+  'sonometri-rpi4-01':    { short: 'N2', name: 'Node-2', color: '#0d9488' },
+  'sonometri-esp32s3-03': { short: 'N3', name: 'Node-3', color: '#7c3aed' }
+};
+function normNodeId(id) {
+  const s = String(id || '').trim();
+  if (!s || s === 'suara-esp32s3-01') return 'sonometri-esp32s3-01';
+  if (NODE_META[s]) return s;
+  const rep = s.replace(/^suara-/i, 'sonometri-');
+  return NODE_META[rep] ? rep : s;
+}
+function getNodeMeta(id) {
+  const nid = normNodeId(id);
+  return NODE_META[nid] || { short: nid.slice(0, 6), name: nid, color: '#457B9D' };
+}
+let compareNodes = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('sonometri_compare_nodes') || '[]');
+    const valid = Array.isArray(saved) ? saved.filter(id => NODE_ORDER.includes(id)) : [];
+    if (valid.length > 0) return new Set(valid);
+  } catch {}
+  return new Set(NODE_ORDER);
+})();
+let mapPinNode = NODE_ORDER[0];
+function isCompareMode() { return currentNode === 'all'; }
+function activeCompareIds() {
+  const list = NODE_ORDER.filter(id => compareNodes.has(id));
+  return list.length > 0 ? list : [NODE_ORDER[0]];
+}
+function saveCompareNodes() {
+  try { localStorage.setItem('sonometri_compare_nodes', JSON.stringify([...compareNodes])); } catch {}
+}
+function renderCompareLegendHtml(ids, extraSuffix = '') {
+  return ids.map(id => {
+    const m = getNodeMeta(id);
+    return '<span class="cmp-leg-chip"><i style="background:' + m.color + '"></i>' + m.name + extraSuffix + '</span>';
+  }).join('');
+}
+function syncFleetUi(devices) {
+  const cmp = isCompareMode();
+  const slmBar = document.getElementById('slmFleetBar');
+  if (slmBar) slmBar.classList.toggle('is-compare', cmp);
+  document.querySelectorAll('.fleet-pills').forEach(grp => grp.classList.toggle('is-compare', cmp));
+  document.querySelectorAll('[data-fleet-compare]').forEach(btn => btn.classList.toggle('active', cmp));
+
+  const devMap = new Map();
+  if (Array.isArray(devices)) {
+    devices.forEach(d => devMap.set(normNodeId(d.device_id), d));
+  }
+  document.querySelectorAll('[data-fleet-node]').forEach(btn => {
+    const nid = btn.dataset.fleetNode;
+    const isAct = cmp ? compareNodes.has(nid) : (normNodeId(currentNode) === nid);
+    btn.classList.toggle('active', isAct);
+    btn.classList.toggle('cmp-off', cmp && !isAct);
+    if (devMap.has(nid)) {
+      const d = devMap.get(nid);
+      btn.classList.toggle('is-on', Boolean(d.online));
+      const valEl = btn.querySelector('.fp-val');
+      if (valEl) {
+        if (d.online && Number.isFinite(Number(d.laeq_db))) {
+          valEl.textContent = Number(d.laeq_db).toFixed(1) + ' dB';
+        } else {
+          valEl.textContent = d.online ? 'ON' : 'OFF';
+        }
+      }
+    }
+  });
+
+  if (Array.isArray(devices)) {
+    const onCnt = devices.filter(d => d.online).length;
+    const tot = Math.max(3, devices.length);
+    const pill = document.getElementById('fleetOnlinePill');
+    const txt = document.getElementById('fleetOnlineTxt');
+    if (pill) pill.classList.toggle('has-on', onCnt > 0);
+    if (txt) txt.textContent = onCnt + '/' + tot + ' ON';
+    const dot = document.getElementById('hdrLiveDot');
+    if (dot) {
+      const anyHigh = devices.some(d => d.online && Number(d.laeq_db) >= 70);
+      dot.className = 'hdr-live-dot' + (anyHigh ? ' alert' : (onCnt > 0 ? ' on' : ''));
+    }
+  }
+}
+
+document.querySelectorAll('[data-fleet-node]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const nid = btn.dataset.fleetNode;
+    if (!nid) return;
+    if (isCompareMode()) {
+      if (compareNodes.has(nid)) {
+        if (compareNodes.size <= 1) return;
+        compareNodes.delete(nid);
+      } else {
+        compareNodes.add(nid);
+      }
+      saveCompareNodes();
+      syncFleetUi(lastData?.devices);
+      if (lastData) {
+        if (lastData.multi_node?.locations) updateLocationCard(lastData.location);
+        const rows = buildDataTableSource(lastData);
+        window.dsSelectedKeys.clear();
+        window.updateDataStatisticsAndTable(rows);
+        drawVisibleCharts(lastData);
+      }
+      return;
+    }
+    if (normNodeId(currentNode) === nid) return;
+    currentNode = nid;
     localStorage.setItem('sonometri_node', currentNode);
     selectedDiurnalDate = '';
     lastMapKey = '';
+    syncFleetUi(lastData?.devices);
     updateCsvLinks();
     fetchHistoryOnce(true);
   });
-}
+});
+
+document.querySelectorAll('[data-fleet-compare]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (isCompareMode()) {
+      currentNode = activeCompareIds()[0] || 'sonometri-esp32s3-01';
+    } else {
+      currentNode = 'all';
+      if (compareNodes.size === 0) NODE_ORDER.forEach(id => compareNodes.add(id));
+      saveCompareNodes();
+    }
+    localStorage.setItem('sonometri_node', currentNode);
+    selectedDiurnalDate = '';
+    lastMapKey = '';
+    syncFleetUi(lastData?.devices);
+    updateCsvLinks();
+    fetchHistoryOnce(true);
+  });
+});
+
+syncFleetUi();
+
 function updateCsvLinks() {
   document.querySelectorAll('a[href^="/api/export.csv"]').forEach(a => {
     const baseHref = a.getAttribute('data-base-href') || a.getAttribute('href');
@@ -4564,6 +4929,130 @@ function drawTimeSeries(points) {
 
   drawAxisFrame(ctx, pad, w, h, 'dB', tr('ax_time') + ' (' + currentTz + ')');
 
+  const vis = window.tsVisible || { laeq: true, lzeq: false };
+  const cmpMode = isCompareMode() && lastData && lastData.multi_node && lastData.multi_node.series;
+  const tsCmpLegEl = document.getElementById('tsCompareLeg');
+  const legLa = document.getElementById('legTsLaeq');
+  const legLz = document.getElementById('legTsLzeq');
+
+  if (cmpMode) {
+    const activeIds = activeCompareIds();
+    const seriesMap = lastData.multi_node.series || {};
+    const tracks = activeIds.map(id => ({
+      id,
+      meta: getNodeMeta(id),
+      pts: (Array.isArray(seriesMap[id]) ? seriesMap[id] : []).filter(p => Number.isFinite(p.ts_ms))
+    }));
+    const allPts = tracks.flatMap(t => t.pts);
+    if (tsCmpLegEl) {
+      tsCmpLegEl.style.display = 'inline-flex';
+      const suffix = (vis.laeq && vis.lzeq) ? ' (LAeq solid, LZeq dashed)' : (vis.lzeq ? ' (LZeq)' : ' (LAeq)');
+      tsCmpLegEl.innerHTML = renderCompareLegendHtml(activeIds) + (vis.laeq && vis.lzeq ? '<span style="font-size:.72rem;color:var(--ink2);font-weight:700">Solid: LAeq / Dashed: LZeq</span>' : '');
+    }
+    if (legLa) legLa.style.display = 'none';
+    if (legLz) legLz.style.display = 'none';
+
+    if (allPts.length === 0) {
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      ctx.font = '600 12px "Plus Jakarta Sans",system-ui,sans-serif';
+      ctx.fillText(currentLang === 'en' ? 'No data in selected range' : 'Tidak ada data pada rentang ini', pad.l + pw / 2, pad.t + ph / 2);
+      tsGeom = null;
+      return;
+    }
+
+    let tMin = Infinity, tMax = -Infinity;
+    const tsSet = new Set();
+    for (const p of allPts) {
+      if (p.ts_ms < tMin) tMin = p.ts_ms;
+      if (p.ts_ms > tMax) tMax = p.ts_ms;
+      tsSet.add(p.ts_ms);
+    }
+    if (tMax <= tMin) tMax = tMin + 1000;
+    const timeline = [...tsSet].sort((a, b) => a - b);
+    const xOf = ts => timeline.length === 1 ? pad.l + pw / 2 : pad.l + pw * ((ts - tMin) / (tMax - tMin));
+
+    ctx.textBaseline = 'top';
+    ctx.font = '700 10.5px "JetBrains Mono",ui-monospace,monospace';
+    const ticks = 5;
+    for (let i = 0; i <= ticks; i++) {
+      const ts = tMin + (tMax - tMin) * (i / ticks);
+      const x = pad.l + pw * (i / ticks);
+      ctx.strokeStyle = (i === 0 || i === ticks) ? '#93c5fd' : '#e8eff9';
+      ctx.lineWidth = (i === 0 || i === ticks) ? 1.4 : 1;
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      ctx.fillStyle = (i === 0 || i === ticks) ? '#1b2a6b' : '#334155';
+      ctx.textAlign = i === 0 ? 'left' : (i === ticks ? 'right' : 'center');
+      ctx.fillText(fmtShortTs(ts), x, h - pad.b + 6);
+    }
+
+    tracks.forEach(t => {
+      if (t.pts.length === 0) return;
+      const keysToDraw = [];
+      if (vis.lzeq) keysToDraw.push({ key: 'lzeq_db', dashed: Boolean(vis.laeq), lw: vis.laeq ? 1.6 : 2.3 });
+      if (vis.laeq) keysToDraw.push({ key: 'laeq_db', dashed: false, lw: 2.4 });
+      keysToDraw.forEach(kd => {
+        const sub = t.pts.filter(p => Number.isFinite(p[kd.key]));
+        if (sub.length === 0) return;
+        ctx.save();
+        if (kd.dashed) ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        sub.forEach((p, idx) => {
+          const x = xOf(p.ts_ms), y = yOf(p[kd.key]);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = t.meta.color;
+        ctx.lineWidth = kd.lw;
+        ctx.stroke();
+        ctx.restore();
+        if (sub.length <= 28 && !kd.dashed) {
+          ctx.fillStyle = t.meta.color;
+          sub.forEach(p => {
+            ctx.beginPath();
+            ctx.arc(xOf(p.ts_ms), yOf(p[kd.key]), 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+      });
+    });
+
+    if (tsHoverIdx >= 0 && tsHoverIdx < timeline.length) {
+      const hTs = timeline[tsHoverIdx];
+      const hx = xOf(hTs);
+      const tolMs = Math.max(60000, (tMax - tMin) / Math.max(12, timeline.length) * 1.5);
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#1b2a6b';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(hx, pad.t); ctx.lineTo(hx, pad.t + ph); ctx.stroke();
+      ctx.restore();
+      const kPrimary = vis.laeq ? 'laeq_db' : 'lzeq_db';
+      tracks.forEach(t => {
+        let best = null, bestD = Infinity;
+        for (const p of t.pts) {
+          const d = Math.abs(p.ts_ms - hTs);
+          if (d < bestD) { bestD = d; best = p; }
+        }
+        if (best && bestD <= tolMs && Number.isFinite(best[kPrimary])) {
+          ctx.fillStyle = t.meta.color;
+          ctx.beginPath();
+          ctx.arc(xOf(best.ts_ms), yOf(best[kPrimary]), 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      });
+    }
+
+    tsGeom = { pad, pw, ph, tMin, tMax, multi: true, timeline, tracks };
+    return;
+  }
+
+  if (tsCmpLegEl) tsCmpLegEl.style.display = 'none';
+  if (legLa) legLa.style.display = vis.laeq ? '' : 'none';
+  if (legLz) legLz.style.display = vis.lzeq ? '' : 'none';
+
   if (!points || points.length === 0) {
     ctx.fillStyle = '#64748b';
     ctx.textAlign = 'center';
@@ -4592,7 +5081,6 @@ function drawTimeSeries(points) {
     ctx.fillText(fmtShortTs(ts), x, h - pad.b + 6);
   }
 
-  const vis = window.tsVisible || { laeq: true, lzeq: false };
   const allSeries = [
     { id: 'lzeq', key: 'lzeq_db', col: '#1B3A57', lw: 1.7, fill: !vis.laeq },
     { id: 'laeq', key: 'laeq_db', col: '#457B9D', lw: 2.3, fill: true }
@@ -4833,6 +5321,99 @@ function drawOctave(latest) {
 
   drawAxisFrame(ctx, pad, w, h, 'dBZ', tr('ax_band'));
 
+  const octCmpLegEl = document.getElementById('octCompareLeg');
+  const singleLegEls = document.querySelectorAll('.oct-single-leg');
+  const histSelVal = document.getElementById('octHistRecSel')?.value || 'avg';
+  const wantMultiOct = isCompareMode() && (
+    (window.currentOctSource === 'hist' && histSelVal === 'avg' && window.octHistPayload && window.octHistPayload.by_device) ||
+    (window.currentOctSource !== 'hist' && lastData && lastData.multi_node && lastData.multi_node.spectra)
+  );
+
+  if (wantMultiOct) {
+    const activeIds = activeCompareIds();
+    const srcMap = window.currentOctSource === 'hist'
+      ? (window.octHistPayload.by_device || {})
+      : (lastData.multi_node.spectra || {});
+    const tracks = activeIds.map(id => {
+      const entry = srcMap[id];
+      const raw = window.currentOctSource === 'hist' ? entry?.avg_oct31 : entry?.oct31;
+      const arr = Array.isArray(raw) ? raw.map(v => Math.max(0, Number(v) || 0)) : null;
+      return { id, meta: getNodeMeta(id), raw: arr, ts_ms: entry?.ts_ms || null, live: Boolean(entry?.live) };
+    });
+    const nonEmpty = tracks.filter(t => t.raw && t.raw.length >= 22);
+    if (octCmpLegEl) {
+      octCmpLegEl.style.display = 'inline-flex';
+      octCmpLegEl.innerHTML = renderCompareLegendHtml(activeIds);
+    }
+    singleLegEls.forEach(el => { el.style.display = 'none'; });
+
+    if (nonEmpty.length === 0) {
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      ctx.font = '600 12px system-ui,sans-serif';
+      ctx.fillText(tr('waiting_data'), pad.l + pw / 2, pad.t + ph / 2);
+      octGeom = null;
+      return;
+    }
+
+    const anyLegacy22 = nonEmpty.some(t => t.raw.length === 22);
+    const is22 = anyLegacy22 || (window.currentOctMode !== '31');
+    const freqs = is22 ? OCT_FREQS.slice(5, 27) : OCT_FREQS;
+    const slicedTracks = tracks.map(t => {
+      if (!t.raw) return { ...t, vals: null };
+      const vals = (t.raw.length >= 27 && is22) ? t.raw.slice(5, 27) : t.raw.slice(0, freqs.length);
+      return { ...t, vals };
+    });
+    const drawList = slicedTracks.filter(t => t.vals);
+    const mCnt = Math.max(1, drawList.length);
+    const bw = pw / freqs.length;
+
+    for (let i = 0; i < freqs.length; i++) {
+      const isHov = (i === octHoverIdx);
+      if (isHov) {
+        ctx.fillStyle = 'rgba(0,84,166,0.11)';
+        ctx.fillRect(pad.l + i * bw, pad.t, bw, ph);
+      }
+      const innerPad = mCnt > 1 ? 1.5 : 1.4;
+      const gap = mCnt > 1 ? 1.0 : 0;
+      const subW = Math.max(2, (bw - innerPad * 2 - gap * (mCnt - 1)) / mCnt);
+      drawList.forEach((t, mIdx) => {
+        const v = t.vals[i];
+        if (!Number.isFinite(v)) return;
+        const norm = Math.max(0.02, Math.min(1, (v - minDb) / (maxDb - minDb)));
+        const bh = ph * norm;
+        const x = pad.l + i * bw + innerPad + mIdx * (subW + gap);
+        const y = pad.t + ph - bh;
+        ctx.fillStyle = t.meta.color;
+        ctx.fillRect(x, y, subW, bh);
+        if (isHov) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(x, y, subW, bh);
+        }
+      });
+    }
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 9px ui-monospace,monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const tickIdxs = is22 ? [0, 3, 6, 9, 12, 15, 18, 21] : [0, 5, 8, 11, 14, 17, 20, 23, 26, 30];
+    tickIdxs.forEach(idx => {
+      if (idx < freqs.length) {
+        const f = freqs[idx];
+        const lbl = f >= 1000 ? (f / 1000) + 'k' : String(f);
+        ctx.fillText(lbl, pad.l + idx * bw + bw / 2, h - pad.b + 5);
+      }
+    });
+
+    octGeom = { pad, pw, ph, bw, multi: true, tracks: slicedTracks, freqs, oct: drawList[0].vals };
+    return;
+  }
+
+  if (octCmpLegEl) octCmpLegEl.style.display = 'none';
+  singleLegEls.forEach(el => { el.style.display = ''; });
+
   const octZ = (window.currentOctSource === 'hist' && window.histOct31 && window.histOct31.length)
     ? window.histOct31
     : ((latest && Array.isArray(latest.oct31)) ? latest.oct31.map(Number) : []);
@@ -5052,8 +5633,56 @@ function drawDiurnal(hourly) {
 
   drawAxisFrame(ctx, pad, w, h, 'dBA', tr('ax_hour') + ' (' + currentTz + ')');
 
-  const arr = Array.isArray(hourly) ? hourly : Array(24).fill(null);
+  const cmpDiurnal = isCompareMode() && lastData && lastData.multi_node && lastData.multi_node.diurnal;
   const bw = pw / 24;
+  if (cmpDiurnal) {
+    const activeIds = activeCompareIds();
+    const dMap = lastData.multi_node.diurnal || {};
+    const tracks = activeIds.map(id => ({
+      id,
+      meta: getNodeMeta(id),
+      vals: dMap[id]?.hourly || Array(24).fill(null),
+      cnts: dMap[id]?.hourly_counts || Array(24).fill(0)
+    }));
+    const mCnt = Math.max(1, tracks.length);
+    for (let hr = 0; hr < 24; hr++) {
+      const isHov = (hr === diurnalHoverIdx);
+      if (isHov) {
+        ctx.fillStyle = 'rgba(0,84,166,0.10)';
+        ctx.fillRect(pad.l + hr * bw, pad.t, bw, ph);
+      }
+      const innerPad = 1.6;
+      const gap = mCnt > 1 ? 1.0 : 0;
+      const subW = Math.max(2, (bw - innerPad * 2 - gap * (mCnt - 1)) / mCnt);
+      let anyVal = false;
+      tracks.forEach((t, mIdx) => {
+        const v = t.vals[hr];
+        const x = pad.l + hr * bw + innerPad + mIdx * (subW + gap);
+        if (v !== null && Number.isFinite(Number(v))) {
+          anyVal = true;
+          const y = yOf(Number(v));
+          const bh = Math.max(4, pad.t + ph - y);
+          ctx.fillStyle = t.meta.color;
+          ctx.fillRect(x, y, subW, bh);
+        }
+      });
+      if (!anyVal) {
+        ctx.fillStyle = '#dbe5f2';
+        ctx.fillRect(pad.l + hr * bw + 2, pad.t + ph - 4, Math.max(3, bw - 4), 4);
+      }
+      if (hr % 4 === 0 || hr === 23) {
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 8.5px ui-monospace,monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(hr).padStart(2, '0'), pad.l + hr * bw + bw / 2, h - pad.b + 4);
+      }
+    }
+    diurnalGeom = { pad, pw, ph, bw, multi: true, tracks, arr: Array(24).fill(null) };
+    return;
+  }
+
+  const arr = Array.isArray(hourly) ? hourly : Array(24).fill(null);
   arr.forEach((v, hr) => {
     const x = pad.l + hr * bw + 2;
     const isHov = (hr === diurnalHoverIdx);
@@ -5194,27 +5823,67 @@ function drawSingle24Bar(canvasId, valuesByHr, countsByHr, opts) {
 
   const bw = pw / 24;
   const hov = bar24Hovers[canvasId] ?? -1;
-  vals.forEach((v, idx) => {
-    const x = pad.l + idx * bw + 1.5;
-    const wBar = Math.max(3, bw - 3);
-    if (idx === hov) {
-      ctx.fillStyle = 'rgba(0,84,166,0.10)';
-      ctx.fillRect(pad.l + idx * bw, pad.t, bw, ph);
+  const multiTracks = opts && Array.isArray(opts.multiTracks) ? opts.multiTracks : null;
+  if (multiTracks && multiTracks.length > 0) {
+    const mCnt = multiTracks.length;
+    for (let idx = 0; idx < 24; idx++) {
+      if (idx === hov) {
+        ctx.fillStyle = 'rgba(0,84,166,0.10)';
+        ctx.fillRect(pad.l + idx * bw, pad.t, bw, ph);
+      }
+      const innerPad = 1.5;
+      const gap = mCnt > 1 ? 1.0 : 0;
+      const subW = Math.max(2, (bw - innerPad * 2 - gap * (mCnt - 1)) / mCnt);
+      let anyVal = false;
+      multiTracks.forEach((t, mIdx) => {
+        const rawV = t.vals[idx];
+        const v = (rawV != null && Number.isFinite(Number(rawV))) ? Number(rawV) : null;
+        if (v !== null) {
+          anyVal = true;
+          const x = pad.l + idx * bw + innerPad + mIdx * (subW + gap);
+          const y = yOf(v);
+          const bh = Math.max(3, pad.t + ph - y);
+          const isComplete = (t.mins[idx] || 0) >= 60;
+          ctx.save();
+          if (!isComplete && idx !== hov) ctx.globalAlpha = 0.78;
+          ctx.fillStyle = t.meta.color;
+          ctx.fillRect(x, y, subW, bh);
+          if (idx === hov) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x, y, subW, bh);
+          }
+          ctx.restore();
+        }
+      });
+      if (!anyVal) {
+        ctx.fillStyle = '#e2eaf4';
+        ctx.fillRect(pad.l + idx * bw + 1.5, pad.t + ph - 3, Math.max(3, bw - 3), 3);
+      }
     }
-    if (v !== null) {
-      const y = yOf(v);
-      const bh = Math.max(3, pad.t + ph - y);
-      const isComplete = minsArr[idx] >= 60;
-      ctx.save();
-      if (!isComplete && idx !== hov) ctx.globalAlpha = 0.62;
-      ctx.fillStyle = idx === hov ? '#1b2a6b' : opts.colorFn(v);
-      ctx.fillRect(x, y, wBar, bh);
-      ctx.restore();
-    } else {
-      ctx.fillStyle = '#e2eaf4';
-      ctx.fillRect(x, pad.t + ph - 3, wBar, 3);
-    }
-  });
+  } else {
+    vals.forEach((v, idx) => {
+      const x = pad.l + idx * bw + 1.5;
+      const wBar = Math.max(3, bw - 3);
+      if (idx === hov) {
+        ctx.fillStyle = 'rgba(0,84,166,0.10)';
+        ctx.fillRect(pad.l + idx * bw, pad.t, bw, ph);
+      }
+      if (v !== null) {
+        const y = yOf(v);
+        const bh = Math.max(3, pad.t + ph - y);
+        const isComplete = minsArr[idx] >= 60;
+        ctx.save();
+        if (!isComplete && idx !== hov) ctx.globalAlpha = 0.62;
+        ctx.fillStyle = idx === hov ? '#1b2a6b' : opts.colorFn(v);
+        ctx.fillRect(x, y, wBar, bh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#e2eaf4';
+        ctx.fillRect(x, pad.t + ph - 3, wBar, 3);
+      }
+    });
+  }
 
   // Crisp X & Y axis lines + Y unit + explicit X-axis title ("Jam (WIB)" / "Hour (WIB)")
   const xLabel = (currentLang === 'en' ? 'Time - Hour (' : 'Waktu - Jam (') + currentTz + ')';
@@ -5232,7 +5901,7 @@ function drawSingle24Bar(canvasId, valuesByHr, countsByHr, opts) {
     ctx.textAlign = hrMark === 0 ? 'left' : (hrMark === 24 ? 'right' : 'center');
     ctx.fillText(String(hrMark).padStart(2, '0'), x, pad.t + ph + 6);
   }
-  bar24Geoms[canvasId] = { pad, pw, bw, vals, cnts, minsArr, opts };
+  bar24Geoms[canvasId] = { pad, pw, bw, vals, cnts, minsArr, multiTracks, opts };
 }
 
 function drawSlm24BarCharts(data) {
@@ -5241,6 +5910,39 @@ function drawSlm24BarCharts(data) {
   let hLz = d && Array.isArray(d.hourly_lzeq) ? d.hourly_lzeq : Array(24).fill(null);
   let hCnt = d && Array.isArray(d.hourly_counts) ? d.hourly_counts : Array(24).fill(0);
   const hMins = d && Array.isArray(d.hourly_valid_mins) ? d.hourly_valid_mins : hCnt.map(c => Math.min(60, c));
+
+  const bar24Leg = document.getElementById('bar24CompareLeg');
+  const cmpDiurnal = isCompareMode() && data && data.multi_node && data.multi_node.diurnal;
+  if (cmpDiurnal) {
+    const activeIds = activeCompareIds();
+    const dMap = data.multi_node.diurnal || {};
+    if (bar24Leg) {
+      bar24Leg.style.display = 'inline-flex';
+      bar24Leg.innerHTML = renderCompareLegendHtml(activeIds);
+    }
+    const multiLa = activeIds.map(id => ({
+      id, meta: getNodeMeta(id),
+      vals: dMap[id]?.hourly || Array(24).fill(null),
+      cnts: dMap[id]?.hourly_counts || Array(24).fill(0),
+      mins: dMap[id]?.hourly_valid_mins || Array(24).fill(0)
+    }));
+    const multiLz = activeIds.map(id => ({
+      id, meta: getNodeMeta(id),
+      vals: dMap[id]?.hourly_lzeq || Array(24).fill(null),
+      cnts: dMap[id]?.hourly_counts || Array(24).fill(0),
+      mins: dMap[id]?.hourly_valid_mins || Array(24).fill(0)
+    }));
+    drawSingle24Bar('bar24LaeqCanvas', hLa, hCnt, {
+      minV: 25, maxV: 100, unit: 'dBA', label: 'LAeq', validMinsByHr: hMins,
+      multiTracks: multiLa, colorFn: () => '#457B9D'
+    });
+    drawSingle24Bar('bar24LzeqCanvas', hLz, hCnt, {
+      minV: 25, maxV: 100, unit: 'dBZ', label: 'LZeq', validMinsByHr: hMins,
+      multiTracks: multiLz, colorFn: () => '#457B9D'
+    });
+    return;
+  }
+  if (bar24Leg) bar24Leg.style.display = 'none';
 
   const pts = (data && Array.isArray(data.points) && data.points.length) ? data.points : (data?.recent_rows || []);
   const needLz = !hLz.some(v => v !== null);
@@ -5283,7 +5985,24 @@ function wire24BarHover(canvasId, tipId) {
     if (bar24Hovers[canvasId] !== idx) { bar24Hovers[canvasId] = idx; if (lastData) drawSlm24BarCharts(lastData); }
     const hr = BAR24_HOURS[idx];
     const nextHr = String(hr + 1).padStart(2, '0');
-    const hrDisp = String(hr).padStart(2, '0') + ':00 sampai ' + nextHr + ':00';
+    const hrDisp = String(hr).padStart(2, '0') + ':00 - ' + nextHr + ':00';
+    if (g.multiTracks && g.multiTracks.length > 0) {
+      const presentVals = [];
+      const lines = g.multiTracks.map(t => {
+        const rawV = t.vals[idx];
+        const ok = rawV != null && Number.isFinite(Number(rawV));
+        if (ok) presentVals.push(Number(rawV));
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+          '<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + t.meta.color + ';margin-right:5px"></i>' + t.meta.name + '</span>' +
+          '<b>' + (ok ? (fmtNum(rawV, 1) + ' ' + g.opts.unit) : '-') + '</b></div>';
+      }).join('');
+      const deltaLine = presentVals.length >= 2
+        ? '<div style="margin-top:3px;padding-top:3px;border-top:1px solid rgba(255,255,255,.18);opacity:.9">Delta: <b>' + (Math.max(...presentVals) - Math.min(...presentVals)).toFixed(1) + ' dB</b></div>'
+        : '';
+      tip.innerHTML = '<div><b>Jam ' + hrDisp + ' ' + currentTz + ' (' + g.opts.label + ')</b></div>' + lines + deltaLine;
+      placeTip(tip, rect.width, mx, 195);
+      return;
+    }
     const v = g.vals[idx];
     const c = g.cnts[idx];
     const vm = g.minsArr ? g.minsArr[idx] : Math.min(60, c);
@@ -5329,6 +6048,37 @@ function drawVisibleCharts(data) {
 }
 
 function updateLocationCard(loc) {
+  const multiBar = document.getElementById('locMultiBar');
+  const multiLocs = (isCompareMode() && lastData && lastData.multi_node && lastData.multi_node.locations) ? lastData.multi_node.locations : null;
+  let effectiveLoc = loc;
+  if (multiBar) {
+    if (multiLocs && Object.keys(multiLocs).length > 0) {
+      const ids = activeCompareIds();
+      if (!multiLocs[mapPinNode] || !ids.includes(mapPinNode)) {
+        mapPinNode = ids.find(id => multiLocs[id]) || Object.keys(multiLocs)[0];
+      }
+      effectiveLoc = multiLocs[mapPinNode] || loc;
+      multiBar.classList.add('show');
+      multiBar.innerHTML = ids.map(id => {
+        const m = getNodeMeta(id);
+        const has = Boolean(multiLocs[id]);
+        return '<button type="button" class="loc-pin-btn' + (id === mapPinNode ? ' active' : '') + '" data-loc-pin="' + id + '" style="--nc:' + m.color + (has ? '' : ';opacity:.45') + '"><i></i>' + m.name + '</button>';
+      }).join('');
+      multiBar.querySelectorAll('[data-loc-pin]').forEach(b => {
+        b.addEventListener('click', () => {
+          const nid = b.dataset.locPin;
+          if (!nid || !multiLocs[nid]) return;
+          mapPinNode = nid;
+          lastMapKey = '';
+          updateLocationCard(multiLocs[nid]);
+        });
+      });
+    } else {
+      multiBar.classList.remove('show');
+      multiBar.innerHTML = '';
+    }
+  }
+  loc = effectiveLoc;
   if (!loc) return;
   const lat = Number(loc.lat);
   const lon = Number(loc.lon);
@@ -5889,6 +6639,29 @@ function updateStorageCard(st) {
   setTxt('dbDays60s', '~' + Math.round(Number(st.est_days_60s) || 0) + 'd');
 }
 
+function buildDataTableSource(data) {
+  if (!data) return [];
+  if (isCompareMode()) {
+    const activeSet = new Set(activeCompareIds());
+    const multiSeries = data.multi_node && data.multi_node.series;
+    if (multiSeries) {
+      const merged = [];
+      for (const id of activeCompareIds()) {
+        const list = Array.isArray(multiSeries[id]) ? multiSeries[id] : [];
+        for (const p of list) merged.push({ ...p, device_id: id });
+      }
+      if (merged.length > 0) {
+        merged.sort((a, b) => Number(a.ts_ms) - Number(b.ts_ms));
+        return merged;
+      }
+    }
+    const rr = Array.isArray(data.recent_rows) ? data.recent_rows : [];
+    return rr.filter(r => activeSet.has(normNodeId(r.device_id)));
+  }
+  const list = (Array.isArray(data.points) && data.points.length > 0) ? data.points : (data.recent_rows || []);
+  return list.map(p => p.device_id ? p : ({ ...p, device_id: currentNode }));
+}
+
 function renderAll(data) {
   lastData = data;
   const beEl = document.getElementById('backendName');
@@ -5899,27 +6672,9 @@ function renderAll(data) {
 
   const latest = data.latest;
   const s = data.summary || {};
-  const la = latest ? (Number(latest.laeq_db) || 0) : 0;
 
-  const pill = document.getElementById('livePill');
-  const pillTxt = document.getElementById('livePillTxt');
-  if (data.online) {
-    pill.className = la >= 70 ? 'pill alert' : 'pill ok';
-    pillTxt.textContent = 'ON';
-  } else {
-    pill.className = 'pill warn';
-    pillTxt.textContent = 'OFF';
-  }
-
-  const isNode1 = (currentNode === 'sonometri-esp32s3-01' || currentNode === 'Node-1' || (!currentNode && ((latest && latest.device_id) || '').includes('esp32')));
-  const nodeName = isNode1 ? 'Node-1' : (currentNode === 'all' ? (currentLang === 'en' ? 'All Nodes' : 'Semua Node') : 'Node-2');
-  const nb = document.getElementById('nodeActiveBadge');
-  if (nb) {
-    nb.textContent = nodeName + ' ' + (data.online ? 'ON' : 'OFF');
-    nb.style.background = data.online ? '#e6f0f7' : '#f1f5f9';
-    nb.style.color = data.online ? '#1B3A57' : '#475569';
-    nb.style.borderColor = data.online ? '#457B9D' : '#cbd5e1';
-  }
+  // Sync contextual Fleet Control Bar (SLM + DATA) and header live dot
+  syncFleetUi(data.devices);
 
   if (latest) {
     const luEl = document.getElementById('lastUpdateTxt');
@@ -5933,30 +6688,8 @@ function renderAll(data) {
     if (soEl) soEl.textContent = 'PSRAM ' + psramMib + ' MiB OLED ' + (latest.oled_ok ? 'OK' : 'OFF');
   }
 
-  // L10/L50/L90 removed per B200 rev. 004 scope (LAeq, LZeq, 22-band 1/3-octave only)
-
-  // Update Multi-Node dropdown labels with live status
-  if (Array.isArray(data.devices) && nodeSelEl) {
-    const sig = data.devices.map(d => d.device_id + ':' + (d.online ? '1' : '0')).join(',');
-    if (nodeSelEl.dataset.sig !== sig) {
-      nodeSelEl.dataset.sig = sig;
-      const opts = data.devices.map(d => {
-        const st = d.online ? 'ON' : 'OFF';
-        const friendly = d.device_id === 'sonometri-esp32s3-01'
-          ? 'Node-1'
-          : (d.device_id === 'sonometri-rpi4-01'
-            ? 'Node-2'
-            : (d.device_id === 'sonometri-esp32s3-03' ? 'Node-3' : d.label));
-        return '<option value="' + d.device_id + '">' + friendly + ' (' + st + ')</option>';
-      });
-      opts.push('<option value="all">' + (currentLang === 'en' ? 'All Nodes' : 'Semua Node') + '</option>');
-      nodeSelEl.innerHTML = opts.join('');
-      if ([...nodeSelEl.options].some(o => o.value === currentNode)) nodeSelEl.value = currentNode;
-    }
-  }
-
   // Location, Storage & Diurnal Cards
-  if (data.location) updateLocationCard(data.location);
+  if (data.location || data.multi_node?.locations) updateLocationCard(data.location);
   if (data.storage_stats) updateStorageCard(data.storage_stats);
   if (data.diurnal) updateDiurnalControls(data.diurnal);
 
@@ -5969,8 +6702,7 @@ function renderAll(data) {
   setKpi('sCount', String(s.count || 0));
 
   // Recent Log Table + Interactive Exact Selection & Data Statistics
-  const rawList = (Array.isArray(data.points) && data.points.length > 0) ? data.points : (data.recent_rows || []);
-  window.updateDataStatisticsAndTable(rawList);
+  window.updateDataStatisticsAndTable(buildDataTableSource(data));
 
   drawVisibleCharts(data);
 }
@@ -6015,15 +6747,60 @@ document.querySelectorAll('#tsSeriesSw .ts-sbtn').forEach(b => {
 const tsCanvasEl = document.getElementById('tsCanvas');
 const tsTipEl = document.getElementById('tsTip');
 function onTsMove(e) {
-  if (!tsGeom || !tsGeom.points || tsGeom.points.length === 0) return;
+  if (!tsGeom) return;
   const { rect, mx } = pointerX(tsCanvasEl, e);
-  const { pad, pw, tMin, tMax, points } = tsGeom;
+  const { pad, pw, tMin, tMax } = tsGeom;
   if (mx < pad.l || mx > pad.l + pw) {
     tsTipEl.style.display = 'none';
     if (tsHoverIdx !== -1) { tsHoverIdx = -1; if (lastData) drawTimeSeries(lastData.points || []); }
     return;
   }
   const targetTs = tMin + ((mx - pad.l) / pw) * (tMax - tMin);
+  const vis = window.tsVisible || { laeq: true, lzeq: false };
+  if (tsGeom.multi && Array.isArray(tsGeom.timeline) && tsGeom.timeline.length > 0) {
+    const timeline = tsGeom.timeline;
+    let bestIdx = 0, bestDist = Math.abs(timeline[0] - targetTs);
+    for (let i = 1; i < timeline.length; i++) {
+      const d = Math.abs(timeline[i] - targetTs);
+      if (d < bestDist) { bestDist = d; bestIdx = i; }
+    }
+    const hTs = timeline[bestIdx];
+    if (tsHoverIdx !== bestIdx) { tsHoverIdx = bestIdx; if (lastData) drawTimeSeries(lastData.points || []); }
+    const tolMs = Math.max(60000, (tMax - tMin) / Math.max(12, timeline.length) * 1.5);
+    const primVals = [];
+    const lines = tsGeom.tracks.map(t => {
+      let best = null, bd = Infinity;
+      for (const p of t.pts) {
+        const d = Math.abs(p.ts_ms - hTs);
+        if (d < bd) { bd = d; best = p; }
+      }
+      const ok = best && bd <= tolMs;
+      let valStr = '-';
+      if (ok) {
+        const parts = [];
+        if (vis.laeq && Number.isFinite(best.laeq_db)) {
+          parts.push(fmtNum(best.laeq_db, 1) + ' dBA');
+          primVals.push(Number(best.laeq_db));
+        }
+        if (vis.lzeq && Number.isFinite(best.lzeq_db)) {
+          parts.push(fmtNum(best.lzeq_db, 1) + ' dBZ');
+          if (!vis.laeq) primVals.push(Number(best.lzeq_db));
+        }
+        if (parts.length) valStr = parts.join(' / ');
+      }
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+        '<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + t.meta.color + ';margin-right:5px"></i>' + t.meta.name + '</span>' +
+        '<b>' + valStr + '</b></div>';
+    }).join('');
+    const spreadLine = primVals.length >= 2
+      ? '<div style="margin-top:3px;padding-top:3px;border-top:1px solid rgba(255,255,255,.18);opacity:.9">Delta: <b>' + (Math.max(...primVals) - Math.min(...primVals)).toFixed(1) + ' dB</b></div>'
+      : '';
+    tsTipEl.innerHTML = '<div><b>' + fmtTime(hTs) + '</b></div>' + lines + spreadLine;
+    placeTip(tsTipEl, rect.width, mx, 210);
+    return;
+  }
+  const points = tsGeom.points;
+  if (!points || points.length === 0) return;
   let bestIdx = 0, bestDist = Math.abs(points[0].ts_ms - targetTs);
   for (let i = 1; i < points.length; i++) {
     const d = Math.abs(points[i].ts_ms - targetTs);
@@ -6031,7 +6808,6 @@ function onTsMove(e) {
   }
   const best = points[bestIdx];
   if (tsHoverIdx !== bestIdx) { tsHoverIdx = bestIdx; if (lastData) drawTimeSeries(lastData.points || []); }
-  const vis = window.tsVisible || { laeq: true, lzeq: false };
   const rangeLine = (vis.laeq && best.min_laeq !== undefined && best.max_laeq !== undefined && best.cnt > 1)
     ? ('<div style="opacity:.85">' + (currentLang === 'en' ? 'Range ' : 'Rentang ') + fmtNum(best.min_laeq, 1) + (currentLang === 'en' ? ' to ' : ' hingga ') + fmtNum(best.max_laeq, 1) + ' dBA (' + best.cnt + ' pkt)</div>')
     : '';
@@ -6224,8 +7000,12 @@ function rowBucketKey(tsMs, gran) {
   return 'all';
 }
 
+function dsRowKey(r) {
+  return normNodeId(r.device_id || currentNode) + ':' + String(r.ts_ms);
+}
+
 function renderDataStatsMetrics() {
-  const picked = window.dsAllRows.filter(r => window.dsSelectedKeys.has(String(r.ts_ms)));
+  const picked = window.dsAllRows.filter(r => window.dsSelectedKeys.has(dsRowKey(r)));
   const la = picked.map(r => Number(r.laeq_db)).filter(Number.isFinite);
   const lz = picked.map(r => Number(r.lzeq_db)).filter(Number.isFinite);
   const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -6273,11 +7053,12 @@ function populateDsBuckets() {
 window.updateDataStatisticsAndTable = function(rawList) {
   const rows = (rawList || []).slice(-180).reverse();
   window.dsAllRows = rows;
-  const validSet = new Set(rows.map(r => String(r.ts_ms)));
+  const validSet = new Set(rows.map(r => dsRowKey(r)));
   if (window.dsSelectedKeys.size === 0) {
-    rows.forEach(r => window.dsSelectedKeys.add(String(r.ts_ms)));
+    rows.forEach(r => window.dsSelectedKeys.add(dsRowKey(r)));
   } else {
     for (const k of [...window.dsSelectedKeys]) if (!validSet.has(k)) window.dsSelectedKeys.delete(k);
+    if (window.dsSelectedKeys.size === 0 && rows.length > 0) rows.forEach(r => window.dsSelectedKeys.add(dsRowKey(r)));
   }
   populateDsBuckets();
   renderDataStatsMetrics();
@@ -6290,16 +7071,17 @@ window.updateDataStatisticsAndTable = function(rawList) {
     return;
   }
   tb.innerHTML = rows.map(p => {
-    const k = String(p.ts_ms);
+    const k = dsRowKey(p);
     const chk = window.dsSelectedKeys.has(k) ? ' checked' : '';
     const domStr = (Number.isFinite(Number(p.dom_hz)) && Number(p.dom_hz) > 0) ? (Math.round(Number(p.dom_hz)) + ' Hz') : '-';
+    const nm = getNodeMeta(p.device_id || currentNode);
     return '<tr>' +
       '<td><input type="checkbox" class="ds-row-cb" data-k="' + k + '"' + chk + '></td>' +
       '<td class="mono">' + fmtTime(p.ts_ms) + '</td>' +
       '<td class="mono" style="color:' + ((Number(p.laeq_db) >= 70) ? '#dc2626' : '#0054a6') + '">' + fmtNum(p.laeq_db, 1) + '</td>' +
       '<td class="mono">' + fmtNum(p.lzeq_db, 1) + '</td>' +
       '<td class="mono">' + domStr + '</td>' +
-      '<td class="mono">' + String(p.source_mode || '1_esp32s3') + '</td>' +
+      '<td><span class="node-tag" style="background:' + nm.color + '">' + nm.name + '</span></td>' +
       '</tr>';
   }).join('');
   tb.querySelectorAll('.ds-row-cb').forEach(cb => {
@@ -6317,12 +7099,12 @@ document.getElementById('btnDsSelectBucket')?.addEventListener('click', () => {
   const val = document.getElementById('dsBucketSel')?.value || 'all';
   window.dsSelectedKeys.clear();
   window.dsAllRows.forEach(r => {
-    if (gran === 'all' || rowBucketKey(r.ts_ms, gran) === val) window.dsSelectedKeys.add(String(r.ts_ms));
+    if (gran === 'all' || rowBucketKey(r.ts_ms, gran) === val) window.dsSelectedKeys.add(dsRowKey(r));
   });
   window.updateDataStatisticsAndTable(window.dsAllRows.slice().reverse());
 });
 document.getElementById('btnDsSelectAll')?.addEventListener('click', () => {
-  window.dsAllRows.forEach(r => window.dsSelectedKeys.add(String(r.ts_ms)));
+  window.dsAllRows.forEach(r => window.dsSelectedKeys.add(dsRowKey(r)));
   window.updateDataStatisticsAndTable(window.dsAllRows.slice().reverse());
 });
 document.getElementById('btnDsDeselectAll')?.addEventListener('click', () => {
@@ -6352,20 +7134,42 @@ document.querySelectorAll('#octModeSw .oct-btn').forEach(b => {
   b.addEventListener('click', () => window.setOctMode(b.dataset.octMode));
 });
 function onOctMove(e) {
-  if (!octGeom || !octGeom.oct || octGeom.oct.length === 0) return;
+  if (!octGeom || !octGeom.freqs || octGeom.freqs.length === 0) return;
   const { rect, mx } = pointerX(octCanvasEl, e);
-  const { pad, pw, bw, oct } = octGeom;
+  const { pad, pw, bw, freqs } = octGeom;
   if (mx < pad.l || mx > pad.l + pw) {
     octTipEl.style.display = 'none';
     octReadoutEl.textContent = octDefaultLbl();
     if (octHoverIdx !== -1) { octHoverIdx = -1; if (lastData) drawOctave(lastData.latest); }
     return;
   }
-  const idx = Math.min(oct.length - 1, Math.max(0, Math.floor((mx - pad.l) / bw)));
-  const freq = (octGeom.freqs && octGeom.freqs[idx]) ? octGeom.freqs[idx] : (OCT_FREQS[idx] || 0);
-  const val = oct[idx];
-  const valZ = octGeom.octZ ? octGeom.octZ[idx] : val;
+  const idx = Math.min(freqs.length - 1, Math.max(0, Math.floor((mx - pad.l) / bw)));
+  const freq = freqs[idx] || (OCT_FREQS[idx] || 0);
   if (octHoverIdx !== idx) { octHoverIdx = idx; if (lastData) drawOctave(lastData.latest); }
+  if (octGeom.multi && Array.isArray(octGeom.tracks)) {
+    const present = [];
+    const lines = octGeom.tracks.map(t => {
+      const v = (t.vals && Number.isFinite(t.vals[idx])) ? t.vals[idx] : null;
+      if (v !== null) present.push({ name: t.meta.name, v });
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+        '<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + t.meta.color + ';margin-right:5px"></i>' + t.meta.name + '</span>' +
+        '<b>' + (v !== null ? (fmtNum(v, 1) + ' dBZ') : '-') + '</b></div>';
+    }).join('');
+    let maxRow = null;
+    present.forEach(p => { if (!maxRow || p.v > maxRow.v) maxRow = p; });
+    octReadoutEl.textContent = fmtHz(freq) + (maxRow ? (' | Max ' + maxRow.name + ' ' + fmtNum(maxRow.v, 1) + ' dBZ') : '');
+    const spread = present.length >= 2
+      ? '<div style="margin-top:3px;padding-top:3px;border-top:1px solid rgba(255,255,255,.18);opacity:.9">Delta: <b>' + (Math.max(...present.map(x => x.v)) - Math.min(...present.map(x => x.v))).toFixed(1) + ' dB</b></div>'
+      : '';
+    octTipEl.innerHTML =
+      '<div><b>' + tr('band_lbl') + ' ' + (idx + 1) + ' ' + tr('of_lbl') + ' ' + freqs.length + ' (' + fmtHz(freq) + ')</b></div>' +
+      lines + spread;
+    placeTip(octTipEl, rect.width, mx, 195);
+    return;
+  }
+  const oct = octGeom.oct;
+  if (!oct || oct.length === 0) return;
+  const val = oct[idx];
   octReadoutEl.textContent = fmtHz(freq) + ' ' + fmtNum(val, 1) + ' dBZ';
   octTipEl.innerHTML =
     '<div><b>' + tr('band_lbl') + ' ' + (idx + 1) + ' ' + tr('of_lbl') + ' ' + oct.length + '</b></div>' +
@@ -6427,12 +7231,31 @@ function onDiurnalMove(e) {
   const curDiurnal = lastData && lastData.diurnal ? lastData.diurnal : null;
   const hArr = curDiurnal && Array.isArray(curDiurnal.hourly) ? curDiurnal.hourly : (lastData && lastData.summary ? lastData.summary.hourly : []);
   if (diurnalHoverIdx !== hr) { diurnalHoverIdx = hr; if (lastData) drawDiurnal(hArr); }
+  const dLbl = curDiurnal ? fmtDateLabel(curDiurnal.selected_date) : '';
+  if (diurnalGeom.multi && Array.isArray(diurnalGeom.tracks)) {
+    const pv = [];
+    const lines = diurnalGeom.tracks.map(t => {
+      const rv = t.vals[hr];
+      const ok = rv !== null && Number.isFinite(Number(rv));
+      if (ok) pv.push(Number(rv));
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+        '<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + t.meta.color + ';margin-right:5px"></i>' + t.meta.name + '</span>' +
+        '<b>' + (ok ? (fmtNum(rv, 1) + ' dBA') : '-') + '</b></div>';
+    }).join('');
+    const dlt = pv.length >= 2
+      ? '<div style="margin-top:3px;padding-top:3px;border-top:1px solid rgba(255,255,255,.18);opacity:.9">Delta: <b>' + (Math.max(...pv) - Math.min(...pv)).toFixed(1) + ' dB</b></div>'
+      : '';
+    diurnalTipEl.innerHTML =
+      '<div><b>' + dLbl + ' (' + String(hr).padStart(2, '0') + ':00 - ' + String(hr + 1).padStart(2, '0') + ':00 ' + currentTz + ')</b></div>' +
+      lines + dlt;
+    placeTip(diurnalTipEl, rect.width, mx, 195);
+    return;
+  }
   const val = arr[hr];
   const cnt = curDiurnal && Array.isArray(curDiurnal.hourly_counts) ? curDiurnal.hourly_counts[hr] : 0;
   const vm = curDiurnal && Array.isArray(curDiurnal.hourly_valid_mins) ? curDiurnal.hourly_valid_mins[hr] : Math.min(60, cnt);
   const mn = curDiurnal && Array.isArray(curDiurnal.hourly_min) ? curDiurnal.hourly_min[hr] : null;
   const mxv = curDiurnal && Array.isArray(curDiurnal.hourly_max) ? curDiurnal.hourly_max[hr] : null;
-  const dLbl = curDiurnal ? fmtDateLabel(curDiurnal.selected_date) : '';
   diurnalTipEl.innerHTML =
     '<div><b>' + dLbl + '</b></div>' +
     '<div>' + tr('hour_lbl') + ' ' + String(hr).padStart(2, '0') + ':00' + (currentLang === 'en' ? ' to ' : ' hingga ') + String(hr).padStart(2, '0') + ':59 ' + currentTz + '</div>' +
@@ -6511,12 +7334,47 @@ async function fetchLiveTick() {
             merged.points = [...pts, ...freshPts].slice(-600);
           }
         }
+        if (isCompareMode() && lastData.multi_node) {
+          const nextSeries = { ...(lastData.multi_node.series || {}) };
+          if (currentRange === '1h' || currentRange === '6h' || currentRange === '24h' || currentRange === 'all') {
+            for (const p of incoming) {
+              if (!p || !p.ts_ms) continue;
+              const nid = normNodeId(p.device_id);
+              const cur = Array.isArray(nextSeries[nid]) ? nextSeries[nid] : [];
+              const lastTs = cur.length > 0 ? cur[cur.length - 1].ts_ms : 0;
+              if (p.ts_ms > lastTs) nextSeries[nid] = [...cur, { ...p, device_id: nid }].slice(-500);
+            }
+          }
+          merged.multi_node = {
+            ...lastData.multi_node,
+            series: nextSeries,
+            spectra: d.multi_spectra ? { ...(lastData.multi_node.spectra || {}), ...d.multi_spectra } : lastData.multi_node.spectra
+          };
+        }
+        if (Array.isArray(lastData.devices)) {
+          const nowMs = Date.now();
+          const latestByDev = new Map();
+          for (const p of incoming) {
+            if (!p || !p.ts_ms) continue;
+            const nid = normNodeId(p.device_id);
+            const prev = latestByDev.get(nid);
+            if (!prev || p.ts_ms > prev.ts_ms) latestByDev.set(nid, p);
+          }
+          merged.devices = lastData.devices.map(dev => {
+            const nid = normNodeId(dev.device_id);
+            const upd = latestByDev.get(nid);
+            if (upd && (!dev.ts_ms || upd.ts_ms >= dev.ts_ms)) {
+              return { ...dev, ts_ms: upd.ts_ms, laeq_db: upd.laeq_db, lzeq_db: upd.lzeq_db, online: (nowMs - upd.ts_ms) < 180000 };
+            }
+            return { ...dev, online: dev.ts_ms ? ((nowMs - dev.ts_ms) < 180000) : false };
+          });
+        }
         if (Array.isArray(lastData.recent_rows)) {
           const rr = lastData.recent_rows;
-          const rtailTs = rr.length > 0 ? rr[rr.length - 1].ts_ms : 0;
-          const freshRows = incoming.filter(p => p && p.ts_ms > rtailTs);
+          const seen = new Set(rr.map(r => dsRowKey(r)));
+          const freshRows = incoming.filter(p => p && !seen.has(dsRowKey(p)));
           if (freshRows.length > 0) {
-            merged.recent_rows = [...rr, ...freshRows].slice(-25);
+            merged.recent_rows = [...rr, ...freshRows].slice(isCompareMode() ? -60 : -25);
           }
         }
         renderAll(merged);

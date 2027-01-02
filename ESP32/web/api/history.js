@@ -5,6 +5,10 @@ import {
   queryHistoricalOctave,
   queryTimeSeriesBucketed,
   queryDiurnalProfile,
+  queryMultiNodeSpectra,
+  queryMultiNodeTimeSeries,
+  queryMultiNodeDiurnal,
+  queryMultiNodeLocations,
   computeSummary,
   getStorageBackendName,
   getStorageStats,
@@ -26,7 +30,9 @@ export default async function handler(req, res) {
     const fromMs = Number(url.searchParams.get('from') || '0');
     const toMs = Number(url.searchParams.get('to') || '0');
 
-    // Mode 0: Historical 1/3-octave spectra (recorded timestamps + energy-averaged spectrum)
+    const isAllMode = !deviceId || deviceId.toLowerCase() === 'all';
+
+    // Mode 0: Historical 1/3-octave spectra (recorded timestamps + energy-averaged spectrum + per-node averages)
     if (mode === 'octhist') {
       const hist = await queryHistoricalOctave(fromMs, toMs, deviceId, Number(url.searchParams.get('limit') || '60'));
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=120');
@@ -36,15 +42,17 @@ export default async function handler(req, res) {
         device_id: deviceId || 'all',
         count: hist.count,
         avg_oct31: hist.avg_oct31,
+        by_device: hist.by_device || {},
         records: hist.records
       });
     }
 
-    // Mode 1: Ultra-low-egress live tick (atomic oct31 from newest row; Edge-cached 5s)
+    // Mode 1: Ultra-low-egress live tick (atomic oct31 from newest row; simultaneous multi_spectra when All Nodes)
     if (mode === 'live') {
-      const [recentBatch, spec] = await Promise.all([
-        queryRecentScalar(10, deviceId).catch(() => []),
-        queryLatestSpectrumOnly(deviceId).catch(() => null)
+      const [recentBatch, spec, multiSpectra] = await Promise.all([
+        queryRecentScalar(isAllMode ? 24 : 10, deviceId).catch(() => []),
+        queryLatestSpectrumOnly(deviceId).catch(() => null),
+        isAllMode ? queryMultiNodeSpectra().catch(() => ({})) : Promise.resolve(null)
       ]);
       let latest = recentBatch.length > 0 ? { ...recentBatch[recentBatch.length - 1] } : null;
       if (latest && spec) {
@@ -70,7 +78,8 @@ export default async function handler(req, res) {
         backend: getStorageBackendName(),
         online,
         latest,
-        recent_batch: recentBatch
+        recent_batch: recentBatch,
+        ...(multiSpectra ? { multi_spectra: multiSpectra } : {})
       });
     }
 
@@ -100,16 +109,34 @@ export default async function handler(req, res) {
       });
     }
 
-    // Mode 3: Full dashboard view (aligned to 1-minute UTC recap; worst-case end-to-end latency < 3.5 min)
-    const [devices, recentScalar, latestSpec, seriesPts, storage_stats, location, diurnal] = await Promise.all([
+    // Mode 3: Full dashboard view (aligned to 1-minute UTC recap; simultaneous multi-node payload when All Nodes)
+    const [devices, recentScalar, latestSpec, seriesPts, storage_stats, location, diurnal, multiSeries, multiSpectra] = await Promise.all([
       queryDevices().catch(() => []),
-      queryRecentScalar(25, deviceId),
+      queryRecentScalar(isAllMode ? 60 : 25, deviceId),
       queryLatestSpectrumOnly(deviceId).catch(() => null),
       queryTimeSeriesBucketed(range, deviceId, fromMs, toMs).catch(() => []),
       getStorageStats().catch(() => null),
       getLatestLocationFull(deviceId || 'all').catch(() => null),
-      queryDiurnalProfile(dateParam, tzParam, deviceId).catch(() => null)
+      queryDiurnalProfile(dateParam, tzParam, deviceId).catch(() => null),
+      isAllMode ? queryMultiNodeTimeSeries(range, fromMs, toMs).catch(() => ({})) : Promise.resolve(null),
+      isAllMode ? queryMultiNodeSpectra().catch(() => ({})) : Promise.resolve(null)
     ]);
+
+    let multi_node = null;
+    if (isAllMode) {
+      const targetDate = diurnal?.selected_date || dateParam || 'all';
+      const devIds = Array.isArray(devices) && devices.length ? devices.map(d => d.device_id) : undefined;
+      const [multiDiurnal, multiLocs] = await Promise.all([
+        queryMultiNodeDiurnal(targetDate, tzParam).catch(() => ({})),
+        queryMultiNodeLocations(devIds).catch(() => ({}))
+      ]);
+      multi_node = {
+        series: multiSeries || {},
+        diurnal: multiDiurnal || {},
+        spectra: multiSpectra || {},
+        locations: multiLocs || {}
+      };
+    }
 
     let latestFull = recentScalar.length > 0 ? { ...recentScalar[recentScalar.length - 1] } : null;
     if (latestFull && latestSpec) {
@@ -128,7 +155,9 @@ export default async function handler(req, res) {
     }
 
     const points = Array.isArray(seriesPts) ? seriesPts : [];
-    const online = latestFull ? (Date.now() - Math.max(latestFull.ts_ms || 0, latestFull.live_ts_ms || 0)) < 180000 : false;
+    const online = isAllMode
+      ? (Array.isArray(devices) && devices.some(d => d.online))
+      : (latestFull ? (Date.now() - Math.max(latestFull.ts_ms || 0, latestFull.live_ts_ms || 0)) < 180000 : false);
     const summary = computeSummary(points, tzParam);
     if (diurnal && Array.isArray(diurnal.hourly)) {
       summary.hourly = diurnal.hourly;
@@ -150,7 +179,8 @@ export default async function handler(req, res) {
       diurnal,
       summary,
       recent_rows: recentScalar,
-      points
+      points,
+      ...(multi_node ? { multi_node } : {})
     });
   } catch (err) {
     return res.status(500).json({ ok: false, error: String(err?.message || err) });
