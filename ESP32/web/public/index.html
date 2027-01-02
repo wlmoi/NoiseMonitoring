@@ -119,23 +119,32 @@ button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.
 .inst-link img{display:block;height:30px;width:auto;object-fit:contain}
 .inst-sep{width:1px;height:22px;background:var(--bdr2)}
 
-/* INLINE DESKTOP SEGMENTED NAVIGATION */
+/* INLINE DESKTOP SEGMENTED NAVIGATION WITH SLIDING BLUE GLIDER */
 .hdr-tabs{
-  display:inline-flex;align-items:center;gap:3px;
+  position:relative;display:inline-flex;align-items:center;gap:3px;
   background:#eef3fa;border:1px solid var(--bdr);border-radius:11px;padding:3px;
 }
+.hdr-tab-glider{
+  position:absolute;top:3px;bottom:3px;left:0;border-radius:8px;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  box-shadow:0 3px 12px rgba(0,84,166,.26);
+  transition:transform .34s cubic-bezier(.22,1,.36,1),width .34s cubic-bezier(.22,1,.36,1),opacity .18s ease;
+  pointer-events:none;z-index:0;opacity:0;will-change:transform,width;
+}
 .hdr-tab{
+  position:relative;z-index:1;
   display:inline-flex;align-items:center;gap:6px;border:none;background:transparent;
   color:var(--ink2);font-size:.76rem;font-weight:800;letter-spacing:.03em;
-  padding:6px 12px;border-radius:8px;cursor:pointer;transition:all .16s ease;
+  padding:6px 13px;border-radius:8px;cursor:pointer;
+  transition:color .24s ease;
 }
-.hdr-tab svg{width:14px;height:14px;opacity:.75;transition:opacity .16s}
-.hdr-tab:hover{color:var(--navy);background:rgba(255,255,255,.72)}
-.hdr-tab.active{
-  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
-  color:#ffffff;box-shadow:0 3px 10px rgba(0,84,166,.22);
-}
+.hdr-tab svg{width:14px;height:14px;opacity:.75;transition:opacity .24s ease}
+.hdr-tab:not(.active):hover{color:var(--navy)}
+.hdr-tab.active{color:#ffffff}
 .hdr-tab.active svg{opacity:1}
+@media(prefers-reduced-motion:reduce){
+  .hdr-tab-glider{transition:none}
+}
 @media(min-width:860px){
   .dd{display:none}
 }
@@ -244,8 +253,14 @@ button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.
 /* CONTEXTUAL LIVE FLEET CONTROL BAR (SLM & DATA ONLY) */
 .fleet-bar{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  background:#ffffff;border:1px solid var(--bdr);border-radius:14px;
+  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+  border:1px solid var(--bdr);border-radius:14px;
   padding:8px 12px;margin-bottom:14px;box-shadow:0 3px 12px rgba(15,23,42,.04);
+  transition:border-color .22s ease,box-shadow .22s ease;
+}
+.fleet-bar.is-compare{
+  border-color:#93c5fd;
+  box-shadow:0 4px 16px rgba(0,84,166,.08);
 }
 .fleet-pills{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .fleet-pill{
@@ -254,51 +269,65 @@ button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.
   padding:6px 11px;border-radius:10px;
   background:#f8fafc;border:1.5px solid var(--bdr);
   color:var(--ink2);font-size:.76rem;font-weight:800;cursor:pointer;
-  transition:all .15s ease;user-select:none;
+  transition:all .2s cubic-bezier(.22,1,.36,1);user-select:none;
 }
-.fleet-pill:hover{border-color:var(--nc);background:#ffffff;color:var(--navy)}
+.fleet-pill:hover{border-color:var(--nc);background:#ffffff;color:var(--navy);transform:translateY(-1px)}
 .fleet-pill.active{
-  background:#ffffff;border-color:var(--nc);color:var(--navy);
-  box-shadow:0 0 0 2px color-mix(in srgb, var(--nc) 18%, transparent), 0 3px 10px rgba(15,23,42,.06);
+  background:color-mix(in srgb, var(--nc) 8%, #ffffff);
+  border-color:var(--nc);color:var(--navy);
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--nc) 16%, transparent), 0 3px 10px rgba(15,23,42,.06);
 }
-.fleet-pill.cmp-off{opacity:.48;border-style:dashed}
+.fleet-pill.cmp-off{opacity:.44;background:#f8fafc;border-style:dashed;transform:none}
+.fleet-pill.cmp-off:hover{opacity:.82}
 .fleet-pill .fp-chk{
-  display:none;width:14px;height:14px;border-radius:4px;align-items:center;justify-content:center;
-  border:1.5px solid var(--nc);color:#ffffff;font-size:.66rem;font-weight:900;line-height:1;
+  display:none;width:15px;height:15px;border-radius:5px;align-items:center;justify-content:center;
+  border:1.5px solid var(--nc);color:transparent;font-size:.66rem;font-weight:900;line-height:1;
+  transition:all .16s ease;
 }
 .fleet-pills.is-compare .fleet-pill[data-fleet-node] .fp-chk{display:inline-flex}
-.fleet-pills.is-compare .fleet-pill.active[data-fleet-node] .fp-chk{background:var(--nc)}
+.fleet-pills.is-compare .fleet-pill.active[data-fleet-node] .fp-chk{background:var(--nc);color:#ffffff}
 .fleet-pill .fp-dot{
   width:7px;height:7px;border-radius:50%;background:#94a3b8;flex-shrink:0;
 }
 .fleet-pill.is-on .fp-dot{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.22)}
-.fleet-pill .fp-swatch{
-  width:8px;height:8px;border-radius:2px;background:var(--nc);flex-shrink:0;display:none;
-}
-.fleet-pills.is-compare .fleet-pill[data-fleet-node] .fp-swatch{display:inline-block}
+.fleet-pill .fp-swatch{display:none}
 .fleet-pill .fp-val{
   font-family:var(--mono);font-size:.68rem;font-weight:700;color:var(--ink3);
-  padding:1px 5px;border-radius:5px;background:#eef2f7;
+  padding:1px 6px;border-radius:6px;background:rgba(15,23,42,.05);
 }
 .fleet-pill.is-on .fp-val{background:#ecfdf5;color:#047857}
 .fleet-sep{width:1px;height:22px;background:var(--bdr);margin:0 2px}
 .fleet-cmp-btn{
-  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;
-  background:#f1f5f9;border:1.5px solid var(--bdr2);color:var(--navy);
-  font-size:.76rem;font-weight:800;cursor:pointer;transition:all .16s ease;
+  display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:10px;
+  background:#eef3fa;border:1.5px solid var(--bdr2);color:var(--navy);
+  font-size:.76rem;font-weight:800;cursor:pointer;
+  transition:all .22s cubic-bezier(.22,1,.36,1);
 }
-.fleet-cmp-btn:hover{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+.fleet-cmp-btn:hover{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);transform:translateY(-1px)}
 .fleet-cmp-btn.active{
   background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
-  border-color:var(--navy);color:#ffffff;box-shadow:0 4px 12px rgba(0,84,166,.24);
+  border-color:var(--navy);color:#ffffff;box-shadow:0 4px 14px rgba(0,84,166,.26);
 }
 .fleet-cmp-btn svg{width:14px;height:14px;flex-shrink:0}
-.fleet-hint{
-  font-size:.71rem;font-weight:700;color:var(--blue);
-  background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;
-  padding:4px 9px;display:none;
+.fleet-cmp-meta{
+  display:none;align-items:center;gap:7px;
+  animation:fadeIn .2s ease;
 }
-.fleet-bar.is-compare .fleet-hint{display:inline-flex;align-items:center;gap:5px}
+.fleet-bar.is-compare .fleet-cmp-meta{display:inline-flex}
+.fleet-ov-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:999px;
+  background:#eff6ff;border:1px solid #bfdbfe;
+  font-family:var(--mono);font-size:.71rem;font-weight:800;color:var(--navy);
+}
+.fleet-ov-dots{display:inline-flex;align-items:center;gap:3px}
+.fleet-ov-dots i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.fleet-ov-all{
+  border:1px solid var(--bdr2);background:#ffffff;color:var(--blue);
+  font-size:.7rem;font-weight:800;padding:4px 9px;border-radius:8px;cursor:pointer;
+  transition:all .15s ease;
+}
+.fleet-ov-all:hover{background:var(--blue);color:#ffffff;border-color:var(--blue)}
 .fleet-meta{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fleet-online-pill{
   display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
@@ -2191,7 +2220,8 @@ body.auth-locked{overflow:hidden}
 
     <div class="hdr-right">
       <!-- INLINE DESKTOP SEGMENTED NAVIGATION -->
-      <nav class="hdr-tabs" aria-label="Navigasi Utama">
+      <nav class="hdr-tabs" id="hdrTabsNav" aria-label="Navigasi Utama">
+        <span class="hdr-tab-glider" id="hdrTabGlider" aria-hidden="true"></span>
         <button class="hdr-tab active" data-sec="slm" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
           <span>SLM</span>
@@ -2346,7 +2376,13 @@ body.auth-locked{overflow:hidden}
           <span data-i18n="btn_compare_nodes">Compare</span>
         </button>
       </div>
-      <span class="fleet-hint" id="slmCompareHint">Mode Compare: klik Node-1/2/3 untuk nyalakan atau sembunyikan grafik bersamaan</span>
+      <div class="fleet-cmp-meta" id="slmCompareMeta" title="Klik chip Node-1, Node-2, atau Node-3 untuk menyalakan atau menyembunyikan grafik bersamaan">
+        <span class="fleet-ov-pill">
+          <span class="fleet-ov-dots" id="fleetOvDots"></span>
+          <span id="fleetOvTxt">Overlay 3/3</span>
+        </span>
+        <button class="fleet-ov-all" id="btnFleetSelectAll" type="button" style="display:none">All 3</button>
+      </div>
     </div>
 
     <!-- 24 HOUR BAR CHART (LAeq & LZeq PER JAM, 00 hingga 24) -->
@@ -2433,10 +2469,6 @@ body.auth-locked{overflow:hidden}
         <span class="leg-item" id="legTsLzeq" style="display:none"><span class="leg-dot" style="background:#1B3A57"></span>LZeq (dBZ)</span>
         <span class="leg-item"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="ref_55">Batas Permukiman 55 dBA</span></span>
         <span class="leg-item"><span class="leg-dot" style="background:#9B1B30"></span><span data-i18n="ref_70">Batas Bising Intens 70 dBA</span></span>
-        <a class="leg-ref-link" href="https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf" target="_blank" rel="noopener" title="Buka PDF Resmi Kepmen LH No. 48 Tahun 1996">
-          <span data-i18n="ref_kepmen">Kepmen LH 48/1996</span>
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </a>
       </div>
     </div>
 
@@ -2477,10 +2509,6 @@ body.auth-locked{overflow:hidden}
         <span class="leg-item oct-single-leg"><span class="leg-dot" style="background:#457B9D"></span><span data-i18n="oct_leg_norm">Di bawah 55 dBZ</span></span>
         <span class="leg-item oct-single-leg"><span class="leg-dot" style="background:#d97706"></span><span data-i18n="oct_leg_mod">55 hingga 70 dBZ</span></span>
         <span class="leg-item oct-single-leg"><span class="leg-dot" style="background:#9B1B30"></span><span data-i18n="oct_leg_high">Intens di atas 70 dBZ</span></span>
-        <a class="leg-ref-link" href="https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf" target="_blank" rel="noopener" title="Buka PDF Resmi Kepmen LH No. 48 Tahun 1996">
-          <span data-i18n="ref_kepmen">Kepmen LH 48/1996</span>
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </a>
       </div>
     </div>
   </section>
@@ -4485,11 +4513,40 @@ function applyLang(lang) {
   if (lastData) renderAll(lastData);
 }
 
+function updateHdrTabGlider(instant = false) {
+  const nav = document.getElementById('hdrTabsNav');
+  const glider = document.getElementById('hdrTabGlider');
+  if (!nav || !glider) return;
+  const activeBtn = nav.querySelector('.hdr-tab.active');
+  if (!activeBtn || !activeBtn.offsetWidth) {
+    glider.style.opacity = '0';
+    return;
+  }
+  if (instant) {
+    glider.style.transition = 'none';
+    glider.style.width = activeBtn.offsetWidth + 'px';
+    glider.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+    glider.style.opacity = '1';
+    void glider.offsetWidth;
+    glider.style.transition = '';
+  } else {
+    glider.style.width = activeBtn.offsetWidth + 'px';
+    glider.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+    glider.style.opacity = '1';
+  }
+}
+window.addEventListener('resize', () => updateHdrTabGlider(true));
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => updateHdrTabGlider(true));
+}
+requestAnimationFrame(() => updateHdrTabGlider(true));
+
 function setSection(sec) {
   if (!NAV_META[sec]) sec = 'slm';
   currentSec = sec;
   document.querySelectorAll('.sec').forEach(s => s.classList.toggle('active', s.id === 'sec-' + sec));
   document.querySelectorAll('.dd-item, .hdr-tab, .mbtn').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+  updateHdrTabGlider(false);
   document.getElementById('ddCurLabel').textContent = NAV_META[sec].label;
   document.getElementById('ddCurIcon').innerHTML = NAV_META[sec].icon;
   closeDropdown();
@@ -4689,6 +4746,15 @@ function syncFleetUi(devices) {
   if (slmBar) slmBar.classList.toggle('is-compare', cmp);
   document.querySelectorAll('.fleet-pills').forEach(grp => grp.classList.toggle('is-compare', cmp));
   document.querySelectorAll('[data-fleet-compare]').forEach(btn => btn.classList.toggle('active', cmp));
+  const ovDots = document.getElementById('fleetOvDots');
+  const ovTxt = document.getElementById('fleetOvTxt');
+  const ovAll = document.getElementById('btnFleetSelectAll');
+  const actIds = activeCompareIds();
+  if (ovDots) {
+    ovDots.innerHTML = actIds.map(id => '<i style="background:' + getNodeMeta(id).color + '"></i>').join('');
+  }
+  if (ovTxt) ovTxt.textContent = 'Overlay ' + actIds.length + '/' + NODE_ORDER.length;
+  if (ovAll) ovAll.style.display = (cmp && actIds.length < NODE_ORDER.length) ? 'inline-flex' : 'none';
 
   const devMap = new Map();
   if (Array.isArray(devices)) {
@@ -4777,6 +4843,19 @@ document.querySelectorAll('[data-fleet-compare]').forEach(btn => {
     updateCsvLinks();
     fetchHistoryOnce(true);
   });
+});
+
+document.getElementById('btnFleetSelectAll')?.addEventListener('click', () => {
+  NODE_ORDER.forEach(id => compareNodes.add(id));
+  saveCompareNodes();
+  syncFleetUi(lastData?.devices);
+  if (lastData) {
+    if (lastData.multi_node?.locations) updateLocationCard(lastData.location);
+    const rows = buildDataTableSource(lastData);
+    window.dsSelectedKeys.clear();
+    window.updateDataStatisticsAndTable(rows);
+    drawVisibleCharts(lastData);
+  }
 });
 
 syncFleetUi();
