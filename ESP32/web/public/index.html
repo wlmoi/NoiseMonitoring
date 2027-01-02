@@ -1255,6 +1255,35 @@ body.auth-locked{overflow:hidden}
 #sec-about .about-panel.active{display:block;animation:aboutPanelIn .22s var(--ab-ease)}
 @keyframes aboutPanelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 #sec-about .about-bd-stack{display:flex;flex-direction:column;gap:12px}
+#sec-about .about-color-card{
+  background:#ffffff;border:2px solid #000000;border-radius:12px;overflow:hidden;
+  box-shadow:0 3px 0 rgba(0,0,0,.92);
+}
+#sec-about .about-color-hdr{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:7px 13px;background:#f7faff;border-bottom:1.8px solid #000000;
+}
+#sec-about .about-color-ht{
+  font-size:.78rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#1b2a6b;
+}
+#sec-about .about-color-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 12px;background:#ffffff;
+}
+#sec-about .about-citem{
+  display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:9px;
+  border:1.6px solid #000000;background:#f7faff;
+}
+#sec-about .about-citem.c-blue{background:#e6f0f7}
+#sec-about .about-citem.c-amber{background:#fef3c7}
+#sec-about .about-citem.c-red{background:#fde8ec}
+#sec-about .about-cswatch{
+  width:18px;height:18px;border-radius:5px;border:1.5px solid #000000;flex-shrink:0;margin-top:2px;
+}
+#sec-about .about-ctitle{font-size:.8rem;font-weight:800;color:#0f172a;line-height:1.25}
+#sec-about .about-cdesc{font-size:.73rem;color:#334155;line-height:1.4;margin-top:2px}
+@media(max-width:780px){
+  #sec-about .about-color-grid{grid-template-columns:1fr}
+}
 #sec-about .about-bd-card{
   background:#ffffff;border:2px solid #000000;border-radius:12px;overflow:hidden;
   box-shadow:0 3px 0 rgba(0,0,0,.92);
@@ -2509,9 +2538,43 @@ body.auth-locked{overflow:hidden}
         </div>
       </div>
 
-      <!-- TAB 1: DUAL BLOCK DIAGRAMS (HARDWARE + SOFTWARE/CLOUD, CRISP BLACK BORDERS & ITB WEBSITE PALETTE) -->
+      <!-- TAB 1: COLOR INDICATOR LEGEND + DUAL BLOCK DIAGRAMS (HARDWARE + SOFTWARE/CLOUD) -->
       <div class="about-panel active" id="aboutPanel-overview" role="tabpanel">
         <div class="about-bd-stack">
+          <!-- COLOR CODE LEGEND (BIRU / OREN / MERAH) -->
+          <div class="about-color-card">
+            <div class="about-color-hdr">
+              <span class="about-color-ht" data-i18n="clr_hdr">Arti Indikator Warna Grafik (Biru, Oren, Merah)</span>
+              <a class="leg-ref-link" href="https://medialab.co.id/docs/2022/04/KEPMEN-LH_48-1996.pdf" target="_blank" rel="noopener" style="padding:3px 9px;font-size:.74rem">
+                <span data-i18n="ref_kepmen">Kepmen LH 48/1996</span>
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+            <div class="about-color-grid">
+              <div class="about-citem c-blue">
+                <span class="about-cswatch" style="background:#457B9D" aria-hidden="true"></span>
+                <div>
+                  <div class="about-ctitle" data-i18n="clr_b_t">Biru (&lt; 55 dB) - Aman / Normal</div>
+                  <div class="about-cdesc" data-i18n="clr_b_d">Di bawah batas baku mutu kawasan permukiman (55 dBA).</div>
+                </div>
+              </div>
+              <div class="about-citem c-amber">
+                <span class="about-cswatch" style="background:#d97706" aria-hidden="true"></span>
+                <div>
+                  <div class="about-ctitle" data-i18n="clr_a_t">Oren (55 - 70 dB) - Waspada</div>
+                  <div class="about-cdesc" data-i18n="clr_a_d">Melewati batas permukiman; zona perkantoran atau lalu lintas sedang.</div>
+                </div>
+              </div>
+              <div class="about-citem c-red">
+                <span class="about-cswatch" style="background:#9B1B30" aria-hidden="true"></span>
+                <div>
+                  <div class="about-ctitle" data-i18n="clr_r_t">Merah (&gt;= 70 dB) - Bising Intens</div>
+                  <div class="about-cdesc" data-i18n="clr_r_d">Melampaui batas jasa &amp; industri (70 dBA); notifikasi alert aktif di &gt;= 75 dBA.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- DIAGRAM 1: HARDWARE BLOCK DIAGRAM -->
           <div class="about-bd-card">
             <div class="about-bd-hdr">
@@ -3231,6 +3294,13 @@ const I18N = {
     ref_kepmen: 'Kepmen LH 48/1996',
     csv_dd_hdr: 'Pilih Periode CSV',
     csv_1h: '1 Jam', csv_5h: '5 Jam', csv_24h: '24 Jam', csv_3d: '3 Hari', csv_7d: '7 Hari', csv_all: 'All',
+    clr_hdr: 'Arti Indikator Warna Grafik (Biru, Oren, Merah)',
+    clr_b_t: 'Biru (< 55 dB) - Aman / Normal',
+    clr_b_d: 'Di bawah batas baku mutu kawasan permukiman (55 dBA).',
+    clr_a_t: 'Oren (55 - 70 dB) - Waspada',
+    clr_a_d: 'Melewati batas permukiman; zona perkantoran atau lalu lintas sedang.',
+    clr_r_t: 'Merah (>= 70 dB) - Bising Intens',
+    clr_r_d: 'Melampaui batas jasa & industri (70 dBA); notifikasi alert aktif di >= 75 dBA.',
     fft_title: 'Spektrum FFT Log Frekuensi Live (20 Hz hingga 20 kHz)',
     fft_leg_mag: 'Magnitudo Spektrum FFT (dB)',
     fft_leg_pk: 'Penanda Puncak Frekuensi Dominan',
@@ -3643,6 +3713,13 @@ const I18N = {
     ref_kepmen: 'Kepmen LH 48/1996',
     csv_dd_hdr: 'Select CSV Period',
     csv_1h: '1 Hour', csv_5h: '5 Hours', csv_24h: '24 Hours', csv_3d: '3 Days', csv_7d: '7 Days', csv_all: 'All',
+    clr_hdr: 'Chart Color Guide (Blue, Orange, Red)',
+    clr_b_t: 'Blue (< 55 dB) - Safe / Normal',
+    clr_b_d: 'Below the residential noise limit (55 dBA).',
+    clr_a_t: 'Orange (55 - 70 dB) - Moderate / Caution',
+    clr_a_d: 'Above residential limit; office or moderate traffic level.',
+    clr_r_t: 'Red (>= 70 dB) - Intense Noise',
+    clr_r_d: 'Exceeds commercial/industrial threshold (70 dBA); phone alert fires at >= 75 dBA.',
     fft_title: 'Live Log Frequency FFT Spectrum (20 Hz to 20 kHz)',
     fft_leg_mag: 'FFT Spectrum Magnitude (dB)',
     fft_leg_pk: 'Dominant Frequency Peak Marker',
@@ -4985,13 +5062,14 @@ function drawSlm24BarCharts(data) {
     hLz = cz.map((c, i) => c > 0 ? Number((10 * Math.log10(ez[i] / c)).toFixed(1)) : null);
   }
 
+  const bar24Color = v => v >= 70 ? '#9B1B30' : (v >= 55 ? '#d97706' : '#457B9D');
   drawSingle24Bar('bar24LaeqCanvas', hLa, hCnt, {
     minV: 20, maxV: 100, unit: 'dBA', label: 'LAeq', validMinsByHr: hMins,
-    colorFn: v => v >= 70 ? '#9B1B30' : (v >= 55 ? '#d97706' : '#457B9D')
+    colorFn: bar24Color
   });
   drawSingle24Bar('bar24LzeqCanvas', hLz, hCnt, {
-    minV: 20, maxV: 105, unit: 'dBZ', label: 'LZeq', validMinsByHr: hMins,
-    colorFn: v => v >= 75 ? '#9B1B30' : '#1B3A57'
+    minV: 20, maxV: 100, unit: 'dBZ', label: 'LZeq', validMinsByHr: hMins,
+    colorFn: bar24Color
   });
 }
 
