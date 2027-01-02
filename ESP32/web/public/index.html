@@ -1708,41 +1708,72 @@ body.auth-locked{overflow:hidden}
   height:calc(100vh - 102px);min-height:540px;max-height:820px;overflow:hidden;
 }
 .data-bar{
+  position:relative;z-index:25;
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   flex:0 0 auto;
 }
-.data-bar-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.data-bar-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
 .data-db-pill{
   display:inline-flex;align-items:center;gap:8px;padding:5px 10px;border-radius:999px;
-  background:#fff;border:1px solid var(--line);font-size:.74rem;color:var(--ink2);font-weight:700;
+  background:#fff;border:1px solid var(--bdr);font-size:.74rem;color:var(--ink2);font-weight:700;
 }
 .data-db-mini{width:64px;height:6px;border-radius:99px;background:#e2e8f0;overflow:hidden}
 .data-db-mini .prog-fill{height:100%}
-.data-csv-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.data-csv-grp .btn{padding:5px 9px;font-size:.74rem;border-radius:8px;gap:4px}
-.data-csv-grp .btn svg{width:13px;height:13px}
+.data-csv-grp{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.data-csv-grp .btn{padding:6px 11px;font-size:.76rem;border-radius:9px;gap:5px}
+.data-csv-grp .btn svg{width:14px;height:14px}
+.csv-dd{position:relative;display:inline-block}
+.csv-dd-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);color:#ffffff;
+  border:1px solid var(--blue);font-size:.76rem;font-weight:800;cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,84,166,.18);transition:all .15s ease;
+}
+.csv-dd-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.csv-dd-btn .chev{transition:transform .16s ease}
+.csv-dd.open .csv-dd-btn .chev{transform:rotate(180deg)}
+.csv-dd-panel{
+  position:absolute;top:calc(100% + 6px);right:0;min-width:176px;
+  background:#ffffff;border:1px solid var(--bdr2);border-radius:12px;padding:5px;
+  box-shadow:var(--sh-lg);z-index:90;
+  opacity:0;visibility:hidden;transform:translateY(-5px);transition:all .15s ease;
+}
+.csv-dd.open .csv-dd-panel{opacity:1;visibility:visible;transform:translateY(0)}
+.csv-dd-hdr{
+  font-size:.64rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink3);padding:4px 9px 6px;border-bottom:1px solid var(--surf3);margin-bottom:4px;
+}
+.csv-dd-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 9px;border-radius:8px;font-size:.78rem;font-weight:700;color:var(--navy);
+  text-decoration:none;transition:background .13s ease,color .13s ease;
+}
+.csv-dd-item:hover{background:var(--blue-bg);color:var(--blue)}
+.csv-dd-tag{
+  font-family:var(--mono);font-size:.67rem;font-weight:800;color:var(--ink3);
+  background:var(--surf2);border:1px solid var(--bdr);padding:1px 6px;border-radius:6px;
+}
+.csv-dd-item:hover .csv-dd-tag{background:#ffffff;color:var(--blue);border-color:#93c5fd}
 .data-kpis{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:0 0 auto;
 }
 .data-kpi{
-  background:#fff;border:1px solid var(--bdr);border-top:3px solid var(--blue);border-radius:13px;padding:10px 13px;
+  background:linear-gradient(180deg,#ffffff 0%,#f9fbff 100%);
+  border:1px solid var(--bdr);border-top:2.5px solid var(--blue);border-radius:12px;padding:10px 13px;
   display:flex;flex-direction:column;gap:3px;box-shadow:var(--sh);
   transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
 }
-.data-kpi:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(15,23,42,.08);border-color:var(--bdr2)}
-.data-kpi.k2{border-top-color:#0891b2}
-.data-kpi.k3{border-top-color:#4f46e5}
-.data-kpi.k4{border-top-color:#d97706}
+.data-kpi:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,84,166,.08);border-color:var(--bdr2)}
 .data-kpi-k{font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
 .data-kpi-v{font-family:var(--mono);font-size:1.12rem;font-weight:800;color:var(--navy);line-height:1.18}
 .data-kpi-s{font-size:.71rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .data-alert-pill{
   display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
-  background:#ecfdf5;border:1px solid #a7f3d0;font-size:.72rem;color:#065f46;font-weight:800;
+  background:var(--blue-bg);border:1px solid #93c5fd;font-size:.72rem;color:var(--navy);font-weight:800;
   text-decoration:none;transition:all .15s ease;
 }
-.data-alert-pill:hover{background:#d1fae5;border-color:#6ee7b7}
-.data-alert-pill .adot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.22)}
+.data-alert-pill:hover{background:#dbeafe;border-color:var(--blue);color:var(--blue)}
+.data-alert-pill .adot{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px rgba(0,84,166,.18)}
 .data-alert-pill.off{background:#f8fafc;border-color:var(--bdr);color:var(--ink3)}
 .data-alert-pill.off .adot{background:#94a3b8;box-shadow:none}
 .data-bento{
@@ -2188,11 +2219,22 @@ body.auth-locked{overflow:hidden}
         </a>
       </div>
       <div class="data-csv-grp">
-        <a class="btn primary" href="/api/export.csv?range=1h"><span>CSV 1H</span></a>
-        <a class="btn primary" href="/api/export.csv?range=5h"><span>5H</span></a>
-        <a class="btn primary" href="/api/export.csv?range=24h"><span>24H</span></a>
-        <a class="btn primary" href="/api/export.csv?range=7d"><span>7D</span></a>
-        <a class="btn" href="/api/export.csv?range=all"><span>ALL</span></a>
+        <div class="csv-dd" id="csvDropdown">
+          <button class="csv-dd-btn" id="csvDdTrigger" type="button" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>CSV</span>
+            <svg class="chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="csv-dd-panel" role="menu" aria-label="Pilih Periode Unduh CSV">
+            <div class="csv-dd-hdr" data-i18n="csv_dd_hdr">Pilih Periode CSV</div>
+            <a class="csv-dd-item" href="/api/export.csv?range=1h" role="menuitem"><span data-i18n="csv_1h">1 Jam</span><span class="csv-dd-tag">1H</span></a>
+            <a class="csv-dd-item" href="/api/export.csv?range=5h" role="menuitem"><span data-i18n="csv_5h">5 Jam</span><span class="csv-dd-tag">5H</span></a>
+            <a class="csv-dd-item" href="/api/export.csv?range=24h" role="menuitem"><span data-i18n="csv_24h">24 Jam</span><span class="csv-dd-tag">24H</span></a>
+            <a class="csv-dd-item" href="/api/export.csv?range=3d" role="menuitem"><span data-i18n="csv_3d">3 Hari</span><span class="csv-dd-tag">3D</span></a>
+            <a class="csv-dd-item" href="/api/export.csv?range=7d" role="menuitem"><span data-i18n="csv_7d">7 Hari</span><span class="csv-dd-tag">7D</span></a>
+            <a class="csv-dd-item" href="/api/export.csv?range=all" role="menuitem"><span data-i18n="csv_all">All</span><span class="csv-dd-tag">ALL</span></a>
+          </div>
+        </div>
         <a class="btn" href="/api/metrics" target="_blank" rel="noopener"><span>API</span></a>
       </div>
     </div>
@@ -2203,17 +2245,17 @@ body.auth-locked{overflow:hidden}
         <span class="data-kpi-v" id="sAvg">0.0 dBA</span>
         <span class="data-kpi-s" id="sMinMax">Range: 0.0 - 0.0 dBA</span>
       </div>
-      <div class="data-kpi k2" title="Rata-rata energi spektrum datar (20 Hz - 20 kHz) dan selisih bass (LZeq - LAeq)">
+      <div class="data-kpi" title="Rata-rata energi spektrum datar (20 Hz - 20 kHz) dan selisih bass (LZeq - LAeq)">
         <span class="data-kpi-k">LZeq Mean (Flat 20-20k)</span>
         <span class="data-kpi-v" id="dsLzMean">0.0 dBZ</span>
         <span class="data-kpi-s" id="dsLzDelta">LZeq - LAeq: +0.0 dB</span>
       </div>
-      <div class="data-kpi k3" title="Nilai tengah (persentil 50%) tingkat kebisingan dari data terpilih">
+      <div class="data-kpi" title="Nilai tengah (persentil 50%) tingkat kebisingan dari data terpilih">
         <span class="data-kpi-k">Median (50%)</span>
         <span class="data-kpi-v" id="dsMedian">0.0 dBA</span>
         <span class="data-kpi-s" id="dsMedianLz">LZeq Median: 0.0 dBZ</span>
       </div>
-      <div class="data-kpi k4" title="Persentase waktu kebisingan melewati baku mutu permukiman 55 dBA dan bising tinggi 70 dBA">
+      <div class="data-kpi" title="Persentase waktu kebisingan melewati baku mutu permukiman 55 dBA dan bising tinggi 70 dBA">
         <span class="data-kpi-k">Over Limit (&gt; 55 dBA)</span>
         <span class="data-kpi-v" id="sOver55">0.0%</span>
         <span class="data-kpi-s" id="sOver70">Severe (&gt; 70 dBA): 0.0%</span>
@@ -3208,6 +3250,8 @@ const I18N = {
     ref_55: 'Batas Permukiman 55 dBA',
     ref_70: 'Batas Bising Intens 70 dBA',
     ref_kepmen: 'Kepmen LH 48/1996',
+    csv_dd_hdr: 'Pilih Periode CSV',
+    csv_1h: '1 Jam', csv_5h: '5 Jam', csv_24h: '24 Jam', csv_3d: '3 Hari', csv_7d: '7 Hari', csv_all: 'All',
     fft_title: 'Spektrum FFT Log Frekuensi Live (20 Hz hingga 20 kHz)',
     fft_leg_mag: 'Magnitudo Spektrum FFT (dB)',
     fft_leg_pk: 'Penanda Puncak Frekuensi Dominan',
@@ -3618,6 +3662,8 @@ const I18N = {
     ref_55: 'Residential Limit 55 dBA',
     ref_70: 'Intense Noise Threshold 70 dBA',
     ref_kepmen: 'Kepmen LH 48/1996',
+    csv_dd_hdr: 'Select CSV Period',
+    csv_1h: '1 Hour', csv_5h: '5 Hours', csv_24h: '24 Hours', csv_3d: '3 Days', csv_7d: '7 Days', csv_all: 'All',
     fft_title: 'Live Log Frequency FFT Spectrum (20 Hz to 20 kHz)',
     fft_leg_mag: 'FFT Spectrum Magnitude (dB)',
     fft_leg_pk: 'Dominant Frequency Peak Marker',
@@ -4032,6 +4078,25 @@ ddTrig.addEventListener('click', (e) => {
 });
 document.addEventListener('click', (e) => { if (!ddEl.contains(e.target)) closeDropdown(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDropdown(); });
+
+// Export CSV Period Dropdown
+(function initCsvDropdown() {
+  const wrap = document.getElementById('csvDropdown');
+  const trig = document.getElementById('csvDdTrigger');
+  if (!wrap || !trig) return;
+  const closeCsv = () => {
+    wrap.classList.remove('open');
+    trig.setAttribute('aria-expanded', 'false');
+  };
+  trig.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = wrap.classList.toggle('open');
+    trig.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  wrap.querySelectorAll('.csv-dd-item').forEach(a => a.addEventListener('click', closeCsv));
+  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) closeCsv(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCsv(); });
+})();
 document.querySelectorAll('.dd-item, .hdr-tab, .mbtn').forEach(btn => {
   btn.addEventListener('click', () => {
     if (btn.disabled) return;

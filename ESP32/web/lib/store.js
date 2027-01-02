@@ -1034,6 +1034,7 @@ export async function queryReadings(rangeKey = '24h', limit = 1200, deviceId = '
     '6h': 6 * 3600e3,
     '24h': 24 * 3600e3,
     '1d': 24 * 3600e3,
+    '3d': 3 * 24 * 3600e3,
     '7d': 7 * 24 * 3600e3,
     '31d': 31 * 24 * 3600e3,
     'all': null
