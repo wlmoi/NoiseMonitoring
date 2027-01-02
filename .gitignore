@@ -29,4 +29,21 @@ Hardware/TelegrafConfig.txt
 /_archive_legacy_builds/
 /SONOMETRI/SONOMETRI_FINAL/build/
 /SONOMETRI_POC/firmware/SUARA_ESP32S3_V7/build/
+/SONOMETRI_POC/traffic_ai/data/
+/ESP32/build/
+/ESP32/managed_components/
 /OCT31_IEC61260/__pycache__/
+/.Xil/
+/.pytest_cache/
+/clockInfo.txt
+/beforePoC.csv
+
+# Personal documents (keep local only)
+*.docx
+*.doc
+*.pptx
+*.ppt
+/docs/*.pdf
+/Bode_Plot_Filter_DSP_TA22.pdf
+/Lampiran_IEC_FilterBank_dan_LAeqT_TA22.pdf
+/Tabel_Acuan_Standar_TA22.pdf
