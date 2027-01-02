@@ -11,37 +11,53 @@ export function getAlertConfig(env = process.env) {
   const threshold = Number.isFinite(thresholdRaw) && thresholdRaw >= 0 && thresholdRaw <= 150 ? thresholdRaw : 75;
   const hysteresis = Number.isFinite(hysteresisRaw) && hysteresisRaw > 0 && hysteresisRaw <= 20 ? hysteresisRaw : 3;
 
-  const callmebotPhone = normalizeIdPhone(env.CALLMEBOT_PHONE || env.ALERT_WA_PHONE || '');
-  const callmebotKey = String(env.CALLMEBOT_APIKEY || '').trim();
+  // Multi-recipient CallMeBot: CALLMEBOT_RECIPIENTS="62822...:key1,62812...:key2" (plus legacy single CALLMEBOT_PHONE + CALLMEBOT_APIKEY)
   const callmebotBase = String(env.CALLMEBOT_URL || 'https://api.callmebot.com/whatsapp.php').trim();
+  const callmebotList = [];
+  const multiCmb = String(env.CALLMEBOT_RECIPIENTS || '').trim();
+  if (multiCmb) {
+    for (const entry of multiCmb.split(/[,;\n]+/)) {
+      const [rawP, rawK] = entry.split(':').map(s => (s || '').trim());
+      const p = normalizeIdPhone(rawP);
+      if (p && rawK) callmebotList.push({ phone: p, apikey: rawK, baseUrl: callmebotBase });
+    }
+  }
+  const singlePhone = normalizeIdPhone(env.CALLMEBOT_PHONE || env.ALERT_WA_PHONE || '');
+  const singleKey = String(env.CALLMEBOT_APIKEY || '').trim();
+  if (singlePhone && singleKey && !callmebotList.some(x => x.phone === singlePhone)) {
+    callmebotList.push({ phone: singlePhone, apikey: singleKey, baseUrl: callmebotBase });
+  }
 
+  // Multi-recipient Telegram: TELEGRAM_CHAT_ID="12345,67890" or single Group ID "-100..."
   const telegramToken = String(env.TELEGRAM_BOT_TOKEN || '').trim();
-  const telegramChatId = String(env.TELEGRAM_CHAT_ID || '').trim();
+  const telegramChatIds = String(env.TELEGRAM_CHAT_ID || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
   const telegramBase = String(env.TELEGRAM_API_BASE || 'https://api.telegram.org').trim().replace(/\/$/, '');
 
+  // ntfy.sh natively broadcasts to unlimited subscribers on the same topic
   const ntfyTopic = String(env.NTFY_TOPIC || '').trim();
   const ntfyBase = String(env.NTFY_URL || 'https://ntfy.sh').trim().replace(/\/$/, '');
   const ntfyToken = String(env.NTFY_TOKEN || '').trim();
 
+  // Multi-recipient generic HTTP WA Gateway: ALERT_WA_TO="62822...,62812..."
   const waGatewayUrl = String(env.WA_GATEWAY_URL || '').trim();
   const waGatewayToken = String(env.WA_GATEWAY_TOKEN || '').trim();
-  const waGatewayTo = String(env.ALERT_WA_TO || env.OPENWA_CHAT_ID || callmebotPhone || '').trim();
+  const waGatewayTargets = String(env.ALERT_WA_TO || env.OPENWA_CHAT_ID || singlePhone || '')
+    .split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
 
   return {
     enabled: String(env.ALERTS_ENABLED ?? 'true').toLowerCase() !== 'false',
     threshold,
     hysteresis,
-    callmebot: (callmebotPhone && callmebotKey)
-      ? { phone: callmebotPhone, apikey: callmebotKey, baseUrl: callmebotBase }
-      : null,
-    telegram: (telegramToken && telegramChatId)
-      ? { token: telegramToken, chatId: telegramChatId, baseUrl: telegramBase }
+    callmebotList,
+    callmebot: callmebotList[0] || null,
+    telegram: (telegramToken && telegramChatIds.length > 0)
+      ? { token: telegramToken, chatIds: telegramChatIds, baseUrl: telegramBase }
       : null,
     ntfy: ntfyTopic
       ? { topic: ntfyTopic, baseUrl: ntfyBase, token: ntfyToken }
       : null,
-    waGateway: (waGatewayUrl && waGatewayTo)
-      ? { url: waGatewayUrl, token: waGatewayToken, to: waGatewayTo }
+    waGateway: (waGatewayUrl && waGatewayTargets.length > 0)
+      ? { url: waGatewayUrl, token: waGatewayToken, targets: waGatewayTargets }
       : null
   };
 }
@@ -55,10 +71,16 @@ export function normalizeIdPhone(raw) {
 
 export function getConfiguredChannelNames(cfg = getAlertConfig()) {
   const names = [];
-  if (cfg.callmebot) names.push('callmebot_whatsapp');
-  if (cfg.telegram) names.push('telegram_bot');
+  if (cfg.callmebotList && cfg.callmebotList.length > 0) {
+    names.push(cfg.callmebotList.length > 1 ? `callmebot_whatsapp(${cfg.callmebotList.length})` : 'callmebot_whatsapp');
+  }
+  if (cfg.telegram) {
+    names.push(cfg.telegram.chatIds.length > 1 ? `telegram_bot(${cfg.telegram.chatIds.length})` : 'telegram_bot');
+  }
   if (cfg.ntfy) names.push('ntfy_push');
-  if (cfg.waGateway) names.push('wa_http_gateway');
+  if (cfg.waGateway) {
+    names.push(cfg.waGateway.targets.length > 1 ? `wa_http_gateway(${cfg.waGateway.targets.length})` : 'wa_http_gateway');
+  }
   return names;
 }
 
@@ -187,17 +209,17 @@ export async function dispatchToCloudChannels(alert, cfg = getAlertConfig()) {
 
   const jobs = [];
 
-  if (cfg.callmebot) {
+  for (const cmb of (cfg.callmebotList || [])) {
     jobs.push((async () => {
       try {
-        const u = new URL(cfg.callmebot.baseUrl);
-        u.searchParams.set('phone', cfg.callmebot.phone);
+        const u = new URL(cmb.baseUrl);
+        u.searchParams.set('phone', cmb.phone);
         u.searchParams.set('text', alert.message_text);
-        u.searchParams.set('apikey', cfg.callmebot.apikey);
+        u.searchParams.set('apikey', cmb.apikey);
         const res = await fetch(u, { signal: AbortSignal.timeout(SEND_TIMEOUT_MS) });
         const body = await res.text().catch(() => '');
         const ok = res.ok && !/invalid|error|expired/i.test(body);
-        return { channel: 'callmebot_whatsapp', ok, code: res.status, id: ok ? `cmb:${res.status}` : null };
+        return { channel: 'callmebot_whatsapp', ok, code: res.status, id: ok ? `cmb:${cmb.phone.slice(-4)}:${res.status}` : null };
       } catch (err) {
         return { channel: 'callmebot_whatsapp', ok: false, error: String(err?.message || err) };
       }
@@ -205,21 +227,23 @@ export async function dispatchToCloudChannels(alert, cfg = getAlertConfig()) {
   }
 
   if (cfg.telegram) {
-    jobs.push((async () => {
-      try {
-        const res = await fetch(`${cfg.telegram.baseUrl}/bot${cfg.telegram.token}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: cfg.telegram.chatId, text: alert.message_text }),
-          signal: AbortSignal.timeout(SEND_TIMEOUT_MS)
-        });
-        const j = await res.json().catch(() => null);
-        const ok = res.ok && j?.ok === true;
-        return { channel: 'telegram_bot', ok, code: res.status, id: ok ? `tg:${j.result?.message_id}` : null };
-      } catch (err) {
-        return { channel: 'telegram_bot', ok: false, error: String(err?.message || err) };
-      }
-    })());
+    for (const chatId of cfg.telegram.chatIds) {
+      jobs.push((async () => {
+        try {
+          const res = await fetch(`${cfg.telegram.baseUrl}/bot${cfg.telegram.token}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text: alert.message_text }),
+            signal: AbortSignal.timeout(SEND_TIMEOUT_MS)
+          });
+          const j = await res.json().catch(() => null);
+          const ok = res.ok && j?.ok === true;
+          return { channel: 'telegram_bot', ok, code: res.status, id: ok ? `tg:${j.result?.message_id}` : null };
+        } catch (err) {
+          return { channel: 'telegram_bot', ok: false, error: String(err?.message || err) };
+        }
+      })());
+    }
   }
 
   if (cfg.ntfy) {
@@ -246,26 +270,28 @@ export async function dispatchToCloudChannels(alert, cfg = getAlertConfig()) {
   }
 
   if (cfg.waGateway) {
-    jobs.push((async () => {
-      try {
-        const headers = { 'Content-Type': 'application/json' };
-        if (cfg.waGateway.token) {
-          headers['Authorization'] = `Bearer ${cfg.waGateway.token}`;
-          headers['X-API-Key'] = cfg.waGateway.token;
+    for (const target of cfg.waGateway.targets) {
+      jobs.push((async () => {
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (cfg.waGateway.token) {
+            headers['Authorization'] = `Bearer ${cfg.waGateway.token}`;
+            headers['X-API-Key'] = cfg.waGateway.token;
+          }
+          const res = await fetch(cfg.waGateway.url, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ to: target, target, content: alert.message_text, message: alert.message_text }),
+            signal: AbortSignal.timeout(SEND_TIMEOUT_MS)
+          });
+          const j = await res.json().catch(() => null);
+          const ok = res.ok && j?.success !== false && j?.status !== false;
+          return { channel: 'wa_http_gateway', ok, code: res.status, id: ok ? `gw:${j?.data || j?.id || res.status}` : null };
+        } catch (err) {
+          return { channel: 'wa_http_gateway', ok: false, error: String(err?.message || err) };
         }
-        const res = await fetch(cfg.waGateway.url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ to: cfg.waGateway.to, target: cfg.waGateway.to, content: alert.message_text, message: alert.message_text }),
-          signal: AbortSignal.timeout(SEND_TIMEOUT_MS)
-        });
-        const j = await res.json().catch(() => null);
-        const ok = res.ok && j?.success !== false && j?.status !== false;
-        return { channel: 'wa_http_gateway', ok, code: res.status, id: ok ? `gw:${j?.data || j?.id || res.status}` : null };
-      } catch (err) {
-        return { channel: 'wa_http_gateway', ok: false, error: String(err?.message || err) };
-      }
-    })());
+      })());
+    }
   }
 
   const results = await Promise.all(jobs);

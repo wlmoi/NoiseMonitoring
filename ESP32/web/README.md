@@ -27,14 +27,14 @@ Backend `/api/ingest` + `lib/alerts.js` + `/api/alerts` otomatis mengevaluasi **
 
 ### Opsi A - Serverless 24/7 Rp 0 di Vercel (Tanpa PC Menyala)
 Atur salah satu atau kombinasi Environment Variables berikut di **Vercel Project Settings** (JANGAN hardcode di Git):
-- **WhatsApp Personal via CallMeBot (Rp 0, 0 risiko ban nomor pribadi)**:
-  1. Simpan nomor CallMeBot (`+34 644 71 98 38`) di HP tujuan, kirim pesan WhatsApp: `I allow callmebot to send me messages`.
-  2. Salin `apikey` balasan dari bot, lalu isi di Vercel Env:
-     - `CALLMEBOT_PHONE=628xxxxxxxxxx`
-     - `CALLMEBOT_APIKEY=<apikey_dari_callmebot>`
-- **Backup 99.99% Uptime Rp 0 (Telegram Bot / ntfy.sh)**:
-  - Telegram: `TELEGRAM_BOT_TOKEN=<token_botfather>`, `TELEGRAM_CHAT_ID=<chat_id>`
-  - ntfy Push (Android/iOS): `NTFY_TOPIC=<nama_topik_rahasia>`
+- **WhatsApp Multi-Penerima via CallMeBot (Rp 0, 0 risiko ban nomor pribadi)**:
+  1. Setiap penerima menyimpan nomor CallMeBot (`+34 644 71 98 38`) dan mengirim pesan WA: `I allow callmebot to send me messages` untuk memperoleh `apikey` masing-masing.
+  2. Isi di Vercel Env:
+     - 1 orang: `CALLMEBOT_PHONE=628xxxxxxxxxx` + `CALLMEBOT_APIKEY=<apikey>`
+     - Banyak orang sekaligus: `CALLMEBOT_RECIPIENTS=62822xxxx:apikey1,62812xxxx:apikey2,62813xxxx:apikey3`
+- **Backup Multi-Penerima / Grup 99.99% Uptime Rp 0 (Telegram Bot / ntfy.sh)**:
+  - Telegram: `TELEGRAM_BOT_TOKEN=<token>`, `TELEGRAM_CHAT_ID=<id1>,<id2>` (atau 1 ID Grup `-100...`)
+  - ntfy Push (Android/iOS): `NTFY_TOPIC=<topik_rahasia>` (semua orang yang subscribe topik tersebut langsung menerima notifikasi serentak)
 - **Uji Koneksi Live**:
   ```powershell
   curl -X POST https://sonometri.vercel.app/api/alerts -H "Authorization: Bearer <INGEST_API_KEY>" -H "Content-Type: application/json" -d '{"action":"test"}'

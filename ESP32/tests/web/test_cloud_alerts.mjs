@@ -55,23 +55,24 @@ test('Unified Cloud Alert Engine: Noise Hysteresis + Anti-Theft + CallMeBot/Tele
   const envCloud = {
     ALERT_NOISE_THRESHOLD_DBA: '75',
     ALERT_NOISE_HYSTERESIS_DBA: '3',
-    CALLMEBOT_PHONE: '081000000001',
-    CALLMEBOT_APIKEY: 'cmb-test-key',
+    CALLMEBOT_RECIPIENTS: '081000000001:cmb-key-1,6281000000002:cmb-key-2',
     CALLMEBOT_URL: `${base}/whatsapp.php`,
     TELEGRAM_BOT_TOKEN: 'TEST_TOKEN',
-    TELEGRAM_CHAT_ID: '123456',
+    TELEGRAM_CHAT_ID: '123456,789012',
     TELEGRAM_API_BASE: base,
     NTFY_TOPIC: 'sonometri-alerts',
     NTFY_URL: base
   };
 
   const t0 = Date.now() - 5000;
-  // 1) Cross threshold (>= 75) -> fires once across CallMeBot (normalized 628228568771), Telegram, ntfy
+  // 1) Cross threshold (>= 75) -> fires once across 2 CallMeBot phones + 2 Telegram chats + 1 ntfy topic = 5 deliveries
   const r1 = await evaluateAndDispatchAlerts([{ device_id: 'sonometri-esp32s3-01', laeq_db: 78.4, ts_ms: t0, geo_city: 'Labtek VIII ITB' }], envCloud);
   assert.equal(r1.length, 1);
   assert.equal(r1[0].status, 'accepted');
-  assert.equal(delivered.filter(d => d.channel === 'callmebot')[0].phone, '6281000000001');
-  assert.equal(delivered.length, 3);
+  const cmbPhones = delivered.filter(d => d.channel === 'callmebot').map(d => d.phone).sort();
+  assert.deepEqual(cmbPhones, ['6281000000001', '6281000000002']);
+  assert.equal(delivered.filter(d => d.channel === 'telegram').length, 2);
+  assert.equal(delivered.length, 5);
 
   // 2) Stays at 74.0 (> 72 re-arm) then spikes to 81.0 -> must NOT re-trigger!
   const r2 = await evaluateAndDispatchAlerts([
@@ -115,5 +116,5 @@ test('Unified Cloud Alert Engine: Noise Hysteresis + Anti-Theft + CallMeBot/Tele
 
   const summary = await listAlertsStatus(10, envCloud);
   assert.equal(summary.recent_alerts.length, 3);
-  assert.deepEqual(summary.configured_channels, ['callmebot_whatsapp', 'telegram_bot', 'ntfy_push']);
+  assert.deepEqual(summary.configured_channels, ['callmebot_whatsapp(2)', 'telegram_bot(2)', 'ntfy_push']);
 });

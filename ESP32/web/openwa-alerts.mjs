@@ -12,10 +12,11 @@ function readConfig(env) {
   const cloudAlertsUrl = (env.CLOUD_ALERTS_URL || '').trim();
   const ingestApiKey = (env.INGEST_API_KEY || '').trim();
   const apiKey = env.OPENWA_API_KEY?.trim();
-  const chatId = env.OPENWA_CHAT_ID?.trim();
-  if (!apiKey || !/^\d+(?:-\d+)?@(?:c\.us|g\.us|lid)$/.test(chatId ?? '')) {
-    throw new Error('Isi OPENWA_API_KEY dan OPENWA_CHAT_ID dengan ID chat yang sudah ada.');
+  const chatIds = String(env.OPENWA_CHAT_ID || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+  if (!apiKey || chatIds.length === 0 || !chatIds.every(id => /^\d+(?:-\d+)?@(?:c\.us|g\.us|lid)$/.test(id))) {
+    throw new Error('Isi OPENWA_API_KEY dan OPENWA_CHAT_ID dengan satu atau lebih ID chat (pisah koma).');
   }
+  const chatId = chatIds[0];
   const baseUrl = new URL(env.OPENWA_URL || 'http://127.0.0.1:8080');
   if (!['http:', 'https:'].includes(baseUrl.protocol) || baseUrl.username || baseUrl.password ||
       baseUrl.pathname !== '/' || baseUrl.search || baseUrl.hash) {
@@ -30,6 +31,7 @@ function readConfig(env) {
       ingestApiKey,
       apiKey,
       chatId,
+      chatIds,
       baseUrl,
       deviceId: env.OPENWA_DEVICE_ID?.trim() || 'all'
     };
@@ -49,6 +51,7 @@ function readConfig(env) {
     hysteresis,
     apiKey,
     chatId,
+    chatIds,
     baseUrl,
     deviceId: env.OPENWA_DEVICE_ID?.trim() || 'sonometri-esp32s3-01',
     dbPath: env.SUARA_DB || fileURLToPath(new URL('./suara_7d.sqlite', import.meta.url))
@@ -163,7 +166,7 @@ async function isReady(baseUrl) {
   }
 }
 
-async function sendAlert({ baseUrl, apiKey, chatId }, alert) {
+async function sendAlert({ baseUrl, apiKey, chatId, chatIds }, alert) {
   let content = alert.message_text;
   if (!content) {
     const time = new Intl.DateTimeFormat('id-ID', {
@@ -173,28 +176,39 @@ async function sendAlert({ baseUrl, apiKey, chatId }, alert) {
       `LAeq: ${alert.laeq_db.toFixed(1)} dBA (ambang ${alert.threshold_db} dBA)\nWaktu: ${time} WIB`;
   }
 
-  try {
-    const response = await fetch(new URL('/api/messages/sendText', baseUrl), {
-      method: 'POST',
-      headers: { 'X-API-Key': apiKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ to: chatId, content }),
-      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-      redirect: 'error'
-    });
-    const result = await response.json().catch(() => null);
-    if (response.ok && result?.success === true && typeof result.data === 'string' && result.data) {
-      return { status: 'accepted', messageId: result.data };
+  const targets = (Array.isArray(chatIds) && chatIds.length > 0) ? chatIds : [chatId];
+  const acceptedIds = [];
+  let lastStatus = 'unknown';
+
+  for (const target of targets) {
+    try {
+      const response = await fetch(new URL('/api/messages/sendText', baseUrl), {
+        method: 'POST',
+        headers: { 'X-API-Key': apiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: target, content }),
+        signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+        redirect: 'error'
+      });
+      const result = await response.json().catch(() => null);
+      if (response.ok && result?.success === true && typeof result.data === 'string' && result.data) {
+        acceptedIds.push(result.data);
+        continue;
+      }
+      if (result?.outcome === 'unknown') { lastStatus = 'unknown'; continue; }
+      if (response.status === 429 || (response.status === 503 && (result?.outcome === 'not_sent' ||
+          result?.error === 'API not available until the session is truly ready'))) { lastStatus = 'pending'; continue; }
+      if (result?.outcome === 'not_sent' || [400, 401, 403, 404, 405, 422].includes(response.status)) {
+        lastStatus = 'failed';
+        continue;
+      }
+    } catch {
+      lastStatus = 'unknown';
     }
-    if (result?.outcome === 'unknown') return { status: 'unknown' };
-    if (response.status === 429 || (response.status === 503 && (result?.outcome === 'not_sent' ||
-        result?.error === 'API not available until the session is truly ready'))) return { status: 'pending' };
-    if (result?.outcome === 'not_sent' || [400, 401, 403, 404, 405, 422].includes(response.status)) {
-      return { status: 'failed' };
-    }
-  } catch {
-    // A timed-out request may already have reached WhatsApp.
   }
-  return { status: 'unknown' };
+  if (acceptedIds.length > 0) {
+    return { status: 'accepted', messageId: acceptedIds.join(',') };
+  }
+  return { status: lastStatus };
 }
 
 async function runCloudLoop(config) {
