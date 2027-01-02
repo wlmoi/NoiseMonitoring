@@ -131,48 +131,73 @@ export async function reverseGeocodeNominatim(lat, lon) {
   }
 }
 
-async function lookupDbWifiAnchors(aps, deviceId = DEFAULT_DEVICE_ID) {
-  const macs = aps.map(a => String(a.mac).toUpperCase()).sort();
+function haversineMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = d => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function lookupDbWifiAnchors(aps, deviceId = DEFAULT_DEVICE_ID, allowDeviceFallback = true) {
+  const macs = aps.map(a => String(a.mac || a.bssid || '').toUpperCase()).filter(Boolean).sort();
   const normDev = cleanDeviceId(deviceId);
-  const cacheKey = `loc:anchor:${normDev}:${macs.slice(0, 6).join(',')}`;
-  return cachedQuery(cacheKey, 300000, async () => {
+  const cacheKey = `loc:anchor:${normDev}:${allowDeviceFallback ? 1 : 0}:${macs.slice(0, 6).join(',')}`;
+  return cachedQuery(cacheKey, 60000, async () => {
     const devKeys = normDev === DEFAULT_DEVICE_ID
       ? ['DEVICE:sonometri-esp32s3-01', 'DEVICE:suara-esp32s3-01']
       : [`DEVICE:${normDev}`];
     const pg = await getPg();
     if (pg) {
-      // Prefer exact BSSID match, or pinned device GPS anchor
-      const res = await pg.query(
-        `SELECT bssid, lat, lon, accuracy_m, address, city, source
-           FROM suara_wifi_anchors
-          WHERE bssid = ANY($1::text[]) OR bssid = ANY($2::text[])
-          ORDER BY CASE WHEN bssid = ANY($2::text[]) THEN 0 ELSE 1 END, updated_at DESC
-          LIMIT 8`,
-        [macs, devKeys]
-      );
+      const res = allowDeviceFallback
+        ? await pg.query(
+            `SELECT bssid, ssid, lat, lon, accuracy_m, address, city, source, updated_at
+               FROM suara_wifi_anchors
+              WHERE bssid = ANY($1::text[]) OR bssid = ANY($2::text[])
+              ORDER BY CASE WHEN bssid = ANY($2::text[]) THEN 0 ELSE 1 END, updated_at DESC
+              LIMIT 8`,
+            [macs, devKeys]
+          )
+        : (macs.length > 0
+            ? await pg.query(
+                `SELECT bssid, ssid, lat, lon, accuracy_m, address, city, source, updated_at
+                   FROM suara_wifi_anchors
+                  WHERE bssid = ANY($1::text[]) AND device_id = $2
+                  ORDER BY updated_at DESC
+                  LIMIT 8`,
+                [macs, normDev]
+              )
+            : { rows: [] });
       if (res.rows.length > 0) {
         const top = res.rows[0];
         return {
           geo_lat: Number(Number(top.lat).toFixed(5)),
           geo_lon: Number(Number(top.lon).toFixed(5)),
-          geo_accuracy_m: Number(top.accuracy_m || 10),
-          geo_city: top.city || top.address || 'Lokasi Terkalibrasi GPS',
-          geo_source: top.source || 'GPS Anchor Terkalibrasi'
+          geo_accuracy_m: Number(top.accuracy_m || 250),
+          geo_city: top.city || top.address || 'Lokasi Terkunci',
+          geo_address: top.address || top.city || '',
+          geo_source: top.source || 'Anchor Terkunci',
+          anchor_mode: top.ssid === 'MANUAL_ANCHOR' ? 'manual' : (top.ssid === 'AUTO_LOCKED' ? 'auto_locked' : 'gps'),
+          updated_at: top.updated_at instanceof Date ? top.updated_at.toISOString() : (top.updated_at || null)
         };
       }
       return null;
     }
-    if (sqliteDb) {
+    if (sqliteDb && allowDeviceFallback) {
       const row = sqliteDb.prepare(
-        `SELECT bssid, lat, lon, accuracy_m, address, city, source FROM suara_wifi_anchors WHERE bssid IN (?, ?, ?) ORDER BY updated_at DESC LIMIT 1`
+        `SELECT bssid, ssid, lat, lon, accuracy_m, address, city, source, updated_at FROM suara_wifi_anchors WHERE bssid IN (?, ?, ?) ORDER BY updated_at DESC LIMIT 1`
       ).get(devKeys[0], devKeys[1] || devKeys[0], devKeys[2] || devKeys[0]);
       if (row) {
         return {
           geo_lat: Number(Number(row.lat).toFixed(5)),
           geo_lon: Number(Number(row.lon).toFixed(5)),
-          geo_accuracy_m: Number(row.accuracy_m || 10),
-          geo_city: row.city || row.address || 'Lokasi Terkalibrasi GPS',
-          geo_source: row.source || 'GPS Anchor Terkalibrasi'
+          geo_accuracy_m: Number(row.accuracy_m || 250),
+          geo_city: row.city || row.address || 'Lokasi Terkunci',
+          geo_address: row.address || row.city || '',
+          geo_source: row.source || 'Anchor Terkunci',
+          anchor_mode: row.ssid === 'MANUAL_ANCHOR' ? 'manual' : (row.ssid === 'AUTO_LOCKED' ? 'auto_locked' : 'gps'),
+          updated_at: row.updated_at || null
         };
       }
     }
@@ -180,23 +205,42 @@ async function lookupDbWifiAnchors(aps, deviceId = DEFAULT_DEVICE_ID) {
   });
 }
 
-export async function saveGpsCalibrationAnchor({ device_id = DEFAULT_DEVICE_ID, lat, lon, accuracy_m = 10, label = '' }) {
+export async function clearDeviceAnchor(device_id = DEFAULT_DEVICE_ID) {
+  device_id = cleanDeviceId(device_id);
+  const devKeys = device_id === DEFAULT_DEVICE_ID
+    ? ['DEVICE:sonometri-esp32s3-01', 'DEVICE:suara-esp32s3-01']
+    : [`DEVICE:${device_id}`];
+  const pg = await getPg();
+  if (pg) {
+    await pg.query(`DELETE FROM suara_wifi_anchors WHERE bssid = ANY($1::text[]) OR device_id = $2`, [devKeys, device_id]);
+  } else if (sqliteDb) {
+    sqliteDb.prepare(`DELETE FROM suara_wifi_anchors WHERE device_id = ? OR bssid IN (?, ?)`).run(device_id, devKeys[0], devKeys[1] || devKeys[0]);
+  }
+  wpsCache.clear();
+  invalidateCachePrefixes(['loc:']);
+  return { device_id, mode: 'auto', cleared: true };
+}
+
+export async function saveGpsCalibrationAnchor({ device_id = DEFAULT_DEVICE_ID, lat, lon, accuracy_m = 250, label = '', mode = 'gps' }) {
   device_id = cleanDeviceId(device_id);
   const nLat = Number(lat), nLon = Number(lon);
   if (!Number.isFinite(nLat) || !Number.isFinite(nLon) || Math.abs(nLat) > 90 || Math.abs(nLon) > 180) {
     throw new Error('Koordinat lat/lon tidak valid');
   }
-  const acc = Number.isFinite(Number(accuracy_m)) ? Math.max(1, Number(Number(accuracy_m).toFixed(1))) : 10;
+  const radiusM = Number.isFinite(Number(accuracy_m)) ? Math.max(50, Math.min(5000, Number(Number(accuracy_m).toFixed(0)))) : 250;
   const nom = await reverseGeocodeNominatim(nLat, nLon);
-  const address = label || nom?.address || `${nLat.toFixed(5)}, ${nLon.toFixed(5)}`;
-  const city = label || nom?.city || 'Bandung, ID';
-  const source = 'Kalibrasi GPS HP dan BSSID';
+  const cleanLabel = String(label || '').trim();
+  const address = cleanLabel || nom?.address || `${nLat.toFixed(5)}, ${nLon.toFixed(5)}`;
+  const city = cleanLabel || nom?.city || 'Bandung, ID';
+  const anchorTag = mode === 'manual' ? 'MANUAL_ANCHOR' : (mode === 'auto_locked' ? 'AUTO_LOCKED' : 'PINNED_GPS');
+  const source = mode === 'manual' ? 'Manual Pin (Geofence)' : (mode === 'auto_locked' ? 'Auto Locked (Geofence)' : 'GPS Lock (Geofence)');
   const nowIso = new Date().toISOString();
 
-  // Bind to both DEVICE:<id> and every currently seen Wi-Fi BSSID for self-learning positioning
-  const keysToBind = [{ mac: `DEVICE:${device_id}`, ssid: 'PINNED_GPS' }];
+  // Bind to DEVICE:<id> + currently seen Wi-Fi BSSIDs for anti-theft environment fingerprint
+  const keysToBind = [{ mac: `DEVICE:${device_id}`, ssid: anchorTag }];
   for (const ap of lastSeenWifiAps.slice(0, 8)) {
-    if (ap && ap.mac) keysToBind.push({ mac: String(ap.mac).toUpperCase(), ssid: String(ap.ssid || '') });
+    const m = String(ap?.mac || ap?.bssid || '').toUpperCase();
+    if (m.length >= 11) keysToBind.push({ mac: m, ssid: String(ap.ssid || '') });
   }
 
   const pg = await getPg();
@@ -209,7 +253,7 @@ export async function saveGpsCalibrationAnchor({ device_id = DEFAULT_DEVICE_ID, 
            device_id = EXCLUDED.device_id, ssid = EXCLUDED.ssid, lat = EXCLUDED.lat, lon = EXCLUDED.lon,
            accuracy_m = EXCLUDED.accuracy_m, address = EXCLUDED.address, city = EXCLUDED.city,
            source = EXCLUDED.source, updated_at = EXCLUDED.updated_at`,
-        [k.mac, device_id, k.ssid, nLat, nLon, acc, address, city, source, nowIso]
+        [k.mac, device_id, k.ssid, nLat, nLon, radiusM, address, city, source, nowIso]
       );
     }
   } else if (sqliteDb) {
@@ -218,16 +262,18 @@ export async function saveGpsCalibrationAnchor({ device_id = DEFAULT_DEVICE_ID, 
        VALUES (?,?,?,?,?,?,?,?,?,?)`
     );
     for (const k of keysToBind) {
-      stmt.run(k.mac, device_id, k.ssid, nLat, nLon, acc, address, city, source, nowIso);
+      stmt.run(k.mac, device_id, k.ssid, nLat, nLon, radiusM, address, city, source, nowIso);
     }
   }
   wpsCache.clear();
   invalidateCachePrefixes(['loc:']);
   return {
     device_id,
+    mode: mode === 'manual' ? 'manual' : (mode === 'auto_locked' ? 'auto_locked' : 'gps'),
     lat: Number(nLat.toFixed(6)),
     lon: Number(nLon.toFixed(6)),
-    accuracy_m: acc,
+    radius_m: radiusM,
+    accuracy_m: radiusM,
     address,
     city,
     source,
@@ -240,20 +286,20 @@ async function queryLatestGeoRowOnly(deviceId = '') {
   const devList = deviceFilterList(deviceId);
   const pg = await getPg();
   if (pg) {
-    // Prefer latest Wi-Fi WPS row; fallback to latest IP geo row (1 tiny row only, 99.8% less egress!)
+    // Strictly latest recorded_at row so real movement / GPS changes are always visible immediately!
     const res = devList
       ? await pg.query(`
-          SELECT client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m, recorded_at
+          SELECT client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m, recorded_at, laf_max_db
             FROM suara_readings
            WHERE geo_lat IS NOT NULL AND geo_lon IS NOT NULL AND device_id = ANY($1::text[])
-           ORDER BY (CASE WHEN COALESCE(geo_source, '') LIKE 'Wi-Fi%' THEN 0 ELSE 1 END), recorded_at DESC
+           ORDER BY recorded_at DESC
            LIMIT 1
         `, [devList])
       : await pg.query(`
-          SELECT client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m, recorded_at
+          SELECT client_ip, geo_lat, geo_lon, geo_city, geo_region, geo_country, geo_source, geo_accuracy_m, recorded_at, laf_max_db
             FROM suara_readings
            WHERE geo_lat IS NOT NULL AND geo_lon IS NOT NULL
-           ORDER BY (CASE WHEN COALESCE(geo_source, '') LIKE 'Wi-Fi%' THEN 0 ELSE 1 END), recorded_at DESC
+           ORDER BY recorded_at DESC
            LIMIT 1
         `);
     const r = res.rows[0];
@@ -266,8 +312,9 @@ async function queryLatestGeoRowOnly(deviceId = '') {
       city: r.geo_city || null,
       region: r.geo_region || null,
       country: r.geo_country || null,
-      accuracy_m: r.geo_accuracy_m ?? (src.startsWith('Wi-Fi') ? 50 : 8000),
+      accuracy_m: r.geo_accuracy_m ?? (src.includes('GPS') ? 10 : (src.startsWith('Wi-Fi') ? 50 : 8000)),
       updated_at: r.recorded_at instanceof Date ? r.recorded_at.toISOString() : (r.recorded_at || null),
+      laf_max_db: r.laf_max_db != null ? Number(r.laf_max_db) : null,
       source: src || 'IP Geolocation Gateway ISP'
     };
   }
@@ -316,9 +363,9 @@ async function queryLatestGeoRowOnly(deviceId = '') {
 export async function getLatestLocationFull(deviceId = DEFAULT_DEVICE_ID) {
   const isAll = !deviceId || String(deviceId).toLowerCase() === 'all';
   const normId = isAll ? 'all' : cleanDeviceId(deviceId);
-  return cachedQuery(`loc:${normId}`, 300000, async () => {
+  return cachedQuery(`loc:${normId}`, 30000, async () => {
     const [dbAnchor, rowLoc] = await Promise.all([
-      lookupDbWifiAnchors([], isAll ? DEFAULT_DEVICE_ID : normId).catch(() => null),
+      lookupDbWifiAnchors([], isAll ? DEFAULT_DEVICE_ID : normId, true).catch(() => null),
       queryLatestGeoRowOnly(isAll ? '' : normId).catch(() => null)
     ]);
 
@@ -330,21 +377,74 @@ export async function getLatestLocationFull(deviceId = DEFAULT_DEVICE_ID) {
           city: dbAnchor.geo_city,
           source: dbAnchor.geo_source,
           client_ip: rowLoc?.client_ip || null,
-          updated_at: rowLoc?.updated_at || new Date().toISOString()
+          updated_at: rowLoc?.updated_at || dbAnchor.updated_at || new Date().toISOString()
         }
       : rowLoc;
 
     if (!chosen) return null;
+
+    // Anti-Theft Geofence Evaluation: Compare Installed Anchor vs Live Telemetry Location
+    let security = {
+      armed: false,
+      status: 'UNARMED',
+      distance_m: null,
+      radius_m: 250,
+      note: 'Auto mode'
+    };
+    if (dbAnchor) {
+      const radiusM = Math.max(50, Number(dbAnchor.geo_accuracy_m || 250));
+      const lastSeenMs = rowLoc?.updated_at ? Date.parse(rowLoc.updated_at) : 0;
+      const ageSec = lastSeenMs ? Math.round((Date.now() - lastSeenMs) / 1000) : 999999;
+      const isOnline = ageSec < 180;
+      const liveAcc = Number(rowLoc?.accuracy_m ?? 8000);
+      const isCoarseIp = liveAcc >= 2000 && !String(rowLoc?.source || '').includes('GPS') && !String(rowLoc?.source || '').includes('Wi-Fi');
+      const distM = (rowLoc && Number.isFinite(rowLoc.lat) && Number.isFinite(rowLoc.lon))
+        ? Math.round(haversineMeters(dbAnchor.geo_lat, dbAnchor.geo_lon, rowLoc.lat, rowLoc.lon))
+        : null;
+      const effectiveThresh = isCoarseIp ? Math.max(15000, radiusM) : Math.max(radiusM, Math.round(liveAcc * 1.2));
+      let status = 'SAFE';
+      let note = distM != null ? (`Locked (${distM} m)`) : 'Locked';
+      if (distM != null && distM > effectiveThresh) {
+        status = 'ALERT_MOVED';
+        note = `MOVED ${distM >= 1000 ? (distM / 1000).toFixed(1) + ' km' : distM + ' m'} (> ${radiusM} m)`;
+      } else if (!isOnline) {
+        const shocked = rowLoc?.laf_max_db != null && rowLoc.laf_max_db >= 105;
+        status = shocked ? 'ALERT_TAMPER' : 'OFFLINE';
+        note = shocked ? `Tamper shock (${rowLoc.laf_max_db.toFixed(0)} dB) + Offline` : `Offline (${Math.round(ageSec / 60)}m)`;
+      } else if (isCoarseIp) {
+        note = `Armed (${radiusM} m) - IP coarse`;
+      }
+      security = { armed: true, status, distance_m: distM, radius_m: radiusM, is_coarse_ip: isCoarseIp, note };
+    }
+
     const nom = await reverseGeocodeNominatim(chosen.lat, chosen.lon);
     return {
       device_id: isAll ? DEFAULT_DEVICE_ID : normId,
+      mode: dbAnchor ? (dbAnchor.anchor_mode || 'manual') : 'auto',
       lat: chosen.lat,
       lon: chosen.lon,
       accuracy_m: chosen.accuracy_m,
       source: chosen.source,
       city: chosen.city || nom?.city || 'Bandung, ID',
-      address: nom?.address || chosen.city || '',
+      address: dbAnchor?.geo_address || nom?.address || chosen.city || '',
       client_ip: chosen.client_ip || null,
+      anchor: dbAnchor ? {
+        lat: dbAnchor.geo_lat,
+        lon: dbAnchor.geo_lon,
+        city: dbAnchor.geo_city,
+        radius_m: dbAnchor.geo_accuracy_m,
+        source: dbAnchor.geo_source,
+        mode: dbAnchor.anchor_mode || 'manual'
+      } : null,
+      live: rowLoc ? {
+        lat: rowLoc.lat,
+        lon: rowLoc.lon,
+        city: rowLoc.city,
+        source: rowLoc.source,
+        accuracy_m: rowLoc.accuracy_m,
+        updated_at: rowLoc.updated_at
+      } : null,
+      security,
       osm_url: `https://www.openstreetmap.org/?mlat=${Number(chosen.lat).toFixed(5)}&mlon=${Number(chosen.lon).toFixed(5)}#map=17/${Number(chosen.lat).toFixed(5)}/${Number(chosen.lon).toFixed(5)}`,
       updated_at: chosen.updated_at || new Date().toISOString()
     };
@@ -354,15 +454,20 @@ export async function getLatestLocationFull(deviceId = DEFAULT_DEVICE_ID) {
 export async function resolveDeviceLocation(wifiAps, headerGeo = {}, deviceId = DEFAULT_DEVICE_ID) {
   deviceId = cleanDeviceId(deviceId);
   const aps = Array.isArray(wifiAps)
-    ? wifiAps.filter(a => a && typeof a.mac === 'string' && a.mac.length >= 11).slice(0, 10)
+    ? wifiAps
+        .map(a => ({ ...a, mac: String(a?.mac || a?.bssid || '').toUpperCase() }))
+        .filter(a => a.mac.length >= 11)
+        .slice(0, 10)
     : [];
   if (aps.length > 0) lastSeenWifiAps = aps;
 
-  // Tier 1: Self-Learning BSSID & GPS-Calibrated Anchor in Neon PostgreSQL (5-10 m accuracy!)
-  try {
-    const dbMatch = await lookupDbWifiAnchors(aps, deviceId);
-    if (dbMatch) return { ...headerGeo, ...dbMatch };
-  } catch {}
+  // Tier 1: Match LIVE scanned BSSIDs ONLY (never force DEVICE:<id> fallback, so real movement is detectable for anti-theft!)
+  if (aps.length > 0) {
+    try {
+      const dbMatch = await lookupDbWifiAnchors(aps, deviceId, false);
+      if (dbMatch) return { ...headerGeo, ...dbMatch, geo_source: 'Wi-Fi WPS Verified Anchor' };
+    } catch {}
+  }
 
   if (aps.length > 0) {
     const cacheKey = aps.map(a => `${a.mac}:${a.ssid || ''}`).sort().join('|');

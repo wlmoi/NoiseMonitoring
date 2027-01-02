@@ -1608,6 +1608,36 @@ body.auth-locked{overflow:hidden}
 }
 .data-tbl-box td{padding:5px 8px;border-bottom:1px solid #eef3f9}
 .data-tbl-box tr:last-child td{border-bottom:none}
+.sec-pill{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;
+  font-size:.66rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;border:1px solid transparent;
+}
+.sec-pill.safe{background:#dcfce7;color:#166534;border-color:#86efac}
+.sec-pill.auto{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.sec-pill.warn{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.sec-pill.alert{background:#fee2e2;color:#991b1b;border-color:#fca5a5;animation:secPulse 1.4s ease-in-out infinite}
+@keyframes secPulse{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.35)}50%{box-shadow:0 0 0 5px rgba(220,38,38,0)}}
+.loc-modal{
+  position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;
+  background:rgba(15,23,42,.45);backdrop-filter:blur(4px);padding:16px;
+}
+.loc-modal.open{display:flex}
+.loc-modal-card{
+  width:100%;max-width:410px;background:#fff;border-radius:16px;padding:18px;
+  box-shadow:0 20px 50px rgba(15,23,42,.24);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:10px;
+}
+.loc-modal-h{display:flex;align-items:center;justify-content:space-between;font-weight:800;color:var(--navy);font-size:.95rem}
+.loc-presets{display:flex;gap:6px;flex-wrap:wrap}
+.loc-presets .btn{padding:4px 8px;font-size:.72rem}
+.loc-fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.loc-fld{display:flex;flex-direction:column;gap:3px;font-size:.72rem;font-weight:700;color:var(--ink2)}
+.loc-fld.full{grid-column:1/-1}
+.loc-fld input{
+  padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:.8rem;
+  font-family:var(--mono);color:var(--navy);background:#f8fafc;
+}
+.loc-fld input[type="text"]{font-family:inherit}
 @media(max-width:960px){
   #sec-data.active{height:auto;max-height:none;overflow:visible}
   .data-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1938,11 +1968,16 @@ body.auth-locked{overflow:hidden}
     <div class="data-bar">
       <div class="data-bar-l">
         <h2 class="sec-title" data-i18n="data_title" style="margin:0;font-size:1.15rem">Data</h2>
-        <div class="data-db-pill" title="Cloud Storage">
+        <div class="data-db-pill" title="Kapasitas database cloud Neon PostgreSQL (512 MB)">
+          <span style="opacity:.65">DB</span>
           <span id="dbUsedVal">0.0 MB</span>
           <div class="data-db-mini"><div class="prog-fill" id="dbProgFill" style="width:1%"></div></div>
           <span id="dbRowsVal">0</span>
           <span style="opacity:.65" id="dbDays60s">0d</span>
+        </div>
+        <div class="data-db-pill" title="Sisa RAM bebas pada node ESP32-S3">
+          <span style="opacity:.65">Node</span>
+          <span class="mono" id="sMem">0 KiB RAM</span>
         </div>
       </div>
       <div class="data-csv-grp">
@@ -1956,41 +1991,43 @@ body.auth-locked{overflow:hidden}
     </div>
 
     <div class="data-kpis">
-      <div class="data-kpi">
-        <span class="data-kpi-k" data-i18n="k_avg">LAeq Avg</span>
+      <div class="data-kpi" title="Rata-rata energi kebisingan berbobot A (telinga manusia) dari data terpilih">
+        <span class="data-kpi-k">LAeq Mean (A-Weighted)</span>
         <span class="data-kpi-v" id="sAvg">0.0 dBA</span>
-        <span class="data-kpi-s" id="sMinMax">Min 0.0 / Max 0.0</span>
+        <span class="data-kpi-s" id="sMinMax">Range: 0.0 - 0.0 dBA</span>
       </div>
-      <div class="data-kpi">
-        <span class="data-kpi-k" data-i18n="k_over55">&gt; 55 dBA</span>
+      <div class="data-kpi" title="Rata-rata energi spektrum datar (20 Hz - 20 kHz) dan selisih bass (LZeq - LAeq)">
+        <span class="data-kpi-k">LZeq Mean (Flat 20-20k)</span>
+        <span class="data-kpi-v" id="dsLzMean">0.0 dBZ</span>
+        <span class="data-kpi-s" id="dsLzDelta">LZeq - LAeq: +0.0 dB</span>
+      </div>
+      <div class="data-kpi" title="Nilai tengah (persentil 50%) tingkat kebisingan dari data terpilih">
+        <span class="data-kpi-k">Median (50%)</span>
+        <span class="data-kpi-v" id="dsMedian">0.0 dBA</span>
+        <span class="data-kpi-s" id="dsMedianLz">LZeq Median: 0.0 dBZ</span>
+      </div>
+      <div class="data-kpi" title="Persentase waktu kebisingan melewati baku mutu permukiman 55 dBA dan bising tinggi 70 dBA">
+        <span class="data-kpi-k">Over Limit (&gt; 55 dBA)</span>
         <span class="data-kpi-v" id="sOver55">0.0%</span>
-        <span class="data-kpi-s" id="sOver70">&gt; 70 dBA: 0.0%</span>
-      </div>
-      <div class="data-kpi">
-        <span class="data-kpi-k">Energy Mean</span>
-        <span class="data-kpi-v" id="dsEnergyMean">-</span>
-        <span class="data-kpi-s" id="dsCount">0 / 0</span>
-      </div>
-      <div class="data-kpi">
-        <span class="data-kpi-k">Median</span>
-        <span class="data-kpi-v" id="dsMedian">-</span>
-        <span class="data-kpi-s" id="sMem">0 KiB SRAM</span>
+        <span class="data-kpi-s" id="sOver70">Severe (&gt; 70 dBA): 0.0%</span>
       </div>
     </div>
 
     <div class="data-bento">
       <div class="data-col-l">
-        <!-- LOCATION -->
+        <!-- LOCATION & ANTI-THEFT GEOFENCE -->
         <div class="data-card grow">
           <div class="data-chdr">
             <span class="data-ct">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
               <span data-i18n="loc_title">Lokasi</span>
+              <span class="sec-pill auto" id="locTheftBadge" title="Status proteksi anti-pencurian (Geofence)">AUTO</span>
             </span>
             <div class="btn-grp" style="gap:4px">
-              <button class="btn primary" id="btnLockGps" type="button"><span data-i18n="btn_lock_gps">GPS</span></button>
+              <button class="btn" id="btnLocAuto" type="button" title="Gunakan lokasi otomatis dari alat (GPS / Wi-Fi WPS)"><span>Auto</span></button>
+              <button class="btn primary" id="btnLockGps" type="button" title="Kunci lokasi saat ini pakai GPS HP + aktifkan anti-theft"><span data-i18n="btn_lock_gps">GPS</span></button>
+              <button class="btn" id="btnLocManual" type="button" title="Pilih lokasi manual dan atur radius anti-theft"><span>Manual</span></button>
               <a class="btn cyan" id="osmExternalLink" href="https://www.openstreetmap.org/?mlat=-6.89056&mlon=107.61083#map=17/-6.89056/107.61083" target="_blank" rel="noopener"><span data-i18n="btn_open_osm">OSM</span></a>
-              <a class="btn" href="/api/location" target="_blank" rel="noopener"><span data-i18n="btn_api_loc">API</span></a>
             </div>
           </div>
           <div class="data-map-box">
@@ -2000,7 +2037,7 @@ body.auth-locked{overflow:hidden}
           <div class="data-foot">
             <span id="locCity" style="font-weight:700;color:var(--navy)">Bandung</span>
             <span class="mono" id="locCoord">-6.8906, 107.6108</span>
-            <span class="mono" id="locIp" style="opacity:.75">-</span>
+            <span id="locGuardMeta" style="opacity:.8">Auto</span>
           </div>
         </div>
 
@@ -2037,7 +2074,7 @@ body.auth-locked{overflow:hidden}
           <span class="data-ct">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             <span data-i18n="log_title">Rekaman</span>
-            <span class="lbl" id="logCountLbl" style="font-weight:700;opacity:.75">0</span>
+            <span class="lbl" id="dsCount" style="font-weight:700;opacity:.8">0 selected</span>
           </span>
           <div class="btn-grp" style="gap:4px">
             <select id="dsGranSel" class="sel-pill" aria-label="Filter">
@@ -2060,9 +2097,9 @@ body.auth-locked{overflow:hidden}
               <tr>
                 <th style="width:28px">#</th>
                 <th data-i18n="th_time">Waktu</th>
-                <th>LAeq</th>
-                <th>LZeq</th>
-                <th>F (Hz)</th>
+                <th>LAeq (dBA)</th>
+                <th>LZeq (dBZ)</th>
+                <th>Dom F</th>
                 <th data-i18n="th_src">Node</th>
               </tr>
             </thead>
@@ -2072,9 +2109,33 @@ body.auth-locked{overflow:hidden}
           </table>
         </div>
         <div class="data-foot">
-          <span>Arith: <b class="mono" id="dsArithMean">-</b></span>
-          <span class="mono" id="dsMinMax">Min - / Max -</span>
-          <span>Total: <b class="mono" id="sCount">0</b></span>
+          <span>Arith Avg: <b class="mono" id="dsArithMean">-</b></span>
+          <span>Window Total: <b class="mono" id="sCount">0</b> rows</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANUAL LOCATION & ANTI-THEFT GEOFENCE MODAL -->
+    <div class="loc-modal" id="locModal" role="dialog" aria-modal="true" aria-label="Atur Lokasi dan Anti-Theft">
+      <div class="loc-modal-card">
+        <div class="loc-modal-h">
+          <span>Lokasi Terpasang &amp; Anti-Theft Guard</span>
+          <button class="btn" id="btnLocModalClose" type="button" style="padding:3px 8px;font-size:.75rem">X</button>
+        </div>
+        <div class="loc-presets">
+          <button class="btn" type="button" data-loc-preset="Labtek VIII STEI ITB|-6.89056|107.61083|250">Labtek VIII ITB</button>
+          <button class="btn" type="button" data-loc-preset="Gerbang Utama ITB|-6.89310|107.61040|250">Gerbang ITB</button>
+          <button class="btn" type="button" id="btnLocUseLive">Pakai Posisi Alat Saat Ini</button>
+        </div>
+        <div class="loc-fgrid">
+          <label class="loc-fld full">Nama Lokasi<input id="locInpName" type="text" placeholder="Labtek VIII STEI ITB"></label>
+          <label class="loc-fld">Latitude<input id="locInpLat" type="number" step="0.00001" placeholder="-6.89056"></label>
+          <label class="loc-fld">Longitude<input id="locInpLon" type="number" step="0.00001" placeholder="107.61083"></label>
+          <label class="loc-fld full">Radius Geofence Anti-Theft (meter)<input id="locInpRad" type="number" min="50" max="5000" step="50" value="250"></label>
+        </div>
+        <div class="btn-grp" style="justify-content:flex-end;gap:6px;margin-top:4px">
+          <button class="btn" id="btnLocModalUnlock" type="button">Lepas Kunci (Auto)</button>
+          <button class="btn primary" id="btnLocModalSave" type="button">Kunci Lokasi &amp; Aktifkan Guard</button>
         </div>
       </div>
     </div>
@@ -5382,14 +5443,37 @@ function updateLocationCard(loc) {
 
   const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const acc = Number(loc.accuracy_m);
-  const accPfx = currentLang === 'en' ? '~' : '~';
-  const accStr = Number.isFinite(acc) ? (acc >= 1000 ? (accPfx + (acc / 1000).toFixed(1) + ' km') : (accPfx + Math.round(acc) + ' m')) : '';
   setTxt('locIp', loc.client_ip || 'ITB');
   const cityParts = [loc.city, loc.region].filter(Boolean);
   setTxt('locCity', cityParts.length ? cityParts.join(', ') : 'ITB Ganesha, Bandung');
-  setTxt('locSource', (loc.source || 'WPS') + (accStr ? (' ' + accStr) : ''));
   setTxt('locCoord', lat.toFixed(5) + ', ' + lon.toFixed(5));
   if (loc.address) setTxt('locAddress', loc.address);
+
+  // Anti-Theft Geofence Badge & Mode Indicator
+  const sec = loc.security || { armed: false, status: 'UNARMED', note: 'Auto' };
+  const badge = document.getElementById('locTheftBadge');
+  if (badge) {
+    if (sec.status === 'ALERT_MOVED') {
+      badge.className = 'sec-pill alert';
+      badge.textContent = 'MOVED!';
+    } else if (sec.status === 'ALERT_TAMPER') {
+      badge.className = 'sec-pill alert';
+      badge.textContent = 'TAMPER!';
+    } else if (sec.status === 'OFFLINE') {
+      badge.className = 'sec-pill warn';
+      badge.textContent = 'OFFLINE';
+    } else if (sec.status === 'SAFE') {
+      badge.className = 'sec-pill safe';
+      badge.textContent = 'SAFE';
+    } else {
+      badge.className = 'sec-pill auto';
+      badge.textContent = 'AUTO';
+    }
+    badge.title = sec.note || 'Geofence Anti-Theft';
+  }
+  const autoBtn = document.getElementById('btnLocAuto');
+  if (autoBtn) autoBtn.classList.toggle('primary', loc.mode === 'auto');
+  setTxt('locGuardMeta', sec.armed ? (sec.note || 'Locked') : ('Auto (' + (loc.source || 'Device') + ')'));
 
   const tightZoom = Number.isFinite(acc) && acc <= 300;
   const key = lat.toFixed(4) + ',' + lon.toFixed(4) + (tightZoom ? 'Z' : 'W');
@@ -5521,6 +5605,86 @@ document.getElementById('btnLockGps').addEventListener('click', () => {
     alert(currentLang === 'en' ? 'GPS location permission denied or unavailable.' : 'Izin akses lokasi GPS ditolak atau tidak tersedia.');
   }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
 });
+
+// Auto Location Mode & Manual Location + Anti-Theft Geofence Modal
+(function initLocationGuardControls() {
+  const modal = document.getElementById('locModal');
+  const inpName = document.getElementById('locInpName');
+  const inpLat = document.getElementById('locInpLat');
+  const inpLon = document.getElementById('locInpLon');
+  const inpRad = document.getElementById('locInpRad');
+  const activeDev = () => (currentNode && currentNode !== 'all') ? currentNode : 'sonometri-esp32s3-01';
+
+  async function postLoc(payload) {
+    const res = await fetch('/api/location', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ device_id: activeDev(), ...payload })
+    });
+    const j = await res.json();
+    if (j && j.ok) {
+      lastMapKey = '';
+      if (j.location) updateLocationCard(j.location);
+      fetchHistoryOnce(true);
+    }
+    return j;
+  }
+
+  document.getElementById('btnLocAuto')?.addEventListener('click', async () => {
+    await postLoc({ action: 'unlock' });
+  });
+
+  document.getElementById('btnLocManual')?.addEventListener('click', () => {
+    const loc = lastData?.location;
+    if (loc) {
+      if (inpName) inpName.value = loc.anchor?.city || loc.city || '';
+      if (inpLat) inpLat.value = Number(loc.lat || -6.89056).toFixed(5);
+      if (inpLon) inpLon.value = Number(loc.lon || 107.61083).toFixed(5);
+      if (inpRad) inpRad.value = String(loc.anchor?.radius_m || 250);
+    }
+    if (modal) modal.classList.add('open');
+  });
+
+  const closeM = () => { if (modal) modal.classList.remove('open'); };
+  document.getElementById('btnLocModalClose')?.addEventListener('click', closeM);
+  modal?.addEventListener('click', e => { if (e.target === modal) closeM(); });
+
+  document.querySelectorAll('[data-loc-preset]').forEach(b => {
+    b.addEventListener('click', () => {
+      const [nm, lt, ln, rd] = b.dataset.locPreset.split('|');
+      if (inpName) inpName.value = nm;
+      if (inpLat) inpLat.value = lt;
+      if (inpLon) inpLon.value = ln;
+      if (inpRad) inpRad.value = rd;
+    });
+  });
+
+  document.getElementById('btnLocUseLive')?.addEventListener('click', () => {
+    const live = lastData?.location?.live || lastData?.location;
+    if (!live) return;
+    if (inpName) inpName.value = live.city || '';
+    if (inpLat) inpLat.value = Number(live.lat).toFixed(5);
+    if (inpLon) inpLon.value = Number(live.lon).toFixed(5);
+  });
+
+  document.getElementById('btnLocModalUnlock')?.addEventListener('click', async () => {
+    await postLoc({ action: 'unlock' });
+    closeM();
+  });
+
+  document.getElementById('btnLocModalSave')?.addEventListener('click', async () => {
+    const lat = Number(inpLat?.value);
+    const lon = Number(inpLon?.value);
+    const rad = Number(inpRad?.value) || 250;
+    const label = String(inpName?.value || '').trim();
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      alert('Isi Latitude dan Longitude yang valid.');
+      return;
+    }
+    await postLoc({ action: 'lock_manual', lat, lon, radius_m: rad, label });
+    closeM();
+  });
+})();
 
 function updateStorageCard(st) {
   if (!st) return;
@@ -5880,16 +6044,36 @@ function renderDataStatsMetrics() {
   const picked = window.dsAllRows.filter(r => window.dsSelectedKeys.has(String(r.ts_ms)));
   const la = picked.map(r => Number(r.laeq_db)).filter(Number.isFinite);
   const lz = picked.map(r => Number(r.lzeq_db)).filter(Number.isFinite);
-  const cEl = document.getElementById('dsCount');
-  if (cEl) cEl.textContent = picked.length + ' / ' + window.dsAllRows.length;
-  const eEl = document.getElementById('dsEnergyMean');
-  if (eEl) eEl.textContent = la.length ? (fmtNum(calcEnergyMean(la), 1) + ' / ' + fmtNum(calcEnergyMean(lz), 1)) : '-';
-  const aEl = document.getElementById('dsArithMean');
-  if (aEl) aEl.textContent = la.length ? (fmtNum(calcArithMean(la), 1) + ' / ' + fmtNum(calcArithMean(lz), 1)) : '-';
-  const mEl = document.getElementById('dsMedian');
-  if (mEl) mEl.textContent = la.length ? (fmtNum(calcMedian(la), 1) + ' / ' + fmtNum(calcMedian(lz), 1)) : '-';
-  const mmEl = document.getElementById('dsMinMax');
-  if (mmEl) mmEl.textContent = la.length ? ('Min ' + Math.min(...la).toFixed(1) + ' / Maks ' + Math.max(...la).toFixed(1) + ' dBA') : 'Min - / Maks -';
+  const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setT('dsCount', picked.length + ' of ' + window.dsAllRows.length + ' selected');
+  if (la.length) {
+    const laMean = calcEnergyMean(la);
+    const lzMean = lz.length ? calcEnergyMean(lz) : null;
+    const laMed = calcMedian(la);
+    const lzMed = lz.length ? calcMedian(lz) : null;
+    const over55 = (la.filter(v => v >= 55).length / la.length) * 100;
+    const over70 = (la.filter(v => v >= 70).length / la.length) * 100;
+    setT('sAvg', fmtNum(laMean, 1) + ' dBA');
+    setT('sMinMax', 'Range: ' + Math.min(...la).toFixed(1) + ' - ' + Math.max(...la).toFixed(1) + ' dBA');
+    setT('dsLzMean', lzMean !== null ? (fmtNum(lzMean, 1) + ' dBZ') : '-');
+    const diff = (lzMean !== null && laMean !== null) ? (lzMean - laMean) : null;
+    setT('dsLzDelta', diff !== null ? ('LZeq - LAeq: ' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' dB') : 'LZeq - LAeq: -');
+    setT('dsMedian', fmtNum(laMed, 1) + ' dBA');
+    setT('dsMedianLz', lzMed !== null ? ('LZeq Median: ' + fmtNum(lzMed, 1) + ' dBZ') : 'LZeq Median: -');
+    setT('sOver55', over55.toFixed(1) + '%');
+    setT('sOver70', 'Severe (> 70 dBA): ' + over70.toFixed(1) + '%');
+    setT('dsArithMean', 'LAeq ' + fmtNum(calcArithMean(la), 1) + ' dBA, LZeq ' + (lz.length ? fmtNum(calcArithMean(lz), 1) : '-') + ' dBZ');
+  } else {
+    setT('sAvg', '- dBA');
+    setT('sMinMax', 'Range: -');
+    setT('dsLzMean', '- dBZ');
+    setT('dsLzDelta', 'LZeq - LAeq: -');
+    setT('dsMedian', '- dBA');
+    setT('dsMedianLz', 'LZeq Median: -');
+    setT('sOver55', '0.0%');
+    setT('sOver70', 'Severe (> 70 dBA): 0.0%');
+    setT('dsArithMean', '-');
+  }
 }
 
 function populateDsBuckets() {
