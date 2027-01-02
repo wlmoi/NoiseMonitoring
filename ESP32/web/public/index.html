@@ -2301,12 +2301,12 @@ body.auth-locked{overflow:hidden}
             </span>
             <span class="hdr-more-tag">API</span>
           </a>
-          <a class="hdr-more-item" href="/api/alerts" target="_blank" rel="noopener" role="menuitem">
+          <a class="hdr-more-item" href="/api/alerts" target="_blank" rel="noopener" role="menuitem" title="Cek status notifikasi kebisingan (>= 75 dBA) dan Anti-Theft">
             <span class="hdr-more-ic">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-              <span>Alert Status</span>
+              <span>Alert &amp; Notifikasi</span>
             </span>
-            <span class="hdr-more-tag">Rp 0</span>
+            <span class="hdr-more-tag" id="hdrAlertTag">75 dBA</span>
           </a>
           <div class="hdr-more-sep"></div>
           <button class="hdr-more-item danger" id="btnLogout" type="button" role="menuitem">
@@ -2556,7 +2556,7 @@ body.auth-locked{overflow:hidden}
           <span style="opacity:.65">Node</span>
           <span class="mono" id="sMem">0 KiB RAM</span>
         </div>
-        <a class="data-alert-pill off" id="dataAlertPill" href="/api/alerts" target="_blank" rel="noopener" title="Status kanal notifikasi real-time Rp 0 (Noise + Anti-Theft)">
+        <a class="data-alert-pill off" id="dataAlertPill" href="/api/alerts" target="_blank" rel="noopener" title="Status notifikasi real-time saat bising >= 75 dBA atau alat berpindah (Anti-Theft)">
           <span class="adot"></span>
           <span id="dataAlertTxt">Alert: Checking...</span>
         </a>
@@ -3371,8 +3371,8 @@ body.auth-locked{overflow:hidden}
           </div>
           <div class="about-dv-card">
             <div class="about-dv-k">Alert &amp; Geofence</div>
-            <div class="about-dv-v">Rp 0 Selamanya</div>
-            <div class="about-dv-s">Noise 75/72 dBA + Anti-Theft (ntfy / PR #3)</div>
+            <div class="about-dv-v">75/72 dBA + Guard</div>
+            <div class="about-dv-s">Notifikasi HP real-time gratis (ntfy.sh / PR #3) &amp; Anti-Theft</div>
           </div>
         </div>
       </div>
@@ -4566,13 +4566,16 @@ async function refreshAlertStatusPill() {
     if (!r.ok) return;
     const d = await r.json();
     const ch = Array.isArray(d?.configured_channels) ? d.configured_channels : [];
+    const hdrTag = document.getElementById('hdrAlertTag');
     if (d?.enabled && ch.length > 0) {
       pill.classList.remove('off');
       const label = ch.map(c => c.replace('_push', '').replace('_bot', '').replace('_whatsapp', ' WA')).join(' + ');
       txt.textContent = 'Alert: ' + label + ' (' + (d.threshold_dba || 75) + ' dBA)';
+      if (hdrTag) hdrTag.textContent = 'ON ' + (d.threshold_dba || 75) + ' dBA';
     } else {
       pill.classList.add('off');
-      txt.textContent = 'Alert: Queue Ready';
+      txt.textContent = 'Alert: Standby';
+      if (hdrTag) hdrTag.textContent = 'Standby';
     }
   } catch {}
 }
