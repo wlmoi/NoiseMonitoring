@@ -1228,9 +1228,11 @@ body.auth-locked{overflow:hidden}
 }
 #sec-about .about-slim-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #sec-about .about-slim-pill{
-  font-family:var(--mono);font-size:.68rem;font-weight:700;color:#334155;
-  background:#f8fafc;border:1px solid var(--ab-border);padding:3px 8px;border-radius:999px;
+  font-family:var(--mono);font-size:.68rem;font-weight:800;color:#0f172a;
+  background:#e6f1fc;border:1.5px solid #000000;padding:3px 9px;border-radius:999px;
 }
+#sec-about .about-slim-pill.p2{background:#e3f5fd}
+#sec-about .about-slim-pill.p3{background:#fef3c7}
 #sec-about .about-slim-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 #sec-about .about-deck{
   background:#ffffff;border:1px solid var(--ab-border);border-radius:18px;
@@ -1258,20 +1260,27 @@ body.auth-locked{overflow:hidden}
 #sec-about .about-panel{display:none}
 #sec-about .about-panel.active{display:block;animation:aboutPanelIn .22s var(--ab-ease)}
 @keyframes aboutPanelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-#sec-about .about-ov-svg{
-  background:linear-gradient(180deg,#f8fbff 0%,#f1f6fc 100%);border:1px solid var(--ab-border);border-radius:13px;padding:12px;margin-bottom:11px;overflow-x:auto;
+#sec-about .about-bd-stack{display:flex;flex-direction:column;gap:12px}
+#sec-about .about-bd-card{
+  background:#ffffff;border:2px solid #000000;border-radius:12px;overflow:hidden;
+  box-shadow:0 3px 0 rgba(0,0,0,.92);
 }
-#sec-about .about-ov-svg svg{display:block;width:100%;height:auto;min-width:620px;filter:drop-shadow(0 3px 8px rgba(15,23,42,.05))}
-#sec-about .about-ov-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-#sec-about .about-ov-card{
-  background:#ffffff;border:1px solid var(--ab-border);border-top:3px solid #0054a6;
-  border-radius:12px;padding:11px 12px;box-shadow:0 1px 3px rgba(15,23,42,.04);
-  transition:transform .18s var(--ab-ease),box-shadow .18s var(--ab-ease),border-color .18s;
+#sec-about .about-bd-hdr{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:8px 13px;background:#1b2a6b;color:#ffffff;border-bottom:2px solid #000000;
 }
-#sec-about .about-ov-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.08);border-color:var(--ab-border-strong)}
-#sec-about .about-ov-card.c2{border-top-color:#0891b2}
-#sec-about .about-ov-card.c3{border-top-color:#d97706}
-#sec-about .about-ov-card.c4{border-top-color:#059669}
+#sec-about .about-bd-hdr.sw{background:#0054a6}
+#sec-about .about-bd-ht{
+  display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+}
+#sec-about .about-bd-tag{
+  font-family:var(--mono);font-size:.66rem;font-weight:800;padding:2px 8px;border-radius:999px;
+  background:#ffffff;color:#0f172a;border:1.5px solid #000000;
+}
+#sec-about .about-bd-canvas{
+  background:#f7faff;padding:10px 12px;overflow-x:auto;
+}
+#sec-about .about-bd-canvas svg{display:block;width:100%;height:auto;min-width:740px}
 #sec-about .about-ov-k{font-family:var(--mono);font-size:.64rem;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.04em}
 #sec-about .about-ov-v{font-size:.86rem;font-weight:800;color:#0f172a;margin:3px 0 2px}
 #sec-about .about-ov-s{font-size:.73rem;color:#475569;line-height:1.4}
@@ -2333,8 +2342,8 @@ body.auth-locked{overflow:hidden}
         <h2 class="about-slim-title" data-i18n="about_title">Tentang Instrumen Pemantau Kebisingan SONOMETRI</h2>
         <div class="about-slim-pills">
           <span class="about-slim-pill">3x ESP32-S3 N16R8</span>
-          <span class="about-slim-pill">31 Band (20 Hz - 20 kHz)</span>
-          <span class="about-slim-pill">Rp 0 Forever Alerts</span>
+          <span class="about-slim-pill p2">31 Band (20 Hz - 20 kHz)</span>
+          <span class="about-slim-pill p3">Rp 0 Forever Alerts</span>
         </div>
       </div>
       <div class="about-slim-r">
@@ -2464,77 +2473,239 @@ body.auth-locked{overflow:hidden}
         </div>
       </div>
 
-      <!-- TAB 1: OVERVIEW & ARSITEKTUR END-TO-END (DEFAULT ACTIVE) -->
+      <!-- TAB 1: DUAL BLOCK DIAGRAMS (HARDWARE + SOFTWARE/CLOUD, CRISP BLACK BORDERS & ITB WEBSITE PALETTE) -->
       <div class="about-panel active" id="aboutPanel-overview" role="tabpanel">
-        <div class="about-ov-svg">
-          <svg viewBox="0 0 880 176" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram Blok Arsitektur End-to-End SONOMETRI">
-            <rect x="8" y="18" width="196" height="140" rx="12" fill="#e8f1fb" stroke="#0054a6" stroke-width="2"/>
-            <text x="106" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">01 EDGE - 3 NODE ESP32-S3</text>
-            <text x="106" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">INMP441 + OLED SH1106</text>
-            <text x="106" y="84" text-anchor="middle" font-size="9.5" fill="#334155">48 kHz 24-Bit - 31 Band IIR</text>
-            <text x="106" y="102" text-anchor="middle" font-size="9.5" fill="#334155">Concept C (Tonal / Impulsif)</text>
-            <text x="106" y="122" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0054a6">LittleFS 16 Hari CRC32</text>
-            <text x="106" y="140" text-anchor="middle" font-size="9" fill="#475569">Node-1 / Node-2 / Node-3</text>
+        <div class="about-bd-stack">
+          <!-- DIAGRAM 1: HARDWARE BLOCK DIAGRAM -->
+          <div class="about-bd-card">
+            <div class="about-bd-hdr">
+              <span class="about-bd-ht">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                <span>01 - Hardware Block Diagram (3 Node Otonom SONOMETRI)</span>
+              </span>
+              <span class="about-bd-tag">ESP32-S3-WROOM-1-N16R8</span>
+            </div>
+            <div class="about-bd-canvas">
+              <svg viewBox="0 0 960 226" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hardware Block Diagram SONOMETRI">
+                <!-- LEFT: SENSORS & POWER -->
+                <rect x="10" y="14" width="218" height="58" rx="8" fill="#e6f1fc" stroke="#000000" stroke-width="1.8"/>
+                <text x="119" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">MIC (DIGITAL I2S)</text>
+                <text x="119" y="49" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">MEMS I2S0 - 48 kHz 24-Bit</text>
+                <text x="119" y="63" text-anchor="middle" font-size="9" fill="#0054a6">SCK: GPIO40 | WS: GPIO41 | SD: GPIO1</text>
 
-            <path d="M204 88H226" stroke="#0054a6" stroke-width="2.2"/>
-            <polygon points="226,88 218,83 218,93" fill="#0054a6"/>
+                <rect x="10" y="84" width="218" height="56" rx="8" fill="#e3f5fd" stroke="#000000" stroke-width="1.8"/>
+                <text x="119" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">GPS u-blox (OPSIONAL)</text>
+                <text x="119" y="119" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">UART1 9600 Baud (NMEA GGA/RMC)</text>
+                <text x="119" y="132" text-anchor="middle" font-size="9" fill="#0054a6">RX: GPIO14 | TX: GPIO2 (Akurasi &lt; 10 m)</text>
 
-            <rect x="228" y="18" width="196" height="140" rx="12" fill="#eef2ff" stroke="#1b2a6b" stroke-width="2"/>
-            <text x="326" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">02 VERCEL SERVERLESS</text>
-            <text x="326" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">6 Endpoint API Produksi</text>
-            <text x="326" y="84" text-anchor="middle" font-size="9.5" fill="#334155">POST /api/ingest &amp; /location</text>
-            <text x="326" y="102" text-anchor="middle" font-size="9.5" fill="#334155">GET /api/history &amp; /export.csv</text>
-            <text x="326" y="122" text-anchor="middle" font-size="9.5" fill="#334155">GET /api/metrics &amp; /api/alerts</text>
-            <text x="326" y="140" text-anchor="middle" font-size="9" font-weight="700" fill="#0054a6">Token: SONOMETRI_ALERT_KEY</text>
+                <rect x="10" y="152" width="218" height="60" rx="8" fill="#fef3c7" stroke="#000000" stroke-width="1.8"/>
+                <text x="119" y="172" text-anchor="middle" font-size="11" font-weight="800" fill="#92400e">DAYA 5V/3.3V + INA219</text>
+                <text x="119" y="187" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">Powerbank 10 Ah USB-C + Star 3.3V</text>
+                <text x="119" y="201" text-anchor="middle" font-size="9" fill="#92400e">Sensor Baterai INA219 (I2C 0x40)</text>
 
-            <path d="M424 88H446" stroke="#0891b2" stroke-width="2.2"/>
-            <polygon points="446,88 438,83 438,93" fill="#0891b2"/>
+                <!-- ARROWS LEFT -> MCU -->
+                <line x1="228" y1="43" x2="282" y2="43" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="282,43 273,38 273,48" fill="#000000"/>
+                <text x="255" y="37" text-anchor="middle" font-size="8.5" font-weight="800" fill="#000000">I2S0</text>
 
-            <rect x="448" y="18" width="192" height="140" rx="12" fill="#ecfeff" stroke="#0891b2" stroke-width="2"/>
-            <text x="544" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#0e7490">03 NEON POSTGRESQL 16</text>
-            <text x="544" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">5 Tabel Permanen + Cache</text>
-            <text x="544" y="84" text-anchor="middle" font-size="9.5" fill="#334155">suara_readings &amp; live_spectrum</text>
-            <text x="544" y="102" text-anchor="middle" font-size="9.5" fill="#334155">suara_wifi_anchors (Geofence)</text>
-            <text x="544" y="122" text-anchor="middle" font-size="9.5" fill="#334155">suara_alert_cursor &amp; queue</text>
-            <text x="544" y="140" text-anchor="middle" font-size="9" font-weight="700" fill="#0e7490">L1/L2 Cache Hemat Egress 98.9%</text>
+                <line x1="228" y1="112" x2="282" y2="112" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="282,112 273,107 273,117" fill="#000000"/>
+                <text x="255" y="106" text-anchor="middle" font-size="8.5" font-weight="800" fill="#000000">UART1</text>
 
-            <path d="M640 60H664" stroke="#0054a6" stroke-width="2.2"/>
-            <polygon points="664,60 656,55 656,65" fill="#0054a6"/>
-            <path d="M640 120H664" stroke="#059669" stroke-width="2.2"/>
-            <polygon points="664,120 656,115 656,125" fill="#059669"/>
+                <line x1="228" y1="182" x2="282" y2="182" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="282,182 273,177 273,187" fill="#000000"/>
+                <text x="255" y="176" text-anchor="middle" font-size="8.5" font-weight="800" fill="#000000">3V3 / I2C</text>
 
-            <rect x="666" y="18" width="206" height="64" rx="11" fill="#ffffff" stroke="#0054a6" stroke-width="2"/>
-            <text x="769" y="39" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1b2a6b">04A WEB DASHBOARD &amp; EXCEL</text>
-            <text x="769" y="56" text-anchor="middle" font-size="9.5" fill="#334155">SLM, DATA Zero-Scroll, Peta</text>
-            <text x="769" y="71" text-anchor="middle" font-size="9" font-weight="700" fill="#0054a6">CSV 46 Kolom (20 Hz - 20 kHz)</text>
+                <!-- CENTER: ESP32-S3 MCU CORE -->
+                <rect x="284" y="14" width="352" height="198" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2.2"/>
+                <path d="M284 24 C284 18 288 14 294 14 H626 C632 14 636 18 636 24 V44 H284 Z" fill="#1b2a6b" stroke="#000000" stroke-width="1.8"/>
+                <text x="460" y="33" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">ESP32-S3-WROOM-1-N16R8 (SINGLE-CHIP MCU)</text>
 
-            <rect x="666" y="94" width="206" height="64" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
-            <text x="769" y="115" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">04B ALERT Rp 0 + ANTI-THEFT</text>
-            <text x="769" y="132" text-anchor="middle" font-size="9.5" fill="#064e3b">ntfy.sh Multi-HP + Telegram + WA</text>
-            <text x="769" y="147" text-anchor="middle" font-size="9" font-weight="700" fill="#059669">Noise 75/72 dBA + Geofence</text>
-          </svg>
-        </div>
+                <rect x="296" y="54" width="158" height="68" rx="7" fill="#e6f1fc" stroke="#000000" stroke-width="1.6"/>
+                <text x="375" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#1b2a6b">Dual-Core LX7 240 MHz</text>
+                <text x="375" y="88" text-anchor="middle" font-size="9" fill="#0f172a">Core 1: GDMA + 31-Band DSP</text>
+                <text x="375" y="102" text-anchor="middle" font-size="9" fill="#0f172a">Core 0: Wi-Fi TLS + SNTP</text>
+                <text x="375" y="115" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0054a6">Beban CPU 37,7% | 0 Drop</text>
 
-        <div class="about-ov-grid">
-          <div class="about-ov-card">
-            <div class="about-ov-k">01 Edge DSP (3 Node)</div>
-            <div class="about-ov-v">31 Band IIR (20 Hz - 20 kHz)</div>
-            <div class="about-ov-s">1.872 B filter SRAM, 7,98 MB PSRAM bebas, rekap 60s UTC + LittleFS 16 hari offline.</div>
+                <rect x="466" y="54" width="158" height="68" rx="7" fill="#e3f5fd" stroke="#000000" stroke-width="1.6"/>
+                <text x="545" y="72" text-anchor="middle" font-size="10" font-weight="800" fill="#1b2a6b">Internal SRAM 512 KiB</text>
+                <text x="545" y="88" text-anchor="middle" font-size="9" fill="#0f172a">Filter 31 Pita: 1.872 Byte</text>
+                <text x="545" y="102" text-anchor="middle" font-size="9" fill="#0f172a">Buffer DMA I2S + Stack TLS</text>
+                <text x="545" y="115" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0054a6">Real-Time Bebas Cache-Miss</text>
+
+                <rect x="296" y="132" width="158" height="68" rx="7" fill="#e6f0f7" stroke="#000000" stroke-width="1.6"/>
+                <text x="375" y="150" text-anchor="middle" font-size="10" font-weight="800" fill="#1b2a6b">Octal PSRAM 8 MiB</text>
+                <text x="375" y="166" text-anchor="middle" font-size="9" fill="#0f172a">Bus OPI 80 MHz (GPIO 35-37)</text>
+                <text x="375" y="180" text-anchor="middle" font-size="9" fill="#0f172a">7,98 MiB Bebas (98,2%)</text>
+                <text x="375" y="193" text-anchor="middle" font-size="8.5" font-weight="700" fill="#457B9D">Headroom Sampling &amp; TinyML</text>
+
+                <rect x="466" y="132" width="158" height="68" rx="7" fill="#fef3c7" stroke="#000000" stroke-width="1.6"/>
+                <text x="545" y="150" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e">SPI Flash 16 MiB</text>
+                <text x="545" y="166" text-anchor="middle" font-size="9" fill="#0f172a">Firmware App: 1,33 MB (42%)</text>
+                <text x="545" y="180" text-anchor="middle" font-size="9" fill="#0f172a">LittleFS 9,87 MB (CRC32)</text>
+                <text x="545" y="193" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400e">Rekam Offline 16 - 17 Hari</text>
+
+                <!-- ARROWS MCU -> RIGHT -->
+                <line x1="636" y1="44" x2="692" y2="44" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="692,44 683,39 683,49" fill="#000000"/>
+                <text x="664" y="38" text-anchor="middle" font-size="8.5" font-weight="800" fill="#000000">I2C 0x3C</text>
+
+                <line x1="636" y1="112" x2="692" y2="112" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="692,112 683,107 683,117" fill="#000000"/>
+                <text x="664" y="106" text-anchor="middle" font-size="8.5" font-weight="800" fill="#000000">2.4 GHz</text>
+
+                <line x1="636" y1="182" x2="692" y2="182" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="692,182 683,177 683,187" fill="#000000"/>
+                <text x="664" y="176" text-anchor="middle" font-size="8.5" font-weight="800" fill="#000000">x3 Unit</text>
+
+                <!-- RIGHT: DISPLAY, WIRELESS & FLEET -->
+                <rect x="694" y="14" width="256" height="58" rx="8" fill="#e3f5fd" stroke="#000000" stroke-width="1.8"/>
+                <text x="822" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">OLED DISPLAY</text>
+                <text x="822" y="49" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">SDA: GPIO47 | SCL: GPIO21 (400 kHz)</text>
+                <text x="822" y="63" text-anchor="middle" font-size="9" fill="#0054a6">Low-EMI Mode - Refresh Sinkron 10s</text>
+
+                <rect x="694" y="84" width="256" height="56" rx="8" fill="#e6f1fc" stroke="#000000" stroke-width="1.8"/>
+                <text x="822" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#1b2a6b">WI-FI 2.4 GHz + SCAN BSSID</text>
+                <text x="822" y="119" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">HTTPS TLS 1.3 + WPA2-EAP / Hotspot</text>
+                <text x="822" y="132" text-anchor="middle" font-size="9" fill="#0054a6">Pindai MAC AP Sekitar (WPS Geofence)</text>
+
+                <rect x="694" y="152" width="256" height="60" rx="8" fill="#0054a6" stroke="#000000" stroke-width="1.8"/>
+                <text x="822" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">ARMADA 3 NODE (1 FIRMWARE)</text>
+                <text x="822" y="188" text-anchor="middle" font-size="9" font-weight="700" fill="#e3f5fd">Node-1 (esp32s3-01) | Node-2 (esp32s3-02)</text>
+                <text x="822" y="202" text-anchor="middle" font-size="9" font-weight="700" fill="#fef3c7">Node-3 (esp32s3-03) - Daya &lt; 0,85 W/Node</text>
+              </svg>
+            </div>
           </div>
-          <div class="about-ov-card c2">
-            <div class="about-ov-k">02 Cloud &amp; Ekspor Data</div>
-            <div class="about-ov-v">Vercel + Neon PG 16</div>
-            <div class="about-ov-s">Live tick 10s atomik, diurnal 24H WIB di SQL, CSV 46 kolom Excel, hemat egress 98,9%.</div>
-          </div>
-          <div class="about-ov-card c3">
-            <div class="about-ov-k">03 Lokasi &amp; Anti-Theft</div>
-            <div class="about-ov-v">Dual-Coord Geofence</div>
-            <div class="about-ov-s">Anchor terpasang (Auto/GPS/Manual) vs posisi live (GPS/Wi-Fi BSSID) + deteksi shock 105 dB.</div>
-          </div>
-          <div class="about-ov-card c4">
-            <div class="about-ov-k">04 Notifikasi Multi-HP</div>
-            <div class="about-ov-v">ntfy.sh Rp 0 Selamanya</div>
-            <div class="about-ov-s">Hysteresis 75/72 dBA anti-spam, open-source multi-HP serentak, backup Telegram &amp; OpenWA PR #3.</div>
+
+          <!-- DIAGRAM 2: SOFTWARE & CLOUD BACKEND BLOCK DIAGRAM -->
+          <div class="about-bd-card">
+            <div class="about-bd-hdr sw">
+              <span class="about-bd-ht">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                <span>02 - Software, DSP &amp; Cloud Backend Block Diagram</span>
+              </span>
+              <span class="about-bd-tag">Vercel + Neon PG 16 + Rp 0 Alerts</span>
+            </div>
+            <div class="about-bd-canvas">
+              <svg viewBox="0 0 960 264" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Software dan Cloud Backend Block Diagram SONOMETRI">
+                <!-- STAGE 1: ON-EDGE DSP -->
+                <rect x="10" y="14" width="206" height="236" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+                <path d="M10 24 C10 18 14 14 20 14 H206 C212 14 216 18 216 24 V42 H10 Z" fill="#1b2a6b" stroke="#000000" stroke-width="1.8"/>
+                <text x="113" y="32" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">01 EDGE FIRMWARE &amp; DSP</text>
+
+                <rect x="20" y="52" width="186" height="42" rx="6" fill="#e6f1fc" stroke="#000000" stroke-width="1.5"/>
+                <text x="113" y="69" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1b2a6b">IEC 61672 Pembobotan A / Z</text>
+                <text x="113" y="84" text-anchor="middle" font-size="8.8" fill="#0f172a">LAeq, LZeq, LAFmax, L10, L90</text>
+
+                <rect x="20" y="101" width="186" height="42" rx="6" fill="#e3f5fd" stroke="#000000" stroke-width="1.5"/>
+                <text x="113" y="118" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1b2a6b">31-Band 1/3 Oktaf IIR</text>
+                <text x="113" y="133" text-anchor="middle" font-size="8.8" fill="#0f172a">20 Hz - 20 kHz (1.872 B SRAM)</text>
+
+                <rect x="20" y="150" width="186" height="42" rx="6" fill="#e6f0f7" stroke="#000000" stroke-width="1.5"/>
+                <text x="113" y="167" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1b2a6b">Concept C &amp; UTC Gate (:00)</text>
+                <text x="113" y="182" text-anchor="middle" font-size="8.8" fill="#0f172a">Tonal / LFN / Impulsif - Rekap 60s</text>
+
+                <rect x="20" y="199" width="186" height="42" rx="6" fill="#fef3c7" stroke="#000000" stroke-width="1.5"/>
+                <text x="113" y="216" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400e">Buffer LittleFS 16 Hari</text>
+                <text x="113" y="231" text-anchor="middle" font-size="8.8" fill="#0f172a">CRC32 + Retry + Live Tick 10s</text>
+
+                <!-- ARROWS 1 -> 2 -->
+                <line x1="216" y1="86" x2="250" y2="86" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="250,86 241,81 241,91" fill="#000000"/>
+                <text x="233" y="79" text-anchor="middle" font-size="8" font-weight="800" fill="#000000">HTTPS</text>
+
+                <line x1="216" y1="184" x2="250" y2="184" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="250,184 241,179 241,189" fill="#000000"/>
+                <text x="233" y="177" text-anchor="middle" font-size="8" font-weight="800" fill="#000000">BSSID</text>
+
+                <!-- STAGE 2: VERCEL SERVERLESS API -->
+                <rect x="252" y="14" width="208" height="236" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+                <path d="M252 24 C252 18 256 14 262 14 H450 C456 14 460 18 460 24 V42 H252 Z" fill="#0054a6" stroke="#000000" stroke-width="1.8"/>
+                <text x="356" y="32" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">02 VERCEL SERVERLESS API</text>
+
+                <rect x="262" y="52" width="188" height="42" rx="6" fill="#e6f1fc" stroke="#000000" stroke-width="1.5"/>
+                <text x="356" y="69" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1b2a6b">POST /api/ingest</text>
+                <text x="356" y="84" text-anchor="middle" font-size="8.8" fill="#0f172a">Validasi 60s, Live 10s, Geo WPS</text>
+
+                <rect x="262" y="101" width="188" height="42" rx="6" fill="#e3f5fd" stroke="#000000" stroke-width="1.5"/>
+                <text x="356" y="118" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1b2a6b">GET &amp; POST /api/location</text>
+                <text x="356" y="133" text-anchor="middle" font-size="8.8" fill="#0f172a">Dual-Coord (Auto / GPS / Manual)</text>
+
+                <rect x="262" y="150" width="188" height="42" rx="6" fill="#e6f0f7" stroke="#000000" stroke-width="1.5"/>
+                <text x="356" y="167" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1b2a6b">GET /api/history &amp; /export</text>
+                <text x="356" y="182" text-anchor="middle" font-size="8.8" fill="#0f172a">Diurnal 24H WIB + CSV 46 Kolom</text>
+
+                <rect x="262" y="199" width="188" height="42" rx="6" fill="#fde8ec" stroke="#000000" stroke-width="1.5"/>
+                <text x="356" y="216" text-anchor="middle" font-size="9.5" font-weight="800" fill="#9B1B30">/api/alerts &amp; /api/metrics</text>
+                <text x="356" y="231" text-anchor="middle" font-size="8.8" fill="#0f172a">Token: SONOMETRI_ALERT_KEY</text>
+
+                <!-- ARROWS 2 -> 3 -->
+                <line x1="460" y1="86" x2="494" y2="86" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="494,86 485,81 485,91" fill="#000000"/>
+                <text x="477" y="79" text-anchor="middle" font-size="8" font-weight="800" fill="#000000">SQL</text>
+
+                <line x1="460" y1="184" x2="494" y2="184" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="494,184 485,179 485,189" fill="#000000"/>
+                <text x="477" y="177" text-anchor="middle" font-size="8" font-weight="800" fill="#000000">EVAL</text>
+
+                <!-- STAGE 3: NEON POSTGRESQL 16 & ALERT ENGINE -->
+                <rect x="496" y="14" width="212" height="236" rx="10" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+                <path d="M496 24 C496 18 500 14 506 14 H698 C704 14 708 18 708 24 V42 H496 Z" fill="#457B9D" stroke="#000000" stroke-width="1.8"/>
+                <text x="602" y="32" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">03 NEON PG 16 &amp; ENGINE</text>
+
+                <rect x="506" y="52" width="192" height="50" rx="6" fill="#e3f5fd" stroke="#000000" stroke-width="1.5"/>
+                <text x="602" y="68" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1b2a6b">Data &amp; Lokasi (3 Tabel)</text>
+                <text x="602" y="82" text-anchor="middle" font-size="8.6" fill="#0f172a">suara_readings &amp; live_spectrum</text>
+                <text x="602" y="95" text-anchor="middle" font-size="8.6" fill="#0054a6">suara_wifi_anchors (Geofence)</text>
+
+                <rect x="506" y="109" width="192" height="36" rx="6" fill="#e6f0f7" stroke="#000000" stroke-width="1.5"/>
+                <text x="602" y="124" text-anchor="middle" font-size="9.3" font-weight="800" fill="#1b2a6b">L1/L2 Cache Egress Shield</text>
+                <text x="602" y="138" text-anchor="middle" font-size="8.6" fill="#0f172a">Hemat Transfer Cloud 98,9%</text>
+
+                <rect x="506" y="152" width="192" height="44" rx="6" fill="#fde8ec" stroke="#000000" stroke-width="1.5"/>
+                <text x="602" y="168" text-anchor="middle" font-size="9.5" font-weight="800" fill="#9B1B30">Hysteresis &amp; Anti-Theft</text>
+                <text x="602" y="182" text-anchor="middle" font-size="8.6" fill="#0f172a">Noise 75/72 dBA + Geofence</text>
+                <text x="602" y="193" text-anchor="middle" font-size="8.3" fill="#9B1B30">Deteksi Shock &gt;= 105 dB</text>
+
+                <rect x="506" y="203" width="192" height="38" rx="6" fill="#fef3c7" stroke="#000000" stroke-width="1.5"/>
+                <text x="602" y="219" text-anchor="middle" font-size="9.5" font-weight="800" fill="#92400e">Alert State &amp; Queue (2 Tabel)</text>
+                <text x="602" y="233" text-anchor="middle" font-size="8.6" fill="#0f172a">suara_alert_cursor &amp; queue</text>
+
+                <!-- ARROWS 3 -> 4 (3 CLEAN PARALLEL HORIZONTAL LANES, ZERO CROSSING) -->
+                <line x1="708" y1="54" x2="744" y2="54" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="744,54 735,49 735,59" fill="#000000"/>
+                <text x="726" y="47" text-anchor="middle" font-size="8" font-weight="800" fill="#000000">JSON</text>
+
+                <line x1="708" y1="138" x2="744" y2="138" stroke="#000000" stroke-width="1.8"/>
+                <polygon points="744,138 735,133 735,143" fill="#000000"/>
+                <text x="726" y="131" text-anchor="middle" font-size="8" font-weight="800" fill="#000000">PUSH</text>
+
+                <line x1="708" y1="216" x2="744" y2="216" stroke="#000000" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <polygon points="744,216 735,211 735,221" fill="#000000"/>
+                <text x="726" y="209" text-anchor="middle" font-size="8" font-weight="800" fill="#000000">PULL</text>
+
+                <!-- STAGE 4: OUTPUTS & MULTI-HP NOTIFICATIONS -->
+                <rect x="746" y="14" width="204" height="74" rx="9" fill="#e6f1fc" stroke="#000000" stroke-width="2"/>
+                <path d="M746 23 C746 18 750 14 755 14 H941 C946 14 950 18 950 23 V36 H746 Z" fill="#1b2a6b" stroke="#000000" stroke-width="1.6"/>
+                <text x="848" y="29" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">04A WEB DASHBOARD &amp; EXCEL</text>
+                <text x="848" y="54" text-anchor="middle" font-size="9.3" font-weight="700" fill="#0f172a">SLM, DATA Zero-Scroll, Peta</text>
+                <text x="848" y="69" text-anchor="middle" font-size="9" fill="#0054a6">CSV 46 Kolom (20 Hz - 20 kHz)</text>
+                <text x="848" y="82" text-anchor="middle" font-size="8.5" fill="#475569">Grafana Prometheus /api/metrics</text>
+
+                <rect x="746" y="98" width="204" height="74" rx="9" fill="#e3f5fd" stroke="#000000" stroke-width="2"/>
+                <path d="M746 107 C746 102 750 98 755 98 H941 C946 98 950 102 950 107 V120 H746 Z" fill="#0054a6" stroke="#000000" stroke-width="1.6"/>
+                <text x="848" y="113" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">04B UTAMA: ntfy.sh (Rp 0)</text>
+                <text x="848" y="138" text-anchor="middle" font-size="9.3" font-weight="700" fill="#0f172a">Rp 0 Selamanya - Open Source</text>
+                <text x="848" y="153" text-anchor="middle" font-size="9" fill="#0054a6">Broadcast Multi-HP Android/iOS</text>
+                <text x="848" y="166" text-anchor="middle" font-size="8.5" fill="#475569">Tap Notifikasi -&gt; Buka Dashboard</text>
+
+                <rect x="746" y="182" width="204" height="68" rx="9" fill="#fef3c7" stroke="#000000" stroke-width="2"/>
+                <path d="M746 191 C746 186 750 182 755 182 H941 C946 182 950 186 950 191 V204 H746 Z" fill="#9B1B30" stroke="#000000" stroke-width="1.6"/>
+                <text x="848" y="197" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">04C ADAPTER BACKUP &amp; PR #3</text>
+                <text x="848" y="221" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0f172a">Telegram Bot (Rp 0) &amp; CallMeBot</text>
+                <text x="848" y="236" text-anchor="middle" font-size="9" fill="#9B1B30">OpenWA PR #3 (Cloud Pull WA Grup)</text>
+              </svg>
+            </div>
           </div>
         </div>
       </div>
@@ -2630,7 +2801,7 @@ body.auth-locked{overflow:hidden}
             <div class="pin-toolbar">
               <div class="btn-grp">
                 <button class="btn primary" type="button" data-pin-focus="all" data-i18n="pf_all">Semua Pin</button>
-                <button class="btn" type="button" data-pin-focus="mic" data-i18n="pf_mic">INMP441 (40, 41, 1)</button>
+                <button class="btn" type="button" data-pin-focus="mic" data-i18n="pf_mic">MIC (40, 41, 1)</button>
                 <button class="btn" type="button" data-pin-focus="oled" data-i18n="pf_oled">OLED (47, 21)</button>
                 <button class="btn" type="button" data-pin-focus="pwr" data-i18n="pf_pwr">Daya (3V3, 5V)</button>
               </div>
@@ -2658,8 +2829,8 @@ body.auth-locked{overflow:hidden}
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td><b>INMP441 MEMS</b></td><td class="mono" style="color:var(--blue)">GPIO40, 41, 1</td><td>I2S0 48 kHz 24-bit (SCK, WS, SD)</td></tr>
-                  <tr><td><b>OLED 1.3" SH1106</b></td><td class="mono" style="color:var(--cyan)">GPIO47, 21</td><td>I2C 0x3C Low-EMI (SDA, SCL)</td></tr>
+                  <tr><td><b>MIC (Digital I2S)</b></td><td class="mono" style="color:var(--blue)">GPIO40, 41, 1</td><td>I2S0 48 kHz 24-bit (SCK, WS, SD)</td></tr>
+                  <tr><td><b>OLED Display</b></td><td class="mono" style="color:var(--cyan)">GPIO47, 21</td><td>I2C 0x3C Low-EMI (SDA, SCL)</td></tr>
                   <tr><td><b>INA219 (Opsional)</b></td><td class="mono" style="color:var(--cyan)">GPIO47, 21</td><td>Sensor baterai 10 Ah (I2C 0x40)</td></tr>
                   <tr><td><b>GPS u-blox (Opsional)</b></td><td class="mono" style="color:var(--amber)">GPIO14, 2</td><td>UART1 9600 NMEA (RX, TX)</td></tr>
                   <tr><td><b>Pin Sistem Terkunci</b></td><td class="mono" style="color:var(--red)">GPIO35-37, 19-20</td><td>OPI PSRAM 8 MiB &amp; USB CDC</td></tr>
@@ -2797,7 +2968,7 @@ body.auth-locked{overflow:hidden}
                 <a class="ref-link" href="https://www.who.int/europe/publications/i/item/9789289053563" target="_blank" rel="noopener">WHO</a>
               </div>
               <div class="about-ref-row">
-                <div><b>Espressif ESP32-S3 &amp; TDK INMP441</b><span class="about-ref-sub">Dual-Core LX7 240 MHz, 8 MB OPI PSRAM, I2S 24-bit 48 kHz</span></div>
+                <div><b>Espressif ESP32-S3 &amp; Digital I2S Mic</b><span class="about-ref-sub">Dual-Core LX7 240 MHz, 8 MB OPI PSRAM, I2S 24-bit 48 kHz</span></div>
                 <a class="ref-link" href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_technical_reference_manual_en.pdf" target="_blank" rel="noopener">TRM</a>
               </div>
             </div>
@@ -3103,7 +3274,7 @@ const I18N = {
     hw_pin_title: 'Hardware Utama dan Pin Planning ESP32 S3 (Zoom Interaktif)',
     hw_pin_sub: 'Spesifikasi inti perangkat keras, diagram pinout zoom interaktif, dan peta kabel bebas konflik',
     hw_k1: 'Sensor Audio', hw_k2: 'Prosesor', hw_k3: 'Penyimpanan Lokal', hw_k4: 'Database Cloud', hw_k5: 'Deteksi Lokasi',
-    pf_all: 'Semua Pin', pf_mic: 'Fokus INMP441 (40, 41, 1)', pf_oled: 'Fokus OLED (47, 21)', pf_pwr: 'Fokus Daya (3V3, 5V)',
+    pf_all: 'Semua Pin', pf_mic: 'MIC (40, 41, 1)', pf_oled: 'OLED (47, 21)', pf_pwr: 'Daya (3V3, 5V)',
     pz_out: 'Perkecil', pz_in: 'Perbesar',
     pp_c1: 'Komponen', pp_c2: 'Sinyal', pp_c3: 'Pin ESP32 S3', pp_c4: 'Keterangan Teknis',
     pp_r1: 'Bus I2S0 48 kHz 24 Bit. Pin L/R ke GND (kanal kiri), resistor 100k pull down pada GPIO1 ke GND.',
@@ -3512,7 +3683,7 @@ const I18N = {
     hw_pin_title: 'Core Hardware and ESP32 S3 Pin Planning (Interactive Zoom)',
     hw_pin_sub: 'Core hardware specs, interactive zoomable pinout diagram, and conflict free wiring table',
     hw_k1: 'Audio Sensor', hw_k2: 'Processor', hw_k3: 'Local Storage', hw_k4: 'Cloud Database', hw_k5: 'Location Engine',
-    pf_all: 'All Pins', pf_mic: 'Focus INMP441 (40, 41, 1)', pf_oled: 'Focus OLED (47, 21)', pf_pwr: 'Focus Power (3V3, 5V)',
+    pf_all: 'All Pins', pf_mic: 'MIC (40, 41, 1)', pf_oled: 'OLED (47, 21)', pf_pwr: 'Power (3V3, 5V)',
     pz_out: 'Zoom Out', pz_in: 'Zoom In',
     pp_c1: 'Component', pp_c2: 'Signal', pp_c3: 'ESP32 S3 Pin', pp_c4: 'Technical Notes',
     pp_r1: 'I2S0 48 kHz 24 Bit bus. L/R tied to GND (left channel), 100k pull down on GPIO1 to GND.',
@@ -4935,8 +5106,8 @@ if (btnCollapseAllEl) {
 
   const PRESETS = {
     all:  { s: 1.0, x: 0,    y: 0,    n: 'Tampilan penuh seluruh pin ESP32 S3 WROOM N16R8' },
-    mic:  { s: 2.2, x: -165, y: 120,  n: 'Fokus INMP441 I2S0: SCK GPIO40, WS GPIO41, SD GPIO1 (sisi kanan atas)' },
-    oled: { s: 2.3, x: -160, y: -45,  n: 'Fokus OLED 1.3 Inci I2C: SDA GPIO47, SCL GPIO21 (sisi kanan bawah)' },
+    mic:  { s: 2.2, x: -165, y: 120,  n: 'Fokus MIC I2S0: SCK GPIO40, WS GPIO41, SD GPIO1 (sisi kanan atas)' },
+    oled: { s: 2.3, x: -160, y: -45,  n: 'Fokus OLED I2C: SDA GPIO47, SCL GPIO21 (sisi kanan bawah)' },
     pwr:  { s: 2.0, x: 150,  y: 125,  n: 'Fokus Daya: 3V3 (kiri atas), 5V (kiri bawah), GND (kanan bawah)' }
   };
 
