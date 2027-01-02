@@ -2304,7 +2304,7 @@ body.auth-locked{overflow:hidden}
           <a class="hdr-more-item" href="/api/alerts" target="_blank" rel="noopener" role="menuitem" title="Cek status notifikasi kebisingan (>= 75 dBA) dan Anti-Theft">
             <span class="hdr-more-ic">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-              <span>Alert &amp; Notifikasi</span>
+              <span data-i18n="hdr_alerts">Alert &amp; Notifikasi</span>
             </span>
             <span class="hdr-more-tag" id="hdrAlertTag">75 dBA</span>
           </a>
@@ -2312,7 +2312,7 @@ body.auth-locked{overflow:hidden}
           <button class="hdr-more-item danger" id="btnLogout" type="button" role="menuitem">
             <span class="hdr-more-ic">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-              <span>Keluar</span>
+              <span data-i18n="hdr_logout">Keluar</span>
             </span>
           </button>
         </div>
@@ -2381,7 +2381,7 @@ body.auth-locked{overflow:hidden}
           <span class="fleet-ov-dots" id="fleetOvDots"></span>
           <span id="fleetOvTxt">Overlay 3/3</span>
         </span>
-        <button class="fleet-ov-all" id="btnFleetSelectAll" type="button" style="display:none">All 3</button>
+        <button class="fleet-ov-all" id="btnFleetSelectAll" type="button" style="display:none" data-i18n="btn_all3">Semua 3</button>
       </div>
     </div>
 
@@ -2410,8 +2410,8 @@ body.auth-locked{overflow:hidden}
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
         <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdff">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <strong style="font-size:.86rem;color:var(--navy)">LAeq per Jam (dBA)</strong>
-            <span class="lbl" id="bar24LaeqMeta">00 sampai 24</span>
+            <strong style="font-size:.86rem;color:var(--navy)" data-i18n="slm_bar_laeq">LAeq per Jam (dBA)</strong>
+            <span class="lbl" id="bar24LaeqMeta">00 - 24</span>
           </div>
           <div class="chart-box sm" style="height:236px">
             <canvas id="bar24LaeqCanvas"></canvas>
@@ -2420,8 +2420,8 @@ body.auth-locked{overflow:hidden}
         </div>
         <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdff">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <strong style="font-size:.86rem;color:var(--navy)">LZeq per Jam (dBZ)</strong>
-            <span class="lbl" id="bar24LzeqMeta">00 sampai 24</span>
+            <strong style="font-size:.86rem;color:var(--navy)" data-i18n="slm_bar_lzeq">LZeq per Jam (dBZ)</strong>
+            <span class="lbl" id="bar24LzeqMeta">00 - 24</span>
           </div>
           <div class="chart-box sm" style="height:236px">
             <canvas id="bar24LzeqCanvas"></canvas>
@@ -2450,14 +2450,14 @@ body.auth-locked{overflow:hidden}
             <button class="rng-btn" data-range="7d" type="button">7D</button>
             <button class="rng-btn" data-range="31d" type="button">31D</button>
             <button class="rng-btn active" data-range="all" type="button">ALL</button>
-            <button class="rng-btn" data-range="custom" type="button">Custom</button>
+            <button class="rng-btn" data-range="custom" type="button" data-i18n="btn_custom">Kustom</button>
           </div>
         </div>
       </div>
       <div id="tsCustomBar" class="diurnal-meta" style="display:none;margin-bottom:9px;gap:8px;flex-wrap:wrap">
-        <label style="font-size:.76rem;font-weight:600">Dari: <input id="tsFromInp" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
-        <label style="font-size:.76rem;font-weight:600">Sampai: <input id="tsToInp" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
-        <button class="btn primary" id="btnTsApplyCustom" type="button" style="padding:4px 10px;font-size:.75rem">Terapkan</button>
+        <label style="font-size:.76rem;font-weight:600"><span data-i18n="lbl_from">Dari:</span> <input id="tsFromInp" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <label style="font-size:.76rem;font-weight:600"><span data-i18n="lbl_to">Sampai:</span> <input id="tsToInp" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <button class="btn primary" id="btnTsApplyCustom" type="button" style="padding:4px 10px;font-size:.75rem" data-i18n="btn_apply">Terapkan</button>
       </div>
       <div class="chart-box" id="tsWrap">
         <canvas id="tsCanvas"></canvas>
@@ -2482,7 +2482,7 @@ body.auth-locked{overflow:hidden}
         <div class="oct-ctrl-row" style="flex-wrap:wrap">
           <div class="oct-sw" id="octSourceSw" role="group" aria-label="Mode Spektrum LIVE atau Historis">
             <button class="oct-btn active" type="button" data-oct-src="live">LIVE</button>
-            <button class="oct-btn" type="button" data-oct-src="hist">Historis</button>
+            <button class="oct-btn" type="button" data-oct-src="hist" data-i18n="oct_src_hist">Historis</button>
           </div>
           <div class="oct-sw" id="octModeSw" role="group" aria-label="Pilih Jumlah Pita Oktaf">
             <button class="oct-btn active" type="button" data-oct-mode="22" data-i18n="oct_m22">22 Bands</button>
@@ -2495,9 +2495,9 @@ body.auth-locked{overflow:hidden}
         <select id="octHistRecSel" class="sel-pill" aria-label="Pilih Data Historis 1/3 Oktaf" style="max-width:300px">
           <option value="avg">Memuat data historis...</option>
         </select>
-        <label style="font-size:.75rem;font-weight:600">Dari: <input id="octHistFrom" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
-        <label style="font-size:.75rem;font-weight:600">Sampai: <input id="octHistTo" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
-        <button class="btn primary" id="btnOctHistLoad" type="button" style="padding:4px 10px;font-size:.75rem">Muat</button>
+        <label style="font-size:.75rem;font-weight:600"><span data-i18n="lbl_from">Dari:</span> <input id="octHistFrom" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <label style="font-size:.75rem;font-weight:600"><span data-i18n="lbl_to">Sampai:</span> <input id="octHistTo" type="datetime-local" step="60" style="padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px"></label>
+        <button class="btn primary" id="btnOctHistLoad" type="button" style="padding:4px 10px;font-size:.75rem" data-i18n="btn_load">Muat</button>
         <span class="lbl" id="octHistStatus" style="color:var(--ink2)"></span>
       </div>
       <div class="chart-box sm" id="octWrap">
@@ -2584,24 +2584,24 @@ body.auth-locked{overflow:hidden}
 
     <div class="data-kpis">
       <div class="data-kpi" title="Rata-rata energi kebisingan berbobot A (telinga manusia) dari data terpilih">
-        <span class="data-kpi-k">LAeq Mean (A-Weighted)</span>
+        <span class="data-kpi-k" data-i18n="kpi_laeq_mean">Rata-rata LAeq (Bobot A)</span>
         <span class="data-kpi-v" id="sAvg">0.0 dBA</span>
-        <span class="data-kpi-s" id="sMinMax">Range: 0.0 - 0.0 dBA</span>
+        <span class="data-kpi-s" id="sMinMax">Rentang: 0.0 - 0.0 dBA</span>
       </div>
       <div class="data-kpi" title="Rata-rata energi spektrum datar (20 Hz - 20 kHz) dan selisih bass (LZeq - LAeq)">
-        <span class="data-kpi-k">LZeq Mean (Flat 20-20k)</span>
+        <span class="data-kpi-k" data-i18n="kpi_lzeq_mean">Rata-rata LZeq (Datar 20-20k)</span>
         <span class="data-kpi-v" id="dsLzMean">0.0 dBZ</span>
         <span class="data-kpi-s" id="dsLzDelta">LZeq - LAeq: +0.0 dB</span>
       </div>
       <div class="data-kpi" title="Nilai tengah (persentil 50%) tingkat kebisingan dari data terpilih">
-        <span class="data-kpi-k">Median (50%)</span>
+        <span class="data-kpi-k" data-i18n="kpi_median">Median (50%)</span>
         <span class="data-kpi-v" id="dsMedian">0.0 dBA</span>
-        <span class="data-kpi-s" id="dsMedianLz">LZeq Median: 0.0 dBZ</span>
+        <span class="data-kpi-s" id="dsMedianLz">Median LZeq: 0.0 dBZ</span>
       </div>
       <div class="data-kpi" title="Persentase waktu kebisingan melewati baku mutu permukiman 55 dBA dan bising tinggi 70 dBA">
-        <span class="data-kpi-k">Over Limit (&gt; 55 dBA)</span>
+        <span class="data-kpi-k" data-i18n="kpi_over_limit">Lewat Batas (&gt; 55 dBA)</span>
         <span class="data-kpi-v" id="sOver55">0.0%</span>
-        <span class="data-kpi-s" id="sOver70">Severe (&gt; 70 dBA): 0.0%</span>
+        <span class="data-kpi-s" id="sOver70">Berat (&gt; 70 dBA): 0.0%</span>
       </div>
     </div>
 
@@ -2671,17 +2671,17 @@ body.auth-locked{overflow:hidden}
           </span>
           <div class="btn-grp" style="gap:4px">
             <select id="dsGranSel" class="sel-pill" aria-label="Filter">
-              <option value="all">All</option>
-              <option value="day">Day</option>
-              <option value="hour">Hour</option>
-              <option value="minute">Min</option>
+              <option value="all" data-i18n="opt_all">Semua</option>
+              <option value="day" data-i18n="opt_day">Hari</option>
+              <option value="hour" data-i18n="opt_hour">Jam</option>
+              <option value="minute" data-i18n="opt_min">Menit</option>
             </select>
             <select id="dsBucketSel" class="sel-pill" aria-label="Bucket" style="max-width:130px">
-              <option value="all">All</option>
+              <option value="all" data-i18n="opt_all">Semua</option>
             </select>
             <button class="btn primary" id="btnDsSelectBucket" type="button">OK</button>
-            <button class="btn" id="btnDsSelectAll" type="button">All</button>
-            <button class="btn" id="btnDsDeselectAll" type="button">Clear</button>
+            <button class="btn" id="btnDsSelectAll" type="button" data-i18n="opt_all">Semua</button>
+            <button class="btn" id="btnDsDeselectAll" type="button" data-i18n="btn_clear">Hapus</button>
           </div>
         </div>
         <div class="data-tbl-box">
@@ -2702,8 +2702,8 @@ body.auth-locked{overflow:hidden}
           </table>
         </div>
         <div class="data-foot">
-          <span>Arith Avg: <b class="mono" id="dsArithMean">-</b></span>
-          <span>Window Total: <b class="mono" id="sCount">0</b> rows</span>
+          <span><span data-i18n="lbl_arith_avg">Rata Aritmetika:</span> <b class="mono" id="dsArithMean">-</b></span>
+          <span><span data-i18n="lbl_win_total">Total Data:</span> <b class="mono" id="sCount">0</b> <span data-i18n="lbl_rows_unit">baris</span></span>
         </div>
       </div>
     </div>
@@ -2712,23 +2712,23 @@ body.auth-locked{overflow:hidden}
     <div class="loc-modal" id="locModal" role="dialog" aria-modal="true" aria-label="Atur Lokasi dan Anti-Theft">
       <div class="loc-modal-card">
         <div class="loc-modal-h">
-          <span>Lokasi Terpasang &amp; Anti-Theft Guard</span>
+          <span data-i18n="loc_modal_t">Lokasi Terpasang &amp; Anti-Theft Guard</span>
           <button class="btn" id="btnLocModalClose" type="button" style="padding:3px 8px;font-size:.75rem">X</button>
         </div>
         <div class="loc-presets">
           <button class="btn" type="button" data-loc-preset="Labtek VIII STEI ITB|-6.89056|107.61083|250">Labtek VIII ITB</button>
           <button class="btn" type="button" data-loc-preset="Gerbang Utama ITB|-6.89310|107.61040|250">Gerbang ITB</button>
-          <button class="btn" type="button" id="btnLocUseLive">Pakai Posisi Alat Saat Ini</button>
+          <button class="btn" type="button" id="btnLocUseLive" data-i18n="loc_use_live">Pakai Posisi Alat Saat Ini</button>
         </div>
         <div class="loc-fgrid">
-          <label class="loc-fld full">Nama Lokasi<input id="locInpName" type="text" placeholder="Labtek VIII STEI ITB"></label>
+          <label class="loc-fld full"><span data-i18n="loc_inp_name">Nama Lokasi</span><input id="locInpName" type="text" placeholder="Labtek VIII STEI ITB"></label>
           <label class="loc-fld">Latitude<input id="locInpLat" type="number" step="0.00001" placeholder="-6.89056"></label>
           <label class="loc-fld">Longitude<input id="locInpLon" type="number" step="0.00001" placeholder="107.61083"></label>
-          <label class="loc-fld full">Radius Geofence Anti-Theft (meter)<input id="locInpRad" type="number" min="50" max="5000" step="50" value="250"></label>
+          <label class="loc-fld full"><span data-i18n="loc_inp_rad">Radius Geofence Anti-Theft (meter)</span><input id="locInpRad" type="number" min="50" max="5000" step="50" value="250"></label>
         </div>
         <div class="btn-grp" style="justify-content:flex-end;gap:6px;margin-top:4px">
-          <button class="btn" id="btnLocModalUnlock" type="button">Lepas Kunci (Auto)</button>
-          <button class="btn primary" id="btnLocModalSave" type="button">Kunci Lokasi &amp; Aktifkan Guard</button>
+          <button class="btn" id="btnLocModalUnlock" type="button" data-i18n="loc_unlock">Lepas Kunci (Auto)</button>
+          <button class="btn primary" id="btnLocModalSave" type="button" data-i18n="loc_save">Kunci Lokasi &amp; Aktifkan Guard</button>
         </div>
       </div>
     </div>
@@ -2857,14 +2857,14 @@ body.auth-locked{overflow:hidden}
       <div class="about-deck-top">
         <div class="about-deck-title">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#0054a6" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          <span>Eksplorasi Sistem SONOMETRI</span>
+          <span data-i18n="about_deck_t">Eksplorasi Sistem SONOMETRI</span>
         </div>
         <div class="about-deck-tabs" id="aboutDeckTabs" role="tablist" aria-label="Tab Penjelasan Sistem">
-          <button class="about-tab-btn active" type="button" role="tab" aria-selected="true" data-about-tab="overview">Overview &amp; Arsitektur</button>
-          <button class="about-tab-btn" type="button" role="tab" aria-selected="false" data-about-tab="lab">Filter Bank Lab</button>
-          <button class="about-tab-btn" type="button" role="tab" aria-selected="false" data-about-tab="hardware">Hardware &amp; Pinout</button>
-          <button class="about-tab-btn" type="button" role="tab" aria-selected="false" data-about-tab="evolution">Evolusi &amp; Panduan</button>
-          <button class="about-tab-btn" type="button" role="tab" aria-selected="false" data-about-tab="standards">Standar &amp; Referensi</button>
+          <button class="about-tab-btn active" type="button" role="tab" aria-selected="true" data-about-tab="overview" data-i18n="ab_tab_ov">Overview &amp; Arsitektur</button>
+          <button class="about-tab-btn" type="button" role="tab" aria-selected="false" data-about-tab="lab" data-i18n="ab_tab_lab">Filter Bank Lab</button>
+          <button class="about-tab-btn" type="button" role="tab" aria-selected="false" data-about-tab="hardware" data-i18n="ab_tab_hw">Hardware &amp; Pinout</button>
+          <button class="about-tab-btn" type="button" role="tab" aria-selected="false" data-about-tab="evolution" data-i18n="ab_tab_ev">Evolusi &amp; Panduan</button>
+          <button class="about-tab-btn" type="button" role="tab" aria-selected="false" data-about-tab="standards" data-i18n="ab_tab_std">Standar &amp; Referensi</button>
         </div>
       </div>
 
@@ -3628,7 +3628,42 @@ const I18N = {
     lcpk_sub: 'Puncak Impuls Sesaat',
     lcpk_note: 'Amplitudo maksimum sesaat sinyal berbobot C terhadap p0 20 uPa',
     hdr_backend: 'Live Backend',
+    hdr_alerts: 'Alert & Notifikasi',
+    hdr_logout: 'Keluar',
     btn_compare_nodes: 'Compare',
+    btn_all3: 'Semua 3',
+    slm_bar_laeq: 'LAeq per Jam (dBA)',
+    slm_bar_lzeq: 'LZeq per Jam (dBZ)',
+    btn_custom: 'Kustom',
+    btn_apply: 'Terapkan',
+    btn_load: 'Muat',
+    oct_src_hist: 'Historis',
+    lbl_from: 'Dari:',
+    lbl_to: 'Sampai:',
+    kpi_laeq_mean: 'Rata-rata LAeq (Bobot A)',
+    kpi_lzeq_mean: 'Rata-rata LZeq (Datar 20-20k)',
+    kpi_median: 'Median (50%)',
+    kpi_over_limit: 'Lewat Batas (> 55 dBA)',
+    opt_all: 'Semua',
+    opt_day: 'Hari',
+    opt_hour: 'Jam',
+    opt_min: 'Menit',
+    btn_clear: 'Hapus',
+    lbl_arith_avg: 'Rata Aritmetika:',
+    lbl_win_total: 'Total Data:',
+    lbl_rows_unit: 'baris',
+    loc_modal_t: 'Lokasi Terpasang & Anti-Theft Guard',
+    loc_use_live: 'Pakai Posisi Alat Saat Ini',
+    loc_inp_name: 'Nama Lokasi',
+    loc_inp_rad: 'Radius Geofence Anti-Theft (meter)',
+    loc_unlock: 'Lepas Kunci (Auto)',
+    loc_save: 'Kunci Lokasi & Aktifkan Guard',
+    about_deck_t: 'Eksplorasi Sistem SONOMETRI',
+    ab_tab_ov: 'Overview & Arsitektur',
+    ab_tab_lab: 'Filter Bank Lab',
+    ab_tab_hw: 'Hardware & Pinout',
+    ab_tab_ev: 'Evolusi & Panduan',
+    ab_tab_std: 'Standar & Referensi',
     bes_kicker: 'LETAK WEBSITE BACKEND LIVE SONOMETRI',
     bes_title: 'SONOMETRI Inspektor Paket dan Server Cloud Backend',
     bes_desc: 'Untuk memantau langsung apakah paket dari ESP32 S3 atau Raspberry Pi 4 benar benar masuk ke server cloud tiap 1 detik, buka halaman Backend Inspektor Paket. Di sana tampil JSON terakhir, total baris Neon PostgreSQL, lokasi Wi Fi WPS Labtek VIII STEI ITB, sisa SRAM PSRAM, hingga tabel 15 paket masuk terbaru.',
@@ -4048,7 +4083,42 @@ const I18N = {
     lcpk_sub: 'Instantaneous Impulse Peak',
     lcpk_note: 'Instantaneous maximum absolute C weighted pressure relative to p0 20 uPa',
     hdr_backend: 'Live Backend',
+    hdr_alerts: 'Alerts & Notifications',
+    hdr_logout: 'Sign Out',
     btn_compare_nodes: 'Compare',
+    btn_all3: 'All 3',
+    slm_bar_laeq: 'Hourly LAeq (dBA)',
+    slm_bar_lzeq: 'Hourly LZeq (dBZ)',
+    btn_custom: 'Custom',
+    btn_apply: 'Apply',
+    btn_load: 'Load',
+    oct_src_hist: 'History',
+    lbl_from: 'From:',
+    lbl_to: 'To:',
+    kpi_laeq_mean: 'LAeq Mean (A-Weighted)',
+    kpi_lzeq_mean: 'LZeq Mean (Flat 20-20k)',
+    kpi_median: 'Median (50%)',
+    kpi_over_limit: 'Over Limit (> 55 dBA)',
+    opt_all: 'All',
+    opt_day: 'Day',
+    opt_hour: 'Hour',
+    opt_min: 'Min',
+    btn_clear: 'Clear',
+    lbl_arith_avg: 'Arith Avg:',
+    lbl_win_total: 'Window Total:',
+    lbl_rows_unit: 'rows',
+    loc_modal_t: 'Installed Location & Anti-Theft Guard',
+    loc_use_live: 'Use Current Device Position',
+    loc_inp_name: 'Location Name',
+    loc_inp_rad: 'Anti-Theft Geofence Radius (meters)',
+    loc_unlock: 'Unlock (Auto)',
+    loc_save: 'Lock Location & Arm Guard',
+    about_deck_t: 'SONOMETRI System Explorer',
+    ab_tab_ov: 'Overview & Architecture',
+    ab_tab_lab: 'Filter Bank Lab',
+    ab_tab_hw: 'Hardware & Pinout',
+    ab_tab_ev: 'Evolution & Guide',
+    ab_tab_std: 'Standards & References',
     bes_kicker: 'WHERE TO FIND THE SONOMETRI LIVE BACKEND WEBSITE',
     bes_title: 'SONOMETRI Packet Inspector and Cloud Backend Server',
     bes_desc: 'To inspect directly whether packets from ESP32 S3 or Raspberry Pi 4 are arriving at the cloud server every second, open the Live Backend Packet Inspector. It displays the latest JSON payload, Neon PostgreSQL row count, STEI ITB Labtek VIII Wi Fi WPS location, free SRAM PSRAM, and a live 15 packet stream table.',
@@ -6088,10 +6158,11 @@ function wire24BarHover(canvasId, tipId) {
     const v = g.vals[idx];
     const c = g.cnts[idx];
     const vm = g.minsArr ? g.minsArr[idx] : Math.min(60, c);
-    tip.innerHTML = '<div><b>Jam ' + hrDisp + ' ' + currentTz + '</b></div>' +
-      '<div>' + g.opts.label + ': <b>' + (v !== null ? (fmtNum(v, 1) + ' ' + g.opts.unit) : 'Belum ada data') + '</b></div>' +
-      (vm > 0 ? '<div style="opacity:.85">' + vm + '/60 menit terekam</div>' : '') +
-      (c > 0 ? '<div style="opacity:.8">' + c + ' baris tercatat</div>' : '');
+    const isEn = currentLang === 'en';
+    tip.innerHTML = '<div><b>' + (isEn ? 'Hour ' : 'Jam ') + hrDisp + ' ' + currentTz + '</b></div>' +
+      '<div>' + g.opts.label + ': <b>' + (v !== null ? (fmtNum(v, 1) + ' ' + g.opts.unit) : (isEn ? 'No data yet' : 'Belum ada data')) + '</b></div>' +
+      (vm > 0 ? '<div style="opacity:.85">' + vm + '/60 ' + (isEn ? 'min recorded' : 'menit terekam') + '</div>' : '') +
+      (c > 0 ? '<div style="opacity:.8">' + c + ' ' + (isEn ? 'rows recorded' : 'baris tercatat') + '</div>' : '');
     placeTip(tip, rect.width, mx, 175);
   };
   cv.addEventListener('mousemove', onMove);
@@ -7093,8 +7164,9 @@ function renderDataStatsMetrics() {
   const picked = window.dsAllRows.filter(r => window.dsSelectedKeys.has(dsRowKey(r)));
   const la = picked.map(r => Number(r.laeq_db)).filter(Number.isFinite);
   const lz = picked.map(r => Number(r.lzeq_db)).filter(Number.isFinite);
+  const isEn = currentLang === 'en';
   const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  setT('dsCount', picked.length + ' of ' + window.dsAllRows.length + ' selected');
+  setT('dsCount', picked.length + (isEn ? ' of ' : ' dari ') + window.dsAllRows.length + (isEn ? ' selected' : ' terpilih'));
   if (la.length) {
     const laMean = calcEnergyMean(la);
     const lzMean = lz.length ? calcEnergyMean(lz) : null;
@@ -7103,24 +7175,24 @@ function renderDataStatsMetrics() {
     const over55 = (la.filter(v => v >= 55).length / la.length) * 100;
     const over70 = (la.filter(v => v >= 70).length / la.length) * 100;
     setT('sAvg', fmtNum(laMean, 1) + ' dBA');
-    setT('sMinMax', 'Range: ' + Math.min(...la).toFixed(1) + ' - ' + Math.max(...la).toFixed(1) + ' dBA');
+    setT('sMinMax', (isEn ? 'Range: ' : 'Rentang: ') + Math.min(...la).toFixed(1) + ' - ' + Math.max(...la).toFixed(1) + ' dBA');
     setT('dsLzMean', lzMean !== null ? (fmtNum(lzMean, 1) + ' dBZ') : '-');
     const diff = (lzMean !== null && laMean !== null) ? (lzMean - laMean) : null;
     setT('dsLzDelta', diff !== null ? ('LZeq - LAeq: ' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + ' dB') : 'LZeq - LAeq: -');
     setT('dsMedian', fmtNum(laMed, 1) + ' dBA');
-    setT('dsMedianLz', lzMed !== null ? ('LZeq Median: ' + fmtNum(lzMed, 1) + ' dBZ') : 'LZeq Median: -');
+    setT('dsMedianLz', lzMed !== null ? ((isEn ? 'LZeq Median: ' : 'Median LZeq: ') + fmtNum(lzMed, 1) + ' dBZ') : (isEn ? 'LZeq Median: -' : 'Median LZeq: -'));
     setT('sOver55', over55.toFixed(1) + '%');
-    setT('sOver70', 'Severe (> 70 dBA): ' + over70.toFixed(1) + '%');
+    setT('sOver70', (isEn ? 'Severe (> 70 dBA): ' : 'Berat (> 70 dBA): ') + over70.toFixed(1) + '%');
     setT('dsArithMean', 'LAeq ' + fmtNum(calcArithMean(la), 1) + ' dBA, LZeq ' + (lz.length ? fmtNum(calcArithMean(lz), 1) : '-') + ' dBZ');
   } else {
     setT('sAvg', '- dBA');
-    setT('sMinMax', 'Range: -');
+    setT('sMinMax', isEn ? 'Range: -' : 'Rentang: -');
     setT('dsLzMean', '- dBZ');
     setT('dsLzDelta', 'LZeq - LAeq: -');
     setT('dsMedian', '- dBA');
-    setT('dsMedianLz', 'LZeq Median: -');
+    setT('dsMedianLz', isEn ? 'LZeq Median: -' : 'Median LZeq: -');
     setT('sOver55', '0.0%');
-    setT('sOver70', 'Severe (> 70 dBA): 0.0%');
+    setT('sOver70', isEn ? 'Severe (> 70 dBA): 0.0%' : 'Berat (> 70 dBA): 0.0%');
     setT('dsArithMean', '-');
   }
 }
@@ -7130,8 +7202,9 @@ function populateDsBuckets() {
   const bSel = document.getElementById('dsBucketSel');
   if (!bSel) return;
   const prev = bSel.value;
+  const allLbl = currentLang === 'en' ? 'All data in range' : 'Semua data pada rentang';
   const set = [...new Set(window.dsAllRows.map(r => rowBucketKey(r.ts_ms, gran)))].sort().reverse();
-  bSel.innerHTML = set.map(v => '<option value="' + v + '">' + (v === 'all' ? 'Semua data pada rentang' : v) + '</option>').join('');
+  bSel.innerHTML = set.map(v => '<option value="' + v + '">' + (v === 'all' ? allLbl : v) + '</option>').join('');
   if (set.includes(prev)) bSel.value = prev;
 }
 
