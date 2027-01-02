@@ -11,14 +11,49 @@ Backend serverless publik dan dashboard monitoring berbasis **Vercel Serverless 
 ## Arsitektur Backend (`ESP32/web`)
 
 ```mermaid
-flowchart LR
-    ESP["3 Node ESP32-S3\nNode-1 / Node-2 / Node-3"] -->|"POST /api/ingest"| ING["api/ingest.js\nGeo Resolver + Insert\n+ Trigger Alert"]
-    ING --> DB[("Neon PostgreSQL 16\nsuara_readings\nsuara_live_spectrum\nsuara_wifi_anchors\nsuara_alert_cursor\nsuara_alert_queue")]
-    ING --> ENG["lib/alerts.js\nHysteresis Noise (>=75/<=72 dBA)\n+ Anti-Theft Geofence"]
-    ENG --> DB
-    ENG -->|"Parallel Fan-Out"| CH["Kanal Rp 0 Selamanya\n1. ntfy.sh Push (Aktif Utama)\n2. Telegram Bot (Opsional)\n3. OpenWA PR #3 (Cloud Pull)\n4. CallMeBot WA (Jika Slot Ada)"]
-    DB --> READ["api/history.js\napi/location.js\napi/export.js\napi/metrics.js\napi/alerts.js"]
-    READ --> UI["public/index.html\nSLM + DATA Zero-Scroll + Peta"]
+flowchart TB
+    subgraph L1["1. EDGE - 3 Node SONOMETRI (ESP32-S3)"]
+        ESP["Node-1 (sonometri-esp32s3-01) | Node-2 (sonometri-esp32s3-02) | Node-3 (sonometri-esp32s3-03)"]
+    end
+
+    subgraph L2["2. INGEST & DECISION LAYER"]
+        direction LR
+        ING["INGEST & GEOFENCE\nPOST /api/ingest\nGET & POST /api/location"]
+        ENG["MESIN ALERT TERPADU\nlib/alerts.js + /api/alerts\n(Bearer SONOMETRI_ALERT_KEY)"]
+        ING -->|"Trigger"| ENG
+    end
+
+    subgraph L3["3. NEON POSTGRESQL 16 (5 Tabel Permanen)"]
+        direction LR
+        DB_D[("DATA & GEO\nsuara_readings\nsuara_live_spectrum\nsuara_wifi_anchors")]
+        DB_Q[("ALERT QUEUE\nsuara_alert_cursor\nsuara_alert_queue")]
+    end
+
+    subgraph L4["4. OUTPUT - Web Dashboard & Notifikasi Rp 0 Selamanya"]
+        direction LR
+        WEB["READ API -> WEB UI\n/api/history, /api/export.csv, /api/metrics\nTab SLM + DATA Zero-Scroll + Peta"]
+        NTFY["UTAMA AKTIF: ntfy.sh Push\nRp 0 Selamanya - Multi-HP\nTap -> Buka Dashboard"]
+        OPT["OPSIONAL / BACKUP\nTelegram Bot (Rp 0)\nOpenWA PR #3 (Grup WA)\nCallMeBot WA"]
+    end
+
+    ESP -->|"HTTPS JSON + Wi-Fi BSSID"| ING
+    ING --> DB_D
+    ENG --> DB_Q
+    DB_D -->|"L1/L2 Cache Shield"| WEB
+    DB_Q -->|"Push Real-Time"| NTFY
+    DB_Q -.->|"Fan-Out / Cloud Pull"| OPT
+
+    classDef edge fill:#e8f1fb,stroke:#0054a6,stroke-width:2px,color:#0f172a
+    classDef api fill:#eef2ff,stroke:#1b2a6b,stroke-width:2px,color:#0f172a
+    classDef db fill:#ecfeff,stroke:#0891b2,stroke-width:2px,color:#0f172a
+    classDef active fill:#ecfdf5,stroke:#059669,stroke-width:2.5px,color:#064e3b
+    classDef opt fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,stroke-dasharray: 4 3,color:#78350f
+
+    class ESP edge
+    class ING,ENG api
+    class DB_D,DB_Q db
+    class WEB,NTFY active
+    class OPT opt
 ```
 
 ### Tabel Database Neon PostgreSQL 16 (5 Tabel Permanen)

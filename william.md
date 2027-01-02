@@ -1083,55 +1083,59 @@ Pembaruan ini mendokumentasikan evolusi menyeluruh sisi web dan backend cloud **
 
 ```mermaid
 flowchart TB
-    subgraph NODES["3 Node Lapangan ESP32-S3-WROOM-1-N16R8"]
+    subgraph L1["1. EDGE LAYER - 3 Node SONOMETRI (ESP32-S3-WROOM-1-N16R8)"]
+        direction LR
         N1["SONOMETRI Node-1\nsonometri-esp32s3-01"]
         N2["SONOMETRI Node-2\nsonometri-esp32s3-02"]
         N3["SONOMETRI Node-3\nsonometri-esp32s3-03"]
     end
 
-    subgraph API["Vercel Serverless APIs (https://sonometri.vercel.app)"]
-        ING["POST /api/ingest\nValidasi, Resolusi Geo,\nSimpan DB, Trigger Alert"]
-        HIS["GET /api/history\nfull / live 5s / octhist / 24H"]
-        LOC["GET & POST /api/location\nAuto / GPS / Manual + Geofence"]
-        ALT["GET & POST /api/alerts\nStatus Publik + Worker Claim\n(Bearer SONOMETRI_ALERT_KEY)"]
-        EXP["GET /api/export.csv\nCSV 46 Kolom Excel-Native"]
-        MET["GET /api/metrics\nPrometheus + Packet Inspector"]
+    subgraph L2["2. INGEST & DECISION LAYER - Vercel Serverless"]
+        direction LR
+        ING["INGEST & GEOFENCE API\nPOST /api/ingest\nGET & POST /api/location"]
+        ENG["MESIN ALERT TERPADU\nlib/alerts.js + /api/alerts\n(Bearer SONOMETRI_ALERT_KEY)"]
+        ING -->|"Trigger Evaluasi"| ENG
     end
 
-    subgraph STORAGE["Neon PostgreSQL 16 + Cache Shield"]
-        CACHE["L1 In-Process Cache\n+ Opsional Upstash Redis"]
-        PG[("Neon PostgreSQL 16\n- suara_readings\n- suara_live_spectrum\n- suara_wifi_anchors\n- suara_alert_cursor\n- suara_alert_queue")]
+    subgraph L3["3. STORAGE LAYER - Neon PostgreSQL 16 (Permanen)"]
+        direction LR
+        DB_D[("DATA & LOKASI\n1. suara_readings\n2. suara_live_spectrum\n3. suara_wifi_anchors")]
+        DB_Q[("STATE & ANTREAN ALERT\n4. suara_alert_cursor\n5. suara_alert_queue")]
     end
 
-    subgraph ALERT_SYS["Mesin Alert Rp 0 Selamanya (lib/alerts.js)"]
-        SM["State Machine Per-Node\nNoise >= 75 dBA (Re-arm <= 72 dBA)\nTheft Moved / Tamper (Cooldown 15m)"]
-        FAN["Parallel Multi-Adapter Fan-Out"]
+    subgraph L4["4. SERVING & DISPATCH LAYER"]
+        direction LR
+        SERVE["READ, CACHE & EXPORT API\n/api/history (L1/L2 Cache)\n/api/export.csv & /api/metrics"]
+        DISP["MULTI-ADAPTER DISPATCHER\nFan-Out Paralel Rp 0 Selamanya"]
     end
 
-    subgraph OUT["Kanal Penerima Multi-HP"]
-        NTFY["UTAMA: ntfy.sh Push\nRp 0 Selamanya - Open Source\nUnlimited HP Subscriber"]
-        TG["Backup: Telegram Bot API\nMulti Chat / Grup Tim"]
-        OWA["Opsional PR #3: OpenWA Worker\nopenwa-alerts.mjs -> Grup WA"]
-        CMB["Opsional: CallMeBot WA\nMulti-Recipient Direct WA"]
+    subgraph L5["5. PENGGUNA & PENERIMA NOTIFIKASI"]
+        direction LR
+        WEB["WEB DASHBOARD & EXCEL\nhttps://sonometri.vercel.app\nTab SLM + DATA Zero-Scroll + Peta"]
+        NTFY["UTAMA AKTIF: ntfy.sh Push\nRp 0 Selamanya - Multi-HP\nTap -> Buka Dashboard"]
+        OPT["OPSIONAL / BACKUP\nTelegram Bot (Rp 0)\nOpenWA PR #3 (Grup WA)\nCallMeBot WA"]
     end
 
-    N1 --> ING
-    N2 --> ING
-    N3 --> ING
-    ING --> PG
-    ING --> SM
-    SM --> PG
-    SM --> FAN
-    LOC <--> PG
-    HIS <--> CACHE
-    CACHE <--> PG
-    EXP <--> PG
-    MET <--> PG
-    ALT <--> PG
-    FAN --> NTFY
-    FAN -.-> TG
-    FAN -.-> CMB
-    ALT -.->|"Cloud Pull"| OWA
+    L1 -->|"HTTPS JSON + Wi-Fi BSSID"| ING
+    ING --> DB_D
+    ENG --> DB_Q
+    DB_D --> SERVE
+    DB_Q --> DISP
+    SERVE --> WEB
+    DISP -->|"Push Real-Time"| NTFY
+    DISP -.->|"Fan-Out / Cloud Pull"| OPT
+
+    classDef edge fill:#e8f1fb,stroke:#0054a6,stroke-width:2px,color:#0f172a
+    classDef api fill:#eef2ff,stroke:#1b2a6b,stroke-width:2px,color:#0f172a
+    classDef db fill:#ecfeff,stroke:#0891b2,stroke-width:2px,color:#0f172a
+    classDef active fill:#ecfdf5,stroke:#059669,stroke-width:2.5px,color:#064e3b
+    classDef opt fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,stroke-dasharray: 4 3,color:#78350f
+
+    class N1,N2,N3 edge
+    class ING,ENG,SERVE,DISP api
+    class DB_D,DB_Q db
+    class WEB,NTFY active
+    class OPT opt
 ```
 
 ### 19.4 Pugh Selection Matrix & Analisis Keberlanjutan Alert Rp 0 Selamanya

@@ -35,104 +35,107 @@ Diagram berikut menggambarkan seluruh aliran data dari mikrofon MEMS di 3 node l
 
 ```mermaid
 flowchart TB
-    subgraph EDGE["1. EDGE NODES - 3x ESP32-S3-WROOM-1-N16R8 (1 Firmware Universal)"]
+    subgraph L1["1. EDGE LAYER - 3 Node SONOMETRI (ESP32-S3-WROOM-1-N16R8)"]
         direction LR
         N1["SONOMETRI Node-1\nsonometri-esp32s3-01\nINMP441 + OLED SH1106"]
         N2["SONOMETRI Node-2\nsonometri-esp32s3-02\nINMP441 + OLED SH1106"]
         N3["SONOMETRI Node-3\nsonometri-esp32s3-03\nINMP441 + OLED SH1106"]
-        DSP["Core 1 DSP Real-Time (48 kHz)\nIEC 61672 A/Z + 31-Band 20Hz-20kHz\nConcept C + LittleFS 9.87MB CRC32"]
-        N1 --> DSP
-        N2 --> DSP
-        N3 --> DSP
     end
 
-    subgraph VERCEL["2. BACKEND SERVERLESS API - Vercel (https://sonometri.vercel.app)"]
-        direction TB
-        ING["POST /api/ingest\nTerima Rekap 60s, Live 10s,\n& Scan Wi-Fi BSSID"]
-        HIS["GET /api/history\nMode: full, live (5s), octhist,\n& Diurnal 24H (WIB/WITA/WIT/UTC)"]
-        LOC["GET & POST /api/location\nDual-Coordinate (Auto / GPS / Manual)\n+ Geofence Anti-Theft Guard"]
-        ALT["GET & POST /api/alerts\nStatus Publik + Worker Claim/ACK\n+ Test Push (Bearer SONOMETRI_ALERT_KEY)"]
-        EXP["GET /api/export.csv\nEkspor CSV 46 Kolom Excel-Native\n(20 Hz - 20 kHz + Profil Akustik)"]
-        MET["GET /api/metrics\nPrometheus / Grafana Metrics\n+ Inspektor Paket Live"]
-    end
+    DSP["ON-EDGE DSP & STORAGE (Core 1 + Core 0)\n48 kHz I2S - IEC 61672 A/Z - 31 Band (20 Hz - 20 kHz) - Concept C - LittleFS 16 Hari"]
 
-    subgraph DATA["3. LAYER PENYIMPANAN & EGRESS SHIELD"]
+    subgraph L2["2. INGEST & DECISION LAYER - Vercel Serverless"]
         direction LR
-        CACHE["L1 In-Process Cache\n+ Opsional L2 Upstash Redis\n(Hemat Egress Cloud)"]
-        NEON[("Neon PostgreSQL 16 Permanen\n1. suara_readings\n2. suara_live_spectrum\n3. suara_wifi_anchors\n4. suara_alert_cursor\n5. suara_alert_queue")]
-        SQLITE[("SQLite Lokal (Opsional)\nsuara_7d.sqlite\nvia local-server.mjs")]
+        ING["INGEST & GEOFENCE API\nPOST /api/ingest\nGET & POST /api/location\n(Wi-Fi BSSID + GPS + Anchor)"]
+        ENG["MESIN ALERT TERPADU\nlib/alerts.js + /api/alerts\nNoise 75/72 dBA + Anti-Theft\n(Bearer SONOMETRI_ALERT_KEY)"]
+        ING -->|"Trigger Evaluasi"| ENG
     end
 
-    subgraph ENGINE["4. MESIN KEPUTUSAN ALERT & ANTI-THEFT (lib/alerts.js + lib/store.js)"]
+    subgraph L3["3. STORAGE LAYER - Neon PostgreSQL 16 (Permanen)"]
         direction LR
-        NOISE["Noise Hysteresis Engine\nTrigger >= 75 dBA\nRe-arm <= 72 dBA (Anti-Spam)"]
-        THEFT["Anti-Theft Geofence Guard\nHaversine Anchor vs Live\nCoarse-IP Filter + Tamper >= 105 dB"]
-        QUEUE["Persistent Queue\nsuara_alert_queue\n(pending -> sending -> accepted)"]
-        NOISE --> QUEUE
-        THEFT --> QUEUE
+        DB_D[("DATA & LOKASI\n1. suara_readings\n2. suara_live_spectrum\n3. suara_wifi_anchors")]
+        DB_Q[("STATE & ANTREAN ALERT\n4. suara_alert_cursor\n5. suara_alert_queue")]
     end
 
-    subgraph CHANNELS["5. KANAL NOTIFIKASI MULTI-PENERIMA (Rp 0 SELAMANYA)"]
+    subgraph L4["4. SERVING & DISPATCH LAYER"]
         direction LR
+        SERVE["READ, CACHE & EXPORT API\nGET /api/history (L1/L2 Cache)\nGET /api/export.csv (46 Kolom)\nGET /api/metrics (Grafana)"]
+        DISP["MULTI-ADAPTER DISPATCHER\nFan-Out Paralel Rp 0 Selamanya\n(Serverless + Worker Pull)"]
+    end
+
+    subgraph L5["5. PENGGUNA & PENERIMA NOTIFIKASI"]
+        direction LR
+        WEB["WEB DASHBOARD & ANALITIK\nhttps://sonometri.vercel.app\nTab SLM + DATA Zero-Scroll\nPeta Geofence + CSV Excel"]
         NTFY["UTAMA AKTIF: ntfy.sh Push\nRp 0 Selamanya - Open Source\nAndroid / iOS / Web Multi-HP\nTap -> Buka Dashboard"]
-        TG["OPSIONAL: Telegram Bot API\nRp 0 Selamanya - Multi Chat\natau Grup Tim"]
-        OPENWA["OPSIONAL PR #3: OpenWA Worker\nopenwa-alerts.mjs (Cloud Pull)\nKirim ke Grup WhatsApp Tim"]
-        CMB["OPSIONAL: CallMeBot WA\nWhatsApp Direct Multi-HP\n(Jika slot gratis tersedia)"]
+        OPT["OPSIONAL / BACKUP\nTelegram Bot (Rp 0)\nOpenWA PR #3 (Grup WA)\nCallMeBot WA"]
     end
 
-    subgraph CLIENTS["6. PENGGUNA & MONITORING"]
-        direction LR
-        WEB["Web Dashboard Publik\nTab SLM, DATA (Zero-Scroll),\nAnalisis 24H, & Peta Geofence"]
-        PHONE["HP Tim SONOMETRI\n(William, Ridwan, Dosen, dll)"]
-    end
+    L1 --> DSP
+    DSP -->|"HTTPS JSON (60s + Live 10s + BSSID)"| ING
+    ING -->|"Simpan Rekap & Anchor"| DB_D
+    ENG -->|"Simpan Cursor & Antrean"| DB_Q
+    DB_D -->|"Query & Cache Shield"| SERVE
+    DB_Q -->|"Antrean Pending"| DISP
+    SERVE -->|"JSON / CSV / Prometheus"| WEB
+    DISP -->|"Push Real-Time"| NTFY
+    DISP -.->|"Fan-Out / Cloud Pull"| OPT
 
-    DSP -->|"HTTPS JSON + Wi-Fi BSSID"| ING
-    ING -->|"Simpan & Atomic oct31"| NEON
-    ING -->|"Evaluasi Otomatis"| NOISE
-    ING -->|"Cek Lokasi & Anchor"| THEFT
-    LOC <-->|"Anchor DEVICE:id & BSSID"| NEON
-    HIS <--> CACHE
-    CACHE <--> NEON
-    EXP <--> NEON
-    MET <--> NEON
-    ALT <--> NEON
-    DSP -.->|"Mode Bridge LAN"| SQLITE
-    SQLITE -.->|"Sync 15s"| ING
+    classDef edge fill:#e8f1fb,stroke:#0054a6,stroke-width:2px,color:#0f172a
+    classDef api fill:#eef2ff,stroke:#1b2a6b,stroke-width:2px,color:#0f172a
+    classDef db fill:#ecfeff,stroke:#0891b2,stroke-width:2px,color:#0f172a
+    classDef active fill:#ecfdf5,stroke:#059669,stroke-width:2.5px,color:#064e3b
+    classDef opt fill:#fffbeb,stroke:#d97706,stroke-width:1.5px,stroke-dasharray: 4 3,color:#78350f
 
-    QUEUE -->|"Fan-Out Paralel (< 1 detik)"| NTFY
-    QUEUE -.->|"Env TELEGRAM_BOT_TOKEN"| TG
-    QUEUE -.->|"Poll GET /api/alerts?action=claim"| OPENWA
-    QUEUE -.->|"Env CALLMEBOT_RECIPIENTS"| CMB
-
-    NTFY --> PHONE
-    TG -.-> PHONE
-    OPENWA -.-> PHONE
-    CMB -.-> PHONE
-    HIS --> WEB
-    LOC --> WEB
-    EXP --> WEB
+    class N1,N2,N3,DSP edge
+    class ING,ENG,SERVE,DISP api
+    class DB_D,DB_Q db
+    class WEB,NTFY active
+    class OPT opt
 ```
 
 ### Alur Detail Mesin Alert Hysteresis & Anti-Theft Geofence
 
 ```mermaid
-flowchart LR
-    RX["Paket Masuk\nPOST /api/ingest"] --> GEO["Resolusi Lokasi Live\n1. GPS Hardware u-blox\n2. Wi-Fi WPS / BeaconDB\n3. Fingerprint Kampus\n4. IP Gateway Fallback"]
-    GEO --> DB["Insert suara_readings\n& Update Live Spectrum"]
-    DB --> CHK1{"LAeq >= 75 dBA\ndan state belum aktif?"}
-    CHK1 -->|"Ya"| Q1["Catat NOISE_HIGH\nke suara_alert_queue\nSet above_noise = true"]
-    CHK1 -->|"Tidak, cek <= 72 dBA"| R1["Reset above_noise = false\n(Siap picu ulang)"]
+flowchart TB
+    RX["Paket Telemetri Masuk\nPOST /api/ingest (60s + Wi-Fi BSSID)"]
 
-    DB --> CHK2{"Anchor Terkunci\n(GPS / Manual / Auto-Lock)?"}
-    CHK2 -->|"Ya"| DIST["Hitung Jarak Haversine\nAnchor vs Live Telemetry"]
-    DIST --> GUARD{"Sumber Live Akurat?\n(Bukan Coarse-IP > 1 km)"}
-    GUARD -->|"Ya & Jarak > Radius"| Q2["Catat THEFT_MOVED\nCooldown 15 Menit"]
-    GUARD -->|"Offline + LAFmax >= 105 dB"| Q3["Catat THEFT_TAMPER\nIndikasi Guncangan"]
-    GUARD -->|"Dalam Radius"| SAFE["Status: SAFE"]
+    subgraph P1["Jalur A - Deteksi Kebisingan (NOISE_HIGH)"]
+        direction TB
+        N_CHK["Evaluasi LAeq vs Ambang 75 dBA"]
+        N_TRIG["LAeq minimal 75 dBA\ndan belum aktif -> Picu NOISE_HIGH"]
+        N_RST["LAeq turun ke 72 dBA\n-> Reset Hysteresis (Anti-Spam)"]
+        N_CHK --> N_TRIG
+        N_CHK -.-> N_RST
+    end
 
-    Q1 --> PUSH["Dispatch Paralel\nntfy.sh (Aktif) + Adapter Opsional"]
-    Q2 --> PUSH
-    Q3 --> PUSH
+    subgraph P2["Jalur B - Deteksi Anti-Theft (THEFT_MOVED / TAMPER)"]
+        direction TB
+        T_GEO["Resolusi Posisi Live\nGPS u-blox -> Wi-Fi WPS -> IP"]
+        T_CHK["Bandingkan vs Anchor Terkunci\n(Filter Anti-False-Alarm IP Kasar)"]
+        T_TRIG["Keluar Radius Geofence\natau Shock 105 dB + Offline\n-> Picu ALERT (Cooldown 15m)"]
+        T_GEO --> T_CHK --> T_TRIG
+    end
+
+    Q[("Catat ke Neon PostgreSQL\nsuara_alert_queue")]
+    OUT["Dispatch Paralel Real-Time\nntfy.sh Multi-HP (Aktif) + Adapter Opsional"]
+
+    RX --> N_CHK
+    RX --> T_GEO
+    N_TRIG --> Q
+    T_TRIG --> Q
+    Q --> OUT
+
+    classDef inNode fill:#e8f1fb,stroke:#0054a6,stroke-width:2px,color:#0f172a
+    classDef proc fill:#eef2ff,stroke:#1b2a6b,stroke-width:1.8px,color:#0f172a
+    classDef alert fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+    classDef db fill:#ecfeff,stroke:#0891b2,stroke-width:2px,color:#0f172a
+    classDef ok fill:#ecfdf5,stroke:#059669,stroke-width:2.5px,color:#064e3b
+
+    class RX inNode
+    class N_CHK,N_RST,T_GEO,T_CHK proc
+    class N_TRIG,T_TRIG alert
+    class Q db
+    class OUT ok
 ```
 
 ---
