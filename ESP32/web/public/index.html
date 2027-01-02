@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0054a6">
-<title>TA22 Noise Monitoring</title>
+<title>SONOMETRI - TA22 Noise Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231b2a6b'/%3E%3Cstop offset='0.6' stop-color='%230054a6'/%3E%3Cstop offset='1' stop-color='%23169bd7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='14' y='28' width='5' height='18' rx='2.5' fill='%23bae6fd'/%3E%3Crect x='23' y='19' width='5' height='27' rx='2.5' fill='%23ffffff'/%3E%3Crect x='32' y='12' width='5' height='34' rx='2.5' fill='%23fbbf24'/%3E%3Crect x='41' y='21' width='5' height='25' rx='2.5' fill='%23ffffff'/%3E%3Crect x='50' y='30' width='5' height='16' rx='2.5' fill='%237dd3fc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="if(window.renderKpiLatex)window.renderKpiLatex()"></script>
@@ -19,6 +22,7 @@
   --ink3:#64748b;
   --bdr:#d7e2f1;
   --bdr2:#bfd1ea;
+  --line:#d7e2f1;
   --navy:#1b2a6b;
   --blue:#0054a6;
   --blue-bg:#e6f1fc;
@@ -35,10 +39,14 @@
   --rad-sm:13px;
   --sh:0 1px 2px rgba(15,23,42,.03),0 8px 24px rgba(15,23,42,.05);
   --sh-lg:0 18px 42px rgba(27,42,107,.14),0 2px 10px rgba(15,23,42,.05);
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:#94a3b8}
 html,body{margin:0;padding:0;background:radial-gradient(circle at 12% 0%,#eaf3ff 0%,#f4f7fc 42%,#eef3fa 100%);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 body{padding-bottom:96px;min-height:100vh}
 a{color:inherit;text-decoration:none}
@@ -110,6 +118,30 @@ button:active,.btn:active,.slm-mode-btn:active,.sim-btn:active,.rng-btn:active,.
 .inst-link:hover{transform:translateY(-1px);background:#fff}
 .inst-link img{display:block;height:30px;width:auto;object-fit:contain}
 .inst-sep{width:1px;height:22px;background:var(--bdr2)}
+
+/* INLINE DESKTOP SEGMENTED NAVIGATION */
+.hdr-tabs{
+  display:inline-flex;align-items:center;gap:3px;
+  background:#eef3fa;border:1px solid var(--bdr);border-radius:11px;padding:3px;
+}
+.hdr-tab{
+  display:inline-flex;align-items:center;gap:6px;border:none;background:transparent;
+  color:var(--ink2);font-size:.76rem;font-weight:800;letter-spacing:.03em;
+  padding:6px 12px;border-radius:8px;cursor:pointer;transition:all .16s ease;
+}
+.hdr-tab svg{width:14px;height:14px;opacity:.75;transition:opacity .16s}
+.hdr-tab:hover{color:var(--navy);background:rgba(255,255,255,.72)}
+.hdr-tab.active{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  color:#ffffff;box-shadow:0 3px 10px rgba(0,84,166,.22);
+}
+.hdr-tab.active svg{opacity:1}
+@media(min-width:860px){
+  .dd{display:none}
+}
+@media(max-width:859px){
+  .hdr-tabs{display:none}
+}
 
 /* DROPDOWN MENU */
 .dd{position:relative}
@@ -980,17 +1012,19 @@ body.auth-locked{overflow:hidden}
 .login-gate{
   position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;
   padding:20px;
-  background:radial-gradient(circle at 22% 18%,rgba(22,155,215,.32),transparent 52%),
-             radial-gradient(circle at 80% 82%,rgba(0,84,166,.38),transparent 56%),
-             linear-gradient(145deg,#09122e 0%,#122354 48%,#003e7e 100%);
+  background:
+    radial-gradient(rgba(148,163,184,.16) 1px,transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(circle at 18% 16%,rgba(56,189,248,.28),transparent 48%),
+    radial-gradient(circle at 82% 84%,rgba(0,84,166,.44),transparent 54%),
+    linear-gradient(145deg,#071029 0%,#0f1f4c 48%,#003974 100%);
   transition:opacity .38s ease,transform .38s ease;
 }
 .login-gate.hidden{display:none}
 .login-gate.leaving{opacity:0;transform:scale(1.02);pointer-events:none}
 .login-card{
-  width:100%;max-width:410px;border-radius:20px;padding:28px 24px 24px;
-  background:rgba(255,255,255,.97);border:1px solid rgba(191,209,234,.9);
-  box-shadow:0 24px 64px rgba(2,6,23,.48);color:var(--ink);
+  width:100%;max-width:416px;border-radius:22px;padding:30px 26px 24px;
+  background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 28px 70px rgba(2,6,23,.52),0 0 0 6px rgba(255,255,255,.08);color:var(--ink);
 }
 .login-brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px}
 .login-brand img{height:38px;width:auto;object-fit:contain;border-radius:8px;background:#fff;padding:2px;border:1px solid var(--bdr)}
@@ -1222,16 +1256,19 @@ body.auth-locked{overflow:hidden}
   background:#0054a6;color:#ffffff;box-shadow:0 2px 8px rgba(0,84,166,.22);
 }
 #sec-about .about-panel{display:none}
-#sec-about .about-panel.active{display:block}
+#sec-about .about-panel.active{display:block;animation:aboutPanelIn .22s var(--ab-ease)}
+@keyframes aboutPanelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 #sec-about .about-ov-svg{
-  background:#f8fafc;border:1px solid var(--ab-border);border-radius:12px;padding:10px;margin-bottom:10px;overflow-x:auto;
+  background:linear-gradient(180deg,#f8fbff 0%,#f1f6fc 100%);border:1px solid var(--ab-border);border-radius:13px;padding:12px;margin-bottom:11px;overflow-x:auto;
 }
-#sec-about .about-ov-svg svg{display:block;width:100%;height:auto;min-width:620px}
-#sec-about .about-ov-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#sec-about .about-ov-svg svg{display:block;width:100%;height:auto;min-width:620px;filter:drop-shadow(0 3px 8px rgba(15,23,42,.05))}
+#sec-about .about-ov-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 #sec-about .about-ov-card{
-  background:#f8fafc;border:1px solid var(--ab-border);border-top:2.5px solid #0054a6;
-  border-radius:11px;padding:10px 11px;
+  background:#ffffff;border:1px solid var(--ab-border);border-top:3px solid #0054a6;
+  border-radius:12px;padding:11px 12px;box-shadow:0 1px 3px rgba(15,23,42,.04);
+  transition:transform .18s var(--ab-ease),box-shadow .18s var(--ab-ease),border-color .18s;
 }
+#sec-about .about-ov-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.08);border-color:var(--ab-border-strong)}
 #sec-about .about-ov-card.c2{border-top-color:#0891b2}
 #sec-about .about-ov-card.c3{border-top-color:#d97706}
 #sec-about .about-ov-card.c4{border-top-color:#059669}
@@ -1273,8 +1310,10 @@ body.auth-locked{overflow:hidden}
 #sec-about .about-ref-list{display:flex;flex-direction:column;gap:6px}
 #sec-about .about-ref-row{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:#ffffff;border:1px solid var(--ab-border);border-radius:9px;padding:7px 10px;font-size:.76rem;
+  background:#ffffff;border:1px solid var(--ab-border);border-radius:9px;padding:8px 11px;font-size:.76rem;
+  transition:border-color .16s ease,transform .16s ease,box-shadow .16s ease;
 }
+#sec-about .about-ref-row:hover{border-color:var(--ab-border-strong);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,84,166,.07)}
 #sec-about .about-ref-row b{color:#0f172a;font-size:.77rem}
 #sec-about .about-ref-sub{display:block;font-size:.69rem;color:#64748b;margin-top:1px}
 #sec-about .studio3d-card{margin-bottom:14px}
@@ -1670,18 +1709,32 @@ body.auth-locked{overflow:hidden}
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:0 0 auto;
 }
 .data-kpi{
-  background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;
-  display:flex;flex-direction:column;gap:2px;box-shadow:var(--sh);
+  background:#fff;border:1px solid var(--bdr);border-top:3px solid var(--blue);border-radius:13px;padding:10px 13px;
+  display:flex;flex-direction:column;gap:3px;box-shadow:var(--sh);
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
 }
-.data-kpi-k{font-size:.69rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3)}
-.data-kpi-v{font-family:var(--mono);font-size:1.05rem;font-weight:800;color:var(--navy);line-height:1.2}
-.data-kpi-s{font-size:.7rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.data-kpi:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(15,23,42,.08);border-color:var(--bdr2)}
+.data-kpi.k2{border-top-color:#0891b2}
+.data-kpi.k3{border-top-color:#4f46e5}
+.data-kpi.k4{border-top-color:#d97706}
+.data-kpi-k{font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3)}
+.data-kpi-v{font-family:var(--mono);font-size:1.12rem;font-weight:800;color:var(--navy);line-height:1.18}
+.data-kpi-s{font-size:.71rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.data-alert-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:#ecfdf5;border:1px solid #a7f3d0;font-size:.72rem;color:#065f46;font-weight:800;
+  text-decoration:none;transition:all .15s ease;
+}
+.data-alert-pill:hover{background:#d1fae5;border-color:#6ee7b7}
+.data-alert-pill .adot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.22)}
+.data-alert-pill.off{background:#f8fafc;border-color:var(--bdr);color:var(--ink3)}
+.data-alert-pill.off .adot{background:#94a3b8;box-shadow:none}
 .data-bento{
   display:grid;grid-template-columns:1fr 1.35fr;gap:10px;flex:1;min-height:0;overflow:hidden;
 }
 .data-col-l{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
 .data-card{
-  background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+  background:#fff;border:1px solid var(--bdr);border-radius:14px;padding:11px 13px;
   box-shadow:var(--sh);display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden;
 }
 .data-card.grow{flex:1}
@@ -1694,7 +1747,7 @@ body.auth-locked{overflow:hidden}
 .data-ct svg{width:15px;height:15px;color:var(--blue)}
 .data-chdr .btn,.data-chdr .sel-pill{padding:3px 8px;font-size:.72rem;border-radius:7px}
 .data-map-box{
-  flex:1;min-height:90px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#eef4fb;
+  flex:1;min-height:90px;border-radius:10px;overflow:hidden;border:1px solid var(--bdr);background:#eef4fb;
 }
 .data-map-box iframe{width:100%;height:100%;border:0;display:block}
 .data-foot{
@@ -1705,14 +1758,16 @@ body.auth-locked{overflow:hidden}
 .data-chart-box{position:relative;flex:1;min-height:95px;width:100%}
 .data-chart-box canvas{width:100%;height:100%;display:block}
 .data-tbl-box{
-  flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:10px;
+  flex:1;min-height:0;overflow:auto;border:1px solid var(--bdr);border-radius:11px;
 }
-.data-tbl-box table{width:100%;border-collapse:collapse;font-size:.76rem}
+.data-tbl-box table{width:100%;border-collapse:collapse;font-size:.75rem}
 .data-tbl-box th{
-  position:sticky;top:0;z-index:1;background:#f4f8fd;padding:6px 8px;
-  font-size:.7rem;text-align:left;color:var(--navy);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:1;background:rgba(244,248,253,.96);backdrop-filter:blur(6px);padding:7px 9px;
+  font-size:.69rem;text-align:left;color:var(--navy);border-bottom:1px solid var(--bdr2);letter-spacing:.03em;text-transform:uppercase;
 }
-.data-tbl-box td{padding:5px 8px;border-bottom:1px solid #eef3f9}
+.data-tbl-box td{padding:6px 9px;border-bottom:1px solid #eef3f9}
+.data-tbl-box tbody tr:nth-child(even){background:#fafcff}
+.data-tbl-box tbody tr:hover{background:#eff6ff}
 .data-tbl-box tr:last-child td{border-bottom:none}
 .sec-pill{
   display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;
@@ -1803,7 +1858,8 @@ body.auth-locked{overflow:hidden}
       </div>
       <img src="/assets/stei-itb-logo.jpg" alt="Logo STEI ITB">
     </div>
-    <h2 class="login-title">TA22 Noise Monitoring</h2>
+    <div class="login-kicker">STEI ITB - TA2627.01.022</div>
+    <h2 class="login-title">SONOMETRI</h2>
     <p class="login-sub">Masukkan username dan password untuk mengakses pemantauan kebisingan real-time.</p>
     <div class="login-err" id="loginErr">Username atau password salah.</div>
     <form id="loginGateForm" autocomplete="on">
@@ -1837,11 +1893,28 @@ body.auth-locked{overflow:hidden}
         </svg>
       </div>
       <div class="brand-txt">
-        <div class="brand-t">TA22 Noise Monitoring</div>
+        <div class="brand-t">SONOMETRI</div>
+        <div class="brand-s">TA2627.01.022 - STEI ITB</div>
       </div>
     </div>
 
     <div class="hdr-right">
+      <!-- INLINE DESKTOP SEGMENTED NAVIGATION -->
+      <nav class="hdr-tabs" aria-label="Navigasi Utama">
+        <button class="hdr-tab active" data-sec="slm" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          <span>SLM</span>
+        </button>
+        <button class="hdr-tab" data-sec="data" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          <span>DATA</span>
+        </button>
+        <button class="hdr-tab" data-sec="about" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>ABOUT</span>
+        </button>
+      </nav>
+
       <!-- DROPDOWN NAVIGATION MENU -->
       <div class="dd" id="navDropdown">
         <button class="dd-btn" id="ddTrigger" type="button" aria-haspopup="true" aria-expanded="false">
@@ -2085,6 +2158,10 @@ body.auth-locked{overflow:hidden}
           <span style="opacity:.65">Node</span>
           <span class="mono" id="sMem">0 KiB RAM</span>
         </div>
+        <a class="data-alert-pill off" id="dataAlertPill" href="/api/alerts" target="_blank" rel="noopener" title="Status kanal notifikasi real-time Rp 0 (Noise + Anti-Theft)">
+          <span class="adot"></span>
+          <span id="dataAlertTxt">Alert: Checking...</span>
+        </a>
       </div>
       <div class="data-csv-grp">
         <a class="btn primary" href="/api/export.csv?range=1h"><span>CSV 1H</span></a>
@@ -2102,17 +2179,17 @@ body.auth-locked{overflow:hidden}
         <span class="data-kpi-v" id="sAvg">0.0 dBA</span>
         <span class="data-kpi-s" id="sMinMax">Range: 0.0 - 0.0 dBA</span>
       </div>
-      <div class="data-kpi" title="Rata-rata energi spektrum datar (20 Hz - 20 kHz) dan selisih bass (LZeq - LAeq)">
+      <div class="data-kpi k2" title="Rata-rata energi spektrum datar (20 Hz - 20 kHz) dan selisih bass (LZeq - LAeq)">
         <span class="data-kpi-k">LZeq Mean (Flat 20-20k)</span>
         <span class="data-kpi-v" id="dsLzMean">0.0 dBZ</span>
         <span class="data-kpi-s" id="dsLzDelta">LZeq - LAeq: +0.0 dB</span>
       </div>
-      <div class="data-kpi" title="Nilai tengah (persentil 50%) tingkat kebisingan dari data terpilih">
+      <div class="data-kpi k3" title="Nilai tengah (persentil 50%) tingkat kebisingan dari data terpilih">
         <span class="data-kpi-k">Median (50%)</span>
         <span class="data-kpi-v" id="dsMedian">0.0 dBA</span>
         <span class="data-kpi-s" id="dsMedianLz">LZeq Median: 0.0 dBZ</span>
       </div>
-      <div class="data-kpi" title="Persentase waktu kebisingan melewati baku mutu permukiman 55 dBA dan bising tinggi 70 dBA">
+      <div class="data-kpi k4" title="Persentase waktu kebisingan melewati baku mutu permukiman 55 dBA dan bising tinggi 70 dBA">
         <span class="data-kpi-k">Over Limit (&gt; 55 dBA)</span>
         <span class="data-kpi-v" id="sOver55">0.0%</span>
         <span class="data-kpi-s" id="sOver70">Severe (&gt; 70 dBA): 0.0%</span>
@@ -3722,16 +3799,37 @@ function setSection(sec) {
   if (!NAV_META[sec]) sec = 'slm';
   currentSec = sec;
   document.querySelectorAll('.sec').forEach(s => s.classList.toggle('active', s.id === 'sec-' + sec));
-  document.querySelectorAll('.dd-item').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
-  document.querySelectorAll('.mbtn').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+  document.querySelectorAll('.dd-item, .hdr-tab, .mbtn').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
   document.getElementById('ddCurLabel').textContent = NAV_META[sec].label;
   document.getElementById('ddCurIcon').innerHTML = NAV_META[sec].icon;
   closeDropdown();
+  if (sec === 'data') refreshAlertStatusPill();
   if (sec === 'about' && node3dCtl) requestAnimationFrame(() => node3dCtl.start());
   if (sec === 'about' && window.syncHScrollDeck) requestAnimationFrame(() => window.syncHScrollDeck());
   if (sec === 'about' && window.startDspSim) requestAnimationFrame(() => window.startDspSim());
   if (lastData) requestAnimationFrame(() => drawVisibleCharts(lastData));
 }
+
+async function refreshAlertStatusPill() {
+  const pill = document.getElementById('dataAlertPill');
+  const txt = document.getElementById('dataAlertTxt');
+  if (!pill || !txt) return;
+  try {
+    const r = await fetch('/api/alerts', { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    const ch = Array.isArray(d?.configured_channels) ? d.configured_channels : [];
+    if (d?.enabled && ch.length > 0) {
+      pill.classList.remove('off');
+      const label = ch.map(c => c.replace('_push', '').replace('_bot', '').replace('_whatsapp', ' WA')).join(' + ');
+      txt.textContent = 'Alert: ' + label + ' (' + (d.threshold_dba || 75) + ' dBA)';
+    } else {
+      pill.classList.add('off');
+      txt.textContent = 'Alert: Queue Ready';
+    }
+  } catch {}
+}
+refreshAlertStatusPill();
 
 const ddEl = document.getElementById('navDropdown');
 const ddTrig = document.getElementById('ddTrigger');
@@ -3746,7 +3844,7 @@ ddTrig.addEventListener('click', (e) => {
 });
 document.addEventListener('click', (e) => { if (!ddEl.contains(e.target)) closeDropdown(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDropdown(); });
-document.querySelectorAll('.dd-item, .mbtn').forEach(btn => {
+document.querySelectorAll('.dd-item, .hdr-tab, .mbtn').forEach(btn => {
   btn.addEventListener('click', () => {
     if (btn.disabled) return;
     setSection(btn.dataset.sec);
