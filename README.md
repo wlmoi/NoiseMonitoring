@@ -1,189 +1,211 @@
 <div align="center">
 
-# 🔊 SUARA — Integrated Noise Monitoring System
-### **Next-Gen IEC 61672 & ANSI S1.11 Edge Acoustic Computing & Spatial Soundscape Intelligence**
+# SONOMETRI (TA2627.01.022)
+### Autonomous 3-Node Environmental Noise Monitoring, 31-Band IEC 61260-1 DSP, & Rp 0 Forever Alert Platform
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-38bdf8.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![ESP32-S3](https://img.shields.io/badge/Hardware-ESP32--S3-ef4444.svg?style=for-the-badge&logo=espressif&logoColor=white)](https://www.espressif.com/)
-[![Tests Passing](https://img.shields.io/badge/Tests-75%2F75%20PASS-10b981.svg?style=for-the-badge&logo=pytest&logoColor=white)](New_Software/tests/)
-[![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff%20Clean-8b5cf6.svg?style=for-the-badge)](https://github.com/astral-sh/ruff)
-[![3D Interactive](https://img.shields.io/badge/Showcase-WebGL%20Three.js-f59e0b.svg?style=for-the-badge&logo=three.js&logoColor=white)](B200/Traffic-CV/showcase/index.html)
+[![Live Dashboard](https://img.shields.io/badge/Dashboard-sonometri.vercel.app-0054a6.svg?style=for-the-badge&logo=vercel&logoColor=white)](https://sonometri.vercel.app/)
+[![Hardware](https://img.shields.io/badge/MCU-ESP32--S3%20N16R8-ef4444.svg?style=for-the-badge&logo=espressif&logoColor=white)](SONOMETRI/howto.md)
+[![Standards](https://img.shields.io/badge/DSP-IEC%2061672%20%2B%20IEC%2061260--1-10b981.svg?style=for-the-badge)](SONOMETRI/SONOMETRI_FINAL/)
+[![Database](https://img.shields.io/badge/Cloud%20DB-Neon%20PostgreSQL%2016-38bdf8.svg?style=for-the-badge&logo=postgresql&logoColor=white)](ESP32/web/)
+[![Alerts](https://img.shields.io/badge/Alerts-Rp%200%20Forever%20(ntfy%20%2B%20TG%20%2B%20WA)-f59e0b.svg?style=for-the-badge)](ESP32/web/README.md)
 
-<br/>
-
-> **"Experience acoustic engineering through tactile 3D exploration and real-time verifiable telemetry."**
-
-[🎮 Launch 3D Web Showcase](B200/Traffic-CV/showcase/index.html) • [🚀 Run Streamlit App](#-quickstart--local-options) • [🌐 Deploy to Vercel](#-deploy-online-in-seconds) • [📊 Acoustic Verification](#-engineering-evidence--verification-audit)
-
-<br/>
-
-```
-  ┌────────────────────────────────────────────────────────────────────────┐
-  │                           SYSTEM DATAFLOW                              │
-  │                                                                        │
-  │   [ Sound Wave ] ──► [ Electret Capsule + LMV324 Preamp ]             │
-  │                                  │                                     │
-  │                                  ▼ 48 kHz / 32-bit DMA                 │
-  │                        [ ESP32-S3 N8R2 @ 80MHz ]                       │
-  │                       (Superloop / Coulomb / NVS)                      │
-  │                                  │                                     │
-  │                                  ▼ 24,032 B Binary Frames (USB CDC)    │
-  │                      [ Raspberry Pi 4 Computing Node ]                 │
-  │                                  │                                     │
-  │         ┌────────────────────────┴────────────────────────┐            │
-  │         ▼                                                 ▼            │
-  │   [ 1/3-Octave Engine ]                             [ GPS GGA Reader ] │
-  │   (31 Bands, LAeq/LZeq)                             (u-blox NEO-6M)    │
-  │         │                                                 │            │
-  │         └────────────────────────┬────────────────────────┘            │
-  │                                  ▼                                     │
-  │              [ MQTT Publisher ] ──► [ Coarse Soundscape Grid ]         │
-  │               (kebisingan/alat1)      (Offline ISO 12913 Map)          │
-  └────────────────────────────────────────────────────────────────────────┘
-```
+[Live Dashboard](https://sonometri.vercel.app/) - [Panduan Flash 3 Node (Arduino & VS Code)](SONOMETRI/howto.md) - [Dokumentasi Web & Alert Backend](ESP32/web/README.md) - [Log Audit Teknikal (`william.md`)](william.md) - [B200 Traffic CV & 3D Showcase](#modul-pendukung-repository)
 
 </div>
 
 ---
 
-## B200 Traffic Monitoring
+## Ringkasan Sistem SONOMETRI
 
-[Open B200 on Streamlit](https://b200-traffic-wlmoi.streamlit.app/) · [Watch the annotated replay](https://wlmoi.vercel.app/projects/b200/replay.html) · [William Anthony’s portfolio](https://wlmoi.vercel.app/)
+**SONOMETRI (`TA2627.01.022`)** adalah sistem pemantauan kebisingan lingkungan otonom berbasis **3 node edge ESP32-S3-WROOM-1-N16R8** yang melakukan komputasi akustik penuh di perangkat (*on-edge*), sinkronisasi waktu UTC presisi (`:00`), penyimpanan lokal tahan mati listrik (`16 - 17 hari` di LittleFS CRC32), pelacakan lokasi & anti-pencurian (*Dual-Coordinate Geofence*), serta pengiriman notifikasi real-time **Rp 0 selamanya** ke banyak HP secara bersamaan.
 
-B200 uses YOLO11n trained on COCO to detect vehicles, then ByteTrack assigns IDs across frames. The dashboard includes the first three minutes of the road recording, per-frame detection data, and a photo test. In **Sumber suara**, YAMNet classifies audio events such as vehicle sounds, horns, and speech. Its scores describe how closely the audio matches an AudioSet class.
+### Identitas Node SONOMETRI (Universal 1 Firmware untuk 3 Node)
 
-![CNN processing illustrated with an actual traffic frame](B200/Traffic-CV/dashboard/data/cnn-data-flow.gif)
+| Nama Node | Cloud `device_id` | `source_mode` | Label Alert | Peran Lapangan |
+| :--- | :--- | :--- | :--- | :--- |
+| **SONOMETRI Node-1** | `sonometri-esp32s3-01` | `1_esp32s3` | `SONOMETRI Node-1 (sonometri-esp32s3-01)` | Titik Pantau 1 (mis. Labtek VIII / Koridor) |
+| **SONOMETRI Node-2** | `sonometri-esp32s3-02` *(alias DB: `sonometri-rpi4-01`)* | `2_esp32s3` | `SONOMETRI Node-2 (sonometri-esp32s3-02)` | Titik Pantau 2 (mis. Gerbang / Jalan Utama) |
+| **SONOMETRI Node-3** | `sonometri-esp32s3-03` | `3_esp32s3` | `SONOMETRI Node-3 (sonometri-esp32s3-03)` | Titik Pantau 3 (mis. Zona Pemukiman / Taman) |
 
-[Traffic CV architecture and evaluation](B200/Traffic-CV/README.md) · [Dashboard setup and model references](B200/Traffic-CV/dashboard/README.md)
+---
 
-## Environmental sound classification
+## Diagram Blok Arsitektur End-to-End & Backend SONOMETRI
 
-See [audio setup, training, evaluation and Pi deployment](B200/Traffic-CV/audio/README.md). Existing [Traffic CV](B200/Traffic-CV/README.md) remains a separate application.
+Diagram berikut menggambarkan seluruh aliran data dari mikrofon MEMS di 3 node lapangan hingga database Neon PostgreSQL, dashboard web publik, dan sistem alert multi-kanal Rp 0 selamanya.
 
-## 🎮 Interactive 3D Product Showcase Features
+```mermaid
+flowchart TB
+    subgraph EDGE["1. EDGE NODES - 3x ESP32-S3-WROOM-1-N16R8 (1 Firmware Universal)"]
+        direction LR
+        N1["SONOMETRI Node-1\nsonometri-esp32s3-01\nINMP441 + OLED SH1106"]
+        N2["SONOMETRI Node-2\nsonometri-esp32s3-02\nINMP441 + OLED SH1106"]
+        N3["SONOMETRI Node-3\nsonometri-esp32s3-03\nINMP441 + OLED SH1106"]
+        DSP["Core 1 DSP Real-Time (48 kHz)\nIEC 61672 A/Z + 31-Band 20Hz-20kHz\nConcept C + LittleFS 9.87MB CRC32"]
+        N1 --> DSP
+        N2 --> DSP
+        N3 --> DSP
+    end
 
-The project includes an **interactive 3D WebGL digital twin** (`B200/Traffic-CV/showcase/index.html`) engineered using **Three.js** that demonstrates every hardware and software layer:
+    subgraph VERCEL["2. BACKEND SERVERLESS API - Vercel (https://sonometri.vercel.app)"]
+        direction TB
+        ING["POST /api/ingest\nTerima Rekap 60s, Live 10s,\n& Scan Wi-Fi BSSID"]
+        HIS["GET /api/history\nMode: full, live (5s), octhist,\n& Diurnal 24H (WIB/WITA/WIT/UTC)"]
+        LOC["GET & POST /api/location\nDual-Coordinate (Auto / GPS / Manual)\n+ Geofence Anti-Theft Guard"]
+        ALT["GET & POST /api/alerts\nStatus Publik + Worker Claim/ACK\n+ Test Push (Bearer SONOMETRI_ALERT_KEY)"]
+        EXP["GET /api/export.csv\nEkspor CSV 46 Kolom Excel-Native\n(20 Hz - 20 kHz + Profil Akustik)"]
+        MET["GET /api/metrics\nPrometheus / Grafana Metrics\n+ Inspektor Paket Live"]
+    end
 
+    subgraph DATA["3. LAYER PENYIMPANAN & EGRESS SHIELD"]
+        direction LR
+        CACHE["L1 In-Process Cache\n+ Opsional L2 Upstash Redis\n(Hemat Egress Cloud)"]
+        NEON[("Neon PostgreSQL 16 Permanen\n1. suara_readings\n2. suara_live_spectrum\n3. suara_wifi_anchors\n4. suara_alert_cursor\n5. suara_alert_queue")]
+        SQLITE[("SQLite Lokal (Opsional)\nsuara_7d.sqlite\nvia local-server.mjs")]
+    end
+
+    subgraph ENGINE["4. MESIN KEPUTUSAN ALERT & ANTI-THEFT (lib/alerts.js + lib/store.js)"]
+        direction LR
+        NOISE["Noise Hysteresis Engine\nTrigger >= 75 dBA\nRe-arm <= 72 dBA (Anti-Spam)"]
+        THEFT["Anti-Theft Geofence Guard\nHaversine Anchor vs Live\nCoarse-IP Filter + Tamper >= 105 dB"]
+        QUEUE["Persistent Queue\nsuara_alert_queue\n(pending -> sending -> accepted)"]
+        NOISE --> QUEUE
+        THEFT --> QUEUE
+    end
+
+    subgraph CHANNELS["5. KANAL NOTIFIKASI MULTI-PENERIMA (Rp 0 SELAMANYA)"]
+        direction LR
+        NTFY["UTAMA AKTIF: ntfy.sh Push\nRp 0 Selamanya - Open Source\nAndroid / iOS / Web Multi-HP\nTap -> Buka Dashboard"]
+        TG["OPSIONAL: Telegram Bot API\nRp 0 Selamanya - Multi Chat\natau Grup Tim"]
+        OPENWA["OPSIONAL PR #3: OpenWA Worker\nopenwa-alerts.mjs (Cloud Pull)\nKirim ke Grup WhatsApp Tim"]
+        CMB["OPSIONAL: CallMeBot WA\nWhatsApp Direct Multi-HP\n(Jika slot gratis tersedia)"]
+    end
+
+    subgraph CLIENTS["6. PENGGUNA & MONITORING"]
+        direction LR
+        WEB["Web Dashboard Publik\nTab SLM, DATA (Zero-Scroll),\nAnalisis 24H, & Peta Geofence"]
+        PHONE["HP Tim SONOMETRI\n(William, Ridwan, Dosen, dll)"]
+    end
+
+    DSP -->|"HTTPS JSON + Wi-Fi BSSID"| ING
+    ING -->|"Simpan & Atomic oct31"| NEON
+    ING -->|"Evaluasi Otomatis"| NOISE
+    ING -->|"Cek Lokasi & Anchor"| THEFT
+    LOC <-->|"Anchor DEVICE:id & BSSID"| NEON
+    HIS <--> CACHE
+    CACHE <--> NEON
+    EXP <--> NEON
+    MET <--> NEON
+    ALT <--> NEON
+    DSP -.->|"Mode Bridge LAN"| SQLITE
+    SQLITE -.->|"Sync 15s"| ING
+
+    QUEUE -->|"Fan-Out Paralel (< 1 detik)"| NTFY
+    QUEUE -.->|"Env TELEGRAM_BOT_TOKEN"| TG
+    QUEUE -.->|"Poll GET /api/alerts?action=claim"| OPENWA
+    QUEUE -.->|"Env CALLMEBOT_RECIPIENTS"| CMB
+
+    NTFY --> PHONE
+    TG -.-> PHONE
+    OPENWA -.-> PHONE
+    CMB -.-> PHONE
+    HIS --> WEB
+    LOC --> WEB
+    EXP --> WEB
 ```
-🕹️ SHOWCASE CONTROLS & CAPABILITIES
-├── 🔍 Interactive Camera   : Orbit, Pan, and Zoom with high-precision damping
-├── 💥 Exploded View        : Smooth mechanical disassembly showing all internal modules
-├── 🩻 Transparent Housing  : Real-time glass transmission showing PCB layout inside
-├── ⚡ Signal Pulse Flow    : Visualizes 48 kHz acoustic ingestion from mic to software
-├── 🏷️ Component Hotspots    : Clickable 3D callouts with verified electrical specs
-├── 🎛️ Acoustic Stimulus     : Live scenario switcher (Traffic, Quiet Office, Construction)
-├── 📈 Real-Time 31-Band    : Full 1/3-octave spectrum reacting dynamically in dB(A)/dB(Z)
-└── ⚖️ Side-by-Side Audit   : Original monolithic vs New modular architecture comparison
+
+### Alur Detail Mesin Alert Hysteresis & Anti-Theft Geofence
+
+```mermaid
+flowchart LR
+    RX["Paket Masuk\nPOST /api/ingest"] --> GEO["Resolusi Lokasi Live\n1. GPS Hardware u-blox\n2. Wi-Fi WPS / BeaconDB\n3. Fingerprint Kampus\n4. IP Gateway Fallback"]
+    GEO --> DB["Insert suara_readings\n& Update Live Spectrum"]
+    DB --> CHK1{"LAeq >= 75 dBA\ndan state belum aktif?"}
+    CHK1 -->|"Ya"| Q1["Catat NOISE_HIGH\nke suara_alert_queue\nSet above_noise = true"]
+    CHK1 -->|"Tidak, cek <= 72 dBA"| R1["Reset above_noise = false\n(Siap picu ulang)"]
+
+    DB --> CHK2{"Anchor Terkunci\n(GPS / Manual / Auto-Lock)?"}
+    CHK2 -->|"Ya"| DIST["Hitung Jarak Haversine\nAnchor vs Live Telemetry"]
+    DIST --> GUARD{"Sumber Live Akurat?\n(Bukan Coarse-IP > 1 km)"}
+    GUARD -->|"Ya & Jarak > Radius"| Q2["Catat THEFT_MOVED\nCooldown 15 Menit"]
+    GUARD -->|"Offline + LAFmax >= 105 dB"| Q3["Catat THEFT_TAMPER\nIndikasi Guncangan"]
+    GUARD -->|"Dalam Radius"| SAFE["Status: SAFE"]
+
+    Q1 --> PUSH["Dispatch Paralel\nntfy.sh (Aktif) + Adapter Opsional"]
+    Q2 --> PUSH
+    Q3 --> PUSH
 ```
 
 ---
 
-## 🚀 Quickstart & Local Options
+## Ringkasan API Backend & Keamanan
 
-### Option 1: Streamlit Dashboard (Instant 1-Click Launch)
-Jalankan aplikasi showcase lengkap lewat Streamlit di browsermu:
-```bash
-# Pastikan dependencies terpasang
-python -m pip install streamlit
+Seluruh backend serverless berjalan di folder [`ESP32/web/`](ESP32/web/) dan di-deploy otomatis ke **`https://sonometri.vercel.app`**.
 
-# Jalankan Streamlit
-streamlit run B200/Traffic-CV/streamlit_app.py
-```
-*Browser akan otomatis membuka `http://localhost:8501`.*
+| Endpoint | Method | Akses & Proteksi | Fungsi Utama |
+| :--- | :--- | :--- | :--- |
+| `/api/ingest` | `POST` | Opsional `INGEST_API_KEY` | Menerima data 60s / live 10s dari Node-1/2/3, resolusi geo Wi-Fi BSSID, insert Neon, dan memicu mesin alert. |
+| `/api/history` | `GET` | Publik (Edge Cached 5s - 60s) | Mengambil ringkasan KPI, grafik 24H, spektrum 31-band atomik (`oct31`), dan profil diurnal. |
+| `/api/location` | `GET`, `POST` | Publik / Konfigurasi Anchor | Membaca lokasi `Auto` vs `Anchor` + status Anti-Theft (`SAFE`, `ALERT_MOVED`, `ALERT_TAMPER`, `OFFLINE`, `UNARMED`). |
+| `/api/alerts` | `GET`, `POST` | `GET status` publik (tanpa rahasia); `claim` / `finish` / `test` wajib `Bearer SONOMETRI_ALERT_KEY` | Status kanal aktif, antrean alert terbaru, pull worker OpenWA PR #3, dan uji kirim notifikasi ke HP. |
+| `/api/export.csv` | `GET` | Publik | Unduh data permanen CSV 46 kolom Excel-native (`YYYY-MM-DD HH:MM:00`, `20 Hz - 20 kHz`, profil Konsep C). |
+| `/api/metrics` | `GET` | Publik | Metrik format Prometheus untuk Grafana dan halaman inspektor paket live. |
 
----
-
-### Option 2: Standalone Static Web / Python Server
-Tanpa dependencies tambahan:
-```bash
-# Masuk ke direktori showcase
-cd B200/Traffic-CV/showcase
-
-# Buka langsung file index.html di browser ATAU jalankan local server:
-python -m http.server 3000
-```
-*Buka browser di: `http://localhost:3000`.*
+### Prinsip Keamanan & Keberlanjutan
+1. **Zero Hardcoded Secrets di Git**: Seluruh kredensial (`DATABASE_URL`, `NTFY_TOPIC`, `SONOMETRI_ALERT_KEY`, token Telegram/OpenWA) disimpan **hanya** sebagai **Encrypted Secret** di Vercel Production Environment Variables. Tidak ada nomor HP pribadi atau kunci API yang ditulis ke repository publik.
+2. **Isolasi Token Admin Alert (`SONOMETRI_ALERT_KEY`)**: Endpoint `POST /api/alerts` (`test`, `finish`) dan `GET /api/alerts?action=claim` dikunci dengan perbandingan *constant-time* (`timingSafeEqual(sha256)`), terpisah dari jalur `/api/ingest` agar 3 node ESP32 tetap bisa mengirim data tanpa perlu re-flash saat token alert dirotasi.
+3. **Arsitektur Anti Vendor-Lock-In (Rp 0 Selamanya)**: Kanal utama memakai **`ntfy.sh`** (open-source Apache 2.0 / GPLv2, gratis selamanya tanpa kartu kredit, bisa *self-host* cukup ubah 1 env `NTFY_URL`), dilengkapi antrean persisten Neon + adapter paralel untuk Telegram Bot, OpenWA PR #3, dan CallMeBot.
 
 ---
 
-## 🌐 Deploy Online in Seconds (Vercel / Cloud Ready)
+## Aktivasi Notifikasi ke HP dalam 15 Detik (Multi-Orang, Rp 0 Selamanya)
 
-Folder `B200/Traffic-CV/showcase/` sudah dilengkapi dengan `vercel.json` dan self-contained bundle, sehingga siap di-hosting gratis ke internet dalam hitungan detik:
-
-### Deploy ke Vercel via CLI:
-```bash
-# Install Vercel CLI (jika belum)
-npm install -g vercel
-
-# Deploy dari folder showcase
-cd B200/Traffic-CV/showcase
-vercel --prod
-```
-
-### Atau via GitHub ke Streamlit Community Cloud:
-1. Push repository ini ke GitHub.
-2. Buka [share.streamlit.io](https://share.streamlit.io).
-3. Pilih repository dan masukkan Main file path: `streamlit_app.py`.
-4. Klik **Deploy** — website 3D interaktif siap diakses publik kapan saja!
+1. Pasang aplikasi **`ntfy`** (gratis, resmi open-source) di **Google Play Store** (Android) atau **App Store** (iOS), atau buka `https://ntfy.sh/app` di browser.
+2. Tekan tombol **`+`** (*Subscribe to topic*), lalu masukkan topik privat **`SONOMETRI`** yang tersimpan di Vercel Secret `NTFY_TOPIC` (bagikan hanya kepada anggota tim SONOMETRI).
+3. Selesai. Setiap kali salah satu dari 3 node melewati ambang kebisingan (`>= 75 dBA`) atau keluar dari geofence Anti-Theft, **semua HP yang subscribe langsung berbunyi serentak** dalam `< 1 detik`, dan mengetuk notifikasi langsung membuka `https://sonometri.vercel.app/`.
 
 ---
 
-## 🔬 Hardware Architecture (Preserved & Verified)
+## Hardware Wiring Ringkas (ESP32-S3-WROOM-1-N16R8)
 
-Hardware pin-out dan spesifikasi telah diverifikasi 100% konsisten dengan desain CAD `Desain_02_Ver_06.zip` dan skematik PCB `box_components.kicad_sch`:
+| Subsistem | Komponen | Pin ESP32-S3 | Keterangan |
+| :--- | :--- | :--- | :--- |
+| **Mikrofon Digital** | INMP441 MEMS I2S | `SCK=40`, `WS=41`, `SD=1`, `VDD=3.3V` | 48 kHz / 24-bit GDMA, auto-deteksi slot `L`/`R` |
+| **Display Lokal** | OLED 1.3" SH1106 I2C | `SDA=47`, `SCL=21`, `VCC=3.3V` | Mode Low-EMI (`0x81, 0x06`), refresh sinkron per 10s |
+| **Sensor Daya (Opsional)** | INA219 I2C (`0x40`) | `SDA=47`, `SCL=21` | Pemantauan tegangan dan arus baterai 10 Ah |
+| **GPS Hardware (Opsional)** | u-blox NEO-6M / M8N | `RX=14`, `TX=2` (`9600 baud`) | NMEA `$GxGGA`/`$GxRMC` untuk akurasi Anti-Theft `< 10 m` |
 
-| Subsystem | Component | Interface & Pins | Operational Responsibility |
-|:---|:---|:---|:---|
-| **Acoustic Sensor** | LMV324 Sound Detector | Analog Audio Out | Omnidirectional electret capsule (14.1mm dia.) with R17 gain stage |
-| **MCU & DMA** | ESP32-S3-DevKitC-1-N8R2 | I2S (WS=9, SCK=39, SD=15) | 48 kHz 32-bit sampling, edge binary framing, NVS gain persistence |
-| **Power Monitor** | Adafruit INA219 | I2C (SDA=4, SCL=5) | High-side current sensing, battery voltage (0-26V), Coulomb counting |
-| **Geolocation** | u-blox GY-NEO6MV2 | UART (RX=18, TX=17 @ 9600) | NMEA GGA coordinate tracking, ~14.37m accuracy baseline |
-| **Host Computer** | Raspberry Pi 4 Model B | USB CDC `/dev/ttyACM0` | 4-process multiprocessing supervisor, 1/3-octave filter bank, MQTT broker |
-| **Enclosure** | 3D Printed Custom Chassis | CAD `Desain_02_Ver_06` | Mic upper shield, battery clamp (148mm), cable management brackets |
+Panduan pemrograman lengkap end-to-end untuk **Node-1, Node-2, dan Node-3** (baik via **Arduino IDE 2.x** maupun **VS Code 1-Klik**) tersedia di [`SONOMETRI/howto.md`](SONOMETRI/howto.md).
 
 ---
 
-## ⚖️ Architectural Evolution: Original vs. New Software
-
-| Architectural Dimension | Original Software (`Software/`) | New Software Suite (`New_Software/`) |
-|:---|:---|:---|
-| **Code Structure** | Monolithic 780-line `main.py` script | Modular: `core/`, `hardware/`, `services/`, `ui/`, `geolocation/` |
-| **Memory / Queues** | Unbounded Python `Queue()`; risk of OOM & silent drops | Strictly bounded ring-buffer with drop counters and explicit telemetry |
-| **GPS Concurrency** | Unsynchronized shared memory; raw coordinates in logs | Thread-safe locked state; sensitive exact GPS sanitized from logs |
-| **Plot Rendering** | Synchronous Matplotlib saves blocking audio processing | Dedicated background thread with automatic figure disposal |
-| **Calibration** | Unverified arithmetic dB mean | IEC 61672 energy-domain averaging + independent 31-band profile checks |
-| **Soundscape Mapping** | Not supported | Coarse ~222m hashed grid cells with duration-weighted energy sums |
-| **Test Coverage** | 0 automated tests | **75 regression tests passing (100%)** + Ruff linting clean |
-
----
-
-## 📊 Engineering Evidence & Verification Audit
-
-Semua pengujian dan verifikasi kompatibilitas dapat direproduksi secara deterministik:
+## Quickstart Lokal & Pengujian Otomatis
 
 ```powershell
-# Jalankan test suite verifikasi lengkap
-cd New_Software
-python tools/verify.py
+# 1. Jalankan unit test backend alert (Cloud Multi-Adapter + OpenWA PR #3)
+node --test ESP32/tests/web/test_cloud_alerts.mjs ESP32/tests/web/test_openwa_alerts.mjs
+
+# 2. Jalankan preview dashboard & bridge SQLite lokal
+cd ESP32/web
+node local-server.mjs
 ```
 
-### Hasil Verifikasi:
-```text
-======================================================================
-  [PASS] Ruff Format: 39 Python files checked and compliant
-  [PASS] Ruff Lint: 0 issues found across all modules
-  [PASS] Test Suite: 75/75 regression tests passed in 4.28s
-  [PASS] Hardware Baseline: ESP32 token hash and 9 GPIO pin maps match
-  [PASS] Asset Integrity: KiCad PCB, CAD STL and dimension spreadsheet hashes match
-======================================================================
-```
+Buka `http://localhost:3000/` di browser. Lihat [`ESP32/web/README.md`](ESP32/web/README.md) untuk konfigurasi lengkap Telegram Bot dan worker WhatsApp Grup OpenWA (PR #3).
+
+---
+
+## Modul Pendukung Repository
+
+Repository ini juga menyimpan modul riset pendamping yang tetap terpelihara utuh:
+
+- **B200 Traffic Monitoring & Sound Classification**: Deteksi kendaraan berbasis YOLO11n + ByteTrack dan klasifikasi audio YAMNet - [Streamlit App](https://b200-traffic-wlmoi.streamlit.app/) - [Annotated Replay](https://wlmoi.vercel.app/projects/b200/replay.html) - [Traffic CV Docs](B200/Traffic-CV/README.md) - [Audio Classifier Docs](B200/Traffic-CV/audio/README.md).
+- **Interactive 3D Digital Twin Showcase**: Visualisasi WebGL Three.js untuk eksplorasi mekanik dan aliran sinyal 31-band - [`B200/Traffic-CV/showcase/index.html`](B200/Traffic-CV/showcase/index.html).
+- **Legacy / Raspberry Pi Reference Suite (`New_Software/`)**: Suite Python modular dengan 75 regression test (`cd New_Software && python tools/verify.py`) dan baseline verifikasi historis.
 
 ---
 
 <div align="center">
 
-**SUARA Project — Engineered with Rigor, Verified with Evidence.**  
-*Developed for Precision Environmental Noise & Soundscape Monitoring.*
+**SONOMETRI (TA2627.01.022) - Institut Teknologi Bandung (STEI ITB)**  
+*Autonomous Edge Acoustic Sensing - Verified End-to-End from Microphone to Cloud.*
 
 </div>
-

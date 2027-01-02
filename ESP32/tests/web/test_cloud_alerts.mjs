@@ -13,7 +13,14 @@ process.env.TIMESCALE_URL = '';
 process.env.POSTGRES_PRISMA_URL = '';
 
 const { initLocalSqlite, insertReadings, saveGpsCalibrationAnchor, getDbHandles } = await import('../../web/lib/store.js');
-const { evaluateAndDispatchAlerts, claimPendingCloudAlert, finishCloudAlert, listAlertsStatus } = await import('../../web/lib/alerts.js');
+const {
+  evaluateAndDispatchAlerts,
+  claimPendingCloudAlert,
+  finishCloudAlert,
+  listAlertsStatus,
+  verifyAlertAdminToken,
+  formatSonometriNodeLabel
+} = await import('../../web/lib/alerts.js');
 
 test('Unified Cloud Alert Engine: Noise Hysteresis + Anti-Theft + CallMeBot/Telegram/ntfy + OpenWA Claim', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'sonometri-alerts-'));
@@ -34,7 +41,7 @@ test('Unified Cloud Alert Engine: Noise Hysteresis + Anti-Theft + CallMeBot/Tele
       return res.end(JSON.stringify({ ok: true, result: { message_id: 777 } }));
     }
     if (u.pathname === '/sonometri-alerts') {
-      delivered.push({ channel: 'ntfy', title: req.headers.title, text: body });
+      delivered.push({ channel: 'ntfy', title: req.headers.title, click: req.headers.click, text: body });
       return res.end(JSON.stringify({ id: 'ntfy-1' }));
     }
     res.writeHead(404).end();
@@ -117,4 +124,13 @@ test('Unified Cloud Alert Engine: Noise Hysteresis + Anti-Theft + CallMeBot/Tele
   const summary = await listAlertsStatus(10, envCloud);
   assert.equal(summary.recent_alerts.length, 3);
   assert.deepEqual(summary.configured_channels, ['callmebot_whatsapp(2)', 'telegram_bot(2)', 'ntfy_push']);
+
+  // 5) Verify SONOMETRI node branding, ntfy Click URL, and admin Bearer token guard
+  const ntfyMsg = delivered.find(d => d.channel === 'ntfy');
+  assert.equal(ntfyMsg.click, 'https://sonometri.vercel.app/');
+  assert.match(ntfyMsg.text, /SONOMETRI Node-1 \(sonometri-esp32s3-01\)/);
+  assert.equal(formatSonometriNodeLabel('sonometri-rpi4-01'), 'SONOMETRI Node-2 (sonometri-esp32s3-02)');
+  assert.equal(verifyAlertAdminToken('Bearer secret-sonometri-key', { SONOMETRI_ALERT_KEY: 'secret-sonometri-key' }), true);
+  assert.equal(verifyAlertAdminToken('Bearer wrong-key', { SONOMETRI_ALERT_KEY: 'secret-sonometri-key' }), false);
+  assert.equal(verifyAlertAdminToken('', { SONOMETRI_ALERT_KEY: 'secret-sonometri-key' }), false);
 });

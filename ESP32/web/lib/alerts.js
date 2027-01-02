@@ -1,9 +1,32 @@
+import { timingSafeEqual, createHash } from 'node:crypto';
 import { getDbHandles, getLatestLocationFull, normalizeDeviceIdPublic } from './store.js';
 
 const MAX_READING_AGE_MS = 120_000;
 const ALERT_LIFETIME_MS = 300_000;
 const SEND_TIMEOUT_MS = 8_000;
 const THEFT_COOLDOWN_MS = 15 * 60_000;
+const DASHBOARD_URL = 'https://sonometri.vercel.app/';
+
+function sha256Buf(str) {
+  return createHash('sha256').update(String(str || '')).digest();
+}
+
+export function verifyAlertAdminToken(authHeader, env = process.env) {
+  const expected = String(env.SONOMETRI_ALERT_KEY || env.ALERT_ADMIN_KEY || env.INGEST_API_KEY || '').trim();
+  if (!expected) return true;
+  const raw = String(authHeader || '');
+  const token = raw.startsWith('Bearer ') ? raw.slice(7).trim() : raw.trim();
+  if (!token) return false;
+  return timingSafeEqual(sha256Buf(token), sha256Buf(expected));
+}
+
+export function formatSonometriNodeLabel(deviceId) {
+  const norm = normalizeDeviceIdPublic(deviceId || 'sonometri-esp32s3-01');
+  if (norm === 'sonometri-esp32s3-01') return 'SONOMETRI Node-1 (sonometri-esp32s3-01)';
+  if (norm === 'sonometri-rpi4-01' || norm === 'sonometri-esp32s3-02') return 'SONOMETRI Node-2 (sonometri-esp32s3-02)';
+  if (norm === 'sonometri-esp32s3-03') return 'SONOMETRI Node-3 (sonometri-esp32s3-03)';
+  return `SONOMETRI (${norm})`;
+}
 
 export function getAlertConfig(env = process.env) {
   const thresholdRaw = Number(env.ALERT_NOISE_THRESHOLD_DBA ?? env.OPENWA_ALERT_THRESHOLD_DBA ?? 75);
@@ -33,10 +56,10 @@ export function getAlertConfig(env = process.env) {
   const telegramChatIds = String(env.TELEGRAM_CHAT_ID || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
   const telegramBase = String(env.TELEGRAM_API_BASE || 'https://api.telegram.org').trim().replace(/\/$/, '');
 
-  // ntfy.sh natively broadcasts to unlimited subscribers on the same topic
-  const ntfyTopic = String(env.NTFY_TOPIC || '').trim();
-  const ntfyBase = String(env.NTFY_URL || 'https://ntfy.sh').trim().replace(/\/$/, '');
-  const ntfyToken = String(env.NTFY_TOKEN || '').trim();
+  // ntfy.sh natively broadcasts to unlimited subscribers on the same private SONOMETRI topic
+  const ntfyTopic = String(env.SONOMETRI_NTFY_TOPIC || env.NTFY_TOPIC || '').trim();
+  const ntfyBase = String(env.SONOMETRI_NTFY_URL || env.NTFY_URL || 'https://ntfy.sh').trim().replace(/\/$/, '');
+  const ntfyToken = String(env.SONOMETRI_NTFY_TOKEN || env.NTFY_TOKEN || '').trim();
 
   // Multi-recipient generic HTTP WA Gateway: ALERT_WA_TO="62822...,62812..."
   const waGatewayUrl = String(env.WA_GATEWAY_URL || '').trim();
@@ -94,14 +117,14 @@ function formatWibTime(tsMs) {
 
 function buildNoiseAlertText(deviceId, laeqDb, thresholdDb, tsMs, city) {
   const locLine = city ? `\nLokasi: ${city}` : '';
-  return `SONOMETRI | Peringatan Kebisingan\nNode: ${deviceId}\nLAeq: ${Number(laeqDb).toFixed(1)} dBA (ambang ${thresholdDb} dBA)${locLine}\nWaktu: ${formatWibTime(tsMs)} WIB`;
+  return `SONOMETRI | Peringatan Kebisingan\nNode: ${formatSonometriNodeLabel(deviceId)}\nLAeq: ${Number(laeqDb).toFixed(1)} dBA (ambang ${thresholdDb} dBA)${locLine}\nWaktu: ${formatWibTime(tsMs)} WIB\nDashboard: ${DASHBOARD_URL}`;
 }
 
 function buildTheftAlertText(deviceId, sec, loc, tsMs) {
   const label = sec.status === 'ALERT_TAMPER' ? 'Guncangan & Offline (Indikasi Tamper)' : 'Perangkat Berpindah Keluar Geofence';
   const liveCoord = loc?.live ? `${Number(loc.live.lat).toFixed(5)}, ${Number(loc.live.lon).toFixed(5)}` : `${Number(loc?.lat || 0).toFixed(5)}, ${Number(loc?.lon || 0).toFixed(5)}`;
   const anchorCity = loc?.anchor?.city || loc?.city || 'Anchor';
-  return `SONOMETRI | ALERT ANTI-THEFT\nNode: ${deviceId}\nStatus: ${label}\nDetail: ${sec.note || sec.status}\nAnchor: ${anchorCity}\nPosisi Live: ${liveCoord}\nWaktu: ${formatWibTime(tsMs)} WIB`;
+  return `SONOMETRI | ALERT ANTI-THEFT\nNode: ${formatSonometriNodeLabel(deviceId)}\nStatus: ${label}\nDetail: ${sec.note || sec.status}\nAnchor: ${anchorCity}\nPosisi Live: ${liveCoord}\nWaktu: ${formatWibTime(tsMs)} WIB\nDashboard: ${DASHBOARD_URL}`;
 }
 
 async function readCursor(deviceId) {
@@ -249,10 +272,15 @@ export async function dispatchToCloudChannels(alert, cfg = getAlertConfig()) {
   if (cfg.ntfy) {
     jobs.push((async () => {
       try {
+        const isNoise = alert.alert_type === 'NOISE_HIGH';
+        const isTest = alert.alert_type === 'TEST';
         const headers = {
-          'Title': alert.alert_type === 'NOISE_HIGH' ? 'SONOMETRI Noise Alert' : 'SONOMETRI Anti-Theft Alert',
-          'Priority': alert.alert_type === 'NOISE_HIGH' ? '4' : '5',
-          'Tags': alert.alert_type === 'NOISE_HIGH' ? 'loud_sound' : 'rotating_light'
+          'Title': isTest
+            ? 'SONOMETRI | Test Koneksi Alert'
+            : (isNoise ? 'SONOMETRI | Peringatan Kebisingan' : 'SONOMETRI | ALERT ANTI-THEFT'),
+          'Priority': isTest ? '3' : (isNoise ? '4' : '5'),
+          'Tags': isTest ? 'white_check_mark,loudspeaker' : (isNoise ? 'loud_sound,warning' : 'rotating_light,shield'),
+          'Click': DASHBOARD_URL
         };
         if (cfg.ntfy.token) headers['Authorization'] = `Bearer ${cfg.ntfy.token}`;
         const res = await fetch(`${cfg.ntfy.baseUrl}/${encodeURIComponent(cfg.ntfy.topic)}`, {
@@ -486,7 +514,7 @@ export async function sendTestAlert({ device_id = 'sonometri-esp32s3-01', messag
   const dev = normalizeDeviceIdPublic(device_id);
   const now = Date.now();
   const text = String(message || '').trim() ||
-    `SONOMETRI | Test Koneksi Alert\nNode: ${dev}\nStatus: Backend Alert Queue Aktif (Noise + Anti-Theft)\nWaktu: ${formatWibTime(now)} WIB`;
+    `SONOMETRI | Test Koneksi Alert\nNode: ${formatSonometriNodeLabel(dev)}\nStatus: Backend Alert Queue Aktif (Noise + Anti-Theft Rp 0)\nWaktu: ${formatWibTime(now)} WIB\nDashboard: ${DASHBOARD_URL}`;
   const row = await enqueueAlertRow({
     device_id: dev,
     alert_type: 'TEST',

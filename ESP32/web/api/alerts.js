@@ -1,15 +1,15 @@
-import { verifyIngestToken } from '../lib/store.js';
 import {
   claimPendingCloudAlert,
   finishCloudAlert,
   listAlertsStatus,
-  sendTestAlert
+  sendTestAlert,
+  verifyAlertAdminToken
 } from '../lib/alerts.js';
 
 // GET  /api/alerts                    -> safe public summary (configured channels & recent queue states, zero secrets)
-// GET  /api/alerts?action=claim       -> Bearer INGEST_API_KEY protected worker pull (for PR #3 openwa-alerts.mjs)
-// POST /api/alerts { action:'finish' }-> Bearer INGEST_API_KEY protected worker ACK (accepted/pending/failed/unknown)
-// POST /api/alerts { action:'test' }  -> Bearer INGEST_API_KEY protected live test notification
+// GET  /api/alerts?action=claim       -> Bearer SONOMETRI_ALERT_KEY / INGEST_API_KEY worker pull (OpenWA PR #3)
+// POST /api/alerts { action:'finish' }-> Bearer SONOMETRI_ALERT_KEY / INGEST_API_KEY worker ACK
+// POST /api/alerts { action:'test' }  -> Bearer SONOMETRI_ALERT_KEY / INGEST_API_KEY live test notification
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -24,7 +24,7 @@ export default async function handler(req, res) {
       const action = (url.searchParams.get('action') || 'status').toLowerCase();
 
       if (action === 'claim') {
-        if (!verifyIngestToken(req.headers.authorization)) {
+        if (!verifyAlertAdminToken(req.headers.authorization)) {
           return res.status(401).json({ ok: false, error: 'Invalid or missing Bearer token' });
         }
         const deviceId = url.searchParams.get('device_id') || 'all';
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      if (!verifyIngestToken(req.headers.authorization)) {
+      if (!verifyAlertAdminToken(req.headers.authorization)) {
         return res.status(401).json({ ok: false, error: 'Invalid or missing Bearer token' });
       }
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});

@@ -10,7 +10,7 @@ const TICK_MS = 2000;
 
 function readConfig(env) {
   const cloudAlertsUrl = (env.CLOUD_ALERTS_URL || '').trim();
-  const ingestApiKey = (env.INGEST_API_KEY || '').trim();
+  const ingestApiKey = (env.SONOMETRI_ALERT_KEY || env.ALERT_ADMIN_KEY || env.INGEST_API_KEY || '').trim();
   const apiKey = env.OPENWA_API_KEY?.trim();
   const chatIds = String(env.OPENWA_CHAT_ID || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
   if (!apiKey || chatIds.length === 0 || !chatIds.every(id => /^\d+(?:-\d+)?@(?:c\.us|g\.us|lid)$/.test(id))) {

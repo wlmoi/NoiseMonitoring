@@ -1052,3 +1052,119 @@ Untuk menjawab secara objektif mengapa **`ESP32-S3-WROOM-1-N16R8`** dipilih seba
 3. **Isolasi Dual-Core Deterministik**: Core 1 (Pri 6) khusus menangani akuisisi I2S 48 kHz + DSP 31-pita, sementara Core 0 (Pri 1) menangani Wi-Fi/TLS/SNTP sehingga terbukti **0 dropped samples**.
 4. **Headroom `8 MB Octal PSRAM` (`7,98 MB` Bebas) & `16 MB` Flash Built-in**: Memberi retensi offline `16 - 17 hari` tanpa MicroSD wajib serta ruang ekspansi sampling `96.000` sampel / TinyML tanpa perlu desain jalur SDRAM eksternal di PCB.
 5. **Skalabilitas Biaya 3 Node**: Total biaya 3 node ESP32-S3 N16R8 (`~Rp 350 rb`) lebih rendah daripada 1 unit STM32H7 + modul Wi-Fi maupun 1 unit Raspberry Pi 4, dengan 1 codebase firmware tunggal.
+
+
+---
+
+## 19. Audit End-to-End Backend, Dual-Coordinate Anti-Theft, & Sistem Alert Rp 0 Selamanya (2 Januari 2027)
+
+Pembaruan ini mendokumentasikan evolusi menyeluruh sisi web dan backend cloud **`https://sonometri.vercel.app`** agar mudah dipahami pengguna awam, tahan pencurian perangkat lapangan, terintegrasi penuh dengan **Pull Request #3 (`ridwan/openwa-esp32-alerts`)**, aman secara kriptografis, serta mampu mengirim notifikasi **Rp 0 selamanya** ke banyak HP secara serentak.
+
+### 19.1 Audit & Redesign Tab `DATA` (Zero-Scroll Bento & Kejelasan Metrik KPI)
+1. **Masalah Sebelumnya**: Pada tab `DATA`, terdapat angka-angka ringkasan bertumpuk dengan tanda garis miring tanpa konteks jelas (mis. `Energy Mean 76.6 / 80.7`, `41 / 51`, `85 KiB SRAM` di dalam kartu statistik akustik) serta halaman memerlukan gulir (*scroll*) vertikal.
+2. **Perbaikan UI/UX (`ESP32/web/public/index.html`)**:
+   - Layout tab `DATA` diubah menjadi **Zero-Scroll Single-Screen Bento Grid** (`height: calc(100vh - 102px)`) sehingga grafik tren, kartu metrik, status lokasi/keamanan, dan tabel ringkas langsung terlihat dalam 1 layar tanpa menggulir.
+   - Seluruh angka KPI dipisah tegas dan diberi label deskriptif manusiawi: **`LAeq Mean`** (beserta rentang Min/Max), **`LZeq Mean`** (beserta selisih **`LZeq - LAeq`** untuk indikasi bising frekuensi rendah), **`Median LAeq / LZeq`**, **`Over 55 dBA / Over 70 dBA`** (persentase pelampauan baku mutu), sementara **`Node RAM` (`SRAM Free`)** dipindahkan ke bar kesehatan sistem di bagian atas agar tidak tercampur dengan metrik akustik.
+   - Halaman utama **`SLM` (`#sec-slm`)** tidak diubah sama sekali sesuai komitmen menjaga tampilan standar Sound Level Meter.
+
+### 19.2 Arsitektur Dual-Coordinate Location (`Auto` / `GPS` / `Manual`), Fix Bug `bssid`, & Anti-Theft Geofence
+1. **Penemuan & Perbaikan Bug Tersembunyi (`ESP32/web/lib/store.js`)**:
+   - Firmware `SONOMETRI_FINAL.ino` mengirim array `wifi_aps` dengan properti `"bssid"`, sedangkan backend sebelumnya hanya menyaring properti `"mac"`. Akibatnya seluruh hasil scan BSSID Wi-Fi sempat terbuang.
+   - Perbaikan: normalisasi menjadi `String(a?.mac || a?.bssid || '').toUpperCase()`, sehingga fingerprint BSSID Wi-Fi dari ESP32-S3 kini terbaca 100%.
+2. **Pemisahan Koordinat Terpasang (*Anchor*) vs Telemetri Langsung (*Live*)**:
+   - **Installed Anchor (`DEVICE:<device_id>` di `suara_wifi_anchors`)**: Posisi resmi tempat alat dipasang. Dapat disetel dalam 3 mode lewat `/api/location` (`Auto` tanpa kunci, `GPS Lock` memakai GPS HP teknisi saat pemasangan, atau `Manual Pin` dengan nama lokasi + radius geofence `50 - 5000 m`).
+   - **Live Telemetry (`ORDER BY recorded_at DESC LIMIT 1` di `suara_readings`)**: Posisi terbaru yang terus dilaporkan alat (prioritas: GPS u-blox `< 10 m` -> Wi-Fi WPS `< 50 m` -> Fingerprint Kampus -> IP Gateway `~8 km`).
+3. **Logika Proteksi Pencurian (*Anti-Theft Geofence Guard*)**:
+   - Menghitung jarak **Haversine** antara *Anchor* dan *Live Telemetry*.
+   - **Anti-False-Alarm Coarse-IP Guard**: Jika alat belum memakai GPS dan lokasi live hanya berasal dari IP ISP (akurasi kasar `> 1 km`), sistem sengaja **tidak** membunyikan alarm palsu *moved*. Alarm `ALERT_MOVED` hanya aktif jika sumber lokasi live akurat dan melampaui radius geofence.
+   - **Deteksi Guncangan (`ALERT_TAMPER`)**: Jika alat merekam lonjakan mekanis `LAFmax >= 105 dB` sesaat sebelum tiba-tiba offline, status berubah menjadi `ALERT_TAMPER`.
+
+### 19.3 Diagram Blok Arsitektur Backend Terpadu SONOMETRI
+
+```mermaid
+flowchart TB
+    subgraph NODES["3 Node Lapangan ESP32-S3-WROOM-1-N16R8"]
+        N1["SONOMETRI Node-1\nsonometri-esp32s3-01"]
+        N2["SONOMETRI Node-2\nsonometri-esp32s3-02"]
+        N3["SONOMETRI Node-3\nsonometri-esp32s3-03"]
+    end
+
+    subgraph API["Vercel Serverless APIs (https://sonometri.vercel.app)"]
+        ING["POST /api/ingest\nValidasi, Resolusi Geo,\nSimpan DB, Trigger Alert"]
+        HIS["GET /api/history\nfull / live 5s / octhist / 24H"]
+        LOC["GET & POST /api/location\nAuto / GPS / Manual + Geofence"]
+        ALT["GET & POST /api/alerts\nStatus Publik + Worker Claim\n(Bearer SONOMETRI_ALERT_KEY)"]
+        EXP["GET /api/export.csv\nCSV 46 Kolom Excel-Native"]
+        MET["GET /api/metrics\nPrometheus + Packet Inspector"]
+    end
+
+    subgraph STORAGE["Neon PostgreSQL 16 + Cache Shield"]
+        CACHE["L1 In-Process Cache\n+ Opsional Upstash Redis"]
+        PG[("Neon PostgreSQL 16\n- suara_readings\n- suara_live_spectrum\n- suara_wifi_anchors\n- suara_alert_cursor\n- suara_alert_queue")]
+    end
+
+    subgraph ALERT_SYS["Mesin Alert Rp 0 Selamanya (lib/alerts.js)"]
+        SM["State Machine Per-Node\nNoise >= 75 dBA (Re-arm <= 72 dBA)\nTheft Moved / Tamper (Cooldown 15m)"]
+        FAN["Parallel Multi-Adapter Fan-Out"]
+    end
+
+    subgraph OUT["Kanal Penerima Multi-HP"]
+        NTFY["UTAMA: ntfy.sh Push\nRp 0 Selamanya - Open Source\nUnlimited HP Subscriber"]
+        TG["Backup: Telegram Bot API\nMulti Chat / Grup Tim"]
+        OWA["Opsional PR #3: OpenWA Worker\nopenwa-alerts.mjs -> Grup WA"]
+        CMB["Opsional: CallMeBot WA\nMulti-Recipient Direct WA"]
+    end
+
+    N1 --> ING
+    N2 --> ING
+    N3 --> ING
+    ING --> PG
+    ING --> SM
+    SM --> PG
+    SM --> FAN
+    LOC <--> PG
+    HIS <--> CACHE
+    CACHE <--> PG
+    EXP <--> PG
+    MET <--> PG
+    ALT <--> PG
+    FAN --> NTFY
+    FAN -.-> TG
+    FAN -.-> CMB
+    ALT -.->|"Cloud Pull"| OWA
+```
+
+### 19.4 Pugh Selection Matrix & Analisis Keberlanjutan Alert Rp 0 Selamanya
+
+Untuk menentukan arsitektur alert paling berkelanjutan, aman dari pemblokiran nomor, tanpa biaya bulanan, dan mampu mengirim ke lebih dari 1 penerima, dilakukan evaluasi dengan **Pugh Selection Matrix**:
+
+| Kriteria Evaluasi (Bobot) | Baseline: OpenWA Lokal Saja (PR #3) | WhatsApp Cloud API Resmi Meta | CallMeBot WA Saja | Telegram Bot Saja | `ntfy.sh` Push Saja | **Hybrid Neon Queue + Multi-Adapter (Dipilih)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Biaya Rp 0 Selamanya (3)** | `0` (Butuh PC 24/7) | `-1` (Bayar/template) | `+1` | `+1` | `+1` | **`+1`** |
+| **Uptime 24/7 Tanpa PC Menyala (3)** | `0` | `+1` | `+1` | `+1` | `+1` | **`+1`** |
+| **Risiko Ban Nomor Pribadi (3)** | `0` (Risiko sesi WA) | `+1` | `+1` | `+1` | `+1` | **`+1`** |
+| **Keberlanjutan & Anti Lock-in (3)** | `0` | `0` | `-1` (Slot publik penuh*) | `+1` | `+1` (Open Source) | **`+1`** |
+| **Multi-Penerima / Grup Tim (2)** | `0` (Grup WA) | `+1` | `0` (Daftar key) | `+1` | `+1` (Broadcast) | **`+1`** |
+| **Kompatibilitas PR #3 & 3 Node (2)** | `0` (1 Node SQLite) | `-1` | `0` | `0` | `0` | **`+1`** (Cloud Pull 3 Node) |
+| **Skor Terbobot Total** | **`0`** | **`+4`** | **`+6`** | **`+14`** | **`+14`** | **`+16` (Pemenang)** |
+
+*\*Verifikasi live pada `2 Januari 2027`: halaman resmi CallMeBot menampilkan status `"The bot is currently full. Please check back in a few days"` sehingga pendaftaran kunci baru sedang tertutup. Karena arsitektur kita bersifat **Multi-Adapter**, kita langsung mengaktifkan **`ntfy.sh`** sebagai kanal utama **Rp 0 selamanya** hari ini tanpa menunggu pihak ketiga mana pun.*
+
+**Mengapa `ntfy.sh` + Hybrid Neon Queue adalah Pilihan Paling Berkelanjutan:**
+1. **Benar-Benar Rp 0 Selamanya**: Server publik `ntfy.sh` gratis tanpa akun dan tanpa kartu kredit dengan limit burst 60 pesan (jauh di atas kebutuhan alert hysteresis SONOMETRI).
+2. **100% Open Source (Apache 2.0 / GPLv2)**: Jika suatu hari kebijakan server publik berubah, backend SONOMETRI cukup mengganti 1 environment variable `NTFY_URL` ke server *self-hosted* tanpa mengubah 1 baris kode pun.
+3. **Broadcast Multi-HP Otomatis**: Cukup 1x push HTTP dari Vercel Serverless, semua HP tim yang subscribe topik privat `SONOMETRI` langsung berbunyi dalam `< 1 detik`, dan mengetuk notifikasi langsung membuka `https://sonometri.vercel.app/`.
+
+### 19.5 Integrasi Pull Request #3 (`ridwan/openwa-esp32-alerts`)
+Seluruh kontribusi Ridwan pada PR #3 digabungkan utuh ke branch `main` tanpa merusak kompatibilitas mode lokal aslinya:
+- **`ESP32/web/local-server.mjs`**: Diperbarui dengan `PRAGMA busy_timeout = 5000` dan sinkronisasi aman saat diakses paralel bersama worker lokal.
+- **`ESP32/web/openwa-alerts.mjs`**: Ditingkatkan menjadi **Dual-Mode** - mode asli SQLite lokal (jika `CLOUD_ALERTS_URL` kosong) dan **Mode Cloud Pull** (`CLOUD_ALERTS_URL=https://sonometri.vercel.app/api/alerts`) yang menarik antrean dari **seluruh 3 node** di Neon PostgreSQL, serta mendukung banyak target chat/grup WA (dipisah koma pada `OPENWA_CHAT_ID`).
+- **State Machine Hysteresis & Lifecycle**: Aturan ambang `75 dBA` dengan re-arm `72 dBA` (`hysteresis = 3 dBA`), umur pesan `300 s` (`expired`), dan pemulihan status `sending` macet (`unknown`) diadopsi 100% ke mesin cloud `ESP32/web/lib/alerts.js`.
+- **Verifikasi Pengujian Otomatis**: `node --test ESP32/tests/web/test_cloud_alerts.mjs ESP32/tests/web/test_openwa_alerts.mjs` lulus **`3/3 PASS (0 fail)`**.
+
+### 19.6 Audit Keamanan & Standarisasi Identitas `SONOMETRI`
+1. **Standarisasi Label & Header `SONOMETRI`**: Seluruh pesan notifikasi, judul push (`SONOMETRI | Peringatan Kebisingan`, `SONOMETRI | ALERT ANTI-THEFT`, `SONOMETRI | Test Koneksi Alert`), label node (`SONOMETRI Node-1`, `SONOMETRI Node-2`, `SONOMETRI Node-3`), serta topik privat `NTFY_TOPIC` (`sonometri-ta22-<10_hex_acak>`) diseragamkan di bawah identitas **SONOMETRI**, sambil menjaga kompatibilitas backward `sonometri-rpi4-01` pada data historis database.
+2. **Isolasi Proteksi Token Admin (`SONOMETRI_ALERT_KEY`)**:
+   - Endpoint `POST /api/alerts` (`test` / `finish`) dan `GET /api/alerts?action=claim` dilindungi Bearer token `SONOMETRI_ALERT_KEY` dengan perbandingan *constant-time* `timingSafeEqual(sha256(...))`.
+   - Dipisahkan dari `INGEST_API_KEY` agar pemblokiran spam dari internet terhadap `/api/alerts` sama sekali tidak memutus jalur pengiriman data `POST /api/ingest` dari Node-1, Node-2, dan Node-3 yang sudah ter-flash di lapangan.
+3. **Zero Secrets in Git**: Baik `NTFY_TOPIC` (berentropi `40-bit` acak) maupun `SONOMETRI_ALERT_KEY` (berentropi `96-bit` acak) hanya tersimpan terenkripsi sebagai **Type: Secret** pada Vercel Production Environment Variables (`wlmois-projects/sonometri`), dan tidak pernah ditulis ke repository publik.
