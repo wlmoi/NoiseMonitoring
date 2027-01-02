@@ -34,6 +34,7 @@
 
 - Pin Planning & Wiring (ESP32-S3 N16R8 CAM): `pinplanning.md`, `docs/PIN_PLANNING.md`, `docs/WIRING_DIAGRAM.svg`, `docs/GPIO_CONFLICT_MATRIX.csv`
 - Arduino IDE Ready Sketch: `arduino/SUARA_ESP32S3_V7/SUARA_ESP32S3_V7.ino`, `arduino/README_ARDUINO_IDE.md`, `arduino/compile_arduino.ps1`
+- Local WhatsApp alerts for Arduino V7 and ESP-IDF: [OpenWA and SQLite setup](web/README.md#peringatan-whatsapp-lokal-dengan-openwa)
 - Architecture & Acoustic Design: `docs/ARCHITECTURE.md`, `docs/ACOUSTIC_DESIGN_REVIEW.md`, `docs/DSP_THEORY.md`
 - Operation & Interfaces: `docs/USER_MANUAL.md`, `docs/TERMINAL_COMMANDS.md`, `docs/API_REFERENCE.md`
 - Verification & Status Reports: `reports/IMPLEMENTATION_STATUS.md`, `reports/FINAL_ACCEPTANCE_REPORT.md`
